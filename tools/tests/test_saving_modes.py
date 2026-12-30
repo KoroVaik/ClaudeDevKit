@@ -125,6 +125,27 @@ class SwitchTests(ModeEnv):
             self.assertEqual(2, self.run_cmd("super", "--keep", word)[0])
         self.assertEqual("", autostart.mode())
 
+    # protects: Regression
+    def test_a_changed_list_keeps_the_start_of_the_mode(self):
+        # The Watcher tells a chat he opened since the switch by its start time: a new start would close it.
+        self.limit(3, 3)
+        self.run_cmd("super")
+        stop = autostart.current()
+        autostart.write({**stop, "since": stop["since"] - 500}, self.state)
+        self.run_cmd("super", "--drop", "Меню", "--keep", LEAD)
+        self.assertEqual((stop["since"] - 500, [LEAD]), (autostart.current()["since"], autostart.current()["keep"]))
+
+    # protects: Rule
+    def test_his_yes_in_pc_service_may_keep_no_other_session(self):
+        rows = [{"pid": 1, "kind": k, "name": n, "sessionId": s, "id": s, "status": "idle"}
+                for k, n, s in (("interactive", "pc-d2", "s-pc"), ("background", LEAD, "s-lead"))]
+        self.agents_file.write_text(json.dumps(rows), encoding="utf-8")
+        self.limit(3, 3)
+        os.environ["CLAUDE_CODE_SESSION_ID"] = "unknown"
+        self.assertEqual(2, self.run_cmd("super")[0])
+        os.environ["CLAUDE_CODE_SESSION_ID"] = "s-pc"
+        self.assertEqual((0, []), (self.run_cmd("super")[0], autostart.current()["keep"]))
+
     # protects: Rule
     def test_with_no_talk_of_his_the_chat_he_answers_in_stays(self):
         self.agents({LEAD: "s-lead", "M: Задача": "s-task"})
@@ -185,9 +206,11 @@ class LockTests(ModeEnv):
         self.run_cmd("save")
         for text in ("ГОТОВО - x", "ЗАКРИТО - x", "ПИТАННЯ - x", "ЗАСТРЯГ - x", "ВІДПОВІДЬ - x", "ВКАЗІВКА - x", "ДОРУЧЕННЯ - «x»",
                      "ДО ВІДОМА - Частина готова: x, гілка c/x", "[EVT-1] Watcher:\ngone: M: x", "[EVT-1] Watcher:\nMOVE idle: x",
+                     "[EVT-1] Watcher:\nretro due: critical - x\nAct on these lines per your project-lead skill.",
+                     "[EVT-1] Watcher:\nrestart requested: 1.2\ngone: M: x\nAct on these lines per your project-lead skill.",
                      "[EVT-1] Watcher:\nГОТОВО from «M: x»"):
             self.assertTrue(self.passes(self.peer(text)), text)
-        for text in ("ДО ВІДОМА - x", "ЧЕКАЮ - x", "ПРОДОВЖУЮ - x", "ПРОГРЕС - x", "ПУШ - x", "[EVT-1] Watcher:\nretro due: retro - x",
+        for text in ("ДО ВІДОМА - x", "ЧЕКАЮ - x", "ПРОДОВЖУЮ - x", "ПРОГРЕС - x", "ПУШ - x", "[EVT-1] Watcher:\nretro due: retro - x\nAct on these lines per your project-lead skill.\nThis turn: no text",
                      "[EVT-1] Watcher:\nschedule missed: x", "[EVT-1] Watcher:\nrestart requested: 1.2", "Scheduled wake 2026-12-30: x",
                      "[SELF-PUSH] The owner"):
             self.assertFalse(self.passes(self.peer(text)), text)
@@ -305,6 +328,17 @@ class ProofTests(ModeEnv):
         self.assertIn(f"{LEAD} (таймер)", leaks[0]["text"])
         self.assertNotIn("PROOF", self.tick())
 
+    # protects: Regression
+    def test_his_word_during_the_proof_is_not_written_over(self):
+        self.stand("saving")
+
+        def scan(*_):
+            saving_modes.note_off()
+            return [], 0, 0, 0
+        with mock.patch.object(autostart, "turns_since", scan):
+            self.tick()
+        self.assertTrue(saving_modes.read_json(saving_modes.MEMO, {})["off"])
+
     # protects: Rule
     def test_check_judges_by_the_mode(self):
         self.turn('<cross-session-message from="x" from-name="M: x">\nГОТОВО - x', "peer")
@@ -373,6 +407,13 @@ class FinishTests(ModeEnv):
         self.assertEqual("", self.git(self.tree, "status", "--porcelain"))
         self.assertIn("злити гілку", self.letters()[0])
         self.assertEqual(1, len(saving_modes.read_json(saving_modes.FINISH_FILE, [])))
+
+    # protects: Edge
+    def test_a_commit_on_no_branch_is_never_called_merged(self):
+        self.git(self.tree, "checkout", "-q", "--detach")
+        self.commit(self.tree, "c.txt", "2")
+        self.run_cmd("super")
+        self.assertIn("NOT MERGED", self.finish()[1])
 
     # protects: Edge
     def test_uncommitted_work_or_a_deleted_file_is_never_merged_away(self):

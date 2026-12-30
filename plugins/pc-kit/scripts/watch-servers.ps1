@@ -555,7 +555,7 @@ $WakeMode = 'bypassPermissions' # the one permission mode of every session of th
 # message from a bypassPermissions sender; one from a default-mode sender it takes (seen 2026-11-23, plugins/dev-kit/claude-facts.md).
 $ServiceWakeMode = 'default'
 $WakeMaxTries = 3         # sends of one message before the phone fallback
-$TalkHoldKinds = @('finished', 'limited', 'fill', 'limitnote', 'retrodue')  # event kinds held while the owner talks with the lead
+$TalkHoldKinds = @('finished', 'limited', 'fill', 'limitnote', 'retrodue', 'retrocritical')  # event kinds held while the owner talks with the lead
 $WakeWaitSec = 60          # a one-shot sender still running after this is stopped
 $PhoneRetrySec = 600       # a failed phone push is tried again after this
 $WakeSendBudgetSec = 180   # the sends of one round stop after this; the rest wait for the next round
@@ -969,7 +969,7 @@ function Clear-StaleHold {
 function Invoke-AutostartState {
     $s = Get-AutostartStop
     if ($s) {
-        $wakeState.LastStopped = Get-Now  # what fell due during the stop is judged from its end (Get-IdleInfo, Invoke-LimitResume)
+        if (Test-AutostartHoldsWork) { $wakeState.LastStopped = Get-Now }  # not in the saving mode, where work goes on; what fell due during the stop is judged from its end (Get-IdleInfo, Invoke-LimitResume)
         Save-WakeState
         $until = if ($s.Until) { [DateTimeOffset]::FromUnixTimeSeconds([long]$s.Until).LocalDateTime.ToString('s') } else { 'the owner' }
         $text = "$((Get-Item -LiteralPath (Get-AutostartFile) -ErrorAction SilentlyContinue).LastWriteTimeUtc.Ticks)|until $until$(if ($s.Keep.Count) { "; keep $($s.Keep -join ', ')" })"
@@ -2196,7 +2196,9 @@ function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$Ev
         return
     }
     $Line = Get-CleanLine $Line 600  # a `stale:` line with its ready push text (up to 200) is longer than the default 300
+    $off = $SavingOffKinds -ccontains $EventKind  # what the saving mode holds never shares a message with what it lets go
     $item = $wakePending | Where-Object { $_.Target -ceq $Target -and $_.Cause -eq 'event' -and -not $_.Tries -and
+        [bool]@($_.Kinds | Where-Object { $SavingOffKinds -ccontains $_ }).Count -eq $off -and
         (($_.Lines -join "`n").Length + $Line.Length) -le 1500 } | Select-Object -First 1
     $isNew = -not $item
     if ($isNew) { $item = New-WakeItem $Target $Kind 'event'; [void]$wakePending.Add($item) }
@@ -2946,7 +2948,7 @@ function Invoke-RetroDue($Targets) {
         $key = "retrodue|$($p[1])|$reason|$day"
         if ($wakeState.RetroDue.ContainsKey($key)) { continue }
         $mark = if ($reason -ceq 'retro') { $null } else { @{ Project = $p[2]; Kind = $reason; Id = ''; Key = $key; Tool = $RetroTool } }
-        Add-WakeLine $name 'lead' ("retro due: $reason - " + ($p[4..($p.Count - 1)] -join ' | ')) 'retrodue' $key $mark
+        Add-WakeLine $name 'lead' ("retro due: $reason - " + ($p[4..($p.Count - 1)] -join ' | ')) $(if ($reason -ceq 'critical') { 'retrocritical' } else { 'retrodue' }) $key $mark
         $wakeState.RetroDue[$key] = Get-Now
         $changed = $true
         Write-Log "RETRO-DUE $name $reason ($($p[1]))"
@@ -3795,7 +3797,7 @@ function Invoke-WakePass {
         $stopNow = Get-AutostartStop
         if (-not $onHold) { try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" } }
         elseif ($stopNow -and (@($stopNow.Keep).Count -or $stopNow.Mode -ceq 'saving')) { try { Invoke-Schedule $targets -MoveOnly } catch { Write-Log "WARN schedule failed: $_" } }
-        if ($savingMode) { try { Invoke-SavingSweep $targets } catch { Write-Log "WARN closing sessions for the saving mode failed: $_" } }
+        if (-not (Test-Path -LiteralPath $hold)) { try { Invoke-SavingSweep $targets } catch { Write-Log "WARN closing sessions for the saving mode failed: $_" } }
         # Last: any message queued above does its work.
         if (-not (Test-Path -LiteralPath $hold)) { try { Invoke-Unmoved $targets } catch { Write-Log "WARN failed pause moves not told: $_" } }
     }

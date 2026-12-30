@@ -18,12 +18,14 @@ the question and the list of sessions that would stay. After a no, or with no an
 Why: owner, 2026-12-29: «не треба там якісь суперформули видумати».
 
 ### When a mode ends
-At the weekly reset, by itself; the closed sessions come back then, with no turn. You may switch either mode on or off by your word at any
+At the weekly reset, by itself; the closed sessions come back then. That runs no turn, save for one that
+was cut in the middle of its work, which goes on, and a lead whose plugins changed meanwhile, which reloads its rules. You may switch either mode on or off by your word at any
 time; a mode you switched off does not come back by itself before the reset.
 
 ### What still starts in the saving mode
 - A letter that work stands on: finished work, a finished part or a closed talk to merge, a question, a stuck session, an answer, an order of
   a lead, your own request. Any other letter waits and comes along with the next one of these or with your message.
+- A crash PC Service must tell you about, and a question to a session whose program holds memory others wait for.
 - The news to a lead that its session is gone, hangs, stopped or ended with no report; a critical item of the retro.
 - Going on after the 5-hour limit or a Claude error cut a session.
 - The compact of a silent or overfull session, the warning that a limit is close, a session you or a lead asked for that waits for memory.
@@ -41,7 +43,7 @@ A lead starts nothing you did not ask for. Before large work it, or the talk you
   it waits for its lead, and a closed one could not get the answer.
 - Super mode: every background session outside the list is closed, leads too. One that grew and worked within the last hour writes its
   notes first, while its cache is warm; one still at work is closed after half an hour.
-- Never closed: PC Service, a chat open in a terminal and a session you open yourself after the super mode began.
+- Never closed: PC Service, a chat open in a terminal, and a session you open or write to after the super mode began; it joins the list.
 
 Why: owner, 2026-12-30: «там достатньо токенів, щоб зробити компакти для всіх сесій, які будуть фактично вимкнені. Щоб не прокисав кеш.»
 
@@ -78,7 +80,7 @@ Why: owner, 2026-12-29: «доведеться дуже детально пер�
 - 3% is left 3 days before it: a push asks; you answer «так, без X»; within the hour only the rest of the list is open.
 - In the super mode a session wants a third helper or a new session: it asks you first.
 - In the super mode you end a talk with «так»: its work is in main or on its branch, and the chat is gone from the phone.
-- The week resets: the closed sessions are back and wrote nothing.
+- The week resets: the closed sessions are back, and none starts new work by itself.
 - An automatic turn the mode does not allow gets through: within a day a push names the session.
 
 ## Built in

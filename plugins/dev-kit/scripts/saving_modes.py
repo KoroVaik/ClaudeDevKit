@@ -102,11 +102,18 @@ def memo_of(week):
     return memo if week and abs(float(memo.get("week") or 0) - week) < 3600 else {"week": week}
 
 
+def update_memo(week=0, **fields):
+    """Change only these fields of the memo as it stands now: the owner's word may have come since the caller read it."""
+    with autostart.held_lock(autostart.root()):
+        memo = memo_of(week) if week else read_json(MEMO, {})
+        write_json(MEMO, {**memo, **fields})
+
+
 def note_off():
     """The owner switched it all back on: a saving mode does not come back by itself before the reset."""
     stop, limit = autostart.current(), read_limit()
     if stop and stop["mode"] != autostart.FULL:
-        write_json(MEMO, {**memo_of(limit[1] if limit else stop["until"]), "off": True, "answer": "no"})
+        update_memo(limit[1] if limit else stop["until"], off=True, answer="no")
 
 
 def read_limit(now=None):
@@ -195,6 +202,16 @@ def own_name(listed):
     return next((s["name"] for s in listed if me and s["id"] == me), "")
 
 
+def in_app_chat():
+    """Whether this command runs in a live session that is no background one, such as PC Service: no mode closes it."""
+    import sessions
+    me = os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
+    try:
+        return any(me and a.get("sessionId") == me and a.get("pid") and a.get("kind") != "background" for a in sessions.agents_list())
+    except RuntimeError:
+        return False
+
+
 def named(given, names):
     """The one of `names` the owner's word means: the exact name, else the only one that holds it; else None."""
     bare = session_titles.bare(given)
@@ -246,7 +263,7 @@ def do_save(until, dry, out, now=None):
         stop = {"since": now, "until": end, "keep": [], "mode": autostart.SAVING}
     else:
         switch(autostart.SAVING, end, [], now)
-        write_json(MEMO, {**memo_of((read_limit(now) or (0, end))[1]), "off": False})
+        update_memo((read_limit(now) or (0, end))[1], off=False)
         stop = autostart.current(now)
     for problem in autostart.show_list(stop, out):
         print(f"ПРОБЛЕМА: {problem}", file=out)
@@ -273,16 +290,17 @@ def do_super(keep, drop, until, dry, out, now=None):
     chosen = [n for n in dict.fromkeys(first + [wanted[word] for word in keep]) if n not in dropped]
     if not chosen:
         chosen = [own_name(listed)] if own_name(listed) else []
-    if not chosen:
+    if not chosen and not in_app_chat():
         print("dev-kit-autostart: no session would stay open: name one with --keep", file=sys.stderr)
         return 2
     if dry:
         print("ПРОБА, нічого не змінено. Було б:", file=out)
     else:
-        switch(autostart.SUPER, end, chosen, now)
-        write_json(MEMO, {**memo_of((read_limit(now) or (0, end))[1]), "off": False, "answer": "yes"})
+        same = old and old["mode"] == autostart.SUPER  # a changed list: what he opened since the switch is still newer than it
+        switch(autostart.SUPER, end, chosen, old["since"] if same else now)
+        update_memo((read_limit(now) or (0, end))[1], off=False, answer="yes")
     print(f"РЕЖИМ СУПЕРЕКОНОМІЇ до {autostart.clock(end)}", file=out)
-    print(f"Лишаються відкритими: {', '.join(chosen)}", file=out)
+    print(f"Лишаються відкритими: {', '.join(chosen) or 'лише ця розмова'}", file=out)
     rest = [n for n in dict.fromkeys(names) if n not in chosen]
     print(f"Закриються за кілька хвилин, після компакту: {', '.join(rest) or 'жодної'}", file=out)
     print("Після скидання ліміту вони повернуться самі. Лишити ще одну: dev-kit-autostart keep \"<сесія>\"", file=out)
@@ -304,8 +322,7 @@ def keep_one(name, stop, out, new=False):
 def do_no(out, now=None):
     now = time.time() if now is None else now
     limit = read_limit(now)
-    memo = memo_of(limit[1]) if limit else read_json(MEMO, {})
-    write_json(MEMO, {**memo, "answer": "no"})
+    update_memo(limit[1] if limit else 0, answer="no")
     print("Лишається режим економії. Запит буде ще раз не раніше ніж за добу.", file=out)
     return 0
 
@@ -327,14 +344,13 @@ def do_tick(out, now=None):
                 and now - float(memo.get("asked") or 0) >= ASK_AGAIN_S)
         if asks:
             keep = proposal(now)
-            memo.update(asked=now, answer="", keep=keep)
+            update_memo(limit[1], asked=now, answer="", keep=keep)
             push(f"super-ask-{int(now)}", f"Лишилось {left} тижневого ліміту до {day_text(limit[1])}. Увімкнути суперекономію?",
                  now, request_text(limit, keep, now))
             print(f"SUPER asked ({left} left, {rate:.1f} a day)", file=out)
         elif turned_on:
             push(f"saving-on-{int(limit[1])}", f"Режим економії ввімкнено: лишилось {left} тижневого ліміту до {day_text(limit[1])}. "
                  "Вимкнути: напиши керівнику «увімкни все».", now)
-        write_json(MEMO, memo)
     if stop:
         prove(stop, now, out)
     return 0
@@ -465,6 +481,8 @@ def merge(folder):
     main = re.search(r"^worktree (.+)$", listed, re.M)
     if not main or branch in ("main", "master"):
         return True, "власної гілки немає"
+    if branch == "HEAD":
+        return False, f"коміт {git(folder, 'rev-parse', 'HEAD')[1][:12]} не злито: він не на гілці"
     main = main.group(1)
     trunk = git(main, "rev-parse", "--abbrev-ref", "HEAD")[1]
     if trunk not in ("main", "master"):
@@ -542,7 +560,7 @@ def prove(stop, now, out):
         return
     since = stop["since"] if fresh else float(memo["proved"])
     turns, _, allowed, compacts = autostart.turns_since(since, stop)
-    write_json(MEMO, {**memo, "proved": now, "proof_since": stop["since"]})
+    update_memo(proved=now, proof_since=stop["since"])
     print(f"PROOF {len(turns)} turns got through, {allowed} allowed, {compacts} compacts", file=out)
     if turns:
         names = ", ".join(dict.fromkeys(f"{name} ({kind})" for _, name, kind, _ in turns))

@@ -273,6 +273,7 @@ class PcMemoryTest(unittest.TestCase):
     # protects: Rule
     def test_super_saving_mode_starts_only_what_the_owner_said_yes_to(self):
         self.free(1600)
+        self.start("Retro: site")
         self.start("M: Нова")
         switch = self.tmp / "autostart-stop.json"
         switch.write_text('{"since": 1, "until": null, "mode": "saving"}', encoding="utf-8")

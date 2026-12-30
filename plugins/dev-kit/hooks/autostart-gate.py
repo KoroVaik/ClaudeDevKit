@@ -252,6 +252,7 @@ def handle(call, now=None):
             compact_pause.clear(marker[0])  # the old chat goes on, so its handoff is out of date
         # Letters come only with his words: a bare command of the app (`/clear`) would lose them.
         letters = his and not prompt.strip().startswith("/")
+        letters = letters or (kind and stop["mode"] == autostart.SAVING)  # it is awake now: the letters that woke nobody come along
         rows = autostart.take_held(session, name, pause_only="peers" if letters else True) if marker or letters else []
         # In the saving mode a lead a letter woke is told too: else it would go on to its next work by itself.
         return saving(give(rows, False, NOW_HEAD), name, his or (stop if kind and stop["mode"] == autostart.SAVING else None))

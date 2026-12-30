@@ -155,6 +155,8 @@ class WatchServersSavingTest(WatchServersWakeHarness):
         log = self.run_watch(3)
         self.assertEqual({"stop 11111111", "stop 22222222"}, set(self.calls("stop")), log)
         self.assertEqual({LEAD, "C: task"}, set(self.closed()))
+        self.assertIn("SAVING-KEPT Discuss: new (the owner is in it)", log)
+        self.assertIn("Discuss: new", json.loads((self.state / "autostart-stop.json").read_text(encoding="utf-8"))["keep"])
         self.assertFalse([line for line in log if line.startswith("HEAL")], log)
         self.mode("super", ["Discuss: x", "C: task"], since=time.time() - 60)  # he keeps one more
         log = self.run_watch(1)
@@ -183,13 +185,40 @@ class WatchServersSavingTest(WatchServersWakeHarness):
         self.registry_task()
         self.turn(self.projects / f"{TASK}.jsonl", 0)
         (self.state / "autostart-finish.json").write_text(json.dumps(
-            [{"id": TASK, "short": "22222222", "name": "C: task", "project": str(self.project)}]), encoding="utf-8")
+            [{"id": TASK, "short": "22222222", "name": "C: task", "project": str(self.project), "at": time.time()}]), encoding="utf-8")
         self.mode("super", [LEAD])
         log = self.run_watch(3)
         self.assertEqual(["stop 22222222"], self.calls("stop"), log)
         self.assertEqual("done", json.loads((self.registry / "sessions.json").read_text(encoding="utf-8"))[0]["status"], log)
         self.assertEqual([], self.closed())
         self.assertFalse((self.state / "autostart-finish.json").exists())
+
+    # protects: Regression
+    def test_a_session_he_writes_to_is_never_closed_under_him(self):
+        self.agents(lead="idle", task="idle")
+        self.registry_task()
+        path = self.projects / f"{TASK}.jsonl"
+        self.turn(path, 30)
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"type": "user", "turnOrigin": "human", "timestamp": now, "message": {"content": "Так"}}) + "\n")
+        (self.state / "autostart-finish.json").write_text(json.dumps(
+            [{"id": TASK, "short": "22222222", "name": "C: task", "project": str(self.project), "at": time.time() - 600}]), encoding="utf-8")
+        log = self.run_watch(1)  # its end was asked for, the mode is over, he goes on in it
+        self.assertIn("SAVING-FINISH-OFF C: task 22222222 (the owner wrote to it again)", log)
+        self.mode("super", [LEAD], since=time.time() - 60)
+        log = self.run_watch(2)
+        self.assertEqual([], self.calls("stop"), log)
+        self.assertIn("C: task", json.loads((self.state / "autostart-stop.json").read_text(encoding="utf-8"))["keep"])
+
+    # protects: Regression
+    def test_a_held_line_never_takes_a_waiting_event_with_it(self):
+        self.registry_task()
+        self.mode("saving")
+        (self.bin / "check.txt").write_text("restart | - | - | 9.9 | 9.9\n" + STALE_LINE + "\n", encoding="utf-8")
+        log = self.run_watch(2)
+        self.assertEqual(1, len(self.wakes()), log)
+        self.assertNotIn("restart requested", self.message(self.wakes()[0]))
 
 
 if __name__ == "__main__":

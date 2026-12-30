@@ -3118,6 +3118,12 @@ def cmd_watch(args, path, records):
                 pass
 
 
+def cmd_owner_wrote(args):
+    """Exit 0 when the owner wrote to the session after --since, 3 when not (1 would also be a crash; the Watcher, before a saving mode closes it)."""
+    import saving_modes
+    return 0 if saving_modes.last_words(args.id) > args.since else 3
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -3215,6 +3221,9 @@ def main(argv=None):
     release.add_argument("--started", default="", help="the start time of the lead process (ISO), for --from older")
     release.add_argument("--file", default="", help="the release marks file (default: releases.json of dev-kit)")
     unchanged = sub.add_parser("unchanged", help="the Lead's forced line: «**Без змін:** з HH:MM», or the window's count line, «**Чекаю на тебе (N):** ... (з HH:MM)», while one waits, or the window again in full once it is 4 messages up")
+    owner_wrote = sub.add_parser("owner-wrote", help="exit 0 when the owner wrote to the session after --since, else 3")
+    owner_wrote.add_argument("--id", required=True)
+    owner_wrote.add_argument("--since", type=float, required=True, help="epoch seconds")
     sub.add_parser("now", help="the local time HH:MM for the first title of a Lead message")
     unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")
@@ -3279,6 +3288,8 @@ def main(argv=None):
         if args.action == "estimate-basis":
             args.project = args.project or "."
             return cmd_estimate_basis(args)
+        if args.action == "owner-wrote":
+            return cmd_owner_wrote(args)
         stateless = args.action in ("limited", "stopped", "turn", "size", "release", "quiet", "unchanged", "now", "schedule")  # no project state: transcripts or a file
         project = (args.project or ".") if stateless else project_of(args)
         if project is None and needs_project(args):

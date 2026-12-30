@@ -77,6 +77,7 @@ EVENT = re.compile(r"\[EVT-[^\]]*\] Watcher:")
 PUSH_ASK = re.compile(r"\[EVT-[^\]]*\] Watcher: phone push request")
 # Event lines that wake nobody in the saving mode; a message of only these is a leak (`turn_allowed`).
 OFF_LINE = re.compile(r"(?:retro due: (?!critical)|schedule|restart requested:)")
+ASIDE = re.compile(r"Act on these lines |This turn: |</?cross-session-message")  # no event (watch-servers.ps1, Get-WakeText)
 LIMIT_BACK = "I hit my usage limit while you were working, but it has reset now."  # the Claude app goes on by itself
 LOAD_PROMPT = re.compile(r"^(/dev-kit:project-lead\s+handoff:|/continue-work-in-another-context load )")
 LOG_TURN = re.compile(r"^\S+ (WAKE-SENT|SCHEDULE-WAKE|LIMIT-RESUME|ERROR-RESUME|MOVE|RESTART-LEAD|STARTED|RESUMED) (.*)$")
@@ -182,7 +183,8 @@ def turn_allowed(kind, name, text, stop):
                 return kept(name, stop)
             if CLOSE_ASK.match(body) or PUSH_ASK.match(body):
                 return stop["mode"] != FULL
-            return stop["mode"] == SAVING and not OFF_LINE.match(EVENT.sub("", body, count=1).strip())
+            lines = [line for line in EVENT.sub("", body, count=1).splitlines() if line.strip() and not ASIDE.match(line)]
+            return stop["mode"] == SAVING and not (lines and all(OFF_LINE.match(line) for line in lines))
         if body.startswith("[SELF-PUSH]") or re.match(r"Scheduled wake \d{4}-", body):
             return False
         return peer_allowed(name, text, stop)

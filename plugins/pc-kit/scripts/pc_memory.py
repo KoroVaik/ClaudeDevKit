@@ -49,6 +49,7 @@ from pathlib import Path
 WINDOWS = os.name == "nt"
 NO_WINDOW = 0x08000000 if WINDOWS else 0
 WAIT = 75
+BACKGROUND_PREFIXES = ("Retro:", "Ретро:", "Docs:", "Документація:")  # off in the saving mode (dev-kit's autostart.json)
 REFUSED = 76  # the super saving mode: a new session needs the owner's yes
 SUPER_REFUSED = ("Super saving mode: a new session needs the owner's yes. Ask him one question: how many sessions, the model, the "
                  "reasoning, and why it cannot be done in this chat. After his yes: your own `pc-memory session` command with "
@@ -504,11 +505,14 @@ def fitting(state, floor, at, asked=None):
     During the owner's full stop only his talks, returns and the item `asked` for right now start, so nothing else holds a place; in the
     super saving mode in place of his talks what he said yes to (`approved`)."""
     held, his = stopped(), stop_mode() == "super"
+    saving = stop_mode() == "saving"
     free = free_mb() if floor > 0 else None
     left = None if free is None else free - reserved(state, at) - floor
     found = []
     state["queue"].sort(key=lambda item: (item["rank"], item["asked"]))
     for item in state["queue"]:
+        if saving and item["kind"] == "session" and bare(item["name"]).startswith(BACKGROUND_PREFIXES):
+            continue  # queued before the mode; a retro or docs run waits for its end
         if item["state"] != "waiting" or (held and item["id"] != asked and item["kind"] != "return"
                                           and not (item.get("approved") if his else item["rank"] == RANK_OWNER)):
             continue

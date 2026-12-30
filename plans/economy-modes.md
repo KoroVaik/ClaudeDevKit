@@ -101,3 +101,13 @@ then, to a script that merges and closes the chat with no lead: «Це тіки 
 - Defaults he was not asked about: he can switch either mode on or off by his word at any time, and «вимкни все» stays the full stop; after a «no» or no answer to the
   super request the saving mode stays, and he is asked again at most once a day; he confirms the list in the chat that the push opens.
 - The proof: after each switch and once a day, a script (no Claude turn) checks in the store that no turn ran without him; a turn that did is named to him.
+
+## State (2026-12-30, evening)
+
+Built, both reviews' findings fixed, on branch c/economy-modes. The rules as built: [Save the weekly limit](../docs/features/save-the-weekly-limit.md). Left: pull main,
+the full test run, the live check (needs the Lead's yes), hand in. This plan may be deleted at the merge: BACKLOG.md holds its «doubled limits» facts.
+
+Settled by the builder, for the Lead to show the owner:
+- A Manager is not closed in the saving mode: at rest it waits for its lead's answer, which could not reach a closed one (the table says «sessions that work alone: closed once idle»).
+- A closed talk (`ЗАКРИТО`) wakes its lead in the full stop too.
+- The proof reads the sessions' own records, not the store: the store keeps no text to judge a turn by.
