@@ -85,6 +85,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: write the mark for an old chat that shows in the list, restart the app and look for the row | owner-only
 - Status: checked (2026-12-29)
 
+### The desktop app can show a live session twice
+- What happens: After a restart of the desktop app a live session showed as two rows. The app joins a chat with its Remote Control row by `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old. The mark in `archived.json` (see "The desktop app lists every chat file of the last 48 hours") takes the chat's row away; the Remote Control row stays. Not checked: that the row left still opens the chat.
+- Workaround: the `archived.json` mark takes the chat's row away.
+- App: desktop app, Remote Control | Claude Code: 2.1.358
+- Seen: 2026-12-29 | seen live after an app restart; the join and the 24 hours as reported, not re-read by the keeper (the keeper saw on 2026-12-30 that the session records hold `bridgeSessionId` and `updatedAt`) | ClaudeDevKit
+- Re-check: restart the desktop app with a live Remote Control session whose record is older than 24 hours, count its rows and open the one left after the mark | owner-only
+- Status: checked (2026-12-29)
+
 ### The in-app browser screenshot is at most about 800 px wide
 - What happens: The in-app browser (`mcp__Claude_Browser__*`, only in the desktop app) returns a screenshot at most about 800 px wide whatever the window size: 3840x2160 comes back 800x452, 1024 px wide 800 px, a phone window 375 px wide 657 px (its real size). `zoom` only crops the small image.
 - Workaround: a headless capture (a design plugin's shot command) renders the page at its real size (full resolution).
@@ -471,6 +479,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-24 | 4 left entries, 04:46-05:08 UTC+1 | ClaudeDevKit, «M: Перевірки беклогу без тебе»
 - Re-check: kill a throwaway background session with `taskkill /F /T`, resume it, list the sessions on the API (starts a session and uses the owner's login token) | owner-only
 - Status: checked (2026-12-24)
+
+### The phone's session list keeps a renamed repository's old name
+- What happens: After a repository is renamed, the phone app's session list still shows the old name for a session made before: it shows the repository written in the Remote Control session when it was created (`GET /v1/code/sessions/<id>`: `config.sources[0].url`). A custom compact keeps that session, so the old name stays.
+- Workaround: give the background job a new link, which keeps its talk and needs no turn: with the session idle, `claude stop <id>`; remove the `bridge*` keys from `~/.claude/jobs/<id>/state.json`; append to its transcript (`linkScanPath`) the line `{"type":"bridge-session","sessionId":"<the transcript's>","bridgeSessionId":"","lastSequenceNum":0}`; `claude respawn <id>`. Removing only the keys of `state.json` is not enough: the old link comes back from the transcript. The old entry goes to the archive, its pin is lost, and a session started with `--remote-control` sends one push (see "The «Remote control enabled» push comes with the `--remote-control` flag, not with Remote Control itself"). Not checked: whether the new chat shows the old messages on the phone.
+- App: phone app, Remote Control, background sessions | Claude Code: 2.1.358
+- Seen: 2026-12-30 | live on two background jobs (91be21be, 03d01b83); the keeper read their transcripts (an empty `bridge-session` line, a different link later) and `daemon.log` (both respawned); the list itself and the API field as reported | ClaudeDevKit
+- Re-check: GET a session made before a rename, read `config.sources[0].url`, compare with the phone list (uses the owner's login token) | owner-only
+- Status: checked (2026-12-30)
 
 ### The sessions API lists the account's sessions, archived ones included
 - What happens: `GET https://api.anthropic.com/v1/code/sessions?limit=100` (no slash before `?`; headers as in "The app's session title is set once, at the first Remote Control connect") lists the account's sessions, newest `updated_at` first, archived ones included: `data[]` with `id`, `title`, `status`, `connection_status` (`connected` / `disconnected`), `created_at`, `updated_at`; the next page is taken by passing `next_cursor` as `cursor`. `connection_status` can lag: after a session's process was killed, its old entry still showed `connected` for about 40 s (one case).
