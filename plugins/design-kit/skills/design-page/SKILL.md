@@ -38,7 +38,7 @@ For a redesign, also list what the present page tells and lets him do: a part yo
 3. A fresh `page-judge` gets the shots, the brief and the data. Act on its report: a variant that does not answer the main question, or fails, goes
    back to the drawer with the cause. At most two redraws; then drop that variant while two are left, else show it with its weak spot in the caption.
 4. Decide which one you would take yourself. If you like none, do not show them: change the ideas (once), and say so if it still holds.
-5. Show: each variant is its own picture, numbered, 2-3 in all. Under them: which one you advise and why by the page's questions, its weak spot, and
+5. Show: each variant is its own picture, numbered, 2-3 in all; a redesign also carries the page as it is now, first, marked «Зараз». Under them: what the page answers, which one you advise and why by the page's questions, its weak spot, and
    one question that takes your variant.
 
 A quick request («накидай швидко», a tiny popup): the purpose comes from his words, your assumption is told in one line, two variants, no search for
@@ -51,14 +51,15 @@ examples, one judge run, no second redraw.
 - A remark you disagree with: say so with the reason once, in one sentence, and still draw it when he asked for it.
 - The same flaw elsewhere on the page and on its sibling pages is fixed in the same round.
 - `page-drawer` makes the next version; a fresh `page-judge` gets his words verbatim, the shot he spoke about and the new one, and says whether
-  the thing he complained of is gone, and whether anything agreed was lost.
-- Send one picture, the best answer to his remarks, and one line on what changed. No question under a change he asked for. Several variants again only when he asks
-  or the idea itself is rejected.
+  the thing he complained of is gone, and whether anything agreed was lost. A fail goes back to the drawer with the cause, at most two
+  redraws; what is still weak is named in the caption.
+- Send one picture, the best answer to his remarks, and one line on what changed. No question under a change he asked for, the next step included (an exception
+  to the common rule on ending with one). A remark on the idea gets one redrawn page; several variants again only when he asks or refuses everything shown.
 - One page at a time. Work from big to small (idea, parts and words, states, colours and sizes), but these are your steps, not approvals he gives.
 
 ## 4. What reaches the chat
 
-- Only: the variants, one picture per answer, a question that needs him, the finished page. No reports of helpers, no checks, no lists of fixes, no file paths.
+- Only: the variants (with the present page in a redesign), one picture per answer, a question that needs him, the finished page. No reports of helpers, no checks, no lists of fixes, no file paths.
 - Obvious flaws (cut or overlapping text, a word nobody uses, a number that contradicts another, uneven gaps, a block stretched over the whole width for
   little content, the same thing told twice) are yours to catch: one that he finds is a failed round.
 - Every picture must be readable on a phone: the whole page at phone width, or the main section of a wide page. A state other than the usual one (empty,
@@ -67,15 +68,18 @@ examples, one judge run, no second redraw.
 
 ## 5. The end
 
-- He agrees twice: to the idea (his choice of a variant) and to the finished page. Ask the second once, when no remark is open, with the picture.
-- On that yes: write the purpose, the decisions and the final file's place into `brief.md`; in a project copy the page and this brief to its mockups folder (the
+- He agrees twice: to the idea (his choice of a variant) and to the finished page. Ask the second once, with the picture, when his message brings no new remark.
+- On that yes: write the purpose, the decisions and the final file's place into `brief.md`; in a project with feature files also write its «Approved design» section
+  (`dev-kit:documentation`, "Feature file"); in a project copy the page and this brief to its mockups folder (the
   profile names it, else `docs/mockups/`) and commit as its rules say. Building the page is a separate task with its own process.
 - After a choice, a rejection or the final yes add at most two lines to `lessons.md`: what he preferred or refused, in which kind of page, and why, in your own words, with his
   words when they carry the reason. Merge with a line that says the same. No screenshot of another product goes there.
 
 ## References
 
-Give the drawer these, by absolute path: `lessons.md`; `${CLAUDE_PLUGIN_ROOT}/../web-kit/gallery/README.md` (looks he approved or rejected);
+`${CLAUDE_PLUGIN_ROOT}` here is the design-kit folder, two folders above this file.
+
+Give the drawer all of these, and every judge the first two, by absolute path: `lessons.md`; `${CLAUDE_PLUGIN_ROOT}/../web-kit/gallery/README.md` (looks he approved or rejected);
 `${CLAUDE_PLUGIN_ROOT}/../web-kit/catalogue/README.md` (free components and when they fit); the shot script
 `${CLAUDE_PLUGIN_ROOT}/../web-kit/scripts/capture.mjs`. A missing one is skipped.
 
@@ -83,4 +87,4 @@ The drawer also looks for similar pages of known products in OpenUI (the `openui
 limit or no good find, go on without it and do not mention it.
 
 A session started before this plugin has no such helpers. Then launch another allowed helper that can write files (for the judge: a read-only one) and tell it to read
-and follow `${CLAUDE_PLUGIN_ROOT}/agents/page-drawer.md` or `page-judge.md` as its own instructions, with the same brief.
+and follow `${CLAUDE_PLUGIN_ROOT}/agents/page-drawer.md` or `page-judge.md` as its own instructions, with the same brief, on opus.

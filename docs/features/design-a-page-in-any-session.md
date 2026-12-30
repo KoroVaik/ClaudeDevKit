@@ -10,7 +10,7 @@ opinion and catches obvious flaws itself. Why: owner, 2026-12-30: «це не о
 ## Rules
 ### The page starts from its purpose
 Before drawing, the session writes down who opens the page, when, and the questions it must answer, and takes the real data. It asks you only what it cannot
-find. A page it finds weak is not shown.
+find. A page it finds weak is redrawn first; what is still weak after two redraws is named under the picture.
 
 ### Several variants first, then one picture per answer
 The first show is 2-3 variants that differ in idea, each its own picture, with advice which to take. After that each answer of yours gets one picture
