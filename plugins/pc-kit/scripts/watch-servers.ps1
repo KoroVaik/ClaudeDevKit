@@ -185,7 +185,8 @@
 #     answered the ask (moved or refused) and stays idle, is not asked every 50 minutes. Also its context must have
 #     grown $MoveGrowTokens (50k) over its baseline (Test-MoveGrown; wake-state.json MoveBase: session id -> the size the
 #     first size check saw while it was idle after its start or last move, logged MOVE-BASE <name> <id> <tokens>; a
-#     /clear move gives a new id and so a new baseline): one move per growth, not per idle hour. The ask is a wake item (cause move, kinds move)
+#     /clear move gives a new id and so a new baseline): one move per growth, not per idle hour. And it must hold at least
+#     $MoveMinTokens (150k; Get-MoveSizeWhy): a smaller one goes cold with no ask. The ask is a wake item (cause move, kinds move)
 #     with `$MoveLine`: at a safe point (no helper or build running) the session runs
 #     `continue-work-in-another-context save`, then `dev-kit-sessions handoff save [--session <its session id>] --file
 #     <name> --pause` and ends its turn: it is moved at its next message ("Pause" below). Or it refuses with `dev-kit-sessions handoff refuse [--session <id>] --reason "<critical reason>"`
@@ -588,6 +589,9 @@ $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a 
 # check saw while the session was idle after its start or last move (wake-state.json MoveBase, by session id; a /clear
 # move gives a new id, so a new baseline). One move per growth, not per idle hour (docs/features/lead-keeps-running.md).
 $MoveGrowTokens = 50000
+# No session is asked to move while its context holds fewer tokens than this: a fresh one holds about 120k itself, so such a
+# move mostly costs more than it saves (docs/findings/custom-compact-payback.md). It goes cold with no ask and no pause.
+$MoveMinTokens = 150000
 $MoveWaitTellSec = 900  # a go that waits this long is told once (Send-MoveWaits)
 $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
 $PauseHoldSec = 300  # after the wake of a paused session dev-kit's hook still keeps its messages this long (compact_pause.py)
@@ -3216,6 +3220,14 @@ function Test-MoveGrown([string]$SessionId) {
     return [double]$sessionTokens[$SessionId] -ge [double]$wakeState.MoveBase[$SessionId] + $MoveGrowTokens
 }
 
+# Why the size of $SessionId rules out the idle move ask: 'not_grown' (Test-MoveGrown) or 'under_floor' (fewer than
+# $MoveMinTokens); '' when its size allows the ask.
+function Get-MoveSizeWhy([string]$SessionId) {
+    if (-not (Test-MoveGrown $SessionId)) { return 'not_grown' }
+    if ([double]$sessionTokens[$SessionId] -lt $MoveMinTokens) { return 'under_floor' }
+    return ''
+}
+
 # True when the go marker that started at $GoAt answers an ask of the watcher (a move ask whose `--pause` acted as `--go`,
 # or $TalkFillLine; never asked for the go of a woken pause, which a message waits for): wake-state.json MoveAsked under one of $Keys holds an ask from at most $MoveGoAnswerSec s
 # before the go (or a minute after it). Such a go keeps the idle wait; only a go the owner asked is forced. A fill ask
@@ -3502,8 +3514,9 @@ function Invoke-TaskMoveAsks($Targets) {
         if (-not $idle) { continue }  # Get-IdleInfo recorded why
         if ($idle.Minutes -lt $MoveQuietMin) { Write-Decision $x.Name 'move_ask' 'idle_short' $tsid -Extra ($tx + @{ minutes = [int]$idle.Minutes }) -Gap $DecisionGapSec; continue }
         if (-not (Test-MoveAskDue $x.Id $idle)) { Write-Decision $x.Name 'move_ask' 'ask_not_due' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
-        if (-not (Test-MoveGrown $tsid)) {  # one move per growth
-            Write-Decision $x.Name 'move_ask' 'not_grown' $tsid -Extra ($tx + @{ tokens = [int64]$sessionTokens[$tsid]; baseline = [int64]$wakeState.MoveBase[$tsid] }) -Gap $DecisionGapSec
+        $sizeWhy = Get-MoveSizeWhy $tsid
+        if ($sizeWhy) {  # one move per growth, none of a small context
+            Write-Decision $x.Name 'move_ask' $sizeWhy $tsid -Extra ($tx + @{ tokens = [int64]$sessionTokens[$tsid]; baseline = [int64]$wakeState.MoveBase[$tsid] }) -Gap $DecisionGapSec
             continue
         }
         if (Get-TaskMarker $x) { Write-Decision $x.Name 'move_ask' 'marker_exists' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
@@ -3788,8 +3801,9 @@ function Invoke-WakePass {
             if (-not $idle) { continue }  # Get-IdleInfo recorded why
             if ($idle.Minutes -lt $MoveQuietMin) { Write-Decision $name 'move_ask' 'idle_short' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes } -Gap $DecisionGapSec; continue }
             if (-not (Test-MoveAskDue $name $idle)) { Write-Decision $name 'move_ask' 'ask_not_due' $t.SessionId -Gap $DecisionGapSec; continue }  # asked or moved lately and not at work since
-            if (-not (Test-MoveGrown $t.SessionId)) {  # one move per growth
-                Write-Decision $name 'move_ask' 'not_grown' $t.SessionId -Extra @{ tokens = [int64]$sessionTokens[$t.SessionId]; baseline = [int64]$wakeState.MoveBase[$t.SessionId] } -Gap $DecisionGapSec
+            $sizeWhy = Get-MoveSizeWhy $t.SessionId
+            if ($sizeWhy) {  # one move per growth, none of a small context
+                Write-Decision $name 'move_ask' $sizeWhy $t.SessionId -Extra @{ tokens = [int64]$sessionTokens[$t.SessionId]; baseline = [int64]$wakeState.MoveBase[$t.SessionId] } -Gap $DecisionGapSec
                 continue
             }
             # A lead that left a handoff is about to be replaced (or the move failed): it is not asked again.

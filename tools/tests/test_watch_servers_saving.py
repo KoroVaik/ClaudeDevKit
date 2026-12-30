@@ -45,7 +45,7 @@ class WatchServersSavingTest(WatchServersWakeHarness):
         self.addCleanup(patch.stop)
         (self.bin / "fake_claude.py").write_text(FAKE_CLAUDE, encoding="utf-8")
         (self.bin / "claude.cmd").write_text(f'@"{sys.executable}" "%~dp0fake_claude.py" %*\r\n', encoding="ascii")
-        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: 1000, TASK: 1000, RETRO: 1000})  # not grown
+        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: 200000, TASK: 200000, RETRO: 200000})  # not grown
 
     def mode(self, mode, keep=(), since=1, **more):
         (self.state / "autostart-stop.json").write_text(json.dumps(
@@ -102,7 +102,7 @@ class WatchServersSavingTest(WatchServersWakeHarness):
         self.registry_task()
         for path in (self.bin / "agents.json", self.registry / "sessions.json"):
             path.write_text(path.read_text(encoding="utf-8").replace("C: task", "Discuss: x").replace('"busy"', '"idle"'), encoding="utf-8")
-        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: 1000, TASK: -1e6})
+        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: 200000, TASK: -1e6})
         self.turn(self.projects / f"{TASK}.jsonl", 51)
         (self.state / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": None, "keep": []}), encoding="utf-8")
         log = self.run_watch(1)
@@ -136,6 +136,21 @@ class WatchServersSavingTest(WatchServersWakeHarness):
         self.assertEqual(["respawn 44444444"], self.calls("respawn"), log)
         self.assertEqual([], self.closed())
 
+    # protects: Edge
+    def test_saving_mode_waits_for_the_idle_ask_only_of_a_session_big_enough_to_get_it(self):
+        for tokens, stops in ((160000, []), (140000, ["stop 22222222"])):
+            with self.subTest(tokens=tokens):
+                self.agents(lead="busy", task="idle")
+                self.registry_task()
+                for path in (self.bin / "agents.json", self.registry / "sessions.json"):
+                    path.write_text(path.read_text(encoding="utf-8").replace("C: task", "Docs: x"), encoding="utf-8")
+                self.wake_state(ServiceNote=True, MoveBase={TASK: tokens - 60000})
+                self.sizes(TASK, tokens)
+                self.turn(self.projects / f"{TASK}.jsonl", 20)
+                self.mode("saving")
+                log = self.run_watch(2)
+                self.assertEqual(stops, self.calls("stop"), log)
+
     # protects: Rule
     def test_saving_mode_never_closes_one_at_work_or_just_done(self):
         self.add("Retro: a", RETRO, status="busy")
@@ -166,7 +181,7 @@ class WatchServersSavingTest(WatchServersWakeHarness):
     def test_a_warm_grown_session_saves_its_notes_before_it_is_closed(self):
         self.agents(lead="idle", task="idle")
         self.registry_task()
-        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: 1000, TASK: -1e6})
+        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: 200000, TASK: -1e6})
         self.turn(self.projects / f"{TASK}.jsonl", 20)
         self.mode("super", [LEAD])
         log = self.run_watch(2)

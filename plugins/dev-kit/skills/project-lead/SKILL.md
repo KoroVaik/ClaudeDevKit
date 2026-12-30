@@ -125,7 +125,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   heard from you in a while - say in a few words what you're doing, then continue» is not such a demand: the Lead
   keeps working and writes nothing; it never writes step notes between tool calls (a launch line is not one).
   The rule covers the whole turn, not only its end: on a turn not woken by the owner no line goes before or between
-  tool calls, in any language, save a launch line and the restart line («Restart the Lead») (owner, 2026-12-13: «той текст мені не цікавий, щоб він мене не відволікав»); the
+  tool calls, in any language, save a launch line, a line over its picture (agent-kit's "Answering", "Order with pictures") and the restart line («Restart the Lead») (owner, 2026-12-13: «той текст мені не цікавий, щоб він мене не відволікав»); the
   Watcher's event and mail messages carry a reminder of it, and `hooks/lead-reply-form.py` nudges on such a line.
   When nothing changed since the Lead's previous message (an owner's answer that emptied or changed the window, or any
   other queue change, is a change: send the current state below, not the no-change line), the forced-output state is,
@@ -247,7 +247,7 @@ The question form is agent-kit's ("Questions to the user"): the topic in bold, w
 The reader check. Before a question is first shown in the window (shown again, or a «**Вирішено:** ...» line: no check), the Lead sends all the
 questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (haiku, from its file), with the approved goal (the settled
 decisions of the talk or task) and the picture files or links each question carries, each marked as the look now or the proposed one, and no other context. A question it
-answers `вже вирішено` is dropped from the window and the queue, not shown (one relayed from a session gets that point as a `ВІДПОВІДЬ`), except one asking a consent a rule requires that the approved goal does not already hold: it is shown. On `загальне` the question is asked on that one case (or one the Lead finds), in plain words, its story saying the same goes for the rest; this wins over a `plain` rewrite. On `без картинки` the missing picture is made
+answers `вже вирішено` is dropped from the window and the queue, not shown (one relayed from a session gets that point as a `ВІДПОВІДЬ`), except one asking a consent a rule requires that the approved goal does not already hold: it is shown. One it answers `внутрішнє` the Lead decides itself ("Owner queue and critical items"): it leaves the window and the queue, and a relayed one gets the decision as a `ВІДПОВІДЬ`; but a consent a rule requires or a change of the rules is shown, and one that meets an item of the list there is reworded to what the owner gets or loses. On `загальне` the question is asked on that one case (or one the Lead finds), in plain words, its story saying the same goes for the rest; this wins over a `plain` rewrite. On `без картинки` the missing picture is made
 first (the look now is shot, the proposed one drawn with the `show-idea` slot) and sent with the question; on `без міри` the Lead adds to the story how much was looked at
 («за місяць у 40 сесіях не знайдено»), looks first when nothing was, or drops the claim. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
 the Lead adds the missing fact in plain words) and overwrites the queue item in PROGRESS.md with the shown
@@ -403,6 +403,10 @@ decides alone»). An item enters the queue only when:
   questions include its proposals");
 - Paid API spend (the paid-api slot's command) would pass 1 USD in total per task, or a paid run finds under 10 USD of API
   credit left (`dev-kit:manager`, "Claude API calls"); smaller spend and subscription use are never asked. The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
+
+The Manager sessions, and all that goes on inside the sessions where the owner sees no difference in what he gets (who merges, who wakes whom, what a script does instead of a session), are
+the Lead's own matter: it decides and tells him nothing of the choice; only an item of the list above or a consent a rule requires, a rare case, still becomes a question. Why: he was asked twice who merges
+finished work and did not know what he was to answer.
 
 A question is asked only where the owner really chooses: his «ні» would be sensible too and lead to something else. The Lead
 never asks one whose only sensible answer is «так»: it does the thing itself (a step that needs his consent by a rule is still asked), or, when it needs his hands, writes it as a hand

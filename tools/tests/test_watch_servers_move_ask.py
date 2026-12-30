@@ -113,7 +113,7 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         self.agents(lead="busy", pult=True)
         self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6},
                         ServiceBaseDropAt=time.time() - 1)
-        self.sizes(PULT_SID, 1000)
+        self.sizes(PULT_SID, 200000)
         when = time.time() - 60 * 60
         os.utime(self.pult_transcript, (when, when))
         log = self.run_watch(1)
@@ -305,6 +305,21 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
                 self.assertEqual(base if base is not None else tokens, state["MoveBase"][LEAD_SID], case)
                 if base is None:
                     self.assertIn(f"MOVE-BASE {LEAD} {LEAD_SID} {tokens}", log)
+
+    # protects: Rule
+    def test_no_session_under_150k_is_asked_to_move(self):
+        # Owner, 2026-12-30 (docs/findings/custom-compact-payback.md): a compact under 150k tokens mostly does not pay back.
+        for target, sid in ((LEAD, LEAD_SID), ("C: task", TASK)):
+            for tokens, asked in ((140000, False), (149999, False), (150000, True), (160000, True)):
+                with self.subTest(target=target, tokens=tokens):
+                    self.reset_wakes()
+                    self.wake_state(ServiceNote=True, MoveBase={sid: tokens - 60000})
+                    self.agents(lead="idle" if sid == LEAD_SID else "busy", task="idle" if sid == TASK else "busy")
+                    self.registry_task()
+                    self.sizes(sid, tokens)
+                    self.age_transcript(51) if sid == LEAD_SID else self.task_chat(51)
+                    log = self.run_watch(1)
+                    self.assertEqual([target] if asked else [], [self.to(w) for w in self.wakes()], log)
 
     # protects: Edge
     def test_registry_session_that_shares_its_name_is_not_asked_to_move(self):

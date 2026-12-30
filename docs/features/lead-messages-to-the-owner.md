@@ -66,7 +66,7 @@ opens with «**Готово:** <result>» or «**Не вийшло:** <why>», s
 complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when work here stands until you act outside the
 chat (a sign-in), it opens with «● **Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
 (a long hand step gets only the «**Відкрий:**» line instead).
-A launch line (a grey line with its time or «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures, nor the alarm line above any reply while a free limit reset is about to expire ([Claude updates news](claude-updates-news.md)). On free
+A launch line (a grey line with its time or «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is a line right over its picture, nor the one-line «**Висновок:** ...» under a set of pictures, nor the alarm line above any reply while a free limit reset is about to expire ([Claude updates news](claude-updates-news.md)). On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks; owner, 2026-11-25, after
@@ -182,7 +182,7 @@ Why the reader check: owner, 2026-11-22: the rule «every question in your words
 API» in a question; a separate cheap reader checks them (agent `question-reader`, model haiku, sees only the
 question text, the picture names next to it and your list of terms in learning; a question that would change a
 screen comes back to be drawn first unless it has both pictures, as it is now and as proposed; one with an obvious or already given
-answer is not asked; one about several cases at once is asked on one example; advice that rests on «не знайдено» comes back when it does not
+answer is not asked, nor one about how the sessions work inside, with no difference for you; one about several cases at once is asked on one example; advice that rests on «не знайдено» comes back when it does not
 say how much was looked at, since a short look then reads as a checked fact).
 
 ## Acceptance criteria

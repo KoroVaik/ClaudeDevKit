@@ -20,9 +20,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 19:15 · «M: Ранній компакт» (branch `c/early-compact`): no automatic compact under 150k tokens ([plans/early-compact.md](plans/early-compact.md)).
-- 2026-12-30, 19:15 · «M: Картинка під текстом» (branch `c/picture-order`): in a reply with pictures each stands right under its text ([plans/picture-order.md](plans/picture-order.md)).
-- 2026-12-30 · Cheaper upkeep: counted and proposed, nothing built; each step waits for its answer in "Open questions" ([plans/cheaper-upkeep.md](plans/cheaper-upkeep.md), «Proposal»).
+- 2026-12-30, 19:35 · «Discuss: Як часто робити ретро» (branch `c/rare-retro`): step 1 of the cheaper upkeep, with the owner (the proposal: [plans/cheaper-upkeep.md](plans/cheaper-upkeep.md); its task file is on the branch).
+- 2026-12-30, 20:05 · «M: Менше службової роботи» (branch `c/less-upkeep`): steps 2-5 of the cheaper upkeep, decided by the Lead ([plans/cheaper-upkeep.md](plans/cheaper-upkeep.md), «Decided»).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
   by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
   then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).
@@ -34,8 +33,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-30 · «M: Дешевше обслуговування»: Рідше ретро: 4 грудня ти просив часті ретро, але вони з'їдають ~6% тижневого ліміту; рідше - повторні помилки агентів виправляться пізніше. Запускати ретро не частіше ніж раз на 3 дні, термінове одразу, і повернути ~3,5% ліміту?
-- 2026-12-30 · «M: Дешевше обслуговування»: Злиття роботи: готову роботу сесій зливає Lead; зі скриптом він гляне на змінені документи вже після злиття. Віддати злиття скрипту, а Lead кликати лише на збій, і повернути ~1% ліміту?
-- 2026-12-30 · «M: Дешевше обслуговування»: Перевірка документів: зараз вона йде щотижня в кожному проєкті; рідше - застарілий документ простоїть на тиждень довше. Робити її раз на два тижні й повернути ~1% ліміту?
-- 2026-12-30 · «M: Дешевше обслуговування»: Мовчазні сесії: Manager вчасно не написав - Lead прокидається, 122 рази зі 135 даремно; рідше - зайву роботу помітить пізніше. Будити Lead, лише коли Manager стоїть або промовчав тричі, і повернути ~0,5% ліміту?
-- 2026-12-30 · «M: Дешевше обслуговування»: Запрошення на співбесіди: Lead проєкту Job щогодини шукає нове запрошення, 98 разів зі 100 його нема; зі скриптом нічого не втратиш. Віддати перевірку скрипту, а Lead будити лише на нове запрошення, і повернути ~0,5% ліміту?
+Nothing is open.

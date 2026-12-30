@@ -110,26 +110,19 @@ Checked and left out:
 
 After 2027-01-04 the limit is back at the smaller size, so the same work takes about 1.5 times the share it took from 2026-12-21 on.
 
-## For the Lead: the text for the owner
+## Decided
 
-> **Висновок:** обслуговування з'їдає 17-21% тижневого ліміту: ліди ~9%, ретро ~6%, документи з їхніми правками ~3%, задачі від ретро ~2%. П'ять кроків
-> повернуть приблизно третину, ~6,5% на тиждень (оцінка). Найбільше дає рідше ретро.
-
-Questions, one per step, each with the advice yes:
-
-1. **Ретро:** зараз ретро кожного проєкту запускається раз або двічі на день, бо стартує вже після 100 повідомлень. Запускати його не частіше ніж раз на 3 дні? Повернеться
-   ~3,5% ліміту на тиждень, але повторна помилка агентів виправиться до 3 днів пізніше; термінове піде одразу, як і тепер.
-2. **Злиття роботи:** коли Manager закінчує задачу, лід щоразу сам зливає її й закриває сесію. Віддати це скрипту, а ліда кликати тільки на конфлікт? Повернеться
-   ~1%, але список змінених документів лід гляне вже після злиття.
-3. **Документи:** перевірка документів іде щотижня в кожному проєкті. Робити її раз на два тижні? Повернеться ~1%, але застарілий документ може простояти на тиждень довше.
-4. **Мовчазні Manager:** лід прокидається щоразу, коли Manager вчасно не написав, скільки лишилось, і в 9 з 10 випадків там усе гаразд. Будити його, лише коли Manager справді
-   стоїть або промовчав тричі? Повернеться ~0,5%, але зайву роботу Manager лід помітить пізніше.
-5. **Запрошення на співбесіди:** лід Job щогодини прокидається перевірити, чи є нове запрошення, і майже завжди його нема. Віддати перевірку скрипту, а ліда будити
-   тільки на нове запрошення? Повернеться ~0,5%, сповіщення приходитимуть як зараз.
+- Step 1 (how often a retro runs) is talked over with the owner in «Discuss: Як часто робити ретро». Not part of the build below.
+- Steps 2, 3, 4 and 5: build them, the Lead's decision of 2026-12-30. The owner on step 2: «Два, мабуть, окей, я не знаю, що ти там придумала»; then on all that goes on inside the
+  sessions: «тільки лід відповідальний за сесії менеджерів, вони системні. Тобто я туди взагалі ніяким стосунком не відношусь.»
+- Step 2: the script does only what "Acceptance and merge" of the Lead's skill lets the Lead do with no judgment. Any other case (a dirty main checkout, a file the branch deletes or
+  renames, an overlap, a conflict, a branch of a talk or of `M: Docs`, a Manager a talk waits for) goes to the Lead as now. The Lead still gets one letter with the result, and the owner still sees it.
+- Step 4: «shows no activity» is measured from the transcript and the running helpers and commands, never from the Manager's words.
+- Step 5: build here only what any project needs (a script that decides whether a scheduled wake is due). The part in the Job project goes through its lead: tell the Lead what to pass on.
 
 ## State
 
-Done 2026-12-30: counted and proposed, nothing built or switched off. Waits for the owner's answers to the five questions.
+Done 2026-12-30: counted and proposed, nothing built or switched off. The build of steps 2-5 has not started.
 Recount by two independent helpers from the store: the leads in all 21.2 / 16.5% (here 21.2 / 16.5), their event, move and timer turns 3.5 / 2.6% (here 3.4 / 2.9:
 a helper's result counts to its turn here), the retros 6.8 / 4.5% (the same), 9 of 32 runs left with 3 days between them (the same).
 The split of the leads' letters and restarts was not recounted.

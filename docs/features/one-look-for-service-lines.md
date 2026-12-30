@@ -83,6 +83,13 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 писати, що ти про це думаєш коротенько». The brackets and no number: owner, 2026-12-27: a numbered caption above a lesson text
 read as the number of a new task, and italic alone was hard to notice.
 
+### Pictures and text
+Each picture stands right under the text it belongs to: text, its picture, the next text, its picture, then one short last text with
+the answer, the question and the count line. Pictures you compare as one set go together, their conclusion below. A text over a picture is
+the first thing of the turn or one line of at most 90 characters; the rest stands in the last text, which makes sense alone.
+Why: owner, 2026-12-27, on a lesson in this order: «це в рази зручніше читати». The limit: a longer text written after a tool call reaches no app
+(tested 2026-12-30: up to 106 characters kept, from 125 lost; `plugins/dev-kit/claude-facts.md`).
+
 ### Questions
 
 | Kind | Form |
@@ -122,7 +129,7 @@ read as the number of a new task, and italic alone was hard to notice.
 | rule idea sent to the Lead, under a mistake in a session that asks you nothing | `**Передано:** <Lead> - <ідея правила кількома словами>` |
 | news of a helper | `grey(Готово: перевірка плану)`; with trouble `**Проблема:** coder - правка хука, тест падає` |
 | a step you may do | `**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю`, in the Lead's list |
-| nothing waits | `grey(Чекаю на тебе (0): нічого)`, after a postponed question |
+| nothing waits | `grey(Чекаю на тебе (0): нічого)`, after a postponed question, or while the thing asked about is being redone |
 | nothing changed | `grey(Без змін: з 14:05)` (no time when there is none), `grey(Без змін: нічого не чекає на тебе)` |
 | push sent | `grey(Пуш: надіслано (14:05))` |
 | restart | `grey(Перезапуск: кастомний компакт (30 с))` |
@@ -176,6 +183,7 @@ desktop app and the phone, and on the desktop its font has serifs. Sessions on o
 - Three pictures to compare and a helper launch in one reply: each caption is one line in square brackets and italic with its number, one «**Висновок:**» stands below, and the
   helper line has at most 36 characters ("Side lines shrink beside a long reply", "A picture's caption").
 - One picture that asks for no choice: its caption has no number, and no asterisk is printed on it ("A picture's caption").
+- Two screens fixed in one reply: a line, its picture, a line, its picture, then the last text with the question ("Pictures and text").
 - A helper on Fable shows «(Fable, 9 хв)»; on any other model no model is named ("Helper and session launch").
 - No service line uses an emoji or ALL CAPS, except the 🚨 of an alert and the pause line; a phone push has no bold, dot or grey ("The three kinds", "Phone push").
 - Only an alert the owner must not miss starts with one 🚨 ("The three kinds").

@@ -64,8 +64,8 @@ function Get-SavingCloseWhy($A, [string]$Name, [string]$Mode, $Targets) {
     if ($t -and [string]$t.SessionId -cne $sid) { $t = $null }
     if ($t -and -not $busy -and (Get-Pause $Name $t)) { return 'its notes are saved' }
     $compact = $t -and (Test-MoveGrown $sid) -and $idle -lt $MoveColdMin
-    if ($Mode -ceq 'saving') {  # the usual idle ask makes its compact
-        if ($busy -or $idle -lt $SavingRestMin -or $compact) { return '' }
+    if ($Mode -ceq 'saving') {  # the usual idle ask makes its compact; one too small for that ask waits for none
+        if ($busy -or $idle -lt $SavingRestMin -or ($compact -and -not (Get-MoveSizeWhy $sid))) { return '' }
         return 'at rest'
     }
     if (-not $busy -and -not $compact) { return 'nothing to compact' }
