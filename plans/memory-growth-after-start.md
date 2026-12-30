@@ -76,7 +76,7 @@ after Unity closed at 22:44 over 8 GB were free, yet the sessions took over 5 mi
 - Left: the whole `test_pc_memory.py` and the other watcher tests; lint; docs (the feature, `start-leads-at-logon-and-heal-them.md` «one session per check», `plugins/pc-kit/README.md`,
   `docs/tech/map.md` if needed); `BACKLOG.md`: the live check of the guard with real Unity and sessions; a pc-kit version bump with its release mark; an independent review; merge main; `ГОТОВО` to the Lead.
 
-Spend: ~0.2% of the weekly limit for the second chat (the first one not measured), estimate; API: 0 USD
+Spend: ~0.3% of the weekly limit for the second chat (the first one not measured), estimate; API: 0 USD
 
 ## Part 2, more words of the owner (2026-12-30, passed by the Lead)
 
@@ -134,7 +134,7 @@ Built, on the same path as the message after a Claude error (`Invoke-ErrorCheck`
 - `send-to-lead.ps1 -ForRestart` notes a session at work in `~/.claude/pc-kit/restart-asked/<session id>`.
 
 Left:
-- the run of `test_watch_servers_error.py` (its 2 new tests) read and mended; a test of `-ForRestart` beside the one of `send-to-lead.ps1` in `test_lead_rename.py` (its fake `claude` must list a `sessionId` and `status`; give `-AskedDir`);
+- `test_watch_servers_error.py` and `test_sessions.py` passed (one test mended and rerun alone); a test of `-ForRestart` beside the one of `send-to-lead.ps1` in `test_lead_rename.py` (its fake `claude` must list a `sessionId` and `status`; give `-AskedDir`);
 - `hub.md`, «A message on the owner's ask»: PC Service adds `-ForRestart` when he asks to stop everything for a restart of the PC (`rules-kit:edit-rules`, then `rules-kit:approver`);
 - the feature doc `start-leads-at-logon-and-heal-them.md` (a section and criteria), `plugins/pc-kit/README.md`; two facts through `dev-kit:facts-keeper` (the two throwaway results above; the entry «`claude respawn <id>` brings back
   a session Claude Code closed» says a cut turn went on by itself: here it did not);

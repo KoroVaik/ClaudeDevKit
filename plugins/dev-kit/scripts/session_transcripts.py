@@ -202,7 +202,7 @@ def cut_by_exit(path, started, asked=0.0):
             text = content if isinstance(content, str) else "\n".join(
                 str(part.get("text") or "") for part in content or [] if isinstance(part, dict) and part.get("type") == "text")
             kind = turn_kind(entry)
-            if entry_epoch(entry) >= started:
+            if (entry_epoch(entry) or started) >= started:  # no time: taken as new, so nothing is sent on a guess
                 if entry["type"] == "user" and LOST_TASKS in text and "<task-notification>" in text:
                     lost = True
                 elif kind in ("owner", "peer") or entry["type"] == "assistant" and message.get("model") != "<synthetic>":
