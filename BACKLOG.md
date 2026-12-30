@@ -132,9 +132,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   (`plugins/pc-kit/scripts/watch-servers.ps1`), so it runs compaction after compaction. Seen: «Interaction: Розробка додавання точок» (Prishch, e7138db9),
   6 compactions at about 370K, 12.6% of the weekly limit on 2026-12-25. Fix: store the tokens at the ask and ask again after growth of 10% of the window with no handoff;
   the ask says «Start no new helper or run; once none runs ...» instead of «At a safe point». Check: a watcher test with a grown session past an asked one. (retro)
-- [ ] Defect: the spend table's `hook context` keeps adding hook text across compactions (`hook_context_tokens` in `plugins/rules-kit/scripts/retro_spend.py`
-  never resets `chars`). Fix: reset on a `system` entry `compact_boundary`. Check: a test with a transcript that compacts. (retro)
-- [ ] Defect: the re-ask sign counts plain phrases as a repeat question («не так кидається в очі», `plugins/rules-kit/scripts/packets.py`). Fix: match «не так» only
-  before punctuation or the end of the message; keep the paid-api copy equal (`tools/tests/test_parts.py`). Check: a test with the phrase. (retro)
-- [ ] Defect: the talk check flags a suggestion as a «why» question («чому б зараз не закрити сесію?», `plugins/rules-kit/scripts/talk.py`). Fix: skip when the
-  word after «чому» is «б» or «би». Check: a test with the phrase. (retro)

@@ -51,7 +51,8 @@ GENERAL = ("owner correction", "failed calls", "repeated call", "hook refusal", 
 # The re-ask check (the sign `owner correction`): the paid-api slot's plugin keeps the same pattern, keep equal
 # (tools/tests/test_parts.py compares them). The owner re-asks when he repeats himself, which means the reply before
 # was built badly.
-REASK_STRONG = (r"не так|я ж (казав|просив|писав)|не зрозумів|я заплутався|вгадуєш|навіщо ти|чому ти|"
+# «не так» counts at the end of a clause or before «зрозумі...»: «не так кидається в очі» is a plain phrase.
+REASK_STRONG = (r"не так(?=[^\S\n]*(?:[^\w\s]|\n|$)|\s+зрозумі)|я ж (казав|просив|писав)|не зрозумів|я заплутався|вгадуєш|навіщо ти|чому ти|"
                 r"\?\?|!!!|that's wrong|i said")  # strong words, searched in the owner's message (IGNORECASE)
 REASK_SHORT = r"^\s*(?:\?+|(?:що|шо|what)\s*[?!]*|(?:ще раз|again)\b.*)\s*$"  # a bare «?», «що?», «ще раз» (IGNORECASE | DOTALL)
 REPEAT_MIN_WORDS = 3  # a repeated question has at least this many words of 3 or more letters
