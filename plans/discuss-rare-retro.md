@@ -39,5 +39,11 @@ Talk open since 2026-12-30; the first question (at most one retro in 3 days per 
     such cases may be missed by this count.
   - Units: main session 44.1M, rule-reviewer 45.2M (finds causes and checks edits in one run, so the check's own cost is not split), readers 20.7M, approver and replay 9.0M.
   - The five runs of 12-30 landed no rule fix; what came out are tasks. Of 95 handed items since 12-16, 18 are repairs of the retro's and spend signs' own counting.
+- Owner, 2026-12-30, on both questions (at most once in 3 days; other sessions' edits checked only on a return): not taken as they stand. «треба подумати, як зробити це більш
+  гнучко»: a run every day with every check is reliable but «коштуватиме цілу купу токенів, тому поганий варіант»; only on the most suspicious sessions (he wrote a lot, asked a lot,
+  swore) loses «купа того, що могло згубитися в нормальних сесіях». «Треба знайти якусь оцю золоту середину, щоб не запускати кожні 3 дні ретро на всіх проєктах, бо це дійсно дуже
+  дорого. А запускати тільки ретро там, де це дійсно потрібно. Або якщо це дешево, то запускати постійно. Тобто якось треба поділити ретро на якісь частини логічні, зрозуміти, скільки що
+  коштує зазвичай. І зрозуміти, що коли варто запускати. Вже статистики достатньо назбиралось. Тому можеш запускати ще саб-агента, щоб він сам подумав.»
+  Done for it: the cost of each part, what each part gave, then an independent design by a helper.
 
 Spend: not counted yet; API: 0 USD.
