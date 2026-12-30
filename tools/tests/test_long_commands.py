@@ -92,7 +92,8 @@ class ProfileTests(unittest.TestCase):
                         "python -m unittest discover -s tools/tests", "python -m unittest discover -s tools/tests -p 'test_*.py'"):
             self.assertIsNotNone(lc.reason(command, patterns), command)
         for command in ("cat tools/run-tests.py", "git diff tools/tests/test_watch_servers_mail.py",
-                        "python -I -X utf8 -m unittest discover -s tools/tests -p test_parts.py"):
+                        "python -I -X utf8 -m unittest discover -s tools/tests -p test_parts.py",
+                        'for t in test_parts; do python -m unittest discover -s tools/tests -p "$t.py"; done'):
             self.assertIsNone(lc.reason(command, patterns), command)
 
     def test_no_profile_means_no_patterns(self):
