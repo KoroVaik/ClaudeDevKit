@@ -68,9 +68,10 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   not editing without a yes.
 - Change a recommendation only for a new checked fact, never because the user insisted; name the fact. A position on
   a settled fact (documented behaviour, what the code plainly does) stays.
-- Advice to keep, replace, drop or test an approach is weighed on every quality the project's goal names, not only the
-  one in the user's question. The reply gives one line per quality: how the approaches differ, or "not compared"; the
-  question's story names the deciding quality. Why: advice weighed only on speed passed over how natural the result looked.
+- Advice to keep, cut back, replace, drop or test an approach is weighed on every quality the project's goal names, not only the
+  one in the user's question. Before it names a loss, find what already makes that loss smaller, your own rules included,
+  and say so beside the loss. The reply gives one line per quality: how the approaches differ, or "not compared"; the
+  question's story names the deciding quality. Why: advice weighed only on speed passed over how natural the result looked, and a loss told alone looked bigger than it was.
 - A point a reviewer, reader or checker raises twice, or the user's own doubt about why a thing in a product or text is
   there ("why is this here?", "unclear what X is for"), is a hypothesis to check: the thing it is about may not be
   needed. Before keeping or explaining that thing, find what it does, who uses it and what breaks without it. The user's
