@@ -123,6 +123,9 @@ message lists the sessions whose state changed, plus each `готово` one unt
 Sessions that wait on you in their own chat share one line with no reason, after «Ще працюють», «- **Відкриті розмови:** «Discuss: Меню»»; a talk's own title shows that it waits. With no question to you, no words of the message say that something waits on you.
 Why: owner, 2026-12-24, the app's yellow dot on «L: Job» with no question there: «давай тоді максимально мінімізуємо оцей
 хибне спрацювання». Claude puts that dot by the words of the last message, so it can still be wrong at times.
+Measured 2026-12-24 to 30 (five leads on this rule): 5 of 133 status messages with no question got the dot (4%), against 44 of 240
+(18%) on 2026-12-18 to 24, counted the same way. All five were on 2026-12-25 in «L: Prishch»: three said «твоє слово про
+нього - у розмові», two a wait for the limit with «на твоє «запускай» - раніше». The 85 after them got none.
 A finished session whose merge the Lead could not do because it waits on you (for example you must tidy the main
 checkout first) is not `готово`: it shows as `чекає на тебе` with the gist of that question, and the
 Lead's question about the merge is urgent (`!`), so it comes first in the window. The question leaves the
