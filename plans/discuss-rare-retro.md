@@ -16,6 +16,21 @@ He has not said yes or no to it.
 - The owner decided how often the retro runs and what goes at once; it is built, tested and in the docs, or he chose to leave it as it is.
 - The other four steps of the proposal are not in this talk: the Lead asks them.
 
+## Owner's approval
+
+1. Rule edits without him (2026-12-30). His words: «Блін, ну це печально, що мене всюди воно питає про ці правила, бо я все рівно все це опрулю і особо не заморачуюсь»; then «Так» to
+   «Правила без тебе: невдала правка може прожити кілька днів, поки її помітиш ти або ретро. Записати правило, що правки правил схвалює окремий помічник, а не ти?».
+   - What he sees, the example he said yes to: on «знову забагато тексту» the session changes the rule itself and writes one line «**Правило змінено:** відповіді коротші. Не подобається -
+     напиши «поверни».»
+   - It holds in every session kind and for every path of a rule edit: a mistake he points out or the session notices, an idea in a talk, an entry in `IDEAS.md`, a lead's small rule edit.
+     In another project an edit of a shared rule still goes to L: ClaudeDevKit, which no longer asks him.
+   - The approver is independent, on another model than the writer or at least a fresh helper, looks for what is wrong with the edit, and a doubt is a reject (as `rules-kit:approver`).
+   - Still asked, since they are not about the wording of rules (the session's limit, told to him): money, a loosened guard or hard ban, what he does by hand, a hard-to-undo step.
+   - «поверни» reverts the edit in any session. The retro checks these edits as before, and its report shows them.
+   - Why it is safe enough: in December one plain no was found among his answers to such questions; the retro has worked this way since 2026-11-24.
+
+Not agreed yet: the split of the retro (below).
+
 ## State
 
 Talk open since 2026-12-30; the first question (at most one retro in 3 days per project) is put to him with the example below.
