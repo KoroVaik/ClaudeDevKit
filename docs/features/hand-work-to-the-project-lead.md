@@ -123,7 +123,9 @@ When a Manager reports its work done, a script merges its branch into main, clos
 Lead gets one letter with the result and the changed documents, looks at them after the merge and tells you as before. The script never pushes and
 never decides: the Lead does the merge itself, as before, when the main copy holds unsaved changes or is not on main, the branch
 deletes or renames a file, main changed the same files meanwhile or conflicts, something in the working copy is not committed, the work is a docs task
-or part of a talk with you, you wrote in that session in the last 30 minutes, or the letter asks for more than a merge.
+or part of a talk with you, you wrote in that session in the last 30 minutes, the letter sets a condition for the merge, the session began from another one's
+handoff or got something new after its letter, or files outside git that no build makes again would go with the working copy. It starts nothing while
+everything automatic is off.
 A step that fails after the merge is named in the letter.
 Why: Lead's decision, 2026-12-30 (`plans/cheaper-upkeep.md`), after your «Два, мабуть, окей»: the same steps cost the Lead a long turn for each finished task.
 

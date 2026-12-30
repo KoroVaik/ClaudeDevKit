@@ -801,8 +801,9 @@ Zhratva, 2026-12-14: the owner wants his shortcuts and the chat to give the same
 
 A plain case is done by a script before the Lead hears of it (`${CLAUDE_PLUGIN_ROOT}/scripts/acceptance.py`): the `ГОТОВО` then ends with
 «Скрипт злив c/<slug> у main ...» and the list of changed docs. The Lead looks at that list, does what else the letter needs and goes on from "After the
-clean-up" below; it merges and closes nothing again. A failed closing step the letter names is done by hand from that step on. «Скрипт не злив: <why>»,
-or no word of a script: all of this section, as follows. Why: the merge is the same steps each time and cost a long Lead turn.
+clean-up" below; it merges and closes nothing again. By hand it does only the closing steps the letter names as failed and,
+after «далі не йшов», every step after them; after «сесію не закрито» it first looks at what the session does now. «Скрипт не злив: <why>»,
+or no word of a script: all of this section, as follows. A letter «ГОТОВО - частина: ..., сесію не закривай» is merged only: no closing step, the session goes on. Why: the merge is the same steps each time and cost a long Lead turn.
 
 The Manager owns all doc updates. On "done", the Lead checks only the list of changed doc files (a reviewer subagent if
 there are many). Then, in the main checkout, the Lead merges with `git merge --ff-only c/<slug>`. It does not merge

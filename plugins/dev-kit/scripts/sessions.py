@@ -2830,7 +2830,7 @@ def mail_send(args, state_dir, at):
 
 def by_script(letter, records, state_dir, project, transcript, at):
     """Whether the script accepts this finished work (acceptance.py): a plain case to the project's own Lead."""
-    if not mailbox.is_lead(letter["to"]):
+    if not mailbox.is_lead(letter["to"]) or autostart.mode(at) in (autostart.FULL, autostart.SUPER):
         return False
     try:
         return not acceptance.reason(state_dir, project, letter, find(records, letter["from_id"]), transcript, at)
@@ -2845,24 +2845,24 @@ def mail_accept(args, state_dir, at):
     if letter is None:
         print(f"dev-kit-sessions: no staged letter {args.letter}", file=sys.stderr)
         return 1
-    records = mailbox.registry(state_dir)
-    record = find(records, letter["from_id"])
-    entry = next((agent for agent in live_entries(agents_list()) if agent["sessionId"] == letter["from_id"]), {})
-    print(acceptance.accept(state_dir, args.project, letter, record, find_transcript(letter["from_id"]), entry.get("id"),
-                            find_claude(), at))
+    acceptance.stage(state_dir, {**letter, "pid": os.getpid()})
+    record = find(mailbox.registry(state_dir), letter["from_id"])
+
+    def entry():
+        return next((agent for agent in live_entries(agents_list()) if str(agent["sessionId"]) == letter["from_id"]), {})
+
+    print(acceptance.accept(state_dir, args.project, letter, record, find_transcript(letter["from_id"]), entry().get("id"),
+                            find_claude(), at, lambda: agent_busy(entry())))
     return 0
 
 
 def start_acceptance(args, state_dir, agents, at):
     """Give back late staged letters and start the acceptance of the next one, outside this process."""
-    if autostart.mode(at) in (autostart.FULL, autostart.SUPER):
-        return
-
     def idle(sender):
         entry = next((agent for agent in live_entries(agents) if str(agent["sessionId"]) == sender), None)
         return entry is not None and not agent_busy(entry)
 
-    letter = acceptance.due(state_dir, at, idle)
+    letter = acceptance.due(state_dir, at, idle, pid_alive, autostart.mode(at) not in (autostart.FULL, autostart.SUPER))
     if letter:
         import docs_weekly  # late: only a start needs it
         docs_weekly.spawn([sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "--project", str(args.project), "mail",
@@ -3019,6 +3019,7 @@ def mail_read(args, state_dir, at):
     if not me:
         print("dev-kit-sessions: no session id (--self or env CLAUDE_CODE_SESSION_ID)", file=sys.stderr)
         return 1
+    acceptance.give_late(state_dir, at, pid_alive)
     letters = mailbox.folders(state_dir).get(me, [])
     if not letters:
         print("no letters")

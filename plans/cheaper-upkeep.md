@@ -141,9 +141,9 @@ The split of the leads' letters and restarts was not recounted.
   `- L: Job | every 60 min | run .venv/Scripts/python scripts/reviews.py alert-push | Interview invite push: кожен рядок після двокрапки надішли як PushNotification і покажи в чаті:`
   (several printed lines come joined by « / »), and delete the hourly CronCreate job and its rule in «Interview invite push».
 - Step 2, built: `plugins/dev-kit/scripts/acceptance.py`. Of the 199 `ГОТОВО` letters of Managers kept in the mailboxes (the last two weeks) it would have taken
-  113 (57%; ClaudeDevKit 65, Zhratva 41); the rest: a deleted or renamed file 20, a letter that asks for more 43, a talk 13, a docs task 7, the
-  owner wrote there 3. A main copy with unsaved changes at the time is not in the records, so the true share is lower: on 2026-12-30 the main copies
-  of Job and Prishch had some. The saving is then about 0.6% a week, not 1%. Replayed on a clone with the 12 newest merges of ClaudeDevKit's main: 9
+  97 (49%; ClaudeDevKit 54, Zhratva 37) after the review's fixes; the rest: a letter that asks for more or sets a condition 69, a deleted or renamed
+  file 12, a session begun from another 5, a talk 8, a docs task 7, the owner wrote there 1. A main copy with unsaved changes at the time is not in the records, so the true share is lower: on 2026-12-30 the main copies
+  of Job and Prishch had some. Files outside git that would be lost are not in the records either. The saving is then about 0.5% a week, not 1%. Replayed on a clone with the 12 newest merges of ClaudeDevKit's main: 9
   merged to exactly the commit the lead's merge gave, 3 left to the lead for a deleted file. The closing steps ran only in tests, with a fake `claude`.
 
 After a week (from 2027-01-06), the saving:
@@ -158,4 +158,4 @@ After a week (from 2027-01-06), the saving:
   67-68 a week.
 - Step 5: `SELECT COUNT(*) FROM turns WHERE project = 'Job' AND wakeup_source = 'schedule_wakeup' AND dup = 0 AND ts >= '<from>'`: was about 50 a week.
 
-Spend: ~0.1% of the weekly limit, estimate (the count); the build so far: ~0.3%; API: 0 USD.
+Spend: ~0.1% of the weekly limit, estimate (the count); the build: ~0.5%; API: 0 USD.

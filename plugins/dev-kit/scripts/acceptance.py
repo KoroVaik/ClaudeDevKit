@@ -5,11 +5,13 @@ cases"): it does the steps of the Lead's skill, "Acceptance and merge", that nee
    staged in `<state folder>/mail-accept/<letter id>.json`, so the Lead cannot start the same merge.
 2. `mail due` (the watcher, every round, outside every session): `due` gives back the letters that waited too long or whose run died,
    and names the one whose sender's turn is over; the caller starts `dev-kit-sessions mail accept --letter <id>` detached, one per project at a time.
-3. `mail accept`: `reason` is asked again, then `merge`, then `close`; the letter goes to the Lead with what was done, or
-   with why nothing was merged.
+   With the watcher down the Lead's `mail read` and the hook `lead-mail-inject.py` give the late ones back.
+3. `mail accept`: `reason` and `went_on` are asked, then `merge`, then `went_on` again and `close`; the letter goes to the Lead with
+   what was done, or with why nothing was merged.
 
 Every case with a doubt goes to the Lead: `reason` and `merge` give it in words. A step that fails after the merge stops the
 rest, and the letter names it. Nothing is forced, pushed or reset; a refused merge is aborted and leaves the branch as it was."""
+import filecmp
 import json
 import os
 import re
@@ -23,13 +25,24 @@ import session_titles
 from dev_kit_state import CREATE_NO_WINDOW
 
 STAGE = "mail-accept"
-WAIT_S = 300     # a staged letter whose sender's turn does not end this long goes to the Lead as it is
-RUN_S = 600      # a run that has not finished after this long is dead
+WAIT_S = 300     # a staged letter whose acceptance has not started this long goes to the Lead as it is
+START_S = 120    # a started run that has not written its pid after this long never began
+RUN_S = 3000     # a run is dead after this long, whatever its pid says (all its steps' limits together are shorter)
 STEP_S = 240     # one closing step (the archive waits up to 90 s for the app)
 DOCS_SHOWN = 12
 SHARED = re.compile(r"^M: Docs\b")
 # Words of a letter that ask the Lead for more than a merge, or keep the session open.
-ASKS = re.compile(r"\?|частин|не закрива|не злива|не вида|решт[аиу]\b|після відповід|виріши|рішення", re.IGNORECASE)
+ASKS = re.compile(r"\?|частин|не закрива|не злива|не вида|решт[аиу]\b|після відповід|виріши|рішення|перед злиттям"
+                  r"|\bpart\b|(?:do not|don't|not) (?:merge|close)|keep\b.{0,20}\bopen", re.IGNORECASE)
+# What the letter needs must begin with the bare merge: a known form, so a condition in any words goes to the Lead. What comes after it is the Lead's.
+NEED = re.compile(r"(?<!не )(?:Потрібно|Треба)\s*:?\s*(?:злити|злиття)(?:\s+гілку)?(?:\s+`?[\w-]+/[\w./-]*[\w-]`?)?(?:\s+[ву]\s+main)?"
+                  r"(?:\s+(?:і|й|та)\s+закрити(?:\s+сесію)?)?(?:\s*\([^()\n]*\))?\s*(?:;|\.(?=\s|$)|,\s*(?:далі|потім)\b|\n|$)", re.IGNORECASE)
+LATER = re.compile(r"\b(?:спершу|спочатку|щойно|як тільки|за умови|не раніше|дочека\w*)|сесі\w+.{0,20}відкрит|відкрит\w*.{0,20}сесі", re.IGNORECASE)
+# A session that began from a handoff: what was agreed or started before it is not in its transcript.
+RESUMED = re.compile(r"(?:^\s*/\S*|<command-name>/\S*)continue-work-in-another-context\b|^\s*/\S+\s+handoff:")
+# Ignored files a build or a run makes again; any other ignored file is lost with the working copy, so the Lead looks.
+REMADE = {"__pycache__", "node_modules", ".venv", "venv", "bin", "obj", "dist", "build", ".pytest_cache", ".agent-env", "Library",
+          "Temp", "Logs"}
 MAY_MESSAGE = re.compile(r"May message\s*:", re.IGNORECASE)
 NOT_COUNTED = ":!.claude/worktrees"
 
@@ -73,14 +86,22 @@ def talk_waits(state_dir, name):
 
 def prompts(transcript):
     """(epoch, text, from another session) of each message that started a turn or came into one, the first prompt first;
-    host notes and tool results are left out."""
+    host notes and tool results are left out. One taken in the middle of a turn is an `attachment` row (claude-facts.md, "A message
+    to a busy session is absorbed into its running turn at the next tool-result boundary")."""
     with open(transcript, encoding="utf-8", errors="replace") as handle:
         for raw in handle:
-            if '"user"' not in raw:
+            if '"user"' not in raw and '"queued_command"' not in raw:
                 continue
             try:
                 entry = json.loads(raw)
             except ValueError:
+                continue
+            item = entry.get("attachment") or {}
+            if entry.get("type") == "attachment" and item.get("type") == "queued_command" and not entry.get("isSidechain"):
+                kind = (item.get("origin") or entry.get("origin") or {}).get("kind")
+                text = "\n".join(message_kinds._texts(item.get("prompt")))
+                if kind in ("peer", "human") and text.strip():
+                    yield mailbox.epoch(entry.get("timestamp")), text, kind == "peer"
                 continue
             peer = (entry.get("origin") or {}).get("kind") == "peer"
             if entry.get("type") != "user" or entry.get("isSidechain") or (entry.get("isMeta") and not peer):
@@ -94,12 +115,50 @@ def talk_part(transcript, at):
     """Why the transcript says that the owner or a talk takes part in this work, or ''. The first prompt is the Lead's, though
     the transcript shows it as the owner's; a «May message: ...» line in it or in a session's message names a talk."""
     seen = list(prompts(transcript))
+    if any(RESUMED.search(text) for _, text, _ in seen):
+        return "сесія почалась із перенесеного контексту, її початку скрипт не бачить"
     if any(MAY_MESSAGE.search(text) for number, (_, text, peer) in enumerate(seen) if peer or not number):
         return "на цю роботу чекає розмова з власником"
     wrote = mailbox.owner_last(transcript)[0]
     if wrote is not None and seen and wrote != seen[0][0] and at - wrote < mailbox.TALK_OWNER_MINUTES * 60:
         return "власник щойно писав у цій сесії"
     return ""
+
+
+def went_on(state_dir, letter, transcript, busy):
+    """Why the session has work newer than its `ГОТОВО`, or ''. `busy()`: a turn of it runs now."""
+    if busy():
+        return "сесія знову працює"
+    if mailbox.folders(state_dir).get(letter.get("from_id")):
+        return "у сесії є непрочитані листи"
+    sent = mailbox.epoch(letter.get("sent")) or 0  # whole seconds
+    if any(at is not None and at > sent + 1 for at, _, _ in prompts(transcript)):
+        return "після листа сесія отримала нове повідомлення"
+    return ""
+
+
+def simply_merge(text):
+    """Whether the letter needs a merge now, with no condition before it."""
+    need = NEED.search(text)
+    return bool(need) and not (ASKS.search(text) or LATER.search(text[need.start():]))
+
+
+def lost_files(main, worktree):
+    """The ignored files that would go with the working copy: no build makes them again and main holds no equal copy."""
+    def kept(path):
+        try:
+            return filecmp.cmp(os.path.join(worktree, path), os.path.join(main, path), shallow=False)
+        except OSError:  # a folder, or no such file in main
+            return False
+
+    linked = {path.replace("\\", "/") for path in links(main)
+              if os.path.isjunction(os.path.join(worktree, path)) or os.path.islink(os.path.join(worktree, path))}
+    answer = git(worktree, "status", "--porcelain", "--ignored")
+    if answer[0]:
+        return ["git їх не показує"]
+    ignored = [line[3:].strip('"').rstrip("/") for line in lines(answer) if line.startswith("!!")]
+    return [path for path in ignored if path not in linked and not REMADE & set(path.split("/")) and not path.endswith(".pyc")
+            and not kept(path)]
 
 
 def branch_reason(main, trunk, worktree):
@@ -113,6 +172,9 @@ def branch_reason(main, trunk, worktree):
         return "робоча копія не на своїй гілці"
     if git(worktree, "status", "--porcelain") != (0, ""):
         return "у робочій копії є незакомічені або нові файли"
+    lost = lost_files(main, worktree)
+    if lost:
+        return f"разом із копією зникнуть файли поза git: {', '.join(lost[:3])}"
     if git(main, "merge-base", "--is-ancestor", branch, trunk)[0] == 0:
         return f"у гілці {branch} немає нових комітів"
     changed = git(main, "diff", "--name-status", "-M", f"{trunk}...{branch}")
@@ -137,7 +199,9 @@ def reason(state_dir, project, letter, record, transcript, at):
         return "це не звичайна робоча сесія"
     if not record.get("worktree") or not Path(record["worktree"]).is_dir() or not transcript:
         return "немає робочої копії або запису розмови"
-    if ASKS.search(letter["text"]):
+    if record.get("predecessor"):
+        return "сесія продовжує іншу, її початку скрипт не бачить"
+    if not simply_merge(letter["text"]):
         return "лист просить більше, ніж злити"
     try:
         why = talk_part(transcript, at)
@@ -162,32 +226,66 @@ def staged(state_dir):
     return [letter for letter in map(mailbox._read, sorted((Path(state_dir) / STAGE).glob("*.json"))) if letter]
 
 
+def delivered(state_dir, letter):
+    """Whether the letter is in a mailbox already, waiting or read."""
+    return any(mailbox.mail_dir(state_dir).glob(f"*/**/{letter['id']}.json"))
+
+
+def unstage(state_dir, letter):
+    """Take the letter off the stage; a file another process holds open now is taken off in a later round."""
+    try:
+        (Path(state_dir) / STAGE / f"{letter['id']}.json").unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 def give(state_dir, letter, note):
-    """Put a staged letter into its receiver's mailbox with the script's words after it."""
-    letter = {key: value for key, value in letter.items() if key != "started"}
+    """Put a staged letter into its receiver's mailbox with the script's words after it; nothing when another process gave it."""
+    if delivered(state_dir, letter) or not (Path(state_dir) / STAGE / f"{letter['id']}.json").exists():
+        return
+    letter = {key: value for key, value in letter.items() if key not in ("started", "pid")}
     letter["text"] = f"{letter['text']}\n{note}"
     mailbox.store(state_dir, letter)
-    (Path(state_dir) / STAGE / f"{letter['id']}.json").unlink(missing_ok=True)
+    unstage(state_dir, letter)
 
 
-def due(state_dir, at, idle):
+def due(state_dir, at, idle, alive, starts=True):
     """Give back the letters that waited too long; the letter whose acceptance starts now, else None. `idle(sender id)`: its
-    turn is over. One run at a time: the next one starts when the first has given its letter."""
-    ready, running = None, False
+    turn is over; `alive(pid)`: the process runs. One run at a time: the next one starts when the first has given its letter, and
+    a letter queued behind it waits WAIT_S as any other. `starts` False (the owner's stop): nothing starts and no letter waits."""
+    waiting, running = [], False
     for letter in staged(state_dir):
-        if letter.get("started"):
-            if at - letter["started"] >= RUN_S:
-                give(state_dir, letter, "Скрипт почав приймати роботу й не закінчив: перевір, що вже злито, і доведи до кінця за «Acceptance and merge».")
-            else:
-                running = True
-        elif idle(letter.get("from_id")):
-            ready = ready or letter
+        if delivered(state_dir, letter):
+            unstage(state_dir, letter)
+            continue
+        if not letter.get("started"):
+            waiting.append(letter)
+            continue
+        lasts = at - letter["started"]
+        if lasts >= RUN_S or (not alive(letter["pid"]) if letter.get("pid") else lasts >= START_S):
+            give(state_dir, letter, "Скрипт почав приймати роботу й не закінчив: перевір, що вже злито, і доведи до кінця за «Acceptance and merge».")
+        else:
+            running = True
+    ready = next((letter for letter in waiting if idle(letter.get("from_id"))), None) if starts and not running else None
+    for letter in waiting:
+        if letter is ready:
+            continue
+        if not starts:
+            give(state_dir, letter, not_merged("автоматику вимкнено"))
         elif at - (mailbox.epoch(letter.get("sent")) or 0) >= WAIT_S:
-            give(state_dir, letter, not_merged("хід сесії не закінчився за 5 хвилин"))
-    if ready is None or running:
+            give(state_dir, letter, not_merged("не зміг почати за 5 хвилин"))
+    if ready is None or not (Path(state_dir) / STAGE / f"{ready['id']}.json").exists():  # the Lead's read took it meanwhile
         return None
     stage(state_dir, {**ready, "started": at})
     return ready
+
+
+def give_late(state_dir, at, alive):
+    """The Lead looks at its mailbox itself: what the watcher did not start in time comes with it."""
+    try:
+        due(state_dir, at, lambda sender: False, alive)
+    except Exception:  # it must not hide the letters that wait in the mailbox; the watcher's next round tries again
+        pass
 
 
 # --- The work ---------------------------------------------------------------------------------------------------------
@@ -242,17 +340,23 @@ def unlink(main, worktree):
     return 0, ""
 
 
-def close(main, record, branch, short, claude):
-    """Close the session and clean up, step by step in the order of the Lead's skill; '' or the words on the failed step."""
+def close(main, record, branch, short, claude, newer):
+    """Close the session and clean up, step by step in the order of the Lead's skill; '' or the words on the failed step. `newer()`:
+    why the session has newer work, asked again right before it is removed."""
     scripts = Path(__file__).resolve().parent
     python = [sys.executable, "-X", "utf8"]
     book = [*python, str(scripts / "sessions.py"), "--project", str(main)]
     worktree = record["worktree"]
-    gone = lambda answer: (answer[0] or "removed" not in answer[1], answer[1])  # noqa: E731
+
+    def remove():
+        why = newer()
+        code, said = (1, why) if why else run([claude, "rm", short], main)
+        return code or "removed" not in said, said
+
     steps = (
         ("end", lambda: run([*book, "end", "--id", record["id"], "--outcome", "accepted"], main)),
         ("dev-kit-app stop", lambda: run([*python, str(scripts / "run_app.py"), "stop", "--project", worktree], main)),
-        ("claude rm", lambda: gone(run([claude, "rm", short], main))),
+        ("claude rm", remove),
         ("archive", lambda: run([*book, "archive", "--id", record["id"]], main)),
         ("прибрати link", lambda: unlink(main, worktree)),
         ("dev-kit-worktree remove", lambda: run([*python, str(scripts / "remove_worktree.py"), "remove", worktree], main)),
@@ -270,9 +374,10 @@ def close(main, record, branch, short, claude):
     return "; ".join(kept)
 
 
-def accept(state_dir, project, letter, record, transcript, short, claude, at):
+def accept(state_dir, project, letter, record, transcript, short, claude, at, busy):
     """Accept one staged letter and give it to the Lead; what was written after it."""
-    why = reason(state_dir, project, letter, record, transcript, at) or ("" if short and claude else "сесію немає як закрити")
+    why = (reason(state_dir, project, letter, record, transcript, at) or went_on(state_dir, letter, transcript, busy)
+           or ("" if short and claude else "сесію немає як закрити"))
     if not why:
         main, trunk = repository(project)
         branch, docs = merge(main, trunk, record["worktree"])
@@ -280,7 +385,12 @@ def accept(state_dir, project, letter, record, transcript, short, claude, at):
     if why:
         note = not_merged(why)
     else:
-        failed = close(main, record, branch, short, claude)
+        def newer():
+            return went_on(state_dir, letter, transcript, busy)
+
+        why = newer()
+        failed = (f"сесію не закрито, бо {why}: подивись, чи все злито, і закрий її за «Acceptance and merge»" if why
+                  else close(main, record, branch, short, claude, newer))
         more = f" і ще {len(docs) - DOCS_SHOWN}" if len(docs) > DOCS_SHOWN else ""
         note = (f"Скрипт злив {branch} у {trunk}, не запушено. " + (f"Але: {failed}. " if failed else "Сесію закрито, гілку й копію прибрано. ")
                 + (f"Змінені документи: {', '.join(docs[:DOCS_SHOWN])}{more}. " if docs else "Документів не змінено. ")

@@ -66,7 +66,8 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
 - A `ГОТОВО` of a plain case (`acceptance.reason` finds nothing) is staged by `mail send` in `<state dir>/mail-accept/<letter id>.json`, outside the Lead's
   mailbox. `mail due` (the watcher) starts `mail accept --letter <id>` detached once the sender's turn is over, one per project at a
   time; it merges, closes the session and stores the letter with the result. A staged letter goes to the Lead as it is after 5 minutes with
-  no start, or 10 minutes after a start with no end.
+  no start (also queued behind another run), once the run's `pid` in the staged file is dead, or at once in the full stop and the super saving mode.
+  `mail read` and the hook `lead-mail-inject.py` give late ones back too (`acceptance.give_late`), for a time with the watcher down.
 - `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--self <id>]`.
   Sender: `--self` or env CLAUDE_CODE_SESSION_ID, name from `agents_list`. The kind check is shared with the hook
   `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, ПРОГРЕС (no wait, held by `due_ids` until another letter comes; a grown ПРОГРЕС comes at once, [Time left on each running task](../features/task-time-left.md)), ПИТАННЯ and ЗАСТРЯГ

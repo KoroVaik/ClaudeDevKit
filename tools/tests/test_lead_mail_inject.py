@@ -11,6 +11,7 @@ from pathlib import Path
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit"
 SCRIPT = PLUGIN / "hooks" / "lead-mail-inject.py"
 sys.path.insert(0, str(PLUGIN / "scripts"))
+import acceptance  # noqa: E402
 import dev_kit_state  # noqa: E402
 import session_mailbox  # noqa: E402
 
@@ -53,6 +54,15 @@ class LeadMailInjectTests(unittest.TestCase):
         self.assertIn("ГОТОВО from «M: Task»", data["additionalContext"])
         self.assertIn("зроблено, гілка c/x", data["additionalContext"])
         self.assertEqual(1, len(session_mailbox.folders(self.state)[LEAD_ID]))  # not marked read
+
+    # protects: Edge
+    def test_finished_work_the_watcher_did_not_accept_in_time_is_shown(self):
+        self.title("L: Proj")
+        for age, text in ((acceptance.WAIT_S + 5, "ГОТОВО - старе"), (0, "ГОТОВО - щойно")):
+            acceptance.stage(self.state, session_mailbox.new_letter(time.time() - age, "M: Task", "m1", "L: Proj", LEAD_ID, "ГОТОВО", text))
+        shown = json.loads(self.run_hook())["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("старе", shown)
+        self.assertNotIn("щойно", shown)
 
     def test_non_lead_gets_nothing(self):
         self.title("M: Task")
