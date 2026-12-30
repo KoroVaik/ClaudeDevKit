@@ -1,0 +1,59 @@
+# Discuss: how often the retro runs
+
+Owner, 2026-12-30: «Запусти дискашн по першому питанню.» The first question was: «Рідше ретро: 4 грудня ти просив часті ретро, але вони з'їдають ~6%
+тижневого ліміту; рідше - повторні помилки агентів виправляться пізніше. Запускати ретро не частіше ніж раз на 3 дні, термінове одразу, і повернути ~3,5% ліміту?»
+He has not said yes or no to it.
+
+## Links
+
+- The count and the proposal, step 1: [cheaper-upkeep.md](cheaper-upkeep.md), «Proposal»; the finding: [What upkeep costs](../docs/findings/upkeep-cost.md).
+- The feature and his words of 2026-12-04 («Раз на тиждень це дуже рідко»): [Fix agent problems in the retro](../docs/features/fix-agent-problems-in-the-retro.md).
+- What the retro is meant to become: [The retro finds patterns](../docs/features/retro-finds-patterns.md), [discuss-retro-architecture.md](discuss-retro-architecture.md).
+- What makes a retro due today: `plugins/rules-kit/scripts/retro.py` (`DUE_MESSAGES`, `DUE_DAYS`, the docstring's "Due").
+
+## Success criterion
+
+- The owner decided how often the retro runs and what goes at once; it is built, tested and in the docs, or he chose to leave it as it is.
+- The other four steps of the proposal are not in this talk: the Lead asks them.
+
+## State
+
+Talk open since 2026-12-30; the first question (at most one retro in 3 days per project) is put to him with the example below.
+
+## Facts found for the talk
+
+- The example shown: Job, lessons for the Google interview (item `Job/explanation-without-scheme`). Explanations came as plain words; seen 12-14 and 12-16, fixed 12-16; on the
+  night of 12-17 he wrote «Ні, поки я не розумію. Ти мене тільки заплутав»; the retro of 12-17 evening reverted the fix and had a wider one made the same evening; checked as
+  worked 12-30. With 3 days between runs the second fix would have come about 12-19, not 12-17.
+- What makes a retro due (`retro_items.py`, `retro_reasons`): 100 messages or 3 days with no wait; else, 20 hours after the last run, 5 finding lines, a Claude news line, a revert
+  request or a second try. A step of 3 days must say what each of these does.
+- Critical lines start no retro even now: the Lead gives them to a helper at once. So "urgent at once" stays with no work.
+- A loss the proposal did not name: some reading is a fixed number per run (up to 20 returned talks with helpers and 10 random ones, 2 random actions of each automatic kind, 2 whole
+  sessions of each of the four kinds, the worst conversation of each kind). With 9 runs of 32 left it falls about 3.5 times, unless the numbers per run grow, which costs some of the saving.
+  All owner messages are still read.
+- To settle if he says yes: his «поверни» and the promise that Claude news are read within a day (`docs/features/claude-updates-news.md`).
+- Owner, 2026-12-30, before answering the first question: «А як думаєш, чи правильно у нас ретро побудований процес?» Counted for it (item files of `~/.claude/rules-kit/sets`,
+  the store, 37 runs since 12-16 15:00 UTC):
+  - The retro's own fixes: 8 needed a revert or a second try, so checking them pays. Rule edits of other sessions (`check-*`, `edit-*`): 789 items, 146 with a verdict (144 worked,
+    2 needless, both already gone from main), 0 reverted; the rest wait and are listed again in each run. Weak spot: a "did not work" there becomes a new finding, not a mark, so
+    such cases may be missed by this count.
+  - Units: main session 44.1M, rule-reviewer 45.2M (finds causes and checks edits in one run, so the check's own cost is not split), readers 20.7M, approver and replay 9.0M.
+  - The five runs of 12-30 landed no rule fix; what came out are tasks. Of 95 handed items since 12-16, 18 are repairs of the retro's and spend signs' own counting.
+- Owner, 2026-12-30, on both questions (at most once in 3 days; other sessions' edits checked only on a return): not taken as they stand. «треба подумати, як зробити це більш
+  гнучко»: a run every day with every check is reliable but «коштуватиме цілу купу токенів, тому поганий варіант»; only on the most suspicious sessions (he wrote a lot, asked a lot,
+  swore) loses «купа того, що могло згубитися в нормальних сесіях». «Треба знайти якусь оцю золоту середину, щоб не запускати кожні 3 дні ретро на всіх проєктах, бо це дійсно дуже
+  дорого. А запускати тільки ретро там, де це дійсно потрібно. Або якщо це дешево, то запускати постійно. Тобто якось треба поділити ретро на якісь частини логічні, зрозуміти, скільки що
+  коштує зазвичай. І зрозуміти, що коли варто запускати. Вже статистики достатньо назбиралось. Тому можеш запускати ще саб-агента, щоб він сам подумав.»
+  Done for it: the cost of each part, what each part gave, then an independent design by a helper.
+- Counted for it and tested on the past by an independent helper: [What each part of the retro costs and gives](../docs/findings/retro-parts-cost-and-yield.md).
+- The design put to him (the session's and the helper's merged):
+  1. Daily, every session: the script signs, and the Haiku reader of his messages, started by a script with no retro session around it.
+  2. The expensive part (main session, reviewer, fixes) per project: at least 3 days since the last one, and a cause seen again, an urgent one, his «поверни» or a second try.
+     Ceiling: 7 days when any find waits (55 of 102 landed fixes had one sighting only). Critical lines go through the Lead at once, as now.
+  3. Deep reading (session letters, talks with helpers, random actions, worst conversation, whole sessions, part reader, spend table, repeats in old rules): once a week, inside one of
+     those runs; sessions picked by cheap signs plus random calm ones.
+  4. Claude news need their own small daily start of the facts keeper, or the promise "within a day" breaks.
+  5. Open, technical: how the daily part recognises the same cause with no reviewer (match by the Haiku reader to the open items; a plain match of kind and place is true on
+     14-15 of 23 days). Open, his: checks of other sessions' edits (his «абсолютно всі» of 12-13): a script first plus a random sample.
+
+Spend: not counted yet; API: 0 USD.
