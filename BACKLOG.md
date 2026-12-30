@@ -116,3 +116,15 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Build: the retro itself looks for repeats and mismatches in old rules and fixes them with one check before the fix and no later tracking.
   Agreed 2026-12-30, starts after 2026-12-30 16:00 with no new «так», in a new Manager session (`M: Повтори в правилах`), not in the talk:
   [plans/rule-repeats.md](plans/rule-repeats.md), «Owner's approval». [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: `tools/tests/test_no_addon.py` fails on main (4 failures, 2026-12-30): with an add-on plugin missing, `dev-kit-install-check` reports paths into that plugin (such as
+  `plugins/pc-kit/scripts/resume-lib.ps1`, named in `claude-facts.md`) as not found, so its answer differs from the whole copy. [Tech: hooks](docs/tech/hooks.md)
+- [ ] Defect (critical tokens): a session that answers the context-fill ask with «Без змін:» is never asked again, since `FillAsked` marks it once per id
+  (`plugins/pc-kit/scripts/watch-servers.ps1`), so it runs compaction after compaction. Seen: «Interaction: Розробка додавання точок» (Prishch, e7138db9),
+  6 compactions at about 370K, 12.6% of the weekly limit on 2026-12-25. Fix: store the tokens at the ask and ask again after growth of 10% of the window with no handoff;
+  the ask says «Start no new helper or run; once none runs ...» instead of «At a safe point». Check: a watcher test with a grown session past an asked one. (retro)
+- [ ] Defect: the spend table's `hook context` keeps adding hook text across compactions (`hook_context_tokens` in `plugins/rules-kit/scripts/retro_spend.py`
+  never resets `chars`). Fix: reset on a `system` entry `compact_boundary`. Check: a test with a transcript that compacts. (retro)
+- [ ] Defect: the re-ask sign counts plain phrases as a repeat question («не так кидається в очі», `plugins/rules-kit/scripts/packets.py`). Fix: match «не так» only
+  before punctuation or the end of the message; keep the paid-api copy equal (`tools/tests/test_parts.py`). Check: a test with the phrase. (retro)
+- [ ] Defect: the talk check flags a suggestion as a «why» question («чому б зараз не закрити сесію?», `plugins/rules-kit/scripts/talk.py`). Fix: skip when the
+  word after «чому» is «б» or «би». Check: a test with the phrase. (retro)
