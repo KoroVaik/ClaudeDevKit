@@ -12,6 +12,10 @@ command goes through too: that work was already running. With each of his messag
 so that its turn starts nothing he did not ask for, and a task or talk session SAVING_WORK. New timers and cloud tasks (CronCreate, ScheduleWakeup,
 RemoteTrigger create, update or run) are refused.
 
+The two saving modes (docs/features/save-the-weekly-limit.md) use the same lock with their own answer to what may pass
+(`autostart.turn_allowed`) and their own notes (`saving_modes.note_of`). In both this hook also counts the helpers
+a session starts (PreToolUse on Agent and Workflow, `saving_modes.helper_problem`).
+
 A timer's prompt carries no mark of its own; Claude Code writes a `scheduled_task_fire` line with the same text into the
 transcript right before it (`claude-facts.md`, "A `UserPromptSubmit` hook can block a timer's turn"), cut at FIRE_CHARS.
 
@@ -33,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 PEER = ("<cross-session-message", "Another Claude session sent a message")
 # The start of a message that a script sent, not a session: [EVT-..], a scheduled wake, the self-push.
 WATCHER = re.compile(r"(?:<cross-session-message[^>]*>\s*)?(?:\[EVT-|Scheduled wake \d{4}-|\[SELF-PUSH\])")
-MOVE_ASK = re.compile(r"\[EVT-[^\]]*\] Watcher:\s*MOVE idle:")
+MOVE_ASK = re.compile(r"\[EVT-[^\]]*\] Watcher:\s*MOVE (?:idle|close):")
 UNMOVED = re.compile(r"\[EVT-[^\]]*\] Watcher:\s*The compact of your pause did not happen")  # watch-servers.ps1 $UnmovedLine
 # Turns the app starts itself (`turnOrigin` host_synthetic): after a limit reset, and news of linked sessions.
 APP = ("I hit my usage limit while you were working, but it has reset now.", '<system-reminder>\nThe session "',
@@ -45,13 +49,15 @@ REFUSED = "Everything automatic is stopped by the owner (dev-kit-autostart): no 
 SAVING = ("Token-saving mode: the owner stopped everything automatic{until} to spare the weekly limit. Do only what this message "
           "asks, in as few calls as you can. Start nothing else, whatever your skill says to do by itself: no start checks, no "
           "session, helper, retro, docs run or next backlog item. The project's own work goes on only when he asks for it here. "
-          "Large work he asks for or agrees to (code in several files, or code with new tests and docs) waits for one yes/no: name its size in "
-          "a word and ask «Почати зараз? (інакше після скидання ліміту)», then on a no put it in BACKLOG.md; no question only when his words say now or urgent: a plain «так» or «роби» does not (you ask when, not whether). "
+          "Large work he asks for or agrees to (code in several files, or code with new tests and docs) waits for one yes/no: ask "
+          "«**<Тема>:** <робота і її розмір>, інакше після скидання ліміту. Почати зараз?», then on a no put it in BACKLOG.md; no question only when his words say now or urgent: a plain «так» or «роби» does not (you ask when, not whether). "
           "Small work is done at once. For code and tests of over a minute in the work he asked for use a Sonnet helper, the one start allowed, in place of a Manager: you stay free to answer him. "
           "Write to another session only when he asks (open it with «На прохання власника:») or to answer a question it stands on.")
 SAVING_WORK = ("Token-saving mode{until}: a letter to another session wakes nobody, it waits for the owner's next message there. Send no "
                "progress, waiting or for-information letters. Decide yourself or ask the owner here (a task session never asks him); only when your work stands "
-               "without your Lead send «ПИТАННЯ терміново - ...» or «ЗАСТРЯГ терміново - ...».")
+               "without your Lead send «ПИТАННЯ терміново - ...» or «ЗАСТРЯГ терміново - ...». His own ask to write to another "
+               "session is never refused: it goes at once by SendMessage as «ДОРУЧЕННЯ - На прохання власника: ...» and wakes that "
+               "session; `ЗАКРИТО` after his «так» wakes your Lead too.")
 # A lead back after a PC restart with newer plugins: its move brings the new versions, so this wakes nothing.
 RESTART_NOTE = re.compile(r"/dev-kit:project-lead\s+restart:")
 SELF_PUSH = re.compile(r"(?:<cross-session-message[^>]*>\s*)?\[SELF-PUSH\]")
@@ -159,24 +165,40 @@ def give(rows, load, head=STOP_HEAD):
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}
 
 
-def is_kept(name, stop):
-    """Whether the stop names this session (a mark before its name aside) as kept."""
-    import session_titles
-    own = session_titles.bare(name)
-    return bool(own) and own in {session_titles.bare(n) for n in stop["keep"]}
-
-
 def saving(out, name, stop):
-    """`out` with the token-saving note added, for a kept lead, a task session or a talk session during the stop."""
+    """`out` with the note of the stop added: in a saving mode what `saving_modes.note_of` says, else the token-saving note for
+    a kept lead, a task session or a talk session."""
     import autostart
+    import saving_modes
     import session_titles
     own = session_titles.bare(name)
-    work = own.startswith(session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES)
-    if not (stop and (work or (own.startswith("L: ") and is_kept(name, stop)))):
+    if not stop:
         return out
-    note = (SAVING_WORK if work else SAVING).format(until=f" until {autostart.clock(stop['until'])}" if stop["until"] else "")
+    if stop["mode"] != autostart.FULL:
+        note = saving_modes.note_of(name, stop)
+    else:
+        work = own.startswith(session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES)
+        text = SAVING_WORK if work else SAVING if own.startswith("L: ") and autostart.kept(name, stop) else ""
+        note = text.format(until=f" until {autostart.clock(stop['until'])}" if stop["until"] else "")
+    return noted(out, note)
+
+
+def asked(out, name):
+    """`out` with what a lead does with the answer to an open request for the super mode; he may have switched the saving mode off."""
+    import saving_modes
+    import session_titles
+    return noted(out, saving_modes.request_note()) if session_titles.bare(name).startswith(session_titles.LEAD_PREFIXES) else out
+
+
+def noted(out, note):
+    if not note:
+        return out
     more = ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext")
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": f"{note}\n\n{more}" if more else note}}
+
+
+def deny(why):
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}}
 
 
 def handle(call, now=None):
@@ -185,11 +207,14 @@ def handle(call, now=None):
     now = time.time() if now is None else now
     stop = autostart.current(now)
     if call.get("hook_event_name") == "PreToolUse":
+        if call.get("tool_name") in ("Agent", "Workflow"):
+            import saving_modes
+            why = saving_modes.helper_problem(call, now)
+            return deny(why) if why else None
         action = str((call.get("tool_input") or {}).get("action") or "")
         if not stop or (call.get("tool_name") == "RemoteTrigger" and action not in ("create", "update", "run")):
             return None
-        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                       "permissionDecisionReason": REFUSED}}
+        return deny(REFUSED)
     session, name = str(call.get("session_id") or ""), str(call.get("session_title") or "")
     prompt, transcript = str(call.get("prompt") or ""), str(call.get("transcript_path") or "")
     import compact_pause
@@ -214,11 +239,10 @@ def handle(call, now=None):
             if out:
                 return out
             compact_pause.clear(marker[0])
-        return give(autostart.take_held(session, name), False)
+        return asked(give(autostart.take_held(session, name), False), name)
     kind = kind_of(prompt, transcript, now)
-    kept = is_kept(name, stop)
-    compact = kept and kind == "watcher" and (MOVE_ASK.search(prompt[:600]) or UNMOVED.search(prompt[:600]))
-    if not kind or compact or (kind == "peer" and autostart.peer_allowed(name, prompt, stop["keep"])):
+    kept = autostart.kept(name, stop)
+    if not kind or autostart.turn_allowed("peer" if kind == "watcher" else kind, name, prompt.strip(), stop):
         if marker and kept and compact_pause.keeps(marker[1], now):
             out = hold_for_pause(session, name, prompt, transcript, marker, now)
             if out:
@@ -228,8 +252,10 @@ def handle(call, now=None):
             compact_pause.clear(marker[0])  # the old chat goes on, so its handoff is out of date
         # Letters come only with his words: a bare command of the app (`/clear`) would lose them.
         letters = his and not prompt.strip().startswith("/")
+        letters = letters or (kind and stop["mode"] == autostart.SAVING)  # it is awake now: the letters that woke nobody come along
         rows = autostart.take_held(session, name, pause_only="peers" if letters else True) if marker or letters else []
-        return saving(give(rows, False, NOW_HEAD), name, his)
+        # In the saving mode a lead a letter woke is told too: else it would go on to its next work by itself.
+        return saving(give(rows, False, NOW_HEAD), name, his or (stop if kind and stop["mode"] == autostart.SAVING else None))
     if not MOVE_ASK.search(prompt[:600]):
         autostart.hold_message(session, name, kind, prompt)
     return {"decision": "block", "reason": "Автоматику зупинено (dev-kit-autostart): хід не почато."}

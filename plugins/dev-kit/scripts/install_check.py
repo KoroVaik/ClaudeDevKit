@@ -11,7 +11,9 @@ backticked `plugin:name` whose plugin is a sibling folder or ends in `-kit` must
 backticked bare `<name>-kit` must be a plugin folder; a backticked absolute path (`C:/...`, `~/...`) or a
 `plugins/...` path of the plugin's repository must exist (a token with a placeholder `<`, `*`, `$` or `...` is left
 out, and so are the state folder `~/.claude/dev-kit`, whose files appear on demand, the history paths of
-`known_gone_paths` in the user's values, and, in plugin files, another user's home folder `C:/Users/<name>/...`). The anchors hooks need: the
+`known_gone_paths` in the user's values, a `*.lock` path, which exists only for moments, and, in plugin files, another
+user's home folder `C:/Users/<name>/...` and anything of a plugin that is not installed, `absent_plugin`; the user's own
+rules naming such a plugin are still reported). The anchors hooks need: the
 overrides file parses (`base_rules.py`) and `base-rules.json` has every key of REQUIRED. User rules are never edited.
 
 A rules check by a model is due when the plugin version or the hash of the global rules (with agent-kit's
@@ -77,13 +79,22 @@ def other_user(token):
     return bool(match) and match.group(1).lower() != home().name.lower()
 
 
+def absent_plugin(token, plugins_dir):
+    """The plugin a token names (`<name>-kit`, `<name>-kit:part`, `plugins/<name>/...`) when it has no folder, else None."""
+    match = re.match(r"^(?:plugins/([a-z][a-z0-9-]*)(?:/|$)|([a-z][a-z0-9]*-kit)(?::|$))", token)
+    name = match and (match.group(1) or match.group(2))
+    return name if name and not (plugins_dir / name).is_dir() else None
+
+
 def cite_problem(token, plugins_dir, repo_root, gone=(), in_plugin=False):
     """Why a backticked token does not resolve, or None. `gone`: paths named in history notes (`known_gone_paths`);
-    `in_plugin`: the token is in a plugin file, where another user's home path is left out."""
+    `in_plugin`: the token is in a plugin file, where another user's home path and a plugin not installed are left out."""
     token = token.strip().rstrip(".,;:")
     if any(token == path or token.startswith(path.rstrip("/") + "/") for path in gone):
         return None
-    if in_plugin and other_user(token):
+    if in_plugin and (other_user(token) or absent_plugin(token, plugins_dir)):
+        return None
+    if token.endswith(".lock"):
         return None
     part = PART.match(token)
     if part:

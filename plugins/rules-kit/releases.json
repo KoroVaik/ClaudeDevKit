@@ -1,4 +1,5 @@
 {
+  "0.1.80": {"kind": "routine", "date": "2026-12-30", "reason": "reminders of an expiring limit reset come more often as its end gets near; offers listed before the first check are read too"},
   "0.1.78": {"kind": "routine", "date": "2026-12-30", "reason": "the retro searches old rule files for repeats and clashes and merges them with one check and no later follow-up"},
   "0.1.75": {"kind": "routine", "date": "2026-12-25", "reason": "the talk scan knows the count line of a session that works on"},
   "0.1.73": {"kind": "routine", "date": "2026-12-25", "reason": "the retro report leaves out a change the owner raised and approved himself"},
@@ -168,5 +169,7 @@
   "0.1.67": {"kind": "routine", "date": "2026-12-24", "reason": "the retro marks unclear, incomplete and replaced orders between sessions; both directions of a pair share a batch"},
   "0.1.74": {"kind": "routine", "date": "2026-12-25", "reason": "a cost rise alone or no problems on either side no longer reverts a fix; replay reads the helper's own calls; fewer false finds of the talk scan, the message reader and the automatic-action sample"},
   "0.1.76": {"kind": "routine", "date": "2026-12-29", "reason": "the retro reads the new look of chat text"},
-  "0.1.78": {"kind": "routine", "date": "2026-12-30", "reason": "the retro reads the new look of questions and running lines"}
+  "0.1.78": {"kind": "routine", "date": "2026-12-30", "reason": "the retro reads the new look of questions and running lines"},
+  "0.1.79": {"kind": "routine", "date": "2026-12-30", "reason": "the spend table forgets hook text at a compaction; «не так» inside a phrase and «чому б» are no signs"},
+  "0.1.81": {"kind": "routine", "date": "2026-12-30", "reason": "the retro's shares of the weekly limit use its real size"}
 }

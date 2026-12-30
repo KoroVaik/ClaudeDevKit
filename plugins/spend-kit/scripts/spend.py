@@ -26,6 +26,7 @@ problems. It reads the transcripts and uses no model.
     spend-kit experiment stop|decide --type T --variant V --reason R
                                                   stop a variant / name the winner of a type
     spend-kit experiments [--json]                the status of every experiment type, as plain text (--json: see Experiments)
+    spend-kit limit [--day DATE | --since TIME]   the units the weekly limit holds now, on a local day or on average since
     spend-kit units --path FILE --from N --to M   the units of the transcript lines in the byte range [N, M)
     spend-kit hook-end                            SessionEnd hook (JSON on stdin): write the ended session's spend file
 
@@ -128,7 +129,7 @@ object per type: `{"type", "old", "variants": [{"variant", "runs", "units_per_ru
 a context-heavy helper (CONTEXT_HEAVY) whose model is Opus or Fable is reset to its file's model by the hook.
 
 A session's day is a problem when it spent NOTE_SPEND_PCT or wasted NOTE_WASTE_PCT of the weekly limit
-(`weekly_limit()`: the fit kept in `state.json`, else the seed WEEKLY_LIMIT_UNITS; one place), and critical from
+(`Limits`: the size that held on that day; one place), and critical from
 CRITICAL_SPEND_PCT or CRITICAL_WASTE_PCT. `critical` prints, for today and CRITICAL_DAYS days before, one line per
 critical problem not shown before, or grown to CRITICAL_GROWTH times the share shown (shown shares are kept in
 `state.json`; nothing else touches them), biggest first, nothing when none:
@@ -173,6 +174,14 @@ are left out (deleted transcripts would drag the limit down). The units of a clo
 readings) are kept in `state.json` (`fit_windows`), so a refit reads only the transcripts of the current window. `scan`
 refits when the log has readings newer than the last check, `calibrate` always does.
 
+The limit has more than one size: during an offer of OFFERS (Claude counts usage lower for some days) it holds more units.
+The windows are cut at an offer's start and end; the usual size (`fit`) comes from the spans outside offers, an offer's
+(`offer_fits`, by its start date) from the spans inside it, with the same FIT_MIN_POINTS; without a fit an offer has the
+usual size times its factor. Every share counts a message with the size that held at its time (`Limits`, `Share`; a per-day
+total: the size at that day's local noon), and a `limit_units` beside a share is the mean size that gives it. A new offer is
+one line in OFFERS; its end needs no step. `limit` prints the units of the limit now, on a local day (`--day DATE`) or as
+the mean since a time (`--since ISO`), for a reader that has units and needs a share.
+
 `session` sums the units of one session (default: env CLAUDE_CODE_SESSION_ID; `--path` names a transcript file) over
 its transcript and its subagents (`<session>/subagents/*.jsonl`, left out by `--no-subagents`), a message id once,
 with the scan's weights, and prints the share of the weekly limit, the one an agent quotes in a report:
@@ -180,7 +189,7 @@ with the scan's weights, and prints the share of the weekly limit, the one an ag
     ~2.3% of the weekly limit, estimate
     main 1.1%, subagents 1.2% (4 runs); 15.9M units; limit 690M units (fit 2026-11-20)
 
-It reads no state but the fit and changes nothing. Exit code 2 when the session or its file is not found.
+It reads no state but the fits and changes nothing. Exit code 2 when the session or its file is not found.
 
 The per-session spend file (`sessions-file`): `write-session` (and the SessionEnd hook, which starts it detached and
 returns at once) writes `<data folder>/sessions/<session id>.json`, replaced whole each time, files older than
@@ -204,8 +213,8 @@ limit). Every assistant message of ALL transcripts dated in the window counts (s
 the scan's weights; files last changed before the window are skipped) and goes to a project (the repository of the
 main session's folder), a task (`project · session title`; a subagent counts to its parent session), an agent
 (`type · Model`, one run per subagent file) and, roughly, a skill (the units of the main messages from a Skill tool
-call or a `/command` launch to the next owner message). A share is the units over the window's units times the
-header's per cent, so each group adds up to the header. Groups: Проєкти, Задачі (top 5), Агенти (top 5), Скіли (приблизно, top 5);
+call or a `/command` launch to the next owner message). A share is the units over the weekly limit, scaled so
+that the projects add up to the header's per cent. Groups: Проєкти, Задачі (top 5), Агенти (top 5), Скіли (приблизно, top 5);
 `--detail` prints one group in full, agents with runs and the usual (median) units per run. Before the groups (not in
 a `--detail` view) the block «Куди пішли токени» shows where the units went by cause, one line each with its share of the
 window's units and, next to it, the share of the same cause in the newest archived week (`немає даних` when that line
@@ -230,12 +239,14 @@ appended once to `<data folder>/weekly.jsonl`, never cut (Claude deletes transcr
 the detached run of the SessionEnd hook (`write-session --archive`), under `weekly.lock`:
 
     {"v": 1, "start": "<UTC ISO>", "end": "<UTC ISO>", "pct": 95.0, "units": 549000000, "limit_units": 549000000,
+     "shares": {"projects": {"ClaudeDevKit": 0.1}, "tasks": {}, "agents": {}, "skills": {}},
      "projects": {"ClaudeDevKit": 1000}, "tasks": {"ClaudeDevKit · title": 1000},
      "agents": {"coder · Sonnet": {"units": 1000, "runs": 3, "usual": 300}}, "skills": {"fix-bug": 100},
      "causes": {"large context": 100, "cold restarts": 0, "expensive models": 50, "duplicated work": 20, "rework": 10},
      "counts": {"reasks": 6, "mismatches": 3, "redone": 1, "duplicates": 4}}
 
-(`causes` and `counts` are optional: lines archived before them have neither. `stats --week` then counts them from the
+(`shares`, per cent of the limit by the units, is optional: without it the units count at one size. `causes` and `counts`
+are optional: lines archived before them have neither. `stats --week` then counts them from the
 transcripts of that window when any are still kept, with `collect`, and shows them; the archived line is not rewritten,
 the file stays append-only. No transcripts left: the week shows without them.)
 
@@ -299,6 +310,7 @@ Exit codes: 0 done, 1 busy (calibrate), 2 bad arguments, no session or no archiv
 import argparse
 import contextlib
 import datetime
+import itertools
 import json
 import os
 import re
@@ -337,6 +349,10 @@ SPEND_ROWS = 15
 WEEKLY_LIMIT_UNITS = 690e6  # the seed of the weekly limit in units: a hand fit at Opus weight 1.5 from `/usage` on
 WEEKLY_LIMIT_DATE = "2026-11-20"  # 2026-11-20 (docs/findings/token-weights-and-weekly-limit.md; about 30% uncertain). The
 # fit from the status line log (usage-log.jsonl, see `fit_limit`) replaces it once it has FIT_MIN_POINTS points
+OFFERS = (  # times when Claude counts usage lower: (start, end, how many times more units the weekly limit holds)
+    (datetime.datetime(2026, 12, 21, 19, tzinfo=datetime.timezone.utc),  # half usage, help center article 19096155. It says
+     datetime.datetime(2027, 1, 4, 0, tzinfo=datetime.timezone.utc), 1.6),  # 2; the log gave 1.6 (7.3M units per 1% before,
+)  # 11.5M during it; the finding above). The factor is only the seed: each offer gets its own fit (see `fit_limit`)
 FIT_MIN_POINTS = 10  # the weekly per cent points the log must span, summed over windows, before the fit is used
 FIT_DAYS = 28  # only windows that began within this many days count: older transcripts are deleted
 WINDOW_ROUND_S = statusline.SAME_WINDOW_S  # reset times of one weekly window differing by less are one window
@@ -730,7 +746,7 @@ def scan_signals(state, sessions, root):
     for old in [key for key, day in taken.items() if day < keep]:
         del taken[old]
     recheck = set()
-    limit = weekly_limit(state)[0]
+    limits = Limits(state)
     for project, session in sorted(sessions |{tuple(key.rpartition("/")[::2]) for key in state.get("recheck", [])}):
         main = root / project / f"{session}.jsonl"
         if not main.is_file():
@@ -744,7 +760,7 @@ def scan_signals(state, sessions, root):
             if day < keep or f"{key}|{event['key']}" in taken:
                 continue
             taken[f"{key}|{event['key']}"] = day
-            add_event(state, key, event, limit)
+            add_event(state, key, event, limits.at(event["stamp"])[0])
             record_signal(key, event)
     state["recheck"] = sorted(recheck)
 
@@ -874,7 +890,7 @@ def experiment_entries(state, root, day, now=None):
     runs = experiment_runs(state, root, now)
     if not runs:
         return []
-    limit = weekly_limit(state)[0]
+    limits = Limits(state)
     entries = []
     with experiments.lock() as held:
         if not held:
@@ -895,7 +911,10 @@ def experiment_entries(state, root, day, now=None):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(experiments.packet_text(kind, variant, tallies, rows, amount, day), encoding="utf-8")
                     stored["marks"][f"alarm|{kind}|{variant}"] = tallies[variant]["runs"]
-                    share = pct_text(percent(sum(run["units"] for run in rows), limit))
+                    spent = Share(limits)
+                    for run in rows:
+                        spent.add(run["units"], run["stamp"])
+                    share = pct_text(spent.pct)
                     detail = (f"{kind} {variant}: {experiments.numbers(variant, tallies[variant], amount)} vs {other} "
                               f"{experiments.numbers(other, tallies[other], amount)}; packet: {path}; {share} of the "
                               f"weekly limit")
@@ -963,14 +982,76 @@ def experiment_command(args, out=None, err=None):
 
 # ---------------------------------------------------------------- the weekly limit and the problems
 
-def weekly_limit(state=None):
-    """`(units, date)` of the weekly limit: the fit kept in the state, else the seed constants."""
-    if state is None:
-        state = load_state(spend_dir.data_dir())
-    fit = state.get("fit")
-    if isinstance(fit, dict) and number(fit.get("units")) > 0:
-        return fit["units"], str(fit.get("date") or "")
-    return WEEKLY_LIMIT_UNITS, WEEKLY_LIMIT_DATE
+def offer_key(stamp):
+    """The start date of the offer (OFFERS) that holds at `stamp`, or None: the limit has its usual size."""
+    return next((start.date().isoformat() for start, end, _ in OFFERS if stamp and start <= stamp < end), None)
+
+
+class Limits:
+    """The size of the weekly limit at any time: the usual one, or an offer's (OFFERS) while it holds. Each is the fit kept in
+    the state; without one the usual is the seed constants and an offer's the usual times its factor."""
+
+    def __init__(self, state=None):
+        state = load_state(spend_dir.data_dir()) if state is None else state
+        fit = state.get("fit")
+        fitted = isinstance(fit, dict) and number(fit.get("units")) > 0
+        usual = (fit["units"], str(fit.get("date") or "")) if fitted else (WEEKLY_LIMIT_UNITS, WEEKLY_LIMIT_DATE)
+        self.sizes = {None: usual}
+        fits = state.get("offer_fits") if isinstance(state.get("offer_fits"), dict) else {}
+        for start, _, factor in OFFERS:
+            fit = fits.get(offer_key(start))
+            self.sizes[offer_key(start)] = (fit["units"], str(fit.get("date") or "")) \
+                if isinstance(fit, dict) and number(fit.get("units")) > 0 else (usual[0] * factor, usual[1])
+
+    def at(self, stamp=None):
+        """`(units, fit date)` at a time (default now)."""
+        return self.sizes[offer_key(stamp or now_utc())]
+
+    def of_day(self, date):
+        """The units on a local day (ISO date): the size at its noon."""
+        return self.at(noon(date))[0]
+
+    def between(self, start, end):
+        """The mean units over [start, end], for a spend spread evenly over it."""
+        cuts = sorted({start, end, *(edge for offer in OFFERS for edge in offer[:2] if start < edge < end)})
+        parts = [((after - before).total_seconds(), self.at(before)[0]) for before, after in zip(cuts, cuts[1:])]
+        length = sum(seconds for seconds, _ in parts)
+        return length / sum(seconds / units for seconds, units in parts) if length > 0 else self.at(start)[0]
+
+
+class Share:
+    """Units with their share of the weekly limit, each part counted with the size that held at its time."""
+
+    def __init__(self, limits):
+        self.limits, self.units, self.pct, self.date = limits, 0.0, 0.0, ""
+
+    def add(self, units, stamp=None):
+        size, date = self.limits.at(stamp)
+        self.units += units
+        self.pct += percent(units, size)
+        self.date = max(self.date, date)
+
+    @property
+    def limit(self):
+        """The size of the limit that gives `pct` from `units`: a mean when they span two sizes."""
+        return self.units * 100 / self.pct if self.pct else self.limits.at()[0]
+
+
+def joined(*shares):
+    """The sum of `Share`s with the same `limits`."""
+    total = Share(shares[0].limits)
+    for share in shares:
+        total.units, total.pct, total.date = total.units + share.units, total.pct + share.pct, max(total.date, share.date)
+    return total
+
+
+def noon(date):
+    return datetime.datetime.combine(datetime.date.fromisoformat(date), datetime.time(12)).astimezone()
+
+
+def weekly_limit(state=None, stamp=None):
+    """`(units, date)` of the weekly limit at a time (default now), see `Limits`."""
+    return Limits(state).at(stamp)
 
 
 def percent(units, limit=None):
@@ -1055,10 +1136,11 @@ def priority_lines(state, day):
     for old in [path for path, (stamp, _) in last.items() if parse_time(stamp) < parse_time(stale)]:
         del last[old]
     written = state.setdefault("noted_days", [])
-    limit = weekly_limit(state)[0]
+    limits = Limits(state)
     lines = []
     for date in sorted(date for date in {*daily, *flags} if date < day and date not in written):
         written.append(date)
+        limit = limits.of_day(date)
         found = []
         for key, row in daily.get(date, {}).items():
             project, label = session_label_of(state, key)
@@ -1306,10 +1388,11 @@ def critical(days=1, out=None):
         first = (datetime.date.fromisoformat(today()) - datetime.timedelta(days=CRITICAL_DAYS)).isoformat()
         shown = {key: value for key, value in state.setdefault("critical_shown", {}).items()
                  if key.split("|")[0] >= first}
-        limit = weekly_limit(state)[0]
+        limits = Limits(state)
         for date, sessions in state.get("daily", {}).items():
             if date < first:
                 continue
+            limit = limits.of_day(date)
             for key, row in sessions.items():
                 project, label = session_label_of(state, key)
                 for kind, share, detail, is_critical in problems(row, limit):
@@ -1396,7 +1479,8 @@ def window_spans(readings, now=None):
 
     Readings without a numeric reset time are left out. Readings whose reset times differ by under WINDOW_ROUND_S
     (one window, the time jitters) are one window; a window whose first reading is older than FIT_DAYS is left out.
-    A window is closed once a later window has readings: no reading will be added to it."""
+    A window is cut where an offer (OFFERS) starts or ends, so each span lies in one size of the limit. A span is closed
+    once a later one has readings: no reading will be added to it."""
     since = (now or now_utc()) - datetime.timedelta(days=FIT_DAYS)
     numbered = sorted((reading for reading in readings if statusline.number(reading["resets"]) is not None),
                       key=lambda reading: reading["resets"])
@@ -1406,12 +1490,15 @@ def window_spans(readings, now=None):
             windows[-1].append(reading)
         else:
             windows.append([reading])
-    spans = []
-    for index, rows in enumerate(windows):
+    parts = []
+    for rows in windows:
         rows.sort(key=lambda reading: reading["ts"])
+        parts += [list(part) for _, part in itertools.groupby(rows, key=lambda reading: offer_key(reading["ts"]))]
+    spans = []
+    for index, rows in enumerate(parts):
         delta = rows[-1]["pct"] - rows[0]["pct"]
         if delta > 0 and rows[0]["ts"] >= since:
-            spans.append((rows[0]["ts"], rows[-1]["ts"], delta, index < len(windows) - 1))
+            spans.append((rows[0]["ts"], rows[-1]["ts"], delta, index < len(parts) - 1))
     return sorted(spans)
 
 
@@ -1516,8 +1603,8 @@ def units_in_spans(spans, files, root=None):
     return totals
 
 
-def fit_limit(readings, root, now=None, cache=None):
-    """`(fit, why)`: the fitted weekly limit as `{"units", "date", "points", "windows"}` or None, and a sentence.
+def fit_limit(readings, root, now=None, cache=None, offer=None):
+    """`(fit, why)`: the fitted weekly limit (its usual size, or the one during the offer of the key `offer`) as `{"units", "date", "points", "windows"}` or None, and a sentence.
 
     A window that began before the oldest transcript is left out: its units are partly deleted, which would drag the
     limit down. `cache` (the state's `fit_windows`) keeps the units of each closed window, by the time of its first
@@ -1529,6 +1616,8 @@ def fit_limit(readings, root, now=None, cache=None):
     usable = []  # (span, cached units or None)
     for span in window_spans(readings, now):
         first, last, delta, closed = span
+        if offer_key(first) != offer:
+            continue
         kept = cache.get(first.isoformat())
         if closed and kept and kept.get("last") == last.isoformat() and kept.get("points") == delta:
             usable.append((span, kept["units"]))
@@ -1563,19 +1652,28 @@ def refit(state):
     readings = read_log()
     state["fit_checked"] = readings[-1]["ts"].isoformat() if readings else ""
     if not readings:
-        return f"kept {amount(weekly_limit(state)[0])} units: the usage log has no readings yet"
-    fit, why = fit_limit(readings, projects_dir(), cache=state.setdefault("fit_windows", {}))
-    if not fit:
-        return f"kept {amount(weekly_limit(state)[0])} units ({weekly_limit(state)[1]}): {why}"
-    state["fit"] = fit
-    return f"weekly limit fitted: {why}"
+        return f"kept {amount(Limits(state).sizes[None][0])} units: the usage log has no readings yet"
+    cache = state.setdefault("fit_windows", {})
+    fit, why = fit_limit(readings, projects_dir(), cache=cache)
+    if fit:
+        state["fit"] = fit
+    kept, date = Limits(state).sizes[None]
+    lines = [f"weekly limit fitted: {why}" if fit else f"kept {amount(kept)} units ({date}): {why}"]
+    fits = state.setdefault("offer_fits", {})
+    for key in sorted({offer_key(span[0]) for span in window_spans(readings)} - {None}):
+        fit, why = fit_limit(readings, projects_dir(), cache=cache, offer=key)
+        if fit:
+            fits[key] = fit
+        kept = amount(Limits(state).sizes[key][0])
+        lines.append(f"during the offer of {key} " + (f"fitted: {why}" if fit else f"{kept} units: {why}"))
+    return "\n".join(lines)
 
 
 def refit_if_new(state):
-    """`scan` refits only when the log has readings newer than the last check."""
+    """`scan` refits only when the log has readings newer than the last check, or the fit is from before OFFERS."""
     readings = read_log()
     checked = parse_time(state.get("fit_checked", ""))
-    if readings and (checked is None or readings[-1]["ts"] > checked):
+    if readings and (checked is None or readings[-1]["ts"] > checked or "offer_fits" not in state):
         refit(state)
 
 
@@ -1590,7 +1688,7 @@ def calibrate(out=None):
             print("scan busy: the fit was not saved, run calibrate again", file=sys.stderr)
             return 1
         fresh = load_state(folder)  # a scan may have finished meanwhile: keep its offsets, set only the fit keys
-        for key in ("fit", "fit_checked", "fit_windows"):
+        for key in ("fit", "fit_checked", "fit_windows", "offer_fits"):
             if key in state:
                 fresh[key] = state[key]
         save_state(folder, fresh)
@@ -1617,19 +1715,19 @@ def subagent_files(mains):
     return sorted({file for main in mains for file in (main.with_suffix("") / "subagents").rglob("*.jsonl")})
 
 
-def sum_units(files, seen):
-    """`(units, files with units)` of transcript files, a message id once over `seen`."""
-    units, used = 0.0, 0
+def sum_units(files, seen, limits):
+    """`(Share, files with units)` of transcript files, a message id once over `seen`."""
+    total, used = Share(limits), 0
     for file in files:
-        before = units
-        for _, mid, value in usage_messages(file):
+        before = total.units
+        for stamp, mid, value in usage_messages(file):
             if mid and mid in seen:
                 continue
             if mid:
                 seen.add(mid)
-            units += value
-        used += units > before
-    return units, used
+            total.add(value, stamp)
+        used += total.units > before
+    return total, used
 
 
 def session(session_id=None, path=None, subagents=True, out=None, err=None):
@@ -1644,18 +1742,16 @@ def session(session_id=None, path=None, subagents=True, out=None, err=None):
         print(f"no transcript found for {path or session_id} under {projects_dir()}", file=err)
         return 2
     migrate_state(spend_dir.data_dir())  # the fit of the old retro state, on the first run
-    seen = set()
-    main_units, _ = sum_units(mains, seen)
-    sub_units, runs = 0.0, 0
+    seen, limits = set(), Limits()
+    main, _ = sum_units(mains, seen, limits)
+    sub, runs = sum_units(subagent_files(mains) if subagents else [], seen, limits)
+    both = joined(main, sub)
+    print(f"{share_text(both.pct)} of the weekly limit, estimate", file=out)
+    parts = [f"main {share_text(main.pct, False)}"]
     if subagents:
-        sub_units, runs = sum_units(subagent_files(mains), seen)
-    limit, date = weekly_limit()
-    both = main_units + sub_units
-    print(f"{share_text(percent(both, limit))} of the weekly limit, estimate", file=out)
-    parts = [f"main {share_text(percent(main_units, limit), False)}"]
-    if subagents:
-        parts.append(f"subagents {share_text(percent(sub_units, limit), False)} ({runs} run{'' if runs == 1 else 's'})")
-    print(f"{', '.join(parts)}; {amount(both)} units; limit {limit / 1e6:.0f}M units (fit {date})", file=out)
+        parts.append(f"subagents {share_text(sub.pct, False)} ({runs} run{'' if runs == 1 else 's'})")
+    print(f"{', '.join(parts)}; {amount(both.units)} units; limit {both.limit / 1e6:.0f}M units "
+          f"(fit {both.date or limits.at()[1]})", file=out)
     return 0
 
 
@@ -1669,14 +1765,23 @@ def analyse_files(files, seen):
     return merged
 
 
-def subagent_runs(files, seen, efforts=None):
+def add_days(share, found):
+    """Add the per-day units of an `analyse` result to a `Share`."""
+    for date, row in found["days"].items():
+        share.add(row["units"], noon(date))
+
+
+def subagent_runs(files, seen, efforts=None, share=None):
     """`[{"type", "model", "effort", "units"}]` of the subagent files that spent units, a message id once over `seen`;
-    `efforts` maps a file's name to the reasoning level of its first assistant line (the key is left out when unknown)."""
+    `efforts` maps a file's name to the reasoning level of its first assistant line (the key is left out when unknown);
+    `share`: a `Share` that gets their units."""
     runs = []
     for file in files:
         lines, _ = read_new_lines(file, 0)
         found = analyse(lines, seen)
         if found["units"]:
+            if share:
+                add_days(share, found)
             kind = session_label(file, file.parents[2])[2][len("subagent "):] or "?"
             run = {"type": kind, "model": found["run_units"][0][0], "units": round(sum(found["units"].values()))}
             if (efforts or {}).get(file.stem):
@@ -1692,15 +1797,21 @@ def session_record(session_id, mains):
     subs = subagent_files(mains)
     found = [session_signals(path, main["title"] if main else "") for path in mains]
     efforts = {run["id"]: run["effort"] for result in found for run in result["runs"]}
-    runs = subagent_runs(subs, seen, efforts)
-    limit, date = weekly_limit()
+    limits = Limits()
+    main_share, sub_share, rework_share, waste_share = (Share(limits) for _ in range(4))
+    if main:
+        add_days(main_share, main)
+    runs = subagent_runs(subs, seen, efforts, sub_share)
+    whole = joined(main_share, sub_share)
     reasks = [event for result in found for event in result["events"] if event["kind"] == "reask"]
-    rework = sum(event["units"] for event in reasks)
+    for event in reasks:
+        rework_share.add(event["units"], event["stamp"])
     main_units = sum(main["units"].values()) if main else 0
     sub_units = sum(run["units"] for run in runs)
     models = Counter(main["units"] if main else {})
     waste = {"idle": 0.0, "cold": 0.0, "bloat": 0.0, "wakes": 0}
-    for row in (main["days"].values() if main else []):
+    for date, row in (main["days"].items() if main else []):
+        waste_share.add(row["idle"] + row["cold"] + row["bloat"], noon(date))
         for key in waste:
             waste[key] += row[key]
     wasted = waste["idle"] + waste["cold"] + waste["bloat"]
@@ -1709,15 +1820,15 @@ def session_record(session_id, mains):
     return {
         "v": 1, "session": session_id, "written": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"),
         "title": main["title"] if main else "", "cwd": (main["cwd"] if main else None) or "",
-        "units": round(main_units + sub_units), "share_pct": round(percent(main_units + sub_units, limit), 3),
-        "limit_units": round(limit), "limit_date": date,
-        "main": {"units": round(main_units), "share_pct": round(percent(main_units, limit), 3),
+        "units": round(main_units + sub_units), "share_pct": round(whole.pct, 3),
+        "limit_units": round(whole.limit), "limit_date": whole.date or limits.at()[1],
+        "main": {"units": round(main_units), "share_pct": round(main_share.pct, 3),
                  "turns": main["turns"] if main else 0},
-        "subagents": {"units": round(sub_units), "share_pct": round(percent(sub_units, limit), 3), "runs": runs[:RUNS_KEPT]},
+        "subagents": {"units": round(sub_units), "share_pct": round(sub_share.pct, 3), "runs": runs[:RUNS_KEPT]},
         "models": {family: round(units) for family, units in models.items()},
-        "waste": {"units": round(wasted), "share_pct": round(percent(wasted, limit), 3), "idle": round(waste["idle"]),
+        "waste": {"units": round(wasted), "share_pct": round(waste_share.pct, 3), "idle": round(waste["idle"]),
                   "cold": round(waste["cold"]), "bloat": round(waste["bloat"]), "wakes": waste["wakes"]},
-        "rework": {"units": round(rework), "share_pct": round(percent(rework, limit), 3), "reasks": len(reasks)},
+        "rework": {"units": round(rework_share.units), "share_pct": round(rework_share.pct, 3), "reasks": len(reasks)},
         "model": next((result["model"] for result in found if result["model"]), None),
         "effort": next((result["effort"] for result in found if result["effort"]), None),
     }
@@ -1903,11 +2014,10 @@ def cause_units(lines, start, end, seen):
     return large, cold
 
 
-def window_events(path, start, end, causes, counts):
+def window_events(path, start, end, causes, counts, limits):
     """Add the signal events of the main transcript `path` dated in [start, end) to `causes` (units, every event) and
     `counts` (every re-ask; a mismatch or redone step only of NOTE_WASTE_PCT of the weekly limit or more; the
     duplicate-work cases of a session's day that reach it together)."""
-    limit = weekly_limit()[0]
     duplicates = {}  # local day -> [units, cases]
     for event in session_signals(path)["events"]:
         if event["stamp"] is None or not start <= event["stamp"] < end:
@@ -1920,9 +2030,10 @@ def window_events(path, start, end, causes, counts):
             continue
         if event["kind"] == "reask":
             causes["rework"] += event["units"]
-        if event["kind"] == "reask" or noted(event, limit):
+        if event["kind"] == "reask" or noted(event, limits.at(event["stamp"])[0]):
             counts[EVENT_COUNTS[event["kind"]]] += event["count"]
-    counts["duplicates"] += sum(cases for units, cases in duplicates.values() if percent(units, limit) >= NOTE_WASTE_PCT)
+    counts["duplicates"] += sum(cases for day, (units, cases) in duplicates.items()
+                                if percent(units, limits.of_day(day)) >= NOTE_WASTE_PCT)
 
 
 class StoredWindow:
@@ -1989,17 +2100,22 @@ def last_title(path):
     return title
 
 
+SHARE_GROUPS = ("projects", "tasks", "agents", "skills")
+
+
 def collect(start, end, root=None, project=None, use_store=True):
     """Where the units of the window [start, end) went, over ALL transcripts under `root` (subagents included, a message
     id once, the scan's weights): `{"units", "projects", "tasks", "agents", "skills", "skill_runs", "causes",
-    "counts"}`. `project`: only the transcripts of the project of that name (`repo_name`, case ignored). `use_store`: ask the
+    "counts", "limit_units", "shares"}`. `project`: only the transcripts of the project of that name (`repo_name`, case ignored). `use_store`: ask the
     store of records first (module doc, Store).
 
     projects/tasks/skills map a name to units; agents map `type · Model` to `{"units", "runs", "usual"}` (a run is one
     subagent file with units in the window, usual the median units per run); `skill_runs` maps a skill to the number of
     its launches that have units in the window. A subagent's units go to its parent
     session's task. `causes` maps each of CAUSES to units and `counts` each of COUNTS to a number (the signals of the
-    module doc, Waste signals; the causes may overlap). See the module doc, Stats."""
+    module doc, Waste signals; the causes may overlap). `shares` maps each of SHARE_GROUPS to name -> per cent of the weekly
+    limit, every message counted with the size that held at its time; `limit_units` is the mean size that gives the window's
+    share. See the module doc, Stats."""
     root = root or projects_dir()
     wanted = project.casefold() if project else None
     state_titles = load_state(spend_dir.data_dir()).get("titles", {})
@@ -2009,6 +2125,8 @@ def collect(start, end, root=None, project=None, use_store=True):
     causes, counts = Counter(), Counter()
     projects, sessions, skills = Counter(), Counter(), Counter()  # sessions: (project folder, session) -> units
     skill_runs = Counter()
+    limits = Limits()
+    session_pct, agent_pct, skill_pct = Counter(), Counter(), Counter()  # the same in per cent of the weekly limit
     titles = {}
     runs = defaultdict(list)  # (type, Model) -> units per run
     files = sorted((path, mtime) for path, mtime in transcripts(root) if mtime >= first)
@@ -2018,7 +2136,7 @@ def collect(start, end, root=None, project=None, use_store=True):
         folder, session, sub = session_label(path, root)
         if wanted and repo_name(folder).casefold() != wanted:
             continue
-        total, models = 0.0, Counter()
+        total, models, spent = 0.0, Counter(), Share(limits)
         skill, skill_counted = None, False
         for event in stored.events(path, not sub) if in_store else stats_events(path, main=not sub):
             if event[0] == "title":
@@ -2037,9 +2155,11 @@ def collect(start, end, root=None, project=None, use_store=True):
                 if mid:
                     seen.add(mid)
                 total += units
+                spent.add(units, stamp)
                 models[model_name(model)] += units
                 if skill and not sub:
                     skills[skill] += units
+                    skill_pct[skill] += percent(units, limits.at(stamp)[0])
                     if not skill_counted:
                         skill_counted = True
                         skill_runs[skill] += 1
@@ -2048,23 +2168,30 @@ def collect(start, end, root=None, project=None, use_store=True):
         causes["large context"] += large
         causes["cold restarts"] += cold
         if not sub:
-            window_events(path, start, end, causes, counts)
+            window_events(path, start, end, causes, counts, limits)
         if total:
             projects[repo_name(folder)] += total
             sessions[(folder, session)] += total
+            session_pct[(folder, session)] += spent.pct
             if sub:
                 kind = sub[len("subagent "):].rpartition(":")[2] or "?"
                 family = models.most_common(1)[0][0]
                 runs[(kind, family)].append(total)
+                agent_pct[f"{kind} · {family}"] += spent.pct
                 if family in EXPENSIVE_MODELS:
                     causes["expensive models"] += total
-    tasks = Counter()
+    tasks, task_pct, project_pct = Counter(), Counter(), Counter()
     for (folder, session), units in sessions.items():
         title = titles.get((folder, session)) or state_titles.get(f"{folder}/{session}") or session[:8]
         tasks[f"{repo_name(folder)} · {title}"] += units
+        task_pct[f"{repo_name(folder)} · {title}"] += session_pct[(folder, session)]
+        project_pct[repo_name(folder)] += session_pct[(folder, session)]
     agents = {f"{kind} · {model}": {"units": sum(values), "runs": len(values), "usual": median(values)}
               for (kind, model), values in runs.items()}
-    return {"units": sum(projects.values()), "projects": dict(projects), "tasks": dict(tasks), "agents": agents,
+    shares = {"projects": dict(project_pct), "tasks": dict(task_pct), "agents": dict(agent_pct), "skills": dict(skill_pct)}
+    pct = sum(project_pct.values())
+    return {"units": sum(projects.values()), "limit_units": sum(projects.values()) * 100 / pct if pct else limits.at()[0],
+            "shares": shares, "projects": dict(projects), "tasks": dict(tasks), "agents": agents,
             "skills": dict(skills), "skill_runs": dict(skill_runs), "causes": {name: causes[name] for name in CAUSES},
             "counts": {name: counts[name] for name in COUNTS}}
 
@@ -2160,9 +2287,11 @@ def archive_previous(now=None, use_store=True):
             start, end, pct = window
             data = collect(start, end, use_store=use_store)
             record = {"v": 1, "start": stamp_text(start), "end": stamp_text(end), "pct": pct,
-                      "units": round(data["units"]), "limit_units": round(weekly_limit()[0]),
+                      "units": round(data["units"]), "limit_units": round(data["limit_units"]),
                       **{name: {key: round(value) for key, value in data[name].items()}
                          for name in ("projects", "tasks", "skills")},
+                      "shares": {name: {key: round(value, 3) for key, value in data["shares"][name].items()}
+                                 for name in SHARE_GROUPS},
                       "agents": {key: {field: round(value) for field, value in row.items()}
                                  for key, row in data["agents"].items()},
                       "causes": {key: round(value) for key, value in data["causes"].items()}, "counts": data["counts"]}
@@ -2184,10 +2313,10 @@ def share_cell(share):
     return "<1%" if share < 1 else f"{int(share + 0.5)}%"
 
 
-def group_lines(title, rows, share_of, agents=False, full=False):
-    """The lines of one group: a heading and `(name, units, agent row)` rows, largest first, as `name   share`; agents
+def group_lines(title, rows, shares, agents=False, full=False):
+    """The lines of one group: a heading and `(name, units, agent row)` rows, largest first, as `name   share` (`shares`: name -> per cent); agents
     add the runs (`full`: and the usual units per run on every row)."""
-    cells = [(name, share_cell(share_of(units)), row) for name, units, row in rows]
+    cells = [(name, share_cell(number(shares.get(name))), row) for name, _, row in rows]
     width = max(len(name) for name, _, _ in cells)
     cell = max(len(text) for _, text, _ in cells)
     lines = [title]
@@ -2233,19 +2362,23 @@ def cause_lines_text(data, before):
     return lines
 
 
+def shares_of(data, pct, limit):
+    """`(per cent of the window, {group: {name: per cent}})` of the weekly limit: the `shares` of `collect` data (a week archived
+    before them: units over `limit`), scaled so that the projects add up to the header's per cent `pct` when there is one."""
+    shares = data.get("shares")
+    if not isinstance(shares, dict):
+        shares = {name: {key: percent(number(row["units"] if name == "agents" else row), limit)
+                         for key, row in data[name].items()} for name in SHARE_GROUPS}
+    total = sum(shares["projects"].values())
+    scale = pct / total if pct and total else 1
+    return pct or total, {name: {key: value * scale for key, value in shares[name].items()} for name in SHARE_GROUPS}
+
+
 def render_stats(data, start, end, pct, limit, detail=None, before=None):
-    """The stats table (see the module doc) of `collect` data: shares are units / the window's units * the header's per
-    cent, or units / the weekly limit without a per cent. `before`: the archived week the causes block compares with."""
+    """The stats table (see the module doc) of `collect` data, with the shares of `shares_of`. `before`: the archived week the causes block compares with."""
     total = data["units"]
-    shown = pct if pct else None
-    if shown is not None:
-        head = f"витрачено {shown:.0f}%"
-        def share_of(units):
-            return units * shown / total
-    else:
-        head = f"витрачено ~{percent(total, limit):.0f}% (обчислено з одиниць і ліміту)"
-        def share_of(units):
-            return percent(units, limit)
+    used, shares = shares_of(data, pct, limit)
+    head = f"витрачено {used:.0f}%" if pct else f"витрачено ~{used:.0f}% (обчислено з одиниць і ліміту)"
     lines = [f"Тиждень ліміту: {start.astimezone():%d.%m} - {end.astimezone():%d.%m}, {head}"]
     if not total:
         return lines + ["", "Витрат у цьому тижні не знайдено."]
@@ -2264,7 +2397,7 @@ def render_stats(data, start, end, pct, limit, detail=None, before=None):
         lines += [""] + cause_lines_text(data, before)
     for name, title, rows, agents in groups:
         if rows and detail in (None, name):
-            lines += [""] + group_lines(title, rows, share_of, agents, full=detail == "agents")
+            lines += [""] + group_lines(title, rows, shares[name], agents, full=detail == "agents")
     return lines
 
 
@@ -2272,10 +2405,10 @@ def json_report(data, start, end, pct, limit, before, current, closed):
     """The `stats --json` object (module doc, Stats, JSON) of `collect` data: the shares the table shows, as numbers."""
     total = data["units"]
     estimated = not pct
-    head = pct if pct else percent(total, limit)
+    head, shares = shares_of(data, pct, limit)
 
-    def share_of(units):
-        return round(units * pct / total if pct else percent(units, limit), 3)
+    def share_of(group, key):
+        return round(number(shares[group].get(key)), 3)
 
     def ranked(name):
         return sorted(((key, value) for key, value in data[name].items() if value > 0), key=lambda row: -row[1]) \
@@ -2290,63 +2423,64 @@ def json_report(data, start, end, pct, limit, before, current, closed):
                    if last is not None and before_total > 0 else None}
                   for key, name in CAUSE_NAMES.items()]
     tasks = []
-    for key, value in ranked("tasks"):
+    for key, _ in ranked("tasks"):
         project, _, title = key.partition(" · ")
-        tasks.append({"name": title, "project": project, "share": share_of(value)})
+        tasks.append({"name": title, "project": project, "share": share_of("tasks", key)})
     agents = []
-    for key, value in sorted(((key, row["units"]) for key, row in data["agents"].items() if row["units"] > 0),
+    for key, _ in sorted(((key, row["units"]) for key, row in data["agents"].items() if row["units"] > 0),
                              key=lambda row: -row[1]) if total else []:
         kind, _, model = key.partition(" · ")
-        agents.append({"type": kind, "model": model, "share": share_of(value), "runs": int(data["agents"][key]["runs"])})
+        agents.append({"type": kind, "model": model, "share": share_of("agents", key), "runs": int(data["agents"][key]["runs"])})
     counts = data.get("counts")
     current_start, current_end, current_pct = current
     return {"v": 1, "closed": closed, "start": stamp_text(start), "end": stamp_text(end), "pct": head,
             "estimated": estimated, "units": total, "causes": causes,
             "counts": {key: int(number(counts.get(key))) for key in COUNTS} if isinstance(counts, dict) else None,
-            "projects": [{"name": key, "share": share_of(value)} for key, value in ranked("projects")],
-            "tasks": tasks, "agents": agents, "skills": [{"name": key, "share": share_of(value)}
-                                                         for key, value in ranked("skills")],
+            "projects": [{"name": key, "share": share_of("projects", key)} for key, _ in ranked("projects")],
+            "tasks": tasks, "agents": agents, "skills": [{"name": key, "share": share_of("skills", key)}
+                                                         for key, _ in ranked("skills")],
             "current": {"start": stamp_text(current_start), "end": stamp_text(current_end),
                         "pct": current_pct if current_pct else None}}
 
 
-def project_window(project, start, end, limit):
+def project_window(project, start, end):
     """What one project (None: every project) spent in [start, end): units, the share of the weekly limit, its helpers
     (`type · Model` -> units, runs, units per run) and its skills (name -> units, launches)."""
     data = collect(start, end, project=project)
+    shares = data["shares"]
     helpers = {}
     for key, row in data["agents"].items():
         if row["units"] > 0:
             kind, _, model = key.partition(" · ")
             runs = int(row["runs"])
             helpers[key] = {"type": kind, "model": model, "units": row["units"], "runs": runs,
-                            "per_run": row["units"] / max(runs, 1)}
-    skills = {name: {"units": units, "runs": int(data.get("skill_runs", {}).get(name, 0))}
+                            "per_run": row["units"] / max(runs, 1), "share": shares["agents"][key]}
+    skills = {name: {"units": units, "runs": int(data.get("skill_runs", {}).get(name, 0)),
+                     "share": shares["skills"][name]}
               for name, units in data["skills"].items() if units > 0}
     name = next(iter(data["projects"]), project) if project else None
     return {"project": name, "start": start, "end": end, "units": data["units"],
-            "share": percent(data["units"], limit), "helpers": helpers, "skills": skills}
+            "limit_units": data["limit_units"], "share": sum(shares["projects"].values()), "helpers": helpers, "skills": skills}
 
 
 def project_report(project, days, compare, now=None):
     """The numbers of `stats --days N [--project NAME] [--compare]`: the last `days` days up to now (and, with `compare`,
     the `days` days before them, as far as the transcripts reach), as a dict `{"project", "days", "start", "end",
     "limit_units", "units", "share", "helpers", "skills", "biggest", "previous"}`. `share` is of the weekly limit (units
-    over the limit in units). `helpers` is largest first, each with `before` (the same helper in the previous period, or
+    over the limit in units, each message at the size of its time; `limit_units` is the mean size). `helpers` is largest first, each with `before` (the same helper in the previous period, or
     None) and `grew` (its units per run are above `before`'s); `skills` the same with `before` but no `grew`; `biggest` the helper or
     skill with the most units; `previous` the previous period's `start`, `end`, `units` and `share` (None without
     `compare`)."""
     now = now or now_utc()
-    limit = weekly_limit()[0]
     span = datetime.timedelta(days=days)
-    current = project_window(project, now - span, now, limit)
-    before = project_window(project, now - 2 * span, now - span, limit) if compare else None
+    current = project_window(project, now - span, now)
+    before = project_window(project, now - 2 * span, now - span) if compare else None
     helpers = []
     for row in sorted(current["helpers"].values(), key=lambda row: -row["units"]):
         was = before["helpers"].get(f"{row['type']} · {row['model']}") if before else None
-        helpers.append({**row, "share": percent(row["units"], limit), "before": was,
+        helpers.append({**row, "before": was,
                         "grew": bool(was and was["per_run"] > 0 and row["per_run"] > was["per_run"])})
-    skills = [{"name": name, **row, "share": percent(row["units"], limit),
+    skills = [{"name": name, **row,
                "before": before["skills"].get(name) if before else None}
               for name, row in sorted(current["skills"].items(), key=lambda item: -item[1]["units"])]
     candidates = [{"kind": "helper", "name": f"{row['type']} · {row['model']}", "units": row["units"],
@@ -2357,7 +2491,7 @@ def project_report(project, days, compare, now=None):
     if before:
         previous = {key: before[key] for key in ("start", "end", "units", "share")}
     return {"project": current["project"] or project, "days": days, "start": current["start"], "end": current["end"],
-            "limit_units": limit, "units": current["units"], "share": current["share"], "helpers": helpers,
+            "limit_units": current["limit_units"], "units": current["units"], "share": current["share"], "helpers": helpers,
             "skills": skills, "biggest": max(candidates, key=lambda row: row["units"], default=None),
             "previous": previous}
 
@@ -2450,7 +2584,6 @@ def stats(detail=None, week=0, out=None, err=None, as_json=False, project=None, 
         else:
             print("\n".join(project_lines(report, compare)), file=out)
         return 0
-    limit = weekly_limit()[0]
     current = current_window(read_log(), now)
     if week < 0:
         weeks = read_weekly()
@@ -2463,7 +2596,7 @@ def stats(detail=None, week=0, out=None, err=None, as_json=False, project=None, 
                 "agents": {key: {"units": number(row.get("units")), "runs": number(row.get("runs")),
                                  "usual": number(row.get("usual"))}
                            for key, row in (entry.get("agents") or {}).items() if isinstance(row, dict)}}
-        for name in ("causes", "counts"):  # optional: a line archived before the signals has neither
+        for name in ("causes", "counts", "shares"):  # optional: a line archived before them has none
             if isinstance(entry.get(name), dict):
                 data[name] = entry[name]
         if data["units"] > 0 and any(name not in data for name in ("causes", "counts")):
@@ -2473,11 +2606,12 @@ def stats(detail=None, week=0, out=None, err=None, as_json=False, project=None, 
                     data.setdefault(name, fresh[name])
         start, end, pct = parse_time(entry["start"]), parse_time(entry["end"]), number(entry.get("pct"))
         earlier = weeks[week - 1] if -week < len(weeks) else None
-        shown_limit = number(entry.get("limit_units")) or limit
+        shown_limit = number(entry.get("limit_units")) or weekly_limit(stamp=start)[0]
     else:
         start, end, pct = current
         weeks = read_weekly()
-        data, earlier, shown_limit = collect(start, end), weeks[-1] if weeks else None, limit
+        data, earlier = collect(start, end), weeks[-1] if weeks else None
+        shown_limit = data["limit_units"]
     if as_json:
         print(json.dumps(json_report(data, start, end, pct, shown_limit, earlier, current, week < 0), ensure_ascii=False),
               file=out)
@@ -2564,6 +2698,9 @@ def main(argv=None):
         closing.add_argument("--type", required=True)
         closing.add_argument("--variant", required=True)
         closing.add_argument("--reason", required=True)
+    size = sub.add_parser("limit").add_mutually_exclusive_group()
+    size.add_argument("--day", type=datetime.date.fromisoformat)
+    size.add_argument("--since", type=datetime.datetime.fromisoformat)
     units = sub.add_parser("units")
     units.add_argument("--path", required=True)
     units.add_argument("--from", dest="start", type=int, required=True)
@@ -2596,6 +2733,10 @@ def main(argv=None):
         return critical(days=args.days)
     if args.command == "findings":
         return findings(days=args.days, transcript=args.transcript)
+    if args.command == "limit":
+        print(round(Limits().of_day(args.day.isoformat()) if args.day
+                    else Limits().between(args.since.astimezone(), now_utc()) if args.since else weekly_limit()[0]))
+        return 0
     if args.command == "units":
         print(f"{range_units(args.path, args.start, args.end):.3f}")
         return 0

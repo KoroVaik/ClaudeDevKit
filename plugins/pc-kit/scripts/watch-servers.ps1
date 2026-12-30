@@ -22,6 +22,8 @@
 #   a hold file does, and no start script ends it: STOP-ALL on (...), STOP-ALL off. During it only PC Service, the
 #   sessions it names as kept and the talks of the owner (Test-TaskHeld) are brought back, with no turn, and Send-Wake sends nothing but the move ask (and the
 #   message on a failed move) of a kept session (Test-SendHeld).
+#   The same file may hold a saving mode for the weekly limit instead: what goes on then is in Test-SendHeld and Test-WorkHeld, and
+#   saving-lib.ps1 closes sessions for it and brings them back.
 #   Other sessions it touches only as the next items say; never one the owner started himself.
 #   A lead whose project has no hard-ban lines on main is never started (start-servers.ps1 prints NO-BANS): no
 #   HEAL try is counted, no HEAL-FAILED or GIVEUP; the watcher logs NO-BANS <name> (<reason>) once and sends it to
@@ -105,6 +107,8 @@
 #   V, the installed dev-kit version (the lead's handshake only echoes the version of the `restart requested` line),
 #   whichever plugin changed; a busy lead also restarts when `restart status` says `ready V <seconds>` with
 #   less than 10 minutes (how: ready; a ready mark older or for another version is cleared: READY-EXPIRED).
+#   In the saving mode a routine release waits for its end, and a critical one is told once to the lead of the DevKit repo, which
+#   asks the owner (RESTART-ASK-OWNER <lead> (<release>)); after his yes the rules below go on (saving-lib.ps1, Test-SavingHoldsRestart).
 #   Stale in any plugin (owner's rules, docs/features/start-leads-at-logon-and-heal-them.md): each release is marked critical or routine in the
 #   plugin's own releases.json (<DevKitDir>\releases.json, plugins\<name>\releases.json; the agent that bumps the
 #   version adds it; missing counts as routine). Per lead, pid and installed versions the watcher asks, for each
@@ -319,14 +323,16 @@
 #   ids it covers are then in wake-state.json PushSent and never sent again, and their files are removed. Several files may
 #   hold one id, each with the wording of its own stretch of time. One whose `needs` id was not sent waits. Nothing goes
 #   from $PushNightFrom to $PushNightTo o'clock or while on hold or during the full stop; a file past `expires` is dropped.
+#   None of a benefit the owner pressed (Test-BenefitPressed; one already on its way is dropped: PUSH-PRESSED <push id>).
 #   Logged: PUSH-QUEUED <push id> <evt id>, PUSH-EXPIRED <push id>. Written by rules-kit's claude_benefits.py.
 #   An event message PC Service took is kept until its turn on it ends (Invoke-EventOutcome): a turn ended by an error with
 #   no PushNotification call, which the error message above did not cure, is lost, so its lines go to the phone
 #   (WAKE-FALLBACK); a plain end drops it.
 # - FILL ask: the size check (Invoke-SizeCheck, Invoke-FillAsk) queues a lead event line (Add-WakeLine, kind fillself:
 #   held while the owner talks, retried like events, dropped from the queue when the lead moves) with `$FillLine` to a live lead (not a task session, not PC Service) whose context reached $FillLimit (0.33) of its window
-#   and that has no handoff marker (`handoff status` none), once per session id (wake-state.json FillAsked: session id ->
-#   epoch; ids no longer live are dropped, a move gives a new id). Logged FILL-ASKED <name> <id> <tokens>. The lead then
+#   and that has no handoff marker (`handoff status` none): once, and again after $FillGrow (0.10) of the window more, or past
+#   the limit anew after a compaction (Test-FillDue; wake-state.json FillAsked: session id -> epoch, FillTokens: -> its lowest
+#   size since; ids no longer live are dropped, a move gives a new id). For the sessions below `check` keeps the same rule. Logged FILL-ASKED <name> <id> <tokens>. The lead then
 #   saves a handoff (no --go) and the move below runs; so the move no longer depends on its own `fill --self`.
 #   A session the owner talks in ($TalkNamePattern: `Discuss:`, `Design:`, `Interaction:`) and a Manager
 #   ($ManagerNamePattern: `M:`) are told themselves too: the `fill` line that `sessions.py check` prints for one becomes a
@@ -519,12 +525,13 @@ $MemoryPy = Join-Path $PSScriptRoot 'pc_memory.py'
 . (Join-Path $PSScriptRoot 'send-lib.ps1')  # Get-CleanLine, New-WakeId, Send-Wake
 . (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
 . (Join-Path $PSScriptRoot 'proc-lib.ps1')  # Stop-ProcessTree, Start-Detached, Get-WatcherCommandLine
-. (Join-Path $PSScriptRoot 'autostart-lib.ps1')  # Get-AutostartStop, Test-AutostartStopped, Test-AutostartBlocks
+. (Join-Path $PSScriptRoot 'autostart-lib.ps1')  # Get-AutostartStop, Test-AutostartStopped, Test-AutostartBlocks, $TalkNamePattern
+. (Join-Path $PSScriptRoot 'saving-lib.ps1')  # Invoke-SavingTick, Invoke-SavingSweep, Invoke-SavingReturn
 $scriptParams = @{} + $PSBoundParameters  # what the new copy gets on a WATCH-RESTART
 $CodeFiles = @($PSCommandPath, (Join-Path $PSScriptRoot 'plugin-versions.ps1'), (Join-Path $PSScriptRoot 'resume-lib.ps1'),
     (Join-Path $PSScriptRoot 'records-lib.ps1'), (Join-Path $PSScriptRoot 'send-lib.ps1'),
     (Join-Path $PSScriptRoot 'state-lib.ps1'), (Join-Path $PSScriptRoot 'proc-lib.ps1'),
-    (Join-Path $PSScriptRoot 'autostart-lib.ps1'))  # this script and what it dot-sources
+    (Join-Path $PSScriptRoot 'autostart-lib.ps1'), (Join-Path $PSScriptRoot 'saving-lib.ps1'))  # this script and what it dot-sources
 
 if (-not $DaemonLog) { $DaemonLog = Join-Path $env:USERPROFILE '.claude\daemon.log' }
 if (-not $DevKitDir) { $DevKitDir = Join-Path $PSScriptRoot '..\..\dev-kit' }
@@ -552,7 +559,7 @@ $WakeMode = 'bypassPermissions' # the one permission mode of every session of th
 # message from a bypassPermissions sender; one from a default-mode sender it takes (seen 2026-11-23, plugins/dev-kit/claude-facts.md).
 $ServiceWakeMode = 'default'
 $WakeMaxTries = 3         # sends of one message before the phone fallback
-$TalkHoldKinds = @('finished', 'limited', 'fill', 'limitnote', 'retrodue')  # event kinds held while the owner talks with the lead
+$TalkHoldKinds = @('restartask', 'finished', 'limited', 'fill', 'limitnote', 'retrodue', 'retrocritical')  # event kinds held while the owner talks with the lead
 $WakeWaitSec = 60          # a one-shot sender still running after this is stopped
 $PhoneRetrySec = 600       # a failed phone push is tried again after this
 $WakeSendBudgetSec = 180   # the sends of one round stop after this; the rest wait for the next round
@@ -588,15 +595,14 @@ $UnmovedAgainSec = 1800
 $UnmovedLine = 'The compact of your pause did not happen (handoff file: {0}). The messages written to you meanwhile were kept and come with this one: answer them now. Only if this chat is empty, first run continue-work-in-another-context load {0}.'
 $PauseAskKinds = @('fillself', 'handoff', 'restart')  # event kinds that only ask a lead to move or restart: they do not wake a paused one
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --pause, and end the turn with exactly the last text that command prints (one line or two): the watcher moves you at your next message, not now. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
-# A lead whose context reaches this share of its window is told once per session id to save a handoff ($FillLine,
+# A lead whose context reaches this share of its window is told to save a handoff, again after $FillGrow more ($FillLine,
 # Invoke-SizeCheck), so its move no longer waits for the lead's own `dev-kit-sessions fill --self` (owner, 2026-11-23:
 # past a third a long session costs more than a fresh one). {0}: percent, {1}: window, {P}: as in $MoveLine.
 $FillLimit = 0.33
+$FillGrow = 0.10  # as FILL_GROW of sessions.py
 $FillLine = 'FILL self: your context passed a third of its window ({0}% of {1}). Do "Restart the Lead" step 1 now with no OVER needed: continue-work-in-another-context save, then dev-kit-sessions{P} handoff save --file <its file name> (no --go); the watcher moves you when quiet or sends handoff requested.'
-# The same for a session the owner talks in ($TalkNamePattern; the prefixes: plugins/dev-kit/scripts/session_titles.py,
-# TALK_PREFIXES), which moves by its own marker. {0}: `<percent> of <window>`; {P}, {S}: as in $MoveLine.
-$TalkNamePattern = '^(Discuss|Обговорення|Design|Interaction):'
-$TalkFillLine = 'FILL self: your context passed a third of its window ({0}). At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Your Lead is not told of this line.'
+# The same for a session the owner talks in ($TalkNamePattern, autostart-lib.ps1), which moves by its own marker. {0}: `<percent> of <window>`; {P}, {S}: as in $MoveLine.
+$TalkFillLine = 'FILL self: your context passed a third of its window ({0}). Start no new helper or run; once none runs (leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Your Lead is not told of this line.'
 # The same for a Manager (its prefixes: MANAGER_PREFIXES there), which its lead replaces by a fresh one: the save order the
 # lead wrote by hand before (dev-kit:project-lead, restarts.md, "Refresh an overfull Manager"). No `handoff save`: that
 # marker would make the watcher move the session itself. {0}: `<percent> of <window>`.
@@ -623,6 +629,9 @@ $AutostartRoot = $DevKitStateDir  # autostart-lib.ps1: where the owner's full st
 # True while nothing may be started, sent or moved: the hold file, or the owner's full stop (see the header, STOP-ALL).
 function Test-Held { return [bool]((Test-Path -LiteralPath $hold) -or (Test-AutostartStopped)) }
 
+# The same for what work stands on (going on after a limit or an error, sessions that wait for memory): the saving mode lets it go on.
+function Test-WorkHeld { return [bool]((Test-Path -LiteralPath $hold) -or (Test-AutostartHoldsWork)) }
+
 # The same for bringing back the session $Name with no turn: during a full stop a kept session and a server ($Server: PC
 # Service, which runs no turn of its own) still come back.
 function Test-HeldFor([string]$Name, [bool]$Server = $false) {
@@ -633,7 +642,7 @@ function Test-HeldFor([string]$Name, [bool]$Server = $false) {
 # The same for bringing back the session of the record $Record. The owner's full stop does not hold one he talks in: a
 # respawn runs no turn, save one that was cut in its middle (plugins/dev-kit/claude-facts.md, "`claude respawn <id>` brings back a session Claude Code closed").
 function Test-TaskHeld($Record) {
-    if ($Record.ByStarted -or [string]$Record.name -cmatch $TalkNamePattern) { return (Test-Path -LiteralPath $hold) }
+    if (($Record.ByStarted -or [string]$Record.name -cmatch $TalkNamePattern) -and (Get-AutostartMode) -cne 'super') { return (Test-Path -LiteralPath $hold) }
     return (Test-HeldFor ([string]$Record.name))
 }
 
@@ -642,7 +651,7 @@ function Test-TaskHeld($Record) {
 # $Kind: whether its marker need not be read at all.
 function Test-MoveHeld([string]$Name, [string]$Kind = 'go') {
     if (Test-Path -LiteralPath $hold) { return $true }
-    return [bool]((Test-AutostartBlocks $Name) -or ($Kind -cne 'go' -and (Test-AutostartStopped)))
+    return [bool]((Test-AutostartBlocks $Name) -or ($Kind -cne 'go' -and (Test-AutostartHoldsWork)))
 }
 
 # Whether the full stop stands and names the session $Name as kept.
@@ -650,8 +659,19 @@ function Test-KeptInStop([string]$Name) { return [bool]((Test-AutostartStopped) 
 
 # The same for sending the wake item $Item. During a full stop only a kept session's idle move ask goes (one turn while its
 # cache is warm costs less than the owner's return to a cold, grown chat), and the message that ends a failed move.
+# The saving modes also let through their own pushes (Saving) and the compact of a session they close (cause close); the saving mode
+# besides everything work stands on, so only $SavingOffCauses and events of only $SavingOffKinds wait there (Get-SavingOffKinds).
+$SavingOffCauses = @('size', 'queued', 'late', 'note')
+$SavingOffKinds = @('retrodue', 'schedule', 'restart')
 function Test-SendHeld($Item) {
     if (Test-Path -LiteralPath $hold) { return $true }
+    $mode = Get-AutostartMode
+    if ($mode -cin 'saving', 'super' -and ($Item.Saving -or $Item.Cause -ceq 'close')) { return $false }
+    if ($mode -ceq 'saving') {
+        if ($SavingOffCauses -ccontains $Item.Cause) { return $true }
+        $off = @(Get-SavingOffKinds)
+        return [bool]($Item.Cause -ceq 'event' -and @($Item.Kinds).Count -and -not @($Item.Kinds | Where-Object { $off -cnotcontains $_ }).Count)
+    }
     return [bool]((Test-AutostartStopped) -and -not ($Item.Cause -cin 'move', 'unmoved' -and (Test-KeptInStop $Item.Target)))
 }
 
@@ -955,11 +975,12 @@ function Clear-StaleHold {
 function Invoke-AutostartState {
     $s = Get-AutostartStop
     if ($s) {
-        $wakeState.LastStopped = Get-Now  # what fell due during the stop is judged from its end (Get-IdleInfo, Invoke-LimitResume)
+        if (Test-AutostartHoldsWork) { $wakeState.LastStopped = Get-Now }  # not in the saving mode, where work goes on; what fell due during the stop is judged from its end (Get-IdleInfo, Invoke-LimitResume)
         Save-WakeState
         $until = if ($s.Until) { [DateTimeOffset]::FromUnixTimeSeconds([long]$s.Until).LocalDateTime.ToString('s') } else { 'the owner' }
         $text = "$((Get-Item -LiteralPath (Get-AutostartFile) -ErrorAction SilentlyContinue).LastWriteTimeUtc.Ticks)|until $until$(if ($s.Keep.Count) { "; keep $($s.Keep -join ', ')" })"
-        if ($text -cne $script:stopLogged) { Write-Log "STOP-ALL on ($($text -replace '^\d*\|')): nothing automatic starts"; $script:stopLogged = $text }
+        $what = switch ($s.Mode) { 'saving' { 'saving mode, no costly automatic start' } 'super' { 'super saving mode, only the kept sessions' } default { 'nothing automatic starts' } }
+        if ($text -cne $script:stopLogged) { Write-Log "STOP-ALL on ($($text -replace '^\d*\|')): $what"; $script:stopLogged = $text }
         return
     }
     if (Test-Path -LiteralPath (Get-AutostartFile)) {
@@ -1332,7 +1353,7 @@ function Invoke-LimitCheck {
         $limitSeen.Remove($id)
         $limitResume.Remove($id)
     }
-    if (-not $Once -and -not $onHold -and -not $starting) { Invoke-LimitResume }
+    if (-not $Once -and -not (Test-WorkHeld) -and -not $starting) { Invoke-LimitResume }
 }
 
 # Epoch seconds when a stop whose reset time is $Resets (`sessions.py limited`: local 'yyyy-MM-dd HH:mm' or
@@ -1375,8 +1396,8 @@ function Invoke-LimitResume {
         # A lead that marked itself ready is about to be restarted, which would cut the turn: wait (as Invoke-WakePass).
         $row = $servers | Where-Object { $_.Lead -and $_.Session -ceq $st.Name } | Select-Object -First 1
         if ($row -and $row.Path -and (Invoke-LeadRestartFile $row.Path @('status')) -match '^ready ') { Write-Decision $st.Name 'limit_resume' 'lead_ready' $id; continue }
-        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-Held)) {
-            Write-Decision $st.Name 'limit_resume' $(if (Test-Held) { 'hold' } else { 'budget' }) $id
+        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-WorkHeld)) {
+            Write-Decision $st.Name 'limit_resume' $(if (Test-WorkHeld) { 'hold' } else { 'budget' }) $id
             break
         }
         $same = @($agents | Where-Object { $_.pid -and (Test-LeadEntryName ([string]$_.name) $st.Name) }).Count
@@ -1572,7 +1593,7 @@ function Invoke-ErrorCheck {
             Add-ErrorPush $id $(if ($o -and $o.Taken) { 'no reply to the message' } else { 'message not taken' })
         }
     }
-    if (-not $onHold -and -not $starting) { Invoke-ErrorResume $sessions $now }
+    if (-not (Test-WorkHeld) -and -not $starting) { Invoke-ErrorResume $sessions $now }
     if ($wakeDirty) { Save-WakePending }  # before the state: a stop marked as pushed always has its push
     if ((ConvertTo-Json -InputObject $stops -Depth 4 -Compress) -cne $before) { Save-WakeState }
 }
@@ -1596,8 +1617,8 @@ function Invoke-ErrorResume($Sessions, $Now) {
         # A lead that marked itself ready is about to be restarted, which would cut the turn: wait (as Invoke-WakePass).
         $row = $servers | Where-Object { $_.Lead -and $_.Session -ceq $st.Name } | Select-Object -First 1
         if ($row -and $row.Path -and (Invoke-LeadRestartFile $row.Path @('status')) -match '^ready ') { Write-Decision $st.Name 'error_resume' 'lead_ready' $id; continue }
-        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-Held)) {
-            Write-Decision $st.Name 'error_resume' $(if (Test-Held) { 'hold' } else { 'budget' }) $id
+        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-WorkHeld)) {
+            Write-Decision $st.Name 'error_resume' $(if (Test-WorkHeld) { 'hold' } else { 'budget' }) $id
             break
         }
         if (-not $st.Evt) { $st.Evt = New-WakeId }
@@ -1693,13 +1714,13 @@ function Invoke-LeadRestart([string]$LeadName, [switch]$IsReady) {
 # @{ Plugin; From; To; File } per changed plugin (dev-kit up to the installed version, an extension up to its own);
 # each is asked with `sessions.py release` against that plugin's own releases.json (see the header), and one critical
 # one makes the whole change critical, and one `clean` line (a release marked "clean": true) makes it clean. Returns
-# @{ Kind; Clean }. Asked once per lead, pid and $Key (the installed versions): RELEASE-KIND <name>
+# @{ Kind; Clean; Said (`critical <plugin> <version>: <reason>` or `routine`) }. Asked once per lead, pid and $Key (the installed versions): RELEASE-KIND <name>
 # (<changes>): <answer>[, clean]. A failed call counts as routine (WARN once) and is asked again next round.
 function Get-ReleaseKind([string]$Name, $St, [string]$Key, $Items) {
     $key = "$Name|$($St.Pid)|$Key"
     if ($releaseKinds.ContainsKey($key)) { return $releaseKinds[$key] }
     $label = (@($Items | ForEach-Object { "$($_.Plugin) $($_.From) -> $($_.To)" })) -join '; '
-    $verdict = 'routine'
+    $verdict = 'routine'; $said = 'routine'
     $failed = $false
     $clean = $false
     foreach ($item in @($Items)) {
@@ -1714,12 +1735,12 @@ function Get-ReleaseKind([string]$Name, $St, [string]$Key, $Items) {
             $failed = $true
             continue
         }
-        if ($one -clike 'critical *' -and $verdict -ceq 'routine') { $verdict = $one }
+        if ($one -clike 'critical *' -and $verdict -ceq 'routine') { $verdict = $one; $said = "critical $($item.Plugin) $($one.Substring(9))" }
         if ($lines -ccontains 'clean') { $clean = $true }
     }
     $kind = if ($verdict -clike 'critical *') { 'critical' } else { 'routine' }
-    if ($failed -and $kind -ceq 'routine') { return @{ Kind = 'routine'; Clean = $clean } }  # asked again next round
-    $info = @{ Kind = $kind; Clean = $clean }
+    if ($failed -and $kind -ceq 'routine') { return @{ Kind = 'routine'; Clean = $clean; Said = $said } }  # asked again next round
+    $info = @{ Kind = $kind; Clean = $clean; Said = $said }
     $releaseKinds[$key] = $info
     Write-Log "RELEASE-KIND $Name ($label): $verdict$(if ($clean) { ', clean' })"
     return $info
@@ -1915,7 +1936,7 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
         return
     }
     $msid = [string]$m.sessionId
-    if ($onHold -or $starting -or (Test-Held)) {
+    if ($starting -or (Test-Path -LiteralPath $hold) -or (Get-AutostartMode) -cin 'stop', 'super') {  # the saving mode: Test-SavingHoldsRestart
         Write-Decision $name 'restart' $(if ($starting) { 'starting' } else { 'hold' }) $msid -Extra @{ version = $V }
         return
     }
@@ -1937,6 +1958,8 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
     $items = @()
     if ($devStale) { $items += @{ Plugin = 'dev-kit'; From = [string]$st.Version; To = $V; File = (Join-Path $DevKitDir 'releases.json') } }
     foreach ($c in $extList) { $items += @{ Plugin = $c.Name; From = $c.From; To = $c.To; File = (Join-Path $ext[$c.Name].Dir 'releases.json') } }
+    $written = @($(if ($devStale) { $pluginTime }) ; $extList | ForEach-Object { $ext[$_.Name].Time }) | Sort-Object | Select-Object -Last 1
+    if (Test-SavingHoldsRestart $name $s.Path (Get-ReleaseKind $name $st $tryKey $items) $written) { return }
     $plan = Get-RestartPlan $s $m $st $V $busyTask $tryKey $items
     if ($plan.Stop) { return }  # a ready mark that expired (READY-EXPIRED)
     # A paused lead (see the header, "Pause") is neither asked nor restarted, for a plain change too: its move, at its next
@@ -2087,7 +2110,7 @@ function Test-TurnOver([string]$SessionId, [double]$Since) {
 function New-WakeItem([string]$Target, [string]$Kind, [string]$Cause) {
     return @{ Id = (New-WakeId); Target = $Target; Kind = $Kind; Cause = $Cause; Mode = ''; Lines = @(); Kinds = @()
         EventKeys = @(); Marks = @(); Tries = 0; Created = (Get-Now); Sent = 0.0; FirstSent = 0.0; SessionId = ''
-        DownSince = 0.0; NextTry = 0.0; TakenAt = 0.0; Expires = 0.0; NoPushTurns = 0; Text = ''; Detail = ''; From = ''; Relay = ''; RelayFailed = '' }
+        DownSince = 0.0; NextTry = 0.0; TakenAt = 0.0; Expires = 0.0; NoPushTurns = 0; Text = ''; Detail = ''; From = ''; Relay = ''; RelayFailed = ''; Saving = $false }
 }
 
 function ConvertTo-WakeItem($o) {
@@ -2098,6 +2121,7 @@ function ConvertTo-WakeItem($o) {
     foreach ($k in 'Lines', 'Kinds', 'EventKeys') { $h[$k] = @(@($o.$k) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
     $h.Marks = @(@($o.Marks) | Where-Object { $null -ne $_ } |
         ForEach-Object { @{ Project = [string]$_.Project; Kind = [string]$_.Kind; Id = [string]$_.Id; Key = [string]$_.Key; Tool = [string]$_.Tool } })
+    $h.Saving = $o.Saving -eq $true
     $h.Tries = [int]$o.Tries; $h.NoPushTurns = [int]$o.NoPushTurns
     return $h
 }
@@ -2121,7 +2145,7 @@ function Save-WakeState {
 # wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (ServiceNote: "ServiceNote|PC Service").
 function Get-WakeFlat {
     $flat = @{ 'ServiceNote|PC Service' = (ConvertTo-Json -InputObject ([bool]$wakeState.ServiceNote) -Compress) }
-    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'PushSent', 'Schedule', 'ErrorStops') {
+    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'FillTokens', 'RestartTold', 'PushSent', 'Schedule', 'ErrorStops') {
         foreach ($k in @($wakeState[$map].Keys)) { $flat["$map|$k"] = (ConvertTo-Json -InputObject $wakeState[$map][$k] -Compress) }
     }
     return $flat
@@ -2180,7 +2204,10 @@ function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$Ev
         return
     }
     $Line = Get-CleanLine $Line 600  # a `stale:` line with its ready push text (up to 200) is longer than the default 300
+    $offKinds = @(Get-SavingOffKinds)
+    $off = $offKinds -ccontains $EventKind  # what the saving mode holds never shares a message with what it lets go
     $item = $wakePending | Where-Object { $_.Target -ceq $Target -and $_.Cause -eq 'event' -and -not $_.Tries -and
+        [bool]@($_.Kinds | Where-Object { $offKinds -ccontains $_ }).Count -eq $off -and
         (($_.Lines -join "`n").Length + $Line.Length) -le 1500 } | Select-Object -First 1
     $isNew = -not $item
     if ($isNew) { $item = New-WakeItem $Target $Kind 'event'; [void]$wakePending.Add($item) }
@@ -2449,6 +2476,7 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
     $script:wakeDirty = $true
     $wakeState.LastWake[$relay] = $Item.Sent
     Save-WakeState
+    $OwnerAsk = -not (Test-SendHeld $Item)  # for send-lib.ps1, as in Send-WakeItem
     $r = Send-Wake $Targets[$relay].Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the relay's session name (the hub's system name for 'PC Service')
     if (-not $r.Ok) {
         $Item.RelayFailed = $relay  # the next try goes to another relay (Get-PushRelay)
@@ -2466,8 +2494,19 @@ function Test-PushNight {
     return $h -ge $PushNightFrom -or $h -lt $PushNightTo
 }
 
+# Whether the owner pressed the benefit a queued push is about (dev-kit's scripts/benefit_alarm.py): its ids are `claude-<key>` and
+# `claude-<key>-end-...`. Its files stay until they expire, so a wrong mark taken away brings the reminders back.
+function Test-BenefitPressed([string]$Id) {
+    $file = Join-Path $DevKitStateDir 'benefit-pressed.json'
+    if ($Id -cnotlike 'claude-*' -or -not (Test-Path -LiteralPath $file)) { return $false }
+    try { $keys = @(([IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) | ConvertFrom-Json).PSObject.Properties.Name) } catch { return $false }
+    return ($Id -creplace '^claude-', '' -creplace '-end-[0-9-]+$', '') -cin $keys
+}
+
 # The dated pushes other plugins left in the queue folder (see the header): the due ones become phone items.
-function Invoke-PushQueue {
+# -SavingOnly: only those of a saving mode itself (dev-kit's saving_modes.py, "saving": true), which pass it. "detail": a text
+# the relay writes into its chat; such a push goes to a warm relay, as the memory push (cause memory).
+function Invoke-PushQueue([switch]$SavingOnly) {
     $dir = Join-Path $DevKitStateDir 'push-queue'
     if (-not (Test-Path -LiteralPath $dir)) { return }
     $old = @($wakeState.PushSent.Keys | Where-Object { (Get-Age ([double]$wakeState.PushSent[$_])) -gt 400 * 86400 })
@@ -2483,6 +2522,7 @@ function Invoke-PushQueue {
             if (Test-Path -LiteralPath $file.FullName) { Write-WarnOnce "push $($file.Name)" "queued push $($file.Name) unreadable: $_" }
             continue
         }
+        if ($SavingOnly -and $push.saving -ne $true) { continue }
         if ($wakePending | Where-Object { $_.EventKeys -ccontains "push|$id" }) { continue }
         $sent = $wakeState.PushSent.ContainsKey($id)
         if ($sent -or $expires -le $now) {
@@ -2490,10 +2530,12 @@ function Invoke-PushQueue {
             Remove-Item -LiteralPath $file.FullName -Force -ErrorAction SilentlyContinue
             continue
         }
-        if ($at -gt $now -or (Test-PushNight)) { continue }
+        if ($at -gt $now -or (Test-PushNight) -or (Test-BenefitPressed $id)) { continue }
         if ($push.needs -and -not $wakeState.PushSent.ContainsKey([string]$push.needs)) { continue }
         $item = New-WakeItem 'phone' 'phone' 'queued'
         $item.Kinds = @('queued'); $item.Text = $text; $item.Expires = $expires; $item.EventKeys = @("push|$id")
+        if ($push.saving -eq $true) { $item.Saving = $true }
+        if ($push.detail) { $item.Cause = 'memory'; $item.Detail = [string]$push.detail }
         $item.Marks = @(@($id) + @($push.covers) | Where-Object { $_ } | ForEach-Object { @{ Project = ''; Kind = 'queued'; Id = [string]$_; Key = ''; Tool = 'push' } })
         Add-PendingItem $item
         $script:wakeDirty = $true
@@ -2521,12 +2563,14 @@ function Invoke-MemoryPush {
 # sent, so the next wording of the same id does not double it.
 function Test-QueuedPushDue($Item) {
     if ($Item.NextTry -and (Get-Now) -lt $Item.NextTry) { return $false }
+    $id = ([string]@($Item.EventKeys)[0]).Substring(5)
+    if (Test-BenefitPressed $id) { Write-Log "PUSH-PRESSED $id"; Remove-WakeItem $Item 'pressed'; return $false }
     if ($Item.Expires -le (Get-Now)) {
         if (Test-PhoneInFlight $Item) {
             if ((Get-Age $Item.Sent) -lt $PhoneRetrySec) { return $false }
             if (Test-TranscriptHas $Item.SessionId "[EVT-$($Item.Id)]") { Invoke-WakeMarks $Item }
         }
-        Write-Log "PUSH-EXPIRED $(([string]@($Item.EventKeys)[0]).Substring(5))"
+        Write-Log "PUSH-EXPIRED $id"
         Remove-WakeItem $Item 'expired'
         return $false
     }
@@ -2561,19 +2605,32 @@ function Invoke-WakeFallback($Item, [string]$Why, $Targets, $Handled) {
 
 # The FILL ask of a live lead past $FillLimit of its window (Invoke-SizeCheck): task sessions and PC Service are not
 # asked; a lead with a handoff marker (saved or go) is already on its way and is not asked either, nor marked, so it is
-# asked if the marker goes and the same context stays. Once per session id (wake-state.json FillAsked).
+# asked if the marker goes and the same context stays. When it is due: Test-FillDue.
 function Invoke-FillAsk($Targets, [string]$Name, [string]$SessionId, [int64]$Tokens, [int64]$Window) {
     $s = $servers | Where-Object { $_.Lead -and $_.Session -ceq $Name -and $_.Path } | Select-Object -First 1
     if (-not $s) { return }
     $t = $Targets[$Name]
     if (-not $t -or -not $t.Live -or -not (Test-WakeLead $Name $t.Agent.pid)) { return }
+    if ($wakePending | Where-Object { $_.EventKeys -ccontains "$Name|fillself|$SessionId" }) { return }  # its last ask still waits
     if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go|paused) ') { return }
     $line = $FillLine.Replace('{0}', [string][Math]::Floor(100 * $Tokens / $Window)).Replace('{1}', [string]$Window).Replace('{P}', $(if ($s.Path -notmatch '"') { " --project `"$($s.Path)`"" } else { '' }))
     # A lead event line (kind fillself): held while the owner talks and retried like the other events, never dropped.
     Add-WakeLine $Name 'lead' $line 'fillself' "$Name|fillself|$SessionId" $null
     $wakeState.FillAsked[$SessionId] = Get-Now
+    $wakeState.FillTokens[$SessionId] = [double]$Tokens
     Save-WakeState
     Write-Log "FILL-ASKED $Name $SessionId $Tokens"
+}
+
+# Whether the fill ask of a session of this size is due: never asked, grown by $FillGrow of the window since the last ask, or
+# past the limit anew after a compaction. The size kept is the lowest since the ask (the rule of fill_due in sessions.py).
+function Test-FillDue([string]$SessionId, [int64]$Tokens, [int64]$Window) {
+    if ($Window -le 0) { return $false }
+    $limit = $FillLimit * $Window
+    if (-not $wakeState.FillAsked.ContainsKey($SessionId)) { return $Tokens -ge $limit }
+    $low = if ($wakeState.FillTokens.ContainsKey($SessionId)) { [double]$wakeState.FillTokens[$SessionId] } else { $limit }
+    if ($Tokens -lt $low) { $wakeState.FillTokens[$SessionId] = [double]$Tokens; Save-WakeState; return $false }
+    return $Tokens -ge $limit -and ($low -lt $limit -or $Tokens -ge $low + $FillGrow * $Window)
 }
 
 # One `sessions.py size` call for the live leads, task sessions and PC Service: the size push and the SIZE lines.
@@ -2597,7 +2654,7 @@ function Invoke-SizeCheck($Targets) {
     $gone = @($wakeState.MoveBase.Keys | Where-Object { -not $ids.Contains($_) -and $liveSids -cnotcontains $_ })
     if ($gone.Count) { foreach ($old in $gone) { $wakeState.MoveBase.Remove($old) }; Save-WakeState }
     $gone = @($wakeState.FillAsked.Keys | Where-Object { -not $ids.Contains($_) })
-    if ($gone.Count) { foreach ($old in $gone) { $wakeState.FillAsked.Remove($old) }; Save-WakeState }
+    if ($gone.Count) { foreach ($old in $gone) { $wakeState.FillAsked.Remove($old); $wakeState.FillTokens.Remove($old) }; Save-WakeState }
     $due = @()  # (name, thousands of tokens) of the sessions that pass the share this round: one push for all
     foreach ($line in ($r.Out -split "`r?`n")) {
         $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
@@ -2619,9 +2676,7 @@ function Invoke-SizeCheck($Targets) {
             Write-Log "PUSH-SIZE $name $sid $tokens"
             $due += , @($name, [Math]::Round($tokens / 1000))
         }
-        if ($window -gt 0 -and $tokens -ge $FillLimit * $window -and -not $wakeState.FillAsked.ContainsKey($sid)) {
-            Invoke-FillAsk $Targets $name $sid $tokens $window
-        }
+        if (Test-FillDue $sid $tokens $window) { Invoke-FillAsk $Targets $name $sid $tokens $window }
     }
     if (-not $due.Count) { return }
     $item = New-WakeItem 'phone' 'phone' 'size'
@@ -2907,6 +2962,7 @@ function Invoke-RetroDue($Targets) {
         return
     }
     $warnedOnce.Remove('retrodue')
+    $savingNow = (Get-AutostartMode) -cin 'saving', 'super'
     $byRoot = @{}
     foreach ($s in $servers) {
         if ($leads -ccontains [string]$s.Session) { $k = Get-FolderKey $s.Path; if ($k) { $byRoot[$k] = [string]$s.Session } }
@@ -2916,13 +2972,14 @@ function Invoke-RetroDue($Targets) {
     foreach ($line in ($r.Out -split "`r?`n")) {
         $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
         if ($p[0] -cne 'due' -or $p.Count -lt 5 -or @('retro', 'critical', 'report', 'question') -cnotcontains $p[3]) { continue }
+        if ($savingNow -and $p[3] -cne 'critical') { continue }  # looked at again after the mode
         $name = $byRoot[(Get-FolderKey $p[2])]
         if (-not $name) { continue }
         $reason = $p[3]
         $key = "retrodue|$($p[1])|$reason|$day"
         if ($wakeState.RetroDue.ContainsKey($key)) { continue }
         $mark = if ($reason -ceq 'retro') { $null } else { @{ Project = $p[2]; Kind = $reason; Id = ''; Key = $key; Tool = $RetroTool } }
-        Add-WakeLine $name 'lead' ("retro due: $reason - " + ($p[4..($p.Count - 1)] -join ' | ')) 'retrodue' $key $mark
+        Add-WakeLine $name 'lead' ("retro due: $reason - " + ($p[4..($p.Count - 1)] -join ' | ')) $(if ($reason -ceq 'critical') { 'retrocritical' } else { 'retrodue' }) $key $mark
         $wakeState.RetroDue[$key] = Get-Now
         $changed = $true
         Write-Log "RETRO-DUE $name $reason ($($p[1]))"
@@ -3264,7 +3321,7 @@ function Invoke-Unmoved($Targets) {
 # the session. Returns $true when the target's next message may be looked at in this round.
 function Invoke-PausedItem($Item, $T, $Pause) {
     $sid = [string]$T.SessionId
-    if ($Item.Cause -in 'move', 'fill') { Remove-WakeItem $Item 'receiver paused'; return $true }
+    if ($Item.Cause -in 'move', 'fill', 'close') { Remove-WakeItem $Item 'receiver paused'; return $true }
     if ($Item.Cause -eq 'event' -and -not $Item.Tries -and -not @($Item.Kinds | Where-Object { $PauseAskKinds -cnotcontains $_ }).Count) {
         Write-Decision $Item.Target 'send' 'paused_ask_held' $sid -Extra @{ evt = $Item.Id } -Gap $DecisionGapSec
         return $true
@@ -3764,12 +3821,14 @@ function Invoke-WakePass {
         try { Invoke-LimitCatchUp $targets } catch { Write-Log "WARN limit catch-up failed: $_" }
         try { Write-LimitHeld $targets } catch { Write-Log "WARN limit lines held failed: $_" }
         try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
-        if (-not $onHold) { try { Invoke-PushQueue } catch { Write-Log "WARN push queue failed: $_" } }
-        if (-not $onHold) { try { Invoke-MemoryPush } catch { Write-WarnOnce 'memory push' "memory push failed: $_" } }
+        $savingMode = (Get-AutostartMode) -cin 'saving', 'super' -and -not (Test-Path -LiteralPath $hold)
+        if (-not $onHold -or $savingMode) { try { Invoke-PushQueue -SavingOnly:$savingMode } catch { Write-Log "WARN push queue failed: $_" } }
+        if (-not (Test-WorkHeld)) { try { Invoke-MemoryPush } catch { Write-WarnOnce 'memory push' "memory push failed: $_" } }
         # Not on hold: the wake goes once the hold ends (the newest slot only).
         $stopNow = Get-AutostartStop
         if (-not $onHold) { try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" } }
-        elseif ($stopNow -and @($stopNow.Keep).Count) { try { Invoke-Schedule $targets -MoveOnly } catch { Write-Log "WARN schedule failed: $_" } }
+        elseif ($stopNow -and (@($stopNow.Keep).Count -or $stopNow.Mode -ceq 'saving')) { try { Invoke-Schedule $targets -MoveOnly } catch { Write-Log "WARN schedule failed: $_" } }
+        if (-not (Test-Path -LiteralPath $hold)) { try { Invoke-SavingSweep $targets } catch { Write-Log "WARN closing sessions for the saving mode failed: $_" } }
         # Last: any message queued above does its work.
         if (-not (Test-Path -LiteralPath $hold)) { try { Invoke-Unmoved $targets } catch { Write-Log "WARN failed pause moves not told: $_" } }
     }
@@ -4267,7 +4326,7 @@ function Invoke-TaskMove($X, $Mk) {
                 $wakeState.MoveAsked[$X.Id] = Get-Now  # counted from the end of the move (Test-MoveAskDue), under both ids
                 if ($newSid) { $wakeState.MoveAsked[$newSid] = $wakeState.MoveAsked[$X.Id] }
                 Save-WakeState
-                foreach ($item in @($wakePending | Where-Object { $_.Target -ceq $name -and $_.Cause -in 'move', 'fill' })) { Remove-WakeItem $item 'task moved' }  # the old context's asks
+                foreach ($item in @($wakePending | Where-Object { $_.Target -ceq $name -and $_.Cause -in 'move', 'fill', 'close' })) { Remove-WakeItem $item 'task moved' }  # the old context's asks
                 $taskMoveWaited.Remove($X.Id)
                 Write-Log "MOVE $name $oldSid $file"
             }
@@ -4544,10 +4603,12 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # SizePushed: session id -> tokens; LastWake: target -> epoch; LimitNotified: "<week|five>|<reset epoch>" -> lead names told;
 # MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
-# FillAsked: lead session id -> epoch its $FillLine was queued (once per id); a talk session's id -> epoch its fill ask was sent
+# FillAsked: lead session id -> epoch its last $FillLine was queued; a talk session's id -> epoch its fill ask was sent
+# FillTokens: lead session id -> its lowest size since that ask (Test-FillDue)
+# RestartTold: a critical release the owner is asked about in the saving mode -> epoch (Test-SavingHoldsRestart)
 # ErrorStops: session id -> its stop on a Claude error (Invoke-ErrorCheck), until a turn ended without one
 # PushSent: id of a queued push -> epoch it was sent (Invoke-PushQueue)
-$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; PushSent = @{}; Schedule = @{}; ErrorStops = @{}; LastStopped = 0.0 }
+$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; FillTokens = @{}; RestartTold = @{}; PushSent = @{}; Schedule = @{}; ErrorStops = @{}; LastStopped = 0.0 }
 $limitHeldText = @{}      # registry folder -> the limit-held.json text last written (Write-LimitHeld)
 $roundTalk = @{}          # lead or talk session -> the owner talks with it this round (Test-RoundTalk)
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
@@ -4570,7 +4631,7 @@ try {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
         $wakeState.ServiceNote = [bool]$saved.ServiceNote
         $wakeState.LastStopped = [double]$saved.LastStopped
-        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'PushSent') {
+        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'FillTokens', 'RestartTold', 'PushSent') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
         }
         if ($saved.Schedule) {
@@ -4769,6 +4830,10 @@ while ($true) {
     if ($null -ne $agents) {
         try { Invoke-LimitCheck } catch { Write-Log "WARN usage-limit check failed: $_" }
         if (-not $Once) { try { Invoke-ErrorCheck } catch { Write-Log "WARN error-stop check failed: $_" } }
+    }
+    if (-not $Once -and -not $starting) {
+        try { Invoke-SavingTick } catch { Write-WarnOnce 'saving tick' "the look at the weekly limit did not start: $_" }
+        try { Invoke-SavingReturn } catch { Write-Log "WARN bringing back the closed sessions failed: $_" }
     }
     if (-not $Once -and -not $starting) { try { Start-MemoryRound } catch { Write-WarnOnce 'memory round' "pc_memory.py serve did not start: $_" } }
     try { Clear-StaleLocks } catch { Write-Log "WARN lock check failed: $_" }

@@ -86,9 +86,11 @@ ADVICE_RE = re.compile(r"^\s*(\((бо|раджу так, бо|because|I advise y
 # A launch line: «**Помічник:** coder · opus - ...», «**Запущено:** «M: X» · opus - ...», its short form beside a long reply
 # («**Помічник:** готує гру (~7 хв)», at most 80 characters), or the old «помічник: ... · модель: ...». The grey line of
 # running work has no label, so a launch and a status read the same (agent-kit's `question_count.RUNS`).
+ALARM = r"🚨 РЕЗЕТ ЗГОРИТЬ .*"  # the alarm line above a lead's reply (benefit_alarm.py), left out like a launch line
 LAUNCH_RE = re.compile(r"^\s*(?:\*\*(?:Помічник|Запущено|Helper|Launched):\*\* (?:.+ · .*|.{1,80})"
                        r"|\$\\color\{\w+\}\{(?:\\small)?\\textsf\{(?:(?:Помічник|Запущено|Helper|Launched): .*|(?!(?:Працює|Working):)"
                        + question_count.RUNS + r")\}\}\$"  # the grey one
+                       r"|" + ALARM +
                        r"|(помічник|сесія|helper|session): .+ · (модель|model): .*)$\n?", re.MULTILINE)
 
 # The owner's message a reply opens with as a quote, after a custom compact (hooks/autostart-gate.py, LOAD_HEAD).

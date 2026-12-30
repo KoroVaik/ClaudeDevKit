@@ -42,6 +42,7 @@ EVENTS = {
         ("CronCreate", {"tool_input": {"cron": "0 9 * * *", "prompt": "x"}}),
         ("ScheduleWakeup", {"tool_input": {"delaySeconds": 60}}),
         ("RemoteTrigger", {"tool_input": {"action": "create"}}),
+        ("Workflow", {"tool_input": {"script": "export const meta = {}"}}),
     ],
     "PostToolUse": [("AskUserQuestion", {"tool_input": {"questions": [{"question": "Так?"}]}, "tool_response": {}})],
     "UserPromptSubmit": [(None, {"prompt": "Що далі?"})],

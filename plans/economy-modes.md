@@ -40,7 +40,7 @@ restarts 0.5%. Unlabelled turns in Manager sessions are not split.
 From 2026-12-21 to 2027-01-04 01:00 local time usage counts half toward the 5-hour and weekly limits, Max included (help center article 19096155, read
 2026-12-29). The per cent Claude shows already holds it. DevKit's own shares («N% of the weekly limit» of a session or a task) do not: `weekly_limit()` of
 `plugins/spend-kit/scripts/spend.py` keeps one size of the limit. Rough check in the store: about 6.8M units per 1% before, 10-12M after. The article was in
-the collected list, but the benefit check never judged it: the known defect of `plans/limit-reset.md`, point 1. The wrong shares are their own item of BACKLOG.md, not this build.
+the collected list, but the benefit check never judged it: a defect fixed on 2026-12-30 ([Claude updates news](../docs/features/claude-updates-news.md)). The wrong shares are their own item of BACKLOG.md, not this build.
 
 ## The two modes in short
 
@@ -52,7 +52,7 @@ the collected list, but the benefit check never judged it: the known defect of `
 | Sessions that work alone | closed once idle | closed |
 | Sessions he talks in | open | only those of the list he confirms: the script proposes it, he adds or removes |
 | A new session | as always | only with his yes: how many, the model, the reasoning, why not in the current one |
-| Helpers | as always | with no question, up to two at once; more: his yes |
+| Helpers | up to five at once; more: his yes (2026-12-30) | with no question, up to two at once; more: his yes |
 | Another session | a letter wakes it only when work stands on it | never touched or woken without his yes |
 | Before large work | the Lead asks: now or after the reset | the session he talks in asks the same |
 
@@ -101,3 +101,16 @@ then, to a script that merges and closes the chat with no lead: «Це тіки 
 - Defaults he was not asked about: he can switch either mode on or off by his word at any time, and «вимкни все» stays the full stop; after a «no» or no answer to the
   super request the saving mode stays, and he is asked again at most once a day; he confirms the list in the chat that the push opens.
 - The proof: after each switch and once a day, a script (no Claude turn) checks in the store that no turn ran without him; a turn that did is named to him.
+
+## State (2026-12-30, evening)
+
+Spend: ~1.3% of the weekly limit, estimate; API: 0 USD.
+
+Built, both reviews' findings fixed, on branch c/economy-modes. The rules as built: [Save the weekly limit](../docs/features/save-the-weekly-limit.md). His word on the list of what still starts: «Так» (2026-12-30, plans/economy-modes-talk.md). The full test run passed on the final code, main merged in
+(only `test_no_addon` fails, as on main). Left: the live check (needs the Lead's yes).
+
+Settled by the builder, for the Lead to show the owner:
+- A Manager is not closed in the saving mode: at rest it waits for its lead's answer, which could not reach a closed one (the table says «sessions that work alone: closed once idle»).
+- His two changes of 2026-12-30 (plans/economy-modes-talk.md): a critical release is asked about, `dev-kit-autostart leads` is his yes; five helpers at once.
+- A closed talk (`ЗАКРИТО`) wakes its lead in the full stop too.
+- The proof reads the sessions' own records, not the store: the store keeps no text to judge a turn by.

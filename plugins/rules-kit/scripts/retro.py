@@ -578,7 +578,7 @@ when `last_review` changed since the last `pick` (DEEP_RUN); a run that is not d
 `rules-kit deep-cost` prints per the last DEEP_COST_RUNS pick runs `deep run | <date> | tokens N | packets: ...`, then
 `deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: ` or the place of a finding with it;
 landed: status `fixed` or `worked`), the limit used, and `deep-cost: ~X% of the weekly limit over N runs, F findings, L
-landed; every K runs`. X: the packets' tokens over WEEKLY_LIMIT_UNITS (the spend plugin's seed, a token as one unit: a floor,
+landed; every K runs`. X: the packets' tokens over `limit_units` (the spend plugin's `limit`, a token as one unit: a floor,
 the reader's own output and prompt not counted). `--every N --why TEXT [--saves PCT] [TEXTS]` sets DEEP_EVERY and adds a
 `change:` line (source `retro`, «Глибокий розбір сесій тепер раз на N ретро») to the item DEEP_ITEM of RETRO_SET,
 made with status `worked` when missing.
@@ -591,7 +591,7 @@ store (`retro_spend.py`, module doc; no store: «пробудження: нев�
 `context_move` session); hook context (per hook-added context attachment of the project's transcripts its chars times
 the assistant messages after it, / CHARS_PER_TOKEN); the project's «Retro:» and «Docs:» sessions
 (their spend plugin session shares, as `retro_cost`); paid API calls (the spend plugin's API log files read as files, USD of the
-project's lines, `невідомо` when none is priced). Tokens become a share over WEEKLY_LIMIT_UNITS. An unknown figure is
+project's lines, `невідомо` when none is priced). Tokens become a share over `limit_units`. An unknown figure is
 «невідомо», never 0.
 
 Exit codes: 0 done, 2 bad arguments, 3 a refused self-fix (`fixed`).

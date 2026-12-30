@@ -13,7 +13,8 @@ editor ([slots](../../plugins/unity-kit/slots.md)).
 `unity-kit:unity-editor` holds the permissions and the order of every Unity action in the owner's open
 editor (no batchmode, no restart, one operator at a time); it fills no slot, so a project fills `run-app`
 and `run-tests` with its own commands or skills. `unity-kit:unity-operator` runs the Unity commands the
-manager chose and returns raw results. The project's facts go in its profile
+manager chose and returns raw results. It waits for a long command inside its own turn, in calls of `unity-kit-wait`
+shorter than the host's limit, so the session that started it is woken once, by the result. The project's facts go in its profile
 ([sections](../tech/project-profile.md)).
 
 ## Features

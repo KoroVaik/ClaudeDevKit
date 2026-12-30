@@ -16,7 +16,8 @@ the refusal names the kind words and the mailbox command (NO_KIND_HINT), so the 
 The form checks live in `scripts/message_kinds.py`, shared with `dev-kit-sessions mail send`.
 
 During the owner's full stop a message that will start no turn of the receiver (`autostart.cannot_wait`) goes out with a
-note that says so, so the sender does not wait for a reply or send it again.
+note that says so, so the sender does not wait for a reply or send it again. In the super saving mode only the owner's own
+ask goes out (`saving_modes.letter_problem`).
 
 Why: owner, 2026-12-04 (`docs/features/fix-agent-problems-in-the-retro.md`): sessions write to each other too much;
 «Ок» to: keep free text, but a send with no kind word, or a bare ack, is refused."""
@@ -80,7 +81,17 @@ def stop_note(message):
     """The note for a message that the full stop keeps from waking its receiver, or None."""
     try:
         import autostart
-        return autostart.WAKES_NOBODY if autostart.stopped() and not autostart.cannot_wait(message) else None
+        now_mode = autostart.mode()
+        return autostart.WAKES_NOBODY if now_mode and not autostart.cannot_wait(message, now_mode) else None
+    except Exception:  # never block a message on an error of the lookup
+        return None
+
+
+def saving_problem(message):
+    """The refusal of the super saving mode (`saving_modes.letter_problem`), or None."""
+    try:
+        import saving_modes
+        return saving_modes.letter_problem(message)
     except Exception:  # never block a message on an error of the lookup
         return None
 
@@ -98,7 +109,7 @@ def main():
     if not isinstance(message, str) or not checked(tool_input.get('to')):
         return
     to, cwd = tool_input.get('to'), call.get('cwd')
-    why = (form_problem(message, to, cwd) or own_run_problem(message, call.get('transcript_path'))
+    why = (form_problem(message, to, cwd) or saving_problem(message) or own_run_problem(message, call.get('transcript_path'))
            or mailbox_problem(message, to, cwd))
     if why:
         json.dump({'hookSpecificOutput': {

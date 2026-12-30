@@ -10,6 +10,7 @@ A session started before dev-kit 0.1.235 still runs this path on UserPromptSubmi
 exit code 0 and no output."""
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -39,6 +40,7 @@ def lead_hint(caps, call):
         text = form.final_text(entries, start)
     if form.LAUNCH_RE.sub("", text).strip() and form.form_problem(text) is None:
         return True, None  # a lead's message in its own template form: the skill's format wins over the caps
+    text = re.sub(rf"(?m)^{form.unchanged_line.ALARM}\n*", "", text)  # the alarm line of an expiring reset counts for nothing
     return True, caps.hint_for(text, call.get("cwd"))
 
 

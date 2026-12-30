@@ -20,14 +20,14 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 16:48 · The two saving modes ([plans/economy-modes.md](plans/economy-modes.md)) are built, their last tests run in «M: Режими економії».
-- 2026-12-30, 16:47 · «M: Записані ідеї» (branch `c/ideas`): the entries of IDEAS.md with the owner's yes, a recommendation for the others. «M: Правки після ретро»
-  (branch `c/retro-fixes`): the tasks and small defects the retro of 2026-12-30 handed over. Next, once one of them ends: the reset reminders
-  ([plans/limit-reset.md](plans/limit-reset.md)).
-- 2026-12-30, 16:37 · «Discuss: Режими економії» talks with the owner about what stays on in the saving modes (plans/economy-modes-talk.md on `c/economy-talk`). The build on
-  `c/economy-modes` is merged only after that talk says his decisions on the list are in it.
-- 2026-12-30 · From the retro, not started: a Manager for `unity-kit/operator-background-waits` (a live Unity run, agreed with L: Prishch first; trailer
-  `Retro-Item: unity-kit/operator-background-waits`). The fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
+- 2026-12-30, 19:15 · «M: Ранній компакт» (branch `c/early-compact`): no automatic compact under 150k tokens ([plans/early-compact.md](plans/early-compact.md)).
+- 2026-12-30, 19:15 · «M: Картинка під текстом» (branch `c/picture-order`): in a reply with pictures each stands right under its text ([plans/picture-order.md](plans/picture-order.md)).
+- Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
+  by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
+  then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).
+- 2026-12-30, 17:51 · The two saving modes are in main ([Save the weekly limit](docs/features/save-the-weekly-limit.md)); «Discuss: Режими економії» was told so and closes with the
+  owner's word. After it: delete `plans/economy-modes.md` and the talk's `plans/economy-modes-talk.md`.
+- 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
@@ -35,4 +35,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-None.
+- 2026-12-30 · Lead: Дешевше обслуговування: 25 грудня ти просив подумати, як менше витрачати на ретро й перевірку документів, але не тоді. Запустити нову сесію, яка все порахує й
+  принесе пропозицію? (BACKLOG.md, "Later, not now"; its figures were counted before the limit's size was fixed: count anew)

@@ -25,7 +25,7 @@ The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the
   SHORT_QUESTION words with no comma) and the reply does
   not start with «так», «ні», yes or no; a reply that opens with a status or launch line (STATUS_START) is no answer
   yet and is not checked;
-- `why no cause`: the owner asked «чому» (WHY_WORDS first, after a leading filler word) and the reply has a
+- `why no cause`: the owner asked «чому» (WHY_WORDS first, after a leading filler word; not «чому б», a suggestion) and the reply has a
   «Питання:» block (or the old «Відкриті питання») with no cause word (CAUSE) in its text before that block;
 - `no example`: the owner said he is lost (LOST) and the reply names no example (EXAMPLE: «наприклад», «приклад», their
   English forms; a reading check «Ти мав на увазі ...?» is none, it stands only when it is unclear in what he is lost);
@@ -287,7 +287,8 @@ def check_reply(owner_text, reply):
     while len(first) > 1 and first[0] in LEADING:
         first = first[1:]
     block = QUESTION_BLOCK.search(prose)
-    if first and first[0] in WHY_WORDS and block and not CAUSE.search(prose[:block.start()]):
+    suggests = first[:1] == ["чому"] and first[1:2] in (["б"], ["би"])
+    if first and first[0] in WHY_WORDS and not suggests and block and not CAUSE.search(prose[:block.start()]):
         hits.append(("why no cause", excerpt(" ".join(owner_own.split()), 0) + " -> " + excerpt(reply_start(prose), 0)))
     if LOST.search(owner_own) and not EXAMPLE.search(reply) and not STATUS_START.match(reply_start(reply)):
         hits.append(("no example", excerpt(" ".join(owner_own.split()), 0) + " -> " + excerpt(reply_start(prose), 0)))

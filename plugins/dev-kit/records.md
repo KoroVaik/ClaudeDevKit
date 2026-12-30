@@ -19,13 +19,20 @@ Use a view when one fits (each has its example), else SQL over the tables; any f
 conversation finds the place in the store (`files.path` with `pos`) and reads only those lines. What runs right now is
 live state, not the store's: `claude agents --json`, `dev-kit-sessions`.
 
+## A share of the weekly limit
+
+Units become a share by the size of the weekly limit, which changes while Claude counts usage lower for some days: past
+spend takes the size of its own day, a proposed step the size of the day it will run. The `paid-api` slot's limit-size
+command tells it; the brief of a `dev-kit:records-reader` gives the size, for past spend one per date range when it changed.
+
 ## The cost of a proposed step
 
 A question on what a step will cost (a session start, a helper run, a task of one kind) is answered from past records
-of the same step, as a share of the weekly limit marked as an estimate, never as not measured or a guess. A search over
-the store that needs more than one ready view query goes to a `dev-kit:records-reader` helper (haiku), which returns
-the figure in a few lines. A step with no past records is said to have none. Why: a lead once called a session
-start's cost not measured, then read the whole schema and wrote the queries itself.
+of the same step, as a share of the weekly limit marked as an estimate, never as not measured or a guess; the API money
+stands beside it (`dev-kit:manager`, "Stating the cost of work"). A search over the store that needs more than one
+ready view query goes to a `dev-kit:records-reader` helper (haiku), which returns the figure in a few lines. A step
+with no past records is said to have none. Why: a lead once called a session start's cost not measured, then read the
+whole schema and wrote the queries itself.
 
 ## A gap
 

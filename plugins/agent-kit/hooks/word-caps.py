@@ -192,8 +192,8 @@ def turn_captions(entries, start):
 
 
 def caption_key(text):
-    """Text reduced for comparing a list item with a caption: no marks, no leading number, lower case."""
-    text = re.sub(r"</?u>|[*_`]", "", text)
+    """Text reduced for comparing a list item with a caption: no marks or square brackets, no leading number, lower case."""
+    text = re.sub(r"</?u>|[*_`\[\]]", "", text)
     text = re.sub(r"^\s*\d+[.)]?\s*", "", text)
     return " ".join(text.split()).lower()
 

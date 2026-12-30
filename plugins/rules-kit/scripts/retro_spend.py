@@ -253,11 +253,13 @@ def first_turn_input(entries):
 
 def hook_context_tokens(entries):
     """The tokens of hook-added context carried by the turns after it: per hook context its chars times the assistant
-    messages (by id) after it, over CHARS_PER_TOKEN."""
+    messages (by id) after it, over CHARS_PER_TOKEN. A compaction drops the context given before it."""
     chars, total, seen = 0, 0, set()
     for _, entry in entries:
         attachment = entry.get("attachment") if entry.get("type") == "attachment" else None
-        if isinstance(attachment, dict) and attachment.get("type") == parts.HOOK_CONTEXT:
+        if entry.get("type") == "system" and entry.get("subtype") == "compact_boundary":
+            chars = 0
+        elif isinstance(attachment, dict) and attachment.get("type") == parts.HOOK_CONTEXT:
             content = attachment.get("content")
             chars += sum(len(str(part)) for part in content) if isinstance(content, list) else len(str(content or ""))
         elif entry.get("type") == "assistant":
@@ -313,8 +315,10 @@ def spend_table_command(directory=None, days=None, out=None):
             moves += first_turn_input(entries)
     usd = api_usd(project, since)
 
+    limit = limit_units("--since", since.isoformat())
+
     def share_of(tokens):
-        return tokens / WEEKLY_LIMIT_UNITS * 100
+        return tokens / limit * 100
 
     # (source, tokens text, share or None, USD text, note); a share None with no other figure is «невідомо»
     rows = [(f"пробудження: {UNKNOWN}", UNKNOWN, None, "-", "the spend plugin does not separate `claude -p` runs and watcher "

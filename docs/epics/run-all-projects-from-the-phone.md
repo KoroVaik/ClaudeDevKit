@@ -55,6 +55,7 @@ The commands behind step 6 (`list-sessions.py`, `restart-leads.ps1`) are in the 
 
 - [Start leads at logon and heal them](../features/start-leads-at-logon-and-heal-them.md)
 - [Stop everything automatic](../features/stop-everything-automatic.md)
+- [Save the weekly limit](../features/save-the-weekly-limit.md)
 - [Share the PC's memory between projects](../features/share-pc-memory-between-projects.md)
 
 ## Not written yet

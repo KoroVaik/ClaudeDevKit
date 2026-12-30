@@ -75,11 +75,13 @@ says what broke. The Lead's status list keeps its lines.
 Why: owner, 2026-12-24: «кількість їхніх тексту має прямо залежати від того, скільки в твоїй відповіді вже тексту».
 
 ### A picture's caption
-One line: number, subject, the value that differs and a few words of opinion in brackets, «1. Щипок, деталізація 6,6 мм
-(складка широка й м'яка)». Nothing on why it is shown, no separate description. Under a set of pictures stands one
+One line in square brackets and italic: subject, the value that differs and a few words of opinion in round brackets,
+*[Щипок, деталізація 6,6 мм (складка широка й м'яка)]*. It has no number and no word such as «Рисунок»; only when you choose
+between several pictures of one set does each open with its number, *[2. Варіант Б (легше читати)]*, and «2» answers by it. Nothing on why it is shown, no separate description. Under a set of pictures stands one
 «**Висновок:**» of 2-3 short sentences. A «Design:» session keeps its own item captions.
 Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже мішає. [...] Це все дуже розмиває мій фокус.», «в дужках можна
-писати, що ти про це думаєш коротенько».
+писати, що ти про це думаєш коротенько». The brackets and no number: owner, 2026-12-27: a numbered caption above a lesson text
+read as the number of a new task, and italic alone was hard to notice.
 
 ### Questions
 
@@ -103,8 +105,9 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 - While one thing is tried step by step in a talk, a reply asks only what the next step needs; the other open questions
   are neither shown nor counted until the topic is settled. Why: owner, 2026-12-29: «Не задавай мені оцих купу всяких
   питань, поки ми робимо discussion».
-- A rule proposal: `**Як буде:** ...`, then `● **<Тема>:** <що сталося>. Записати правило, що <ідея>?`; beside another topic it is the last topic,
-  under `# Нове правило`, its question numbered on.
+- A rule proposal: `**Як буде:** ...`, then `● **<Тема>:** <що сталося>. Записати правило, що <ідея>?`. That reply asks nothing about the work:
+  the work question comes in full in the next one, after your answer. When the reply also answers something else, the proposal is the last topic, under
+  `# Нове правило`. Why: owner, 2026-12-28: «я хочу бути сфокусованим на одному домені».
 - A question in a timer-started session has the same form, then the line «так / ні».
 
 ### The other lines
@@ -133,7 +136,7 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 | taken-over session done | `**Готово:** роботу завершено` |
 | request from PC Service | `**Від PC Service:** <запит>` |
 | under a set of pictures | `**Висновок:** <що видно з усіх картинок разом>` |
-| cost | `**Вартість:** ~2% тижневого ліміту (оцінка)` |
+| cost | `**Вартість:** ~2% тижневого ліміту (оцінка); API: 0 USD` |
 | push test | `**Тест пушу:** напиши + ...` |
 
 The Lead's list: `**Статуси сесій:** на 14:05`, then `**Працює:** «M: Тести» - прогін тестів (~15 хв)`,
@@ -170,12 +173,13 @@ desktop app and the phone, and on the desktop its font has serifs. Sessions on o
 - A reply that does not repeat an open question ends, before the grey lines, with `● **Чекаю на тебе (1):** <що чекає>`; one that
   shows them all has no such line ("Questions").
 - A look is tried step by step while two other questions are open: the reply asks only about the look ("Questions").
-- Three pictures to compare and a helper launch in one reply: each caption is one line, one «**Висновок:**» stands below, and the
+- Three pictures to compare and a helper launch in one reply: each caption is one line in square brackets and italic with its number, one «**Висновок:**» stands below, and the
   helper line has at most 36 characters ("Side lines shrink beside a long reply", "A picture's caption").
+- One picture that asks for no choice: its caption has no number, and no asterisk is printed on it ("A picture's caption").
 - A helper on Fable shows «(Fable, 9 хв)»; on any other model no model is named ("Helper and session launch").
 - No service line uses an emoji or ALL CAPS, except the 🚨 of an alert and the pause line; a phone push has no bold, dot or grey ("The three kinds", "Phone push").
 - Only an alert the owner must not miss starts with one 🚨 ("The three kinds").
-- Long work shows one grey line on the whole task and no step notes; after a note the session is reminded once ("One line
+- Long work shows one grey line on the whole task and no step notes; after a note the session is reminded with each later message until its context is compacted ("One line
   while a session works").
 
 ## Built in

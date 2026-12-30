@@ -38,8 +38,8 @@ class LeadMailInjectTests(unittest.TestCase):
         session_mailbox.store(self.state, session_mailbox.new_letter(
             time.time(), "M: Task", "m1", "L: Proj", LEAD_ID, text.split()[0], text))
 
-    def run_hook(self):
-        payload = {"session_id": LEAD_ID, "cwd": str(self.project), "transcript_path": str(self.transcript)}
+    def run_hook(self, prompt=""):
+        payload = {"prompt": prompt, "session_id": LEAD_ID, "cwd": str(self.project), "transcript_path": str(self.transcript)}
         result = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(payload).encode("utf-8"),
                                 capture_output=True, env=self.env)
         self.assertEqual(0, result.returncode, result.stderr.decode("utf-8", "replace"))
@@ -62,6 +62,60 @@ class LeadMailInjectTests(unittest.TestCase):
     def test_lead_with_empty_mailbox_gets_nothing(self):
         self.title("L: Proj")
         self.assertEqual("", self.run_hook())
+
+    def benefit(self, key="20261224-reset-1", kind="reset", start=-60, name="Скидання лімітів Claude"):
+        root = Path(self.env["DEV_KIT_STATE_DIR"])
+        file = root / "benefit-alarms.json"
+        rows = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+        rows[key] = {"kind": kind, "name": name, "press": "Налаштування, Використання", "end": time.time() + 7200,
+                     "timed": True, "from": time.time() + start, "url": "https://x"}
+        file.write_text(json.dumps(rows), encoding="utf-8")
+        return root / "benefit-pressed.json"
+
+    # protects: Rule
+    def test_an_expiring_reset_shows_its_alarm_line_until_the_owner_says_he_pressed_it(self):
+        self.title("L: Proj")
+        pressed = self.benefit()
+        self.assertRegex(self.run_hook("Що там?"), r"🚨 РЕЗЕТ ЗГОРИТЬ (СЬОГОДНІ|ЗАВТРА) О \d\d:\d\d\. НАТИСНИ: САЙТ CLAUDE, "
+                                                   r"НАЛАШТУВАННЯ, ВИКОРИСТАННЯ")
+        self.assertIn("🚨", self.run_hook("ще не натиснув"))
+        self.assertIn("🚨", self.run_hook('<cross-session-message from="x">натиснув</cross-session-message>'))
+        self.assertFalse(pressed.exists())
+        for words in ("1. Так 2. Натиснув", "Натиснув. Не спрацювало.", "натиснув?"):
+            self.assertIn("Nothing is marked", self.run_hook(words))
+        self.assertFalse(pressed.exists())
+        text = self.run_hook("Так, вже натиснув.")
+        self.assertIn("20261224-reset-1", json.loads(pressed.read_text(encoding="utf-8")))
+        self.assertNotIn("🚨", text)
+        self.assertIn("not-pressed", text)
+        self.assertEqual("", self.run_hook("Натиснув"))
+
+    # protects: Rule
+    def test_the_word_marks_nothing_when_it_may_mean_something_else(self):
+        self.title("L: Proj")
+        pressed = self.benefit(start=3600)
+        self.assertEqual("", self.run_hook("Що там?"))
+        self.assertIn("20261224-reset-1", self.run_hook("натиснув"))  # no reminder runs yet: the lead reads what he means
+        self.benefit("b", kind="credits", name="Кредити")
+        self.benefit("c")
+        self.assertIn("Nothing is marked", self.run_hook("натиснув"))
+        self.assertFalse(pressed.exists())
+        self.title("M: Task")
+        self.assertEqual("", self.run_hook("натиснув"))
+
+    # protects: Bug - his word written during a pause comes back only inside the load prompt
+    def test_after_a_pause_the_lead_is_told_to_look_for_the_word(self):
+        self.title("L: Proj")
+        self.benefit()
+        text = self.run_hook("/continue-work-in-another-context load h.md")
+        self.assertIn("pressed <key>", text)
+        self.assertIn("🚨", text)
+
+    # protects: Rule
+    def test_another_benefit_gets_no_alarm_line(self):
+        self.title("L: Proj")
+        self.benefit(kind="credits")
+        self.assertEqual("", self.run_hook("Що там?"))
 
     def held(self, *rows, sid=LEAD_ID):
         (Path(self.state) / "limit-held.json").write_text(json.dumps({sid: list(rows)}), encoding="utf-8")

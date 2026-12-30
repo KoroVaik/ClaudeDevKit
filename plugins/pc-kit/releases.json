@@ -1,4 +1,5 @@
 {
+  "0.1.121": {"kind": "routine", "date": "2026-12-30", "reason": "no reminder push of a benefit the owner already pressed"},
   "0.1.119": {"kind": "routine", "date": "2026-12-29", "reason": "the sessions the owner talks with stay open and come back also during the full stop; the memory push comes at 5 waiting sessions and counts the open ones"},
   "0.1.118": {"kind": "routine", "date": "2026-12-28", "reason": "a message held by the full stop no longer restarts the idle clock, so a session is asked to move before its cache expires"},
   "0.1.114": {"kind": "routine", "date": "2026-12-25", "reason": "a lead brought back with a mark before its name, «(Z) L: X», counts as running: no second one is started, messages and stops find it"},
@@ -257,5 +258,6 @@
   "0.1.115": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop the Watcher does the custom compact a kept session asked for"},
   "0.1.116": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop the Watcher asks a kept, grown session to write its notes before its cache expires"},
   "0.1.117": {"kind": "routine", "date": "2026-12-27", "reason": "a custom compact keeps the session's chat and pin in the Claude app: the stop after the /clear waits for the app link"},
-  "0.1.120": {"kind": "routine", "date": "2026-12-29", "reason": "PC Service writes its lines in the new look of chat text"}
+  "0.1.120": {"kind": "routine", "date": "2026-12-29", "reason": "PC Service writes its lines in the new look of chat text"},
+  "0.1.122": {"kind": "routine", "date": "2026-12-30", "reason": "the Watcher keeps two saving modes for the weekly limit: closes sessions after their compact and brings them back at the reset; a session that did not move is told again of its full context"}
 }

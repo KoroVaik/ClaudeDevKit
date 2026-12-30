@@ -14,6 +14,8 @@ or a message of another session starts no turn. The one exception by kind is a s
 Why: owner, 2026-12-21: «заборонити абсолютно любу автоматику, типу як красна кнопка стоп на такі випадки»: a pause of the
 retro and the docs alone still let the Watcher wake the leads at night, each time for a paid turn with nothing to do.
 
+A weaker switch for a week with little of the limit left is [Save the weekly limit](save-the-weekly-limit.md).
+
 ### What still works during a stop
 - Your own message to any live session, and your request passed through PC Service.
 - Work that was already running: its helpers and background commands end as usual.
@@ -33,7 +35,7 @@ A new talk you asked for that waits for memory starts too. Why: owner, 2026-12-2
 
 ### Sessions you keep reachable
 You may name more sessions that must stay reachable, such as a lead. When Claude closes one, the Watcher brings it back with no turn. Its timers and the Watcher's messages stay off, save one:
-the idle ask. Such a session that grew in your talk writes its notes after 50 minutes of silence, while its cache is warm, and your
+the idle ask, which a talk with you gets too, also one opened during the stop. Such a session that grew in your talk writes its notes after 50 minutes of silence, while its cache is warm, and your
 next message starts the compact ([a paused session](catch-wasted-work.md)). One that is already cold is never asked: the notes would cost a
 whole reread. Why: owner, 2026-12-26: a return to a cold, grown session costs more than the one turn.
 A custom compact that such a session asks for in a turn you started runs as always: one turn that loads its notes. Why: owner,
@@ -45,9 +47,9 @@ to a cheaper helper. Why: 2026-12-27: a lead did a large change right after his 
 neither a lead, an active task session of one, a scheduled session nor one PC Service started gets a warning: the Watcher cannot bring it back.
 
 ### Sessions write to each other without waking anyone
-During a stop a letter wakes another session only when it carries your request, or when work stands on it and one of the two is a session
+During a stop a letter wakes another session only when it carries your request or your yes to close a talk, or when work stands on it and one of the two is a session
 you keep: an answer to a question, an urgent question, a stuck session. Every other letter (finished, for information, progress,
-waiting) stays unread at no cost; the receiver sees it with your next message to it, once. So finished work of a talk is merged when
+waiting) stays unread at no cost; the receiver sees it with your next message to it, once. So a finished part of an open talk is merged when
 you next write to its lead. The sender is told that nobody wakes, and each session you write to is reminded to
 write to others as little as it can. Why: owner, 2026-12-26: «звести до мінімуму спілкування лідів із їхніми сесіями, щоб не будити лідів без надобності і
 сесій також».

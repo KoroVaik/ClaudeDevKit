@@ -251,7 +251,8 @@ foreach ($p in $projects) {
         } catch { }
         # The owner's full stop (dev-kit's autostart.py): only a kept lead comes back, with no turn (below) or,
         # when the watcher moves it on a `go` of its own turn, with its handoff.
-        $stopAll = Test-AutostartStopped
+        # A lead restarted on his yes in the saving mode gets the restart note, as with no mode: it must read the new rules.
+        $stopAll = (Test-AutostartStopped) -and -not (($Restarted -ccontains $sessionName) -and -not (Test-LeadRestartsStopped))
         if (Test-AutostartBlocks $sessionName) {
             Write-Log "STOP-ALL not started: $sessionName"
             Write-Output "Not started, everything automatic is stopped (dev-kit-autostart): $sessionName"

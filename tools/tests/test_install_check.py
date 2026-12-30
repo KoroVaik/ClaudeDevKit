@@ -12,6 +12,9 @@ SCRIPT = SCRIPTS / "install_check.py"
 _spec = importlib.util.spec_from_file_location("base_rules", SCRIPTS / "base_rules.py")
 base_rules = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(base_rules)
+_spec = importlib.util.spec_from_file_location("install_check", SCRIPT)
+install_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(install_check)
 
 
 class BaseRulesTest(unittest.TestCase):
@@ -35,6 +38,46 @@ class BaseRulesTest(unittest.TestCase):
                 os.environ.pop(base_rules.OVERRIDES_ENV)
                 if old is not None:
                     os.environ[base_rules.OVERRIDES_ENV] = old
+
+
+class CiteProblemTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "plugins" / "dev-kit" / "scripts").mkdir(parents=True)
+
+    def problem(self, token, in_plugin=True):
+        return install_check.cite_problem(token, self.root / "plugins", self.root, in_plugin=in_plugin)
+
+    def test_an_add_on_not_installed_is_no_fault_of_a_plugin_file(self):
+        # Bug: dev-kit's facts file names files of add-ons; without the add-on each was reported as not found.
+        for token in ("plugins/pc-kit/scripts/a.ps1", "plugins/pc-kit", "pc-kit:any", "pc-kit"):
+            with self.subTest(token):
+                self.assertIsNone(self.problem(token))
+                self.assertIn("not found", self.problem(token, in_plugin=False))  # the user's own rule is still told
+
+    def test_a_wrong_path_is_still_reported(self):
+        # Rule: a wrong path into an installed plugin or in the user's folder is a real problem, in any file.
+        gone = (self.root / "no-such-file").as_posix()
+        for token in ("plugins/dev-kit/scripts/no.py", "dev-kit:no-such", "~/.claude/no-such-file-here.json",
+                      *([gone] if os.name == "nt" else [])):
+            for in_plugin in (True, False):
+                with self.subTest(token, in_plugin=in_plugin):
+                    self.assertTrue(self.problem(token, in_plugin))
+
+    def test_a_lock_is_not_expected_to_exist(self):
+        # Bug: `~/.claude.json.lock` exists only while Claude Code saves, so the check warned at almost every start.
+        self.assertIsNone(self.problem("~/.no-such-file.json.lock"))
+        self.assertIsNone(self.problem("~/.no-such-file.json.lock", in_plugin=False))
+
+    def test_dev_kit_names_only_plugins_of_this_repository(self):
+        # Rule: the check passes over plugins not installed, so a mistyped plugin name must be caught here.
+        plugins = SCRIPTS.parents[1]
+        named = {(path.name, install_check.absent_plugin(token.strip(), plugins))
+                 for path in install_check.plugin_files() for token in install_check.TICK.findall(install_check.read(path))}
+        history = {Path(path).name for path in json.loads((SCRIPTS.parent / "base-rules.json").read_text(encoding="utf-8"))["known_gone_paths"]}
+        self.assertEqual(set(), {(where, name) for where, name in named if name and name not in history})
 
 
 class InstallCheckTest(unittest.TestCase):

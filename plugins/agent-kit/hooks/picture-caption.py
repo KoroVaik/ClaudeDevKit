@@ -1,7 +1,8 @@
 """PreToolUse hook for SendUserFile: prints the call's caption in a white strip on top of the picture it sends, and
 refuses a picture send with no caption, or with a sign that cannot be printed, naming it (docs/tech/hooks.md, "Picture caption"). Rows are centred, the text size is
 matched to a web-kit pair's labels; rows break between phrases, not mid-sentence, a narrow picture gets a wider strip,
-a <u> line (the old form, sessions on older rules) is italic and grey under a bold title.
+a line wrapped in asterisks (`*[...]*`, the form of the rules) is italic with the asterisks taken off, a plain line is
+bold, a <u> line (the old form, sessions on older rules) is italic and grey under a bold title.
 
 The stamped copy goes into a new temp folder per call and replaces the file in `updatedInput` with no permission
 decision. Only a call with exactly one picture file is stamped (one call has one caption). Any failure while drawing
@@ -16,12 +17,24 @@ import unicodedata
 
 PICTURE = ('.png', '.jpg', '.jpeg')
 UNDERLINE = re.compile(r'</?u>')
+# Markdown emphasis; a lone or spaced asterisk (3 * 4) is a sign of the text and stays.
+EMPHASIS = re.compile(r'(?<![\w*])(\*{1,3})(?=[^\s*])([^*]*[^\s*])\1(?![\w*])')
 # Emoji by code point: Arial draws them as empty boxes.
 EMOJI = re.compile('[\U00010000-\U0010FFFF☀-➿️‍]')
-DENY_REASON = 'Every picture sent to the owner needs a caption: add `caption` (one line: its number, the subject, the value that differs, your opinion in a few words in brackets) and send again.'
+BRACKETED = re.compile(r'\*(\[.*\])\*')  # the form of the rules; an asterisk inside it is text
+DENY_REASON = 'Every picture sent to the owner needs a caption: add `caption` (one line in square brackets and italic, `*[...]*`: the subject, the value that differs, your opinion in a few words in round brackets; a number first, `*[2. ...]*`, only when the owner chooses between several pictures) and send again.'
 SIGN_REASON = ('The caption holds signs that cannot be printed on the picture: {signs}. Write each as a word (for example '
                '«хрестик» for ✕) or remove it, and send again.')
 INVISIBLE = re.compile('[\ufe0e\ufe0f\u200d]')  # they only shape the sign before them, so they are dropped silently
+
+
+def unmarked(line):
+    """The line without its emphasis asterisks, and whether the whole line was in italic ones."""
+    whole = BRACKETED.fullmatch(line)
+    if whole:
+        return whole.group(1), True
+    whole = EMPHASIS.fullmatch(line)
+    return EMPHASIS.sub(r'\2', line), bool(whole and len(whole.group(1)) != 2)  # two asterisks are bold
 
 
 def missing_glyphs(text, font):
@@ -38,8 +51,8 @@ def lost_signs(caption):
     text = INVISIBLE.sub('', UNDERLINE.sub('', caption))
     lost = set(EMOJI.findall(text))
     try:
-        for line, desc in caption_lines(caption):
-            lost.update(missing_glyphs(line, load_font(20, desc)))
+        for line, style in caption_lines(caption):
+            lost.update(missing_glyphs(line, load_font(20, style)))
     except Exception:
         pass  # no Pillow: nothing is printed, only the known signs are named
     return [c for c in dict.fromkeys(text) if c in lost]
@@ -51,25 +64,29 @@ def deny(reason):
 
 
 def caption_lines(caption):
-    """The caption's non-empty lines without emoji, as (text, is_description); a <u> line is the description."""
+    """The caption's non-empty lines without emoji and marks, as (text, style): 'desc' for a <u> line, 'italic' for a line
+    wholly in asterisks, else 'title'."""
     lines = []
     for line in (caption or '').splitlines():
-        desc = bool(UNDERLINE.search(line))
+        style = 'desc' if UNDERLINE.search(line) else 'title'
         line = ' '.join(EMOJI.sub('', UNDERLINE.sub('', line)).split())
+        line, italic = unmarked(line)
+        if italic and style == 'title':
+            style = 'italic'
         if line:
-            lines.append((line, desc))
+            lines.append((line, style))
     return lines
 
 
-FONT_FILES = {False: 'arialbd.ttf', True: 'ariali.ttf'}  # title bold, description italic
-COLOURS = {False: (20, 20, 20), True: (70, 70, 70)}
+FONT_FILES = {'title': 'arialbd.ttf', 'italic': 'ariali.ttf', 'desc': 'ariali.ttf'}
+COLOURS = {'title': (20, 20, 20), 'italic': (20, 20, 20), 'desc': (70, 70, 70)}
 SENTENCE = re.compile(r'(?<=[.!?;:])\s+|(?<= [-–])\s+|\s+(?=\()')
 MIN_STRIP = 640  # a narrower picture gets a wider white strip before a sentence is cut
 
 
-def load_font(size, desc=False):
+def load_font(size, style='title'):
     from PIL import ImageFont
-    for name in (FONT_FILES[desc], 'arial.ttf'):
+    for name in (FONT_FILES[style], 'arial.ttf'):
         try:
             return ImageFont.truetype(name, size)
         except OSError:
@@ -115,12 +132,12 @@ def wrap_line(measure, line, font, avail):
 
 
 def layout(measure, lines, size, avail):
-    """[(row, desc)] for all lines at this size, and whether any phrase was cut mid-phrase."""
+    """[(row, style)] for all lines at this size, and whether any phrase was cut mid-phrase."""
     out, cut = [], False
-    for text, desc in lines:
-        rows, c = wrap_line(measure, text, load_font(size, desc), avail)
+    for text, style in lines:
+        rows, c = wrap_line(measure, text, load_font(size, style), avail)
         cut = cut or c
-        out += [(r, desc) for r in rows]
+        out += [(r, style) for r in rows]
     return out, cut
 
 
@@ -135,7 +152,7 @@ def stamp(path, lines):
     measure = ImageDraw.Draw(im)
     if label:
         # A web-kit pair: sized to fill 96% of the width in one row, between the pair's label size and 1.25x it.
-        probe = max(measure.textlength(t, font=load_font(100, d)) for t, d in lines) / 100
+        probe = max(measure.textlength(t, font=load_font(100, st)) for t, st in lines) / 100
         size = max(label, int(min(1.25 * label, w * 0.96 / max(probe, 0.01))))
         floor = label
     else:
@@ -159,7 +176,7 @@ def stamp(path, lines):
     lh, pad = int(size * 1.15), max(4, size // 6)
     gap = 0
     bar = pad * 2 + len(rows) * lh
-    if any(d for _, d in rows) and not all(d for _, d in rows):
+    if len({st == 'desc' for _, st in rows}) == 2:
         gap = max(3, size // 3)  # air between the title and the description
         bar += gap
     res = Image.new('RGB', (width, h + bar), (255, 255, 255))
@@ -167,13 +184,13 @@ def stamp(path, lines):
     draw = ImageDraw.Draw(res)
     y = pad
     prev = None
-    for row, desc in rows:
-        if prev is False and desc:
+    for row, style in rows:
+        if prev not in (None, 'desc') and style == 'desc':
             y += gap
-        font = load_font(size, desc)
-        draw.text(((width - draw.textlength(row, font=font)) / 2, y), row, fill=COLOURS[desc], font=font)
+        font = load_font(size, style)
+        draw.text(((width - draw.textlength(row, font=font)) / 2, y), row, fill=COLOURS[style], font=font)
         y += lh
-        prev = desc
+        prev = style
     out = os.path.join(tempfile.mkdtemp(prefix='caption-'), os.path.basename(path))
     res.save(out, format=fmt)
     return out
@@ -195,7 +212,7 @@ def main():
     if not pictures:
         return
     raw = tool_input.get('caption')
-    if not (isinstance(raw, str) and UNDERLINE.sub('', raw).strip()):
+    if not (isinstance(raw, str) and UNDERLINE.sub('', raw).strip('*[] \t\r\n')):
         deny(DENY_REASON)
         return
     if len(pictures) != 1:

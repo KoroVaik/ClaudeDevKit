@@ -61,16 +61,39 @@ from a second source gives none. Times are this PC's time. An end the source doe
 A benefit is left out only when its text plainly excludes the owner's plan; in doubt it is sent.
 Why: owner, 2026-12-23: «якби я не гоянув то тупо пропустив би подію»; the Holiday 2026 offer stood only in the help center.
 
-### A reminder a day before the end
-A benefit that must be pressed by hand gets a second push at 12:00 on the day before its end: «Безкоштовне скидання лімітів
-Claude згорить завтра о 08:59, якщо ще не натиснув: Налаштування, Використання». One that works by itself, or has no stated end, gets
-none. A first push that goes out that late says «завтра» or «сьогодні» itself, and no reminder follows. The article of a
-live benefit is read again daily; a changed end moves the reminder.
+### Reminders come more often as the end gets near
+Only a benefit you must press by hand gets reminders: «Безкоштовне скидання лімітів Claude згорить завтра о 08:59, якщо ще не
+натиснув: Налаштування, Використання». One that works by itself, or has no stated end, gets none.
+- A limit reset: the reminders count down to its end, or to 23:00 of the last evening when it ends between 23:00 and 10:00.
+  The first comes 24 hours before that, each next one after a third of the time left, never less than 30 minutes; in the last
+  2 hours every 30 minutes. After a night one comes at 08:00, when at least 30 minutes are left then.
+- Any other benefit: two, at 12:00 and 20:00 of the last evening's day (for an end later in the day: of the day before).
+
+A reminder whose time has passed is dropped, never sent in a heap: at most the latest one comes. A first push that goes out
+that late says «завтра» or «сьогодні» itself and stands for the reminder due then. The article of a live benefit is read
+again daily; a changed end moves the reminders.
+Why: owner, 2026-12-25: «має бути чим ближче до згорання вигоди, тим частіше мають бути нотифікації»; the holiday reset expired
+unused on that day.
+
+### An alarm line in every Lead's chat, for a limit reset only
+From the first reminder until you press or it ends, each Lead's reply opens with a line in capitals: «🚨 РЕЗЕТ ЗГОРИТЬ ЗАВТРА О
+08:59. НАТИСНИ: САЙТ CLAUDE, НАЛАШТУВАННЯ, ВИКОРИСТАННЯ». It starts no turn of its own.
+Why: owner, 2026-12-25: «щоб я на це 100% звернув увагу разом із пушем. Це для таких суперкритичних моментів».
+
+### «натиснув» stops the reminders
+DevKit cannot see the button. Write «натиснув» in any Lead's chat: the reminders and the alarm line stop at once, and the Lead
+says so. When the word may be about something else (no reminder runs yet, the reminders of several benefits run, other words beside it),
+nothing stops by itself: the Lead reads what you mean.
 
 ### Rumours once a week
 Rumours about Claude (seen in tests or leaks, not released) come as one push on Sunday at 12:00: «Чутки про Claude за
 тиждень: чат і Code хочуть об'єднати; тестують нову модель». An empty week sends none; one not sent within 2 days is dropped.
 Why: owner, 2026-12-23: «Ок».
+
+### An offer listed before the check began is read too
+What a source that may announce a benefit already lists at the first check is read once for one; a help center article listed
+before without being read, too. It is no news for the Claude facts file.
+Why: on 2026-12-24 the holiday article was already in the list at the first look, so it was never read and no push came.
 
 ### When these pushes wait
 No benefit or rumour push comes from 23:00 to 08:00; it waits for the morning. Your full stop holds them all
@@ -84,7 +107,13 @@ No benefit or rumour push comes from 23:00 to 08:00; it waits for the morning. Y
 - A new Claude Code version appears in the changelog: within a day its facts reach the Claude facts file, and the
   commit names the changelog.
 - A day with no change on any source runs no model, save the one weekly call for the rumours.
-- A help center article announces double use and a free reset with different ends: two pushes come, and one reminder, for the reset.
+- A help center article announces double use and a free reset with different ends: two pushes come, and reminders for the reset only.
+- A reset ends at 08:59: on the day before the reminders come at 08:00, 12:20, 15:53, 18:15, 19:50, 20:53, 21:35, 22:05 and
+  22:35, and the last one at 08:00.
+- Guest passes that must be taken by hand end at 15:00: two reminders, at 12:00 and 20:00 of the day before.
+- The owner writes «натиснув» while the reminders of one reset run: no more pushes and no alarm line, in any chat.
+- He writes «ще не натиснув»: the reminders go on.
+- An offer is already in the help center list at the very first check: its push comes.
 - The same offer then shows in Anthropic news: no second push.
 - The reading of an article fails or falls into a full stop: the article is read the next day.
 - A benefit is found at 02:00: the push comes after 08:00.
@@ -102,9 +131,13 @@ No benefit or rumour push comes from 23:00 to 08:00; it waits for the morning. Y
   50 or more reactions, and those labelled `oncall` (taken by Anthropic staff). Tests: `tools/tests/test_claude_news.py`.
 - `plugins/rules-kit/scripts/claude_benefits.py`: the benefits and the rumours, called by the daily check: the texts not
   judged yet, the live benefits and the owner's plan in the news folder of the retro's local folder (`rules-kit benefits`
-  lists them, `--plan` sets the plan), one small headless call each, dated push files in `push-queue` of the dev-kit state folder.
+  lists them, `--plan` sets the plan), one small headless call each, dated push files in `push-queue` of the dev-kit state folder, and the list of what must be
+  pressed (`benefit-alarms.json` there).
   Tests: `tools/tests/test_claude_benefits.py`.
-- `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-PushQueue`): sends each push file when its time comes, once.
+- `plugins/dev-kit/scripts/benefit_alarm.py`: the alarm line and the word «натиснув» (`benefit-pressed.json` in the same folder; the commands
+  `pressed` and `not-pressed` for the Lead), run by `plugins/dev-kit/hooks/lead-mail-inject.py` at each prompt of a Lead. The reply checks leave the
+  line out (`ALARM` in `plugins/dev-kit/scripts/unchanged_line.py`). Tests: `tools/tests/test_lead_mail_inject.py`, `tools/tests/test_lead_reply_form.py`.
+- `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-PushQueue`): sends each push file when its time comes, once; none of a pressed benefit.
   Tests: `tools/tests/test_watch_servers_push_queue.py`.
 - `plugins/rules-kit/skills/retro/SKILL.md` (step 4, the facts keeper): news to the facts keeper, the copies and
   the source in the commit, the title search into retro findings, a `ПУШ` to the Lead for a big update (a

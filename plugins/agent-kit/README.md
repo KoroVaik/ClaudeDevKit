@@ -39,7 +39,7 @@ Optional JSON files, merged in this order (a later one wins): the defaults, `~/.
 | `process_mistakes_doc` | a doc path the agent reads on puzzled marks | not set: the plugin's `docs/process-mistakes.md` |
 | `rules` | `false` gives only the settings line, not `rules.md` | `true` |
 | `skip_title_prefixes` | session title prefixes the word caps check leaves out | `[]` |
-| `no_user_title_prefixes` | title prefixes of sessions that report to a lead session and ask the user nothing: the mistake form and count line checks send their questions to the lead instead | `[]` |
+| `no_user_title_prefixes` | title prefixes of sessions that report to a lead session and ask the user nothing: the mistake form and count line checks send their questions to the lead instead, and at the start it gets one short section in place of those on questions, the count line, news and launch lines | `[]` |
 | `long_commands` | extra long commands: `[{"pattern": "<regex>", "why": "<text>"}]` | `[]` |
 | `dated_quotes_check` | `true` refuses an edit that adds a dated owner quote (`Why: owner, <date>: «...»`) to a rule file | `false` |
 | `narrow_helpers` | extra helper types that get only the settings line on start, not the rules, such as a project's own helper with a fixed output: `["<type>"]`; the plugin's own list is `NARROW` in `hooks/session-line.py` | `[]` |
@@ -61,7 +61,7 @@ a helper only the sections marked for all agents, and Windows-only sections are 
 
 - After each reply the word caps hook counts the words, list items and sentences against `values.caps`; on a miss
   the next prompt gets one short hint. It never blocks a turn.
-- A session that wrote step notes between its tool calls gets one reminder with the user's next message; others get none.
+- A session that wrote step notes between its tool calls gets a reminder with the user's next message, then a short one with each later message until its context is compacted; others get none.
 - A picture sent with `SendUserFile` gets the call's caption printed on it; a picture with no caption, or with a sign that cannot be printed (✕, an emoji), is refused.
 - A foreground command that waits 60 s or more, or matches `long_commands` (or a row of dev-kit's profile section
   `## long commands`), is refused with a hint to run it in the background.

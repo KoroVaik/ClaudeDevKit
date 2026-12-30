@@ -317,6 +317,7 @@ def auto_picks_command(directory=None, days=None, out=None, rng=None):
         print(f"auto-picks: the store of records gave no actions: {error}", file=out)
         return 0
     lines, read, total = [], 0, 0
+    limit = limit_units("--since", since.isoformat())
     run_start = run_start_of(project)
     for kind, actions in sorted(kinds.items(), key=lambda row: -sum(row[1].values())):
         order = sorted(actions)
@@ -332,7 +333,7 @@ def auto_picks_command(directory=None, days=None, out=None, rng=None):
         read, total, units = read + picked, total + len(actions), sum(actions.values())
         if actions:
             print(f"auto | {kind} | {len(actions)} actions | {units:.0f} units | "
-                  f"~{units / WEEKLY_LIMIT_UNITS * 100:.2g}% | read {picked}", file=out)
+                  f"~{units / limit * 100:.2g}% | read {picked}", file=out)
     if lines:
         folder = retro_dir() / MESSAGES_FOLDER / f"{project.folder}-auto-{datetime.datetime.now():%Y%m%d-%H%M%S}"
         folder.mkdir(parents=True, exist_ok=True)

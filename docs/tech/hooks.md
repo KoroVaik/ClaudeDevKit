@@ -12,7 +12,8 @@ Code: `plugins/agent-kit/hooks`, `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`
 SubagentStart, and adds one line with the resolved agent-kit settings (`plugins/agent-kit/scripts/agent_kit_settings.py`:
 defaults, then `~/.claude/agent-kit.json`, then the project's `.claude/agent-kit.json`), then the sections of agent-kit's
 `rules.md` meant for a session or a helper (narrow helpers, `NARROW` in the
-script and the setting `narrow_helpers`, get the line only). `hooks.json` runs it 6 times per event, each run printing one chunk of at
+script and the setting `narrow_helpers`, get the line only; a session that asks the user nothing, by its title in the
+payload's `session_title`, gets the one `quiet` section in place of the `asking` ones). `hooks.json` runs it 6 times per event, each run printing one chunk of at
 most 9,000 characters, since the host cuts a longer hook text. A whole section goes into the first chunk with room for it, so the chunks fill up; what still does not fit is named at the end of the last one. While `commit` or `push` is
 unset, a session's line asks the agent to ask the user once and store the answers; a helper's line keeps only the
 resolved values. The scripts-folder part is on Windows only. On source `resume` a chunk the transcript already holds
@@ -61,7 +62,8 @@ call sets `run_in_background`. It adds up the waits (`sleep`, `Start-Sleep`, `ti
 the setting `long_commands` of agent-kit.json (a list of `{"pattern", "why"}`) and the rows of dev-kit's profile
 section `## long commands`. It cuts heredoc bodies out with its own copy of the windows-traps reader, so text in a file
 body or a commit message is not a command. A wait together with a read of a background task's output is denied with its own
-reason: the host tells when the task ends. Any error lets the command run. The rule the user sees:
+reason: the host tells when the task ends. A named exception it does not see: `unity-kit-wait` of the Unity operator, a helper nobody talks to, whose ended turn
+would wake its session with no result. Any error lets the command run. The rule the user sees:
 [Run long commands in the background](../features/run-long-commands-in-the-background.md).
 
 ## Word caps (agent-kit, Stop and UserPromptSubmit; dev-kit, Stop)
@@ -82,7 +84,7 @@ from agent-kit the same way. The rule the user sees:
 
 `plugins/agent-kit/hooks/step-notes.py` reads the transcript since the user's previous message and, when the session wrote a
 step note there (a text of at most two lines with a tool call after it; lines with a bold label are not counted), adds one reminder to the
-user's new message; with no note it says nothing. It leaves out texts the host asked for (`silent_turn_reminder`), prompts the
+user's new message, then a shorter one with each later message until the context is compacted; with no note it says nothing. It leaves out texts the host asked for (`silent_turn_reminder`), prompts the
 user did not write (`NOT_USER` of `scripts/session_kind.py`) and sessions that ask the user nothing. No hook can stop the note
 itself: `MessageDisplay` changes the text in the terminal only, the desktop Claude app shows the original (tried 2026-12-29,
 Claude Code 2.1.358). The rule the user sees: [One look for service lines](../features/one-look-for-service-lines.md).
@@ -153,7 +155,7 @@ with the reply's question and starts a detached waiter when none is alive (`plug
 message clears the wait. A talk with no question open to the owner (`talk_state.py`) gets no wait, nor does one whose count line says it works on. It prints nothing and never blocks. The rule the user sees:
 [Push fewer times](../features/fewer-pushes.md).
 
-## Autostart gate (dev-kit, UserPromptSubmit; PreToolUse on `CronCreate`, `ScheduleWakeup` and `RemoteTrigger`)
+## Autostart gate (dev-kit, UserPromptSubmit; PreToolUse on `CronCreate`, `ScheduleWakeup`, `RemoteTrigger`, `Agent` and `Workflow`)
 
 `plugins/dev-kit/hooks/autostart-gate.py` acts while the session is paused before its automatic compact (below) or the owner's full stop stands (`plugins/dev-kit/scripts/autostart.py`).
 During the stop it blocks a prompt that is a timer's, the Watcher's, a self-push wake, another session's or the Claude app's own, before any
@@ -162,6 +164,11 @@ refuses new timers and cloud tasks. A kept session's messages, the owner's passe
 through. The blocked text is kept in `autostart-held.jsonl` (not the Watcher's move ask) and shown at the
 session's next prompt after the stop. Any error lets the prompt through. The rule the user sees:
 [Stop everything automatic](../features/stop-everything-automatic.md).
+
+In a saving mode for the weekly limit (the `mode` field of the same file) one function decides what passes, for the hook and for the later proof
+alike: `turn_allowed` of `autostart.py`. The notes come from `saving_modes.py`, `note_of`. In both modes the hook counts the helpers a session runs: it
+keeps the ids of the launches it let through in `saving-helpers.json` and drops those whose end stands in the transcript.
+[Save the weekly limit](../features/save-the-weekly-limit.md).
 
 For a paused session (`plugins/dev-kit/scripts/compact_pause.py`; the marker is its `handoff*.json` with `paused`) the hook keeps
 the prompt's text and the paths of files sent since the pause in the same `autostart-held.jsonl`, turns the marker into a go
@@ -177,8 +184,8 @@ session](../features/catch-wasted-work.md).
 ## Lead reply form (dev-kit, Stop)
 
 `plugins/dev-kit/hooks/lead-reply-form.py` checks a lead session's turn that the owner did not start: no text before or
-between tool calls (launch lines and named one-liners aside), and a final text that is empty, a named short line or only the
-bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_line.py` gives. On a miss it asks once
+between tool calls (launch lines and named one-liners aside), and a final text that is empty, a named short line, only the
+bold blocks, or two or more `# ` topics with `---` between them (free text is fine there, the blocks keep their form); the forced line must be the one `plugins/dev-kit/scripts/unchanged_line.py` gives. On a miss it asks once
 (`stop_hook_active`) for a short step that sends no new text. In every turn of a lead, the owner's too, it also sends back a
 `claude.ai/code/session_...` address that no output in the transcript showed and no background job has. An error lets the reply pass. The rule the user sees:
 [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).
@@ -245,7 +252,8 @@ sees: [The Lead's messages to the owner](../features/lead-messages-to-the-owner.
 
 `plugins/agent-kit/hooks/picture-caption.py` prints the call's caption in a white strip on top of a sent picture (one
 picture per call, through `updatedInput`) and denies a picture send with no caption, or with a sign it cannot print
-(an emoji, ✕, a character the font lacks), naming the sign; a drawing failure leaves the call unchanged. The caption is bold black; a `<u>` line (the old form with a description, still sent by sessions on older rules) is italic grey; rows centred. Rows break between phrases: the text first
+(an emoji, ✕, a character the font lacks), naming the sign; a drawing failure leaves the call unchanged. A line wrapped in asterisks (`*[...]*`, the form of the rules) is black italic, its
+asterisks taken off; a plain line is bold black; a `<u>` line (the old form with a description, still sent by sessions on older rules) is italic grey; rows centred. Rows break between phrases: the text first
 shrinks, then a picture under 640 px gets a 640 px strip, and only then a phrase is cut. On a web-kit pair the text is
 1-1.25x the pair's label size, which `pair.mjs` writes into the PNG (`pair-label-px`).
 
@@ -283,6 +291,9 @@ It also shows the usage limit lines the Watcher holds for an idle lead (`limit-h
 once, and notes them in `limit-shown.json`, which the Watcher reads as told. Rule:
 [An idle lead is not woken](../features/wind-down-at-weekly-limit.md).
 
+While a free limit reset is about to expire, it gives the alarm line for the top of the reply at every prompt, and marks the benefit as
+pressed on the owner's «натиснув» (`plugins/dev-kit/scripts/benefit_alarm.py`). Rule: [Claude updates news](../features/claude-updates-news.md).
+
 ## Retro (rules-kit, SessionStart and SessionEnd)
 
 `plugins/rules-kit/hooks/retro-start.py` and `retro-end.py` call `retro.hook_main("start")` and
@@ -308,6 +319,8 @@ session writes its process notes and which the retro reads. Any error gives no l
 `plugins/dev-kit/scripts/install_check.py --hook` adds the pointer to `plugins/dev-kit/claude-facts.md` in every session, and
 a line only when needed: agent-kit is not enabled, a skill, agent or path cited in the user's global rules or dev-kit's files
 does not resolve, or a check by the `dev-kit:rules-checker` agent is due (dev-kit's version, the global rules or agent-kit's rules and values changed).
+Two things are no fault: a `*.lock` path, and in dev-kit's own files anything of a plugin that is not installed (the user's rules naming one are still
+reported). A mistyped plugin name in dev-kit's files is caught by `tools/tests/test_install_check.py`.
 Any error gives no output. Run by hand: `dev-kit-install-check`.
 
 ## Weekly docs session (dev-kit, SessionStart)

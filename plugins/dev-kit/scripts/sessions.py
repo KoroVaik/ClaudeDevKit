@@ -148,12 +148,13 @@ none; exit 0, exit 3 when the session list cannot be read, no lock. Watched: the
 active records. Kinds (detection is the same code as `watch`): `gone` (detail = state; key = the timestamp of the
 last transcript entry, or `none`, so a session that came back and went again reports again; the CLOSED_GRACE of a
 closed session works across calls: `check-closed.json` next to the registry keeps the epoch each closed session was
-first seen, moved on while the owner's full stop stands (autostart.py); besides it `check` writes only the registry, for follow_jobs and for the Remote Control ids
+first seen, moved on while the owner's full stop stands (autostart.py); besides it `check` writes the size in a `fill` mark (fill_due) and the registry, for follow_jobs and for the Remote Control ids
 fill_bridges stores; a call with `--id` keeps the clocks of the other ids); `finished` (owner
 sessions; key = timestamp of the last assistant reply); `limited` (detail `resets <time or unknown>`; key = the limit
 key; delivered when LIMITS holds it); `stale` (detail `waiting <N> min`; key = wait start, `#s<n>` added for the n-th push; delivered when STALE holds
 it); `fill` (an active registry record that is not an owner session and whose context reaches `--fill-limit` of its
-window; detail like `65% of 1000000`; key `fill`, so once per id); `restart` (an open, not ready, not notified
+window; detail like `65% of 1000000`; key `fill`; again once it grew by FILL_GROW of the window since the last one
+taken, or passed the limit anew after a compaction, see fill_due); `restart` (an open, not ready, not notified
 request of `restart.json`: `restart | - | - | <version> | <version>`; the detail reads `<version> clean` for a clean request); `handoff` (a saved handoff that was asked for
 with `handoff request`, is not `go` and not notified: `handoff | - | - | <file> | <file>`); `missed` (an active
 non-owner record whose report clock ran out: `missed | <name> | <id> | no report for N min of work (last estimate ~M min)
@@ -162,11 +163,11 @@ silence; delivered when `delivered.json` holds it). For `missed`, `check` runs e
 worked since the last call (session_works: a busy turn, or idle on its own background run or helper with no ПИТАННЯ,
 ЗАСТРЯГ or ЧЕКАЮ sent last; not while gone, finished, limited or with a saved handoff marker), arms a marked clock again
 and drops the clocks of records no longer active: so it writes `report-clock.json`. `check` never writes LIMITS,
-STALE, the delivered marks, the restart file or the handoff file. `mark --kind K [--id X] --key KEY` records the
+STALE, the restart file, the handoff file or the delivered marks, save the size in a `fill` mark, which it lowers after a compaction. `mark --kind K [--id X] --key KEY` records the
 delivery after the caller got the message: limited writes LIMITS and stale writes STALE (the same files `watch` keeps),
 restart sets `notified` on the open request when its version is KEY (else prints `not marked restart - ...`, exit 0),
 handoff sets `notified` on the saved handoff when its file is KEY (else `not marked handoff - ...`, exit 0), gone,
-finished, fill and missed write `delivered.json` next to the registry (`{id: {kind: key}}`; ids of ended records are dropped);
+finished, fill and missed write `delivered.json` next to the registry (`{id: {kind: key}}`; for fill `fill:<tokens now>`; ids of ended records are dropped);
 it prints `marked <kind> <id>` (`marked restart -`, `marked handoff -`). `check` leaves out what is marked.
 
 `size --id <full session id> ...` prints `<id> | <tokens> | <window> | <model>` for each id that has a transcript (the
@@ -423,6 +424,7 @@ STALE_KEEP_DAYS = 7
 CLOSED = "check-closed.json"  # id -> epoch when `check` first saw the session closed (the grace spans calls)
 DELIVERED = "delivered.json"  # id -> {kind: key} of the gone, finished and fill events already delivered
 FILL_LIMIT = 0.33  # a third of the window: past it a long session costs more than a fresh one (owner, 2026-11-23)
+FILL_GROW = 0.10  # a session told of its fill is told again after this much more of the window ($FillGrow of the watcher)
 MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed")
 NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ", "ГОТОВО")  # the last message sent was one of these: an idle wait is
 # not work (after ГОТОВО the Manager waits on the merge or a review, IDEAS.md «no `missed` line for a done Manager»)
@@ -2333,8 +2335,22 @@ def event_line(kind, name, wanted, detail, key):
     return f"{kind} | {name or '(no name)'} | {wanted} | {detail} | {key}"
 
 
+def fill_due(mark, tokens, window, limit):
+    """(whether the fill event of a session at `tokens` is due, the size its mark must be lowered to or None). `mark`: its
+    delivered mark, `fill:<tokens>` (the lowest size since the last ask), the older bare `fill`, or None. Due again
+    after FILL_GROW of the window more, or past the limit anew once a compaction brought the size under it. Why: a session
+    that did not move on its one ask ran compaction after compaction unasked (2026-12-25, 12.6% of the weekly limit)."""
+    if mark is None:
+        return tokens >= limit * window, None
+    size = str(mark).partition(":")[2]
+    low = int(size) if size.isdigit() else limit * window
+    if tokens < low:
+        return False, tokens
+    return tokens >= limit * window and (low < limit * window or tokens >= low + FILL_GROW * window), None
+
+
 def cmd_check(args, path, records):
-    """One round of `watch` with no side effects but the closed-session clock, follow_jobs and fill_bridges: one line per event not delivered yet
+    """One round of `watch` with no side effects but the closed-session clock, follow_jobs, fill_bridges and the size in a `fill` mark: one line per event not delivered yet
     (see `mark`): `<kind> | <name> | <id> | <detail> | <key>`."""
     at = time.time()
     if args.id:
@@ -2374,8 +2390,11 @@ def cmd_check(args, path, records):
     gone = not_new([item for item in gone_sessions(watched, agents) if item[1] not in done], agents, records, at)
     closed = read_map(path.with_name(CLOSED))
     mine = {wanted: since for wanted, since in closed.items() if wanted in watched_ids}
-    if autostart.stopped(at):  # the watcher brings nothing back now: the grace starts when the full stop ends
-        mine.update({item[1]: at for item in gone if is_closed(agents, item[1])})
+    # Closed by the watcher for a saving mode, or it brings nothing back now: the grace starts when that ends.
+    none_back = autostart.mode(at) in (autostart.FULL, autostart.SUPER)
+    shut = {row["short"] for row in autostart.closed_sessions()}
+    mine.update({item[1]: at for item in gone if is_closed(agents, item[1])
+                 and (none_back or any(str(agent.get("id")) in shut for agent in agent_entries(agents, item[1])))})
     gone = after_grace(gone, agents, mine, at)  # forgets the ids that are not closed any more
     others = {wanted: since for wanted, since in closed.items() if wanted not in watched_ids} if args.id else {}
     remembered = {**others, **mine}  # a call for some --id sessions keeps the clocks of the others
@@ -2402,6 +2421,7 @@ def cmd_check(args, path, records):
             lines.append(event_line("stale", name, wanted, waiting_detail(name, wanted, waited, agents, at), key))
     for name, wanted, detail, key in missed_reports(records, agents, path, watched_ids, bool(args.id), ended, at):
         lines.append(event_line("missed", name, wanted, detail, key))
+    lowered = {}
     for record in active(records):
         wanted = str(record.get("id"))
         if (args.id and wanted not in watched_ids) or record.get("owner") is True:
@@ -2411,8 +2431,18 @@ def cmd_check(args, path, records):
         if usage is None:
             continue
         window = window_for(usage[1])
-        if usage[0] / window >= args.fill_limit and fresh("fill", wanted, "fill"):
+        marks = delivered.get(wanted)
+        due, low = fill_due(marks.get("fill") if isinstance(marks, dict) else None, usage[0], window, args.fill_limit)
+        if low is not None:
+            lowered[wanted] = f"fill:{low}"
+        if due:
             lines.append(event_line("fill", record.get("name"), wanted, f"{usage[0] / window:.0%} of {window}", "fill"))
+    if lowered:
+        known = read_map(path.with_name(DELIVERED))  # read anew: a mark may have come since
+        for wanted, key in lowered.items():
+            if isinstance(known.get(wanted), dict):
+                known[wanted]["fill"] = key
+        write_map(path.with_name(DELIVERED), known)
     for line in lines:
         print(line)
     return 0
@@ -2454,7 +2484,12 @@ def cmd_mark(args, path, records):
         ended = {str(record.get("id")) for record in records if record.get("status") != "active"}
         known = {key: value for key, value in known.items() if key not in ended}
         marks = known.get(wanted)
-        known[wanted] = {**(marks if isinstance(marks, dict) else {}), args.kind: args.key}
+        key = args.key
+        if args.kind == "fill":  # with its size now: fill_due counts the growth from it
+            transcript = find_transcript(wanted)
+            usage = last_usage(transcript) if transcript else None
+            key = f"fill:{usage[0]}" if usage else key
+        known[wanted] = {**(marks if isinstance(marks, dict) else {}), args.kind: key}
     write_map(target, known)
     print(f"marked {args.kind} {wanted}")
     return 0
@@ -2728,7 +2763,7 @@ def mail_send(args, state_dir, at):
     print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={'-' if wait is None else wait}")
     for line in letter["text"].splitlines():
         print(line)
-    if autostart.stopped(at):
+    if autostart.wakes_nobody(letter["text"], at):
         print(autostart.WAKES_NOBODY)
     if kind == "ГОТОВО":  # the Manager copies this line instead of writing the time itself
         merge_by = time.strftime("%H:%M", time.localtime(at + 300))
@@ -2810,6 +2845,8 @@ def mail_due(args, state_dir, at):
             end = mailbox.talk_end(tail_entries(transcript, attachments=True), at, ANSWER_ENTRIES) if transcript else None
         except OSError:
             end = None
+        if autostart.mode(at) == autostart.SAVING:  # a letter no work stands on wakes nobody: it comes along with one that does
+            letters = [{**letter, "quiet": True} if autostart.wakes_nobody(letter["text"], at) else letter for letter in letters]
         ids = mailbox.due_ids(letters, end is not None, at)
         if ids:
             chosen = [letter for letter in letters if letter["id"] in ids]
@@ -3113,6 +3150,12 @@ def cmd_watch(args, path, records):
                 pass
 
 
+def cmd_owner_wrote(args):
+    """Exit 0 when the owner wrote to the session after --since, 3 when not (1 would also be a crash; the Watcher, before a saving mode closes it)."""
+    import saving_modes
+    return 0 if saving_modes.last_words(args.id) > args.since else 3
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -3210,6 +3253,9 @@ def main(argv=None):
     release.add_argument("--started", default="", help="the start time of the lead process (ISO), for --from older")
     release.add_argument("--file", default="", help="the release marks file (default: releases.json of dev-kit)")
     unchanged = sub.add_parser("unchanged", help="the Lead's forced line: «**Без змін:** з HH:MM», or the window's count line, «**Чекаю на тебе (N):** ... (з HH:MM)», while one waits, or the window again in full once it is 4 messages up")
+    owner_wrote = sub.add_parser("owner-wrote", help="exit 0 when the owner wrote to the session after --since, else 3")
+    owner_wrote.add_argument("--id", required=True)
+    owner_wrote.add_argument("--since", type=float, required=True, help="epoch seconds")
     sub.add_parser("now", help="the local time HH:MM for the first title of a Lead message")
     unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")
@@ -3274,6 +3320,8 @@ def main(argv=None):
         if args.action == "estimate-basis":
             args.project = args.project or "."
             return cmd_estimate_basis(args)
+        if args.action == "owner-wrote":
+            return cmd_owner_wrote(args)
         stateless = args.action in ("limited", "stopped", "turn", "size", "release", "quiet", "unchanged", "now", "schedule")  # no project state: transcripts or a file
         project = (args.project or ".") if stateless else project_of(args)
         if project is None and needs_project(args):

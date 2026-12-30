@@ -1,4 +1,6 @@
 {
+  "0.1.375": {"kind": "routine", "date": "2026-12-30", "reason": "every Lead's reply opens with an alarm line while a free limit reset is about to expire; the owner's «натиснув» stops it"},
+  "0.1.374": {"kind": "routine", "date": "2026-12-30", "reason": "every cost told to the owner names the share of the weekly limit and the API money, also when it is 0"},
   "0.1.370": {"kind": "routine", "date": "2026-12-29", "reason": "a talk builds small work at once; a large build after a long talk goes to a new session that works from the written section"},
   "0.1.369": {"kind": "routine", "date": "2026-12-29", "reason": "in the token-saving mode a lead asks once before large work: now or after the limit reset"},
   "0.1.368": {"kind": "routine", "date": "2026-12-29", "reason": "the question-reader no longer asks for pictures on questions about when or whether something happens"},
@@ -708,5 +710,9 @@
   "0.1.360": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop a letter between sessions wakes its receiver only when work stands on it or it carries the owner's ask, and a timer with a long text is held too"},
   "0.1.361": {"kind": "routine", "date": "2026-12-27", "reason": "a talk shows a number and pushes only for a real question; one that waits for the owner's look asks for it"},
   "0.1.371": {"kind": "routine", "date": "2026-12-29", "reason": "the lead's messages, titles and pushes follow the new look of chat text; a new look is shown on a real reply"},
-  "0.1.372": {"kind": "routine", "date": "2026-12-30", "reason": "the lead's window, titles and pushes follow the new look of questions; shorter grey lines", "clean": true}
+  "0.1.372": {"kind": "routine", "date": "2026-12-30", "reason": "the lead's window, titles and pushes follow the new look of questions; shorter grey lines", "clean": true},
+  "0.1.373": {"kind": "routine", "date": "2026-12-30", "reason": "the order «закрийся» closes a «Discuss:» session with no closing question; a lead's message on several topics has a heading for each; a new chat look is checked on the owner's phone screenshots first"},
+  "0.1.376": {"kind": "routine", "date": "2026-12-30", "reason": "two saving modes for the weekly limit, the saving one asks before a restart for a critical release and before more than five helpers; a talk opened during the full stop gets its compact, one closed during it wakes its lead; a session that did not move is told again of its full context"},
+  "0.1.377": {"kind": "routine", "date": "2026-12-30", "reason": "the records reader divides by the size the weekly limit had on the day asked about"},
+  "0.1.378": {"kind": "routine", "date": "2026-12-30", "reason": "the install check no longer warns at a session's start about a lock file or about files of a plugin that is not installed"}
 }

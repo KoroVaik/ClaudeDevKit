@@ -107,5 +107,6 @@
   "0.4.27": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true},
   "0.4.32": {"kind": "routine", "date": "2026-12-18", "reason": "the designer gets the shot from before a change and judges each part that vanished"},
   "0.4.40": {"kind": "routine", "date": "2026-12-29", "reason": "the design session writes its lines in the new look of chat text"},
-  "0.4.41": {"kind": "routine", "date": "2026-12-30", "reason": "the design question follows the new look of questions"}
+  "0.4.41": {"kind": "routine", "date": "2026-12-30", "reason": "the design question follows the new look of questions"},
+  "0.4.42": {"kind": "routine", "date": "2026-12-30", "reason": "picture captions follow the new form: square brackets and italic, a number only in a set the owner chooses from"}
 }

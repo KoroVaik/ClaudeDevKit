@@ -1,5 +1,5 @@
 """The Watcher (plugins/pc-kit/scripts/watch-servers.ps1, Invoke-FillAsk) tells a lead whose context passed a third of its
-window to save a handoff, once per session id, so its move no longer waits for the lead's own `fill --self`. A session the
+window to save a handoff, and again after 10% of the window more, so its move no longer waits for the lead's own `fill --self`. A session the
 owner talks in and a Manager are told themselves (Invoke-SessionFillAsks); any other session's `fill:` line goes to its lead. Uses the
 harness of watch_servers_harness.py (fake `claude`, fake sessions.py whose `size` prints size.txt, fake sender)."""
 import json
@@ -36,6 +36,18 @@ class WatchServersFillTest(WatchServersWakeHarness):
         log = self.run_watch(1)
         self.assertEqual(1, len(self.fill_wakes()), "the same session id is not told again")
         self.assertEqual(1, len(self.fill_asked(log)), "the log keeps the first run's line only")
+
+    # protects: Bug
+    def test_lead_that_did_not_move_is_told_again_after_growth_or_a_compaction(self):
+        # Retro 2026-12-30: a session that answered the one ask with «Без змін:» ran compaction after compaction unasked.
+        asked = []
+        for tokens, told in ((340000, True), (430000, False), (440000, True), (60000, False), (320000, False), (335000, True)):
+            self.sizes(LEAD_SID, tokens)
+            log = self.run_watch(1)
+            if told:
+                asked.append(f"FILL-ASKED {LEAD} {LEAD_SID} {tokens}")
+            self.assertEqual(asked, self.fill_asked(log), tokens)
+            self.assertEqual(len(asked), len(self.fill_wakes()), tokens)
 
     # protects: Edge
     def test_lead_under_a_third_gets_no_fill_line(self):
@@ -81,6 +93,7 @@ class WatchServersFillTest(WatchServersWakeHarness):
                 line = self.message(wakes[0]).split("\n")[1]
                 self.assertTrue(line.startswith("FILL self: "), line)
                 self.assertIn("(40% of 1000000)", line)
+                self.assertIn("Start no new helper or run; once none runs", line)
                 self.assertIn(f'dev-kit-sessions --project "{self.project}" handoff save --session {TASK} --file <its file name> --go', line)
                 self.assertEqual([f"fill|{TASK}|fill"], self.marks(), "marked once taken")
                 state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))

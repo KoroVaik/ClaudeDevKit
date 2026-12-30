@@ -78,11 +78,11 @@ session"). Owner, 2026-12-15: «я не хочу
 щоб мені треба було думати про те, як воно там чиститься, все має бути автоматично».
 The idle clock counts from the last transcript row's time, not the file's write time, which may move later with no new
 turn.
-A «Discuss:», «Design:» or «Interaction:» session whose context passes a third of its window is told so itself, once and not
-while the owner talks in it, and moves at once when its turn is over, with no pause; its Lead gets no message about it. A Manager past
+A «Discuss:», «Design:» or «Interaction:» session whose context passes a third of its window is told so itself, not
+while the owner talks in it, and again after 10% of the window more if it did not move; it starts no new helper and moves at once when its turn is over, with no pause; its Lead gets no message about it. A Manager past
 the same limit is told itself to save its notes at the next step's end and to send its Lead the file's name; the Lead is
 woken only by that answer and starts a fresh one. Why: retro findings of 2026-12-10 and 2026-12-24: the Lead only passed
-the notice on, or wrote the same order by hand.
+the notice on, or wrote the same order by hand; of 2026-12-30: a session told only once was compacted again and again for a day.
 A move the owner asked for does not wait for an idle session: about 30 seconds after the go a busy session is stopped and
 moved, and the new one gets his later messages word for word.
 A background command that only keeps running (a server, a file watcher) does not hold a move: it goes on running through it,

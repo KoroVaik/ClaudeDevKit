@@ -229,15 +229,23 @@ class PauseTests(unittest.TestCase):
 
     # protects: Rule - during the owner's full stop nothing starts a move, and his own message ends the pause
     def test_full_stop_wins_over_the_pause(self):
+        name = "L: Job"  # not kept; a talk with the owner is
         path = self.marker()
         autostart.write({"since": 1, "until": None, "keep": []}, self.state)
-        self.assertNotEqual(gate.MOVING, self.call(peer("ГОТОВО"))["reason"])
+        self.assertNotEqual(gate.MOVING, self.call(peer("ГОТОВО"), name=name)["reason"])
         self.assertEqual("paused", compact_pause.state_of(compact_pause.read(path)))
-        self.assertNotIn("decision", self.call("Так"))  # with the letters held meanwhile
+        self.assertNotIn("decision", self.call("Так", name=name))  # with the letters held meanwhile
         self.assertFalse(path.exists())
         path = self.marker()
-        self.assertNotIn("decision", self.call(LOAD))
+        self.assertNotIn("decision", self.call(LOAD, name=name) or {})
         self.assertFalse(path.exists())
+
+    # protects: Rule - a talk with the owner is kept in the full stop with no name in the list: his message starts its compact
+    def test_full_stop_keeps_the_pause_of_a_talk(self):
+        path = self.marker()
+        autostart.write({"since": 1, "until": None, "keep": []}, self.state)
+        self.assertEqual(gate.MOVING, self.call("Так")["reason"])
+        self.assertEqual("woken", compact_pause.state_of(compact_pause.read(path)))
 
     # protects: Rule - a kept session is compacted during the stop too, by the owner's message only
     def test_full_stop_keeps_the_pause_of_a_kept_session(self):

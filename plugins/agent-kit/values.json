@@ -28,7 +28,7 @@
     "quote_why_words": ["Why"],
     "quote_person_words": ["owner"],
     "mockup_pair": ["Mockup", "Result"],
-    "caption_example": "1. Option A, 12 px gap (easier to tap)",
+    "caption_example": "*[Menu buttons, 12 px gap (easier to tap)]*",
     "text_blocks": ["Cause:", "How long to wait:"],
     "since": "since HH:MM",
     "grown_estimate": "(2 h: <why>)",

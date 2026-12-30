@@ -90,7 +90,7 @@ A finished part goes into main while the talk goes on. What you judge by eye or 
 session's own copy. Helpers that did not build it check every part; a built screen is checked against its mockup and photos of
 the real thing before you see it. When the idea waits on something else for days, the chat stays open and asks nothing.
 «Це все, що хотів обговорити?» comes only when all is built and shown; after your «так» the Lead merges the rest and
-closes the chat.
+closes the chat. When you write «закрийся» yourself, the question is not asked: the session finishes and the chat closes.
 A small build is done at once. A large build after a long talk goes to a new session that works from the written section, a Manager, or a «Discuss:» one when you must judge the parts: the talk
 would be compacted anyway. Before that the section is checked against the talk, so no detail is lost. Why: owner, 2026-12-29: «продовжувати
 будувати тут немає сенсу, бо вона надто величезна [...] А якщо там дій небагато, то можна зробити це прямо зараз, не чекаючи, поки сесія скисне».

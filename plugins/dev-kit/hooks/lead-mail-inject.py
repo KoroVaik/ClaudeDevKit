@@ -1,5 +1,5 @@
 """UserPromptSubmit hook: show a project lead the letters waiting in its mailbox at each owner message, and the usage
-limit lines held back while it slept.
+limit lines held back while it slept, and at every prompt the alarm line of an expiring limit reset.
 
 Only a lead session (its title, the latest custom title or agent name of its transcript, starts with a lead prefix of
 `scripts/session_titles.py`). The hook adds the waiting letters, whole, to the turn's context and marks nothing read:
@@ -10,7 +10,9 @@ never reads stays in the mailbox and the Watcher delivers it as before, so nothi
 The limit lines: the Watcher does not wake an idle lead for a `ЛІМІТ:` line; it writes the held ones to `limit-held.json`
 of the project's state folder ({<session id>: [{"id", "text", "until"}]}; until: the reset time of a notice, 0 for a reset
 line). The hook shows each once and writes its id to `limit-shown.json` ({<session id>: [<id>]}), which the Watcher takes as
-told. It never blocks: any error ends it with exit code 0 and no output."""
+told.
+
+The alarm line and the owner's «натиснув»: `scripts/benefit_alarm.py`. It never blocks: any error ends it with exit code 0 and no output."""
 import json
 import os
 import sys
@@ -81,6 +83,16 @@ def limit_text(cwd, session_id, now):
     return "\n".join([r["text"] for r in new] + [LIMIT_HINT])
 
 
+def benefit_text(prompt):
+    """The alarm line of an expiring reset and what became of the owner's «натиснув», or ""."""
+    import benefit_alarm
+    import compact_pause
+    import title_count
+    words = title_count.owner_text(prompt)
+    return benefit_alarm.context(None if words is None else title_count.own_words(words),
+                                 after_pause=compact_pause.is_load(prompt))
+
+
 def part(read, *args):
     """read(*args), or "" when it fails: a broken mailbox does not hide the limit lines, nor the other way round."""
     try:
@@ -103,12 +115,15 @@ def main():
         if not session_titles.bare(session_title(transcript)).startswith(session_titles.LEAD_PREFIXES):
             return
         # The gate hook holds this prompt for the pause: a limit line shown on it would be lost.
-        if not autostart.stopped() and compact_pause.holds(session_id, call.get("prompt")):
+        if autostart.mode() in ("", autostart.SAVING) and compact_pause.holds(session_id, call.get("prompt")):
             return
         letters = part(letters_text, cwd, session_id)
         # During the owner's full stop the gate hook may block this very prompt: a line shown on it would be lost.
         limits = "" if autostart.stopped() else part(limit_text, cwd, session_id, time.time())
-        text = "\n\n".join(t for t in (letters and letters + "\n" + HINT, limits) if t)
+        # A prompt held for the pause comes back with the load prompt; marked now, its answer would be lost.
+        held = compact_pause.holds(session_id, call.get("prompt"))
+        benefits = "" if held else part(benefit_text, call.get("prompt"))
+        text = "\n\n".join(t for t in (letters and letters + "\n" + HINT, limits, benefits) if t)
         if not text:
             return
         sys.stdout.reconfigure(encoding="utf-8")

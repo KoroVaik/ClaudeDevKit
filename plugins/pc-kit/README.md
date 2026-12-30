@@ -80,7 +80,9 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   `start-servers.ps1` run removes; a stale hold it removes itself (log HOLD-STALE; when: the feature, «A stop on
   purpose stays stopped»). The owner's full stop (`dev-kit-autostart`, read through `scripts/autostart-lib.ps1`; log
   STOP-ALL on, STOP-ALL off, STOP-ALL not started) pauses the same, save that PC Service, the kept sessions and the owner's talks still come back, and also holds for `start-servers.ps1` and
-  `restart-leads.ps1`: [Stop everything automatic](../../docs/features/stop-everything-automatic.md). To retire one project, remove its row from `servers.psd1`.
+  `restart-leads.ps1`: [Stop everything automatic](../../docs/features/stop-everything-automatic.md). A saving mode for the weekly limit is a weaker
+  form of the same switch: `scripts/saving-lib.ps1` starts the look at the limit every 5 minutes, closes the sessions the mode closes and brings them
+  back, and holds the leads' restarts for a new version until the owner's yes or the reset (log RESTART-ASK-OWNER, SAVING-ASKED, SAVING-CLOSED, SAVING-FINISHED, SAVING-RETURN): [Save the weekly limit](../../docs/features/save-the-weekly-limit.md). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the
   usage limit, a waiting session's reminder moment ([Push fewer times](../../docs/features/fewer-pushes.md)), past a third of its context, or a restart request) to the lead (a Manager or a `Discuss:`,
@@ -113,7 +115,7 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   restart, handoff and move lines go at once. A message counts as delivered once its id shows in the
   target's transcript; until then it is sent again, then pushed to your phone (for PC Service: «PC Service не піднявся -
   запусти його на комп'ютері»). A push also goes once per session when a conversation passes 0.7 of its
-  window, and for each dated push another plugin left in `push-queue` of the dev-kit state folder when its time comes (log PUSH-QUEUED, PUSH-EXPIRED; not at night;
+  window, and for each dated push another plugin left in `push-queue` of the dev-kit state folder when its time comes (log PUSH-QUEUED, PUSH-EXPIRED, PUSH-PRESSED; not at night, and none of a benefit the owner already pressed;
   [Claude updates news](../../docs/features/claude-updates-news.md)). Every live lead that works, or has a working Manager, gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets; a lead that was not live then gets the last notice, or the reset line, once it is, and an idle one with its next wake (the reset line at once when it got the weekly 90% or has an open Manager; [An idle lead is not woken](../../docs/features/wind-down-at-weekly-limit.md)) (log LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
   "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: a live lead that is not paused first (an idle one first),
   then PC Service (also when the lead's send failed), then a paused lead. PC Service's own session is listed by `claude agents` under a system name, not "PC Service", so the

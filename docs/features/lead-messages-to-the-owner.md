@@ -16,7 +16,7 @@ written out in full, each its own line «● **1. <Тема>:** <що стало
 reads in your own words with no agent terms. Every other open question is only counted in the last line. The
 window changes only after you answer, or when the Lead finds a shown question settled or its reason changed: answered questions leave and the next oldest come in; a new question only raises
 the counter, and an urgent one that arrives meanwhile takes the first place in the next window. When the Lead admits a mistake,
-its question about a new rule joins the window at once, as a third one if two stand there, and stays until you answer. Every Lead message
+its question about a new rule comes at once under its own heading, then stands first in the window until you answer. Every Lead message
 that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
 «так», sent at any moment, answers the same shown questions. When more wait, the window ends with «● **Чекаю на тебе (6!):** ще 4 питання в черзі»: the number is every question that waits, and the same number stands in
 the session's title ([Session titles show open questions](session-titles-show-state.md)). A bare «так» or «ні» answers the shown questions; «1 так»
@@ -60,13 +60,13 @@ The next-task proposal is an ordinary queue item, not a closing line of its own:
 прощу почати обговорення».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
-one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the grey merge note «Злито: <що> в main» during your talk) or only the blocks.
+one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the grey merge note «Злито: <що> в main» during your talk), only the blocks, or topics under their headings ("Several topics in one message").
 The text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
 opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines; when you
 complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when work here stands until you act outside the
 chat (a sign-in), it opens with «● **Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
 (a long hand step gets only the «**Відкрий:**» line instead).
-A launch line (a grey line with its time or «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures. On free
+A launch line (a grey line with its time or «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures, nor the alarm line above any reply while a free limit reset is about to expire ([Claude updates news](claude-updates-news.md)). On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks; owner, 2026-11-25, after
@@ -90,6 +90,12 @@ with no sign of the last real activity ([Messages between sessions through a mai
 страшне бо робота не виконується а отже нічого не сховає цей опис». A session that waits on
 something other than the Lead or you shows as «чекає» with its reason and resume time, not «працює» (owner yes,
 2026-11-23).
+
+### Several topics in one message
+When a message holds more than the states and the window (a report, samples, a rule question), each topic stands under its own heading `# <Тема>`
+with its question at its end and a line between topics; the session states are the topic `# Сесії`, a rule question comes last under
+`# Нове правило`. The check at the end of a turn accepts text under such headings and sends back text with no heading. Why: owner, 2026-12-30: «тут
+як мінімум мали б бути заголовки розбито на блоки, бо тут декілька різних тем в одному повідомленні ти мені надаєш».
 
 ### How a question and a state are written
 An urgent question is one where a session stands and cannot move without your answer; a session that asks and goes

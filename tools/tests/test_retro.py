@@ -1312,6 +1312,8 @@ if command == "findings":
     print(json.dumps({"findings": data.get("findings", []), "table": []}, ensure_ascii=False))
 elif command == "session" and sys.argv[3] in data.get("sessions", {}):
     print(f"~{data['sessions'][sys.argv[3]]}% of the weekly limit, estimate")
+elif command == "limit":
+    print(data.get("limit", "no answer"))
 elif command in ("stats", "experiments") and "--json" in sys.argv:
     key = "stats_closed" if "-1" in sys.argv else command
     if data.get(key) is None:
@@ -1347,6 +1349,13 @@ class LimitSpendTestCase(RetroFixture):
 
     def fake(self, **data):
         self.fake_json.write_text(json.dumps(data), encoding="utf-8")
+
+    # protects: Rule
+    def test_the_weekly_limit_is_the_spend_plugins_and_its_seed_without_an_answer(self):
+        self.fake(limit=1_100_000_000)
+        self.assertEqual(retro.limit_units("--day", "2026-12-22"), 1_100_000_000)
+        self.fake()
+        self.assertEqual(retro.limit_units("--since", "2026-12-22"), retro.WEEKLY_LIMIT_UNITS)
 
     def with_devkit(self, **state):
         """The retro project ClaudeDevKit, known by its state folder; `state`: more keys of that state."""
@@ -1916,13 +1925,18 @@ class SignalsTestCase(RetroFixture):
         self.assertEqual(lines, [
             "- repo | - | spend sign | share rose: 12.0% of the weekly limit in the last 3 days, before 6.0%",
             "- repo | - | spend sign | helper coder · Opus costs more per run: 1.00% -> 2.00% of the weekly limit per "
-            "run (x2.0), runs 4 -> 4",
+            "run at its size now (x2.0), runs 4 -> 4",
             "- repo | - | spend sign | biggest consumer: helper coder · Opus, 8.0% of the weekly limit in the last 3 "
             "days; look for one saving here, test with a two-variant experiment",
         ])
         self.assertIn("added 3 record(s)", text)
         again, _ = self.signals(self.STATS)  # the same window the same day: never twice
         self.assertEqual(again.strip(), "no new records")
+
+    # protects: Bug
+    def test_the_same_work_under_a_smaller_limit_is_no_risen_share(self):
+        self.signals({**self.STATS, "helpers": [], "previous": {"units": 119, "share": 6.0}})  # an offer has ended
+        self.assertNotIn("share rose", self.new_text())
 
     # protects: Edge
     def test_a_missing_or_quiet_spend_kit_leaves_only_the_history_records(self):
@@ -2203,6 +2217,17 @@ class DeepTestCase(RetroFixture):
         item = (self.set_folder("rules-kit") / "items" / f"{retro.DEEP_ITEM}.md").read_text(encoding="utf-8")
         self.assertIn("- status: worked", item)
         self.assertIn('Глибокий розбір сесій тепер раз на 3 ретро | few findings | - | {"title": "Рідший розбір"}', item)
+
+    # protects: Bug
+    def test_hook_context_before_a_compaction_is_not_carried_after_it(self):
+        def hook(chars):
+            return {"type": "attachment", "attachment": {"type": "hook_additional_context", "content": ["x" * chars]}}
+
+        def turn(name):
+            return {"type": "assistant", "message": {"id": name, "content": []}}
+        compact = {"type": "system", "subtype": "compact_boundary"}
+        rows = [hook(4000), turn("a"), compact, turn("b"), hook(400), turn("c")]
+        self.assertEqual(retro.hook_context_tokens(list(enumerate(rows, 1))), 1000 + 0 + 100)
 
     # protects: Flow
     def test_spend_table_sorts_rows_by_share_and_shows_unknown_parts(self):

@@ -10,6 +10,17 @@ TALK_HISTORY = "talk-scores.jsonl"  # in the project's retro folder: one line pe
 TALK_PACKETS = "talks"  # in the packets folder: the whole-conversation packets of `talk-scores`
 
 
+def limit_units(option, when):
+    """The size of the weekly limit in units on a day (`--day`, an ISO date) or its mean from a time to now (`--since`, an ISO
+    text), as the spend plugin's `limit` command tells it (the size changes with Claude's usage offers); WEEKLY_LIMIT_UNITS when there is no plugin or no answer."""
+    done = slot_plugin.run("paid-api", ["limit", option, when], fixes.SPEND_TIMEOUT_S)
+    try:
+        return float(done.stdout) if done is not None and done.returncode == 0 and float(done.stdout) > 0 \
+            else WEEKLY_LIMIT_UNITS
+    except ValueError:
+        return WEEKLY_LIMIT_UNITS
+
+
 def parse_levels(text):
     """`{ref: (level, why)}` of the owner-batch answer lines `<ref> | <level>[ | <why>][ | noted]` (`none` included; a
     ref given twice keeps its last line); every other line is ignored."""
@@ -211,7 +222,8 @@ DEEP_RUNS = "deep-runs.jsonl"  # in the project's retro folder: one line per `pi
 DEEP_COST_RUNS = 5  # `deep-cost` reads the last this many pick runs
 DEEP_ITEM = "deep-analysis-cost"  # the standing item of RETRO_SET on the deep analysis' frequency
 DEEP_ITEM_TITLE = "Глибокий розбір сесій: як часто"
-WEEKLY_LIMIT_UNITS = 690e6  # the seed of the spend plugin's weekly limit (docs/findings/token-weights-and-weekly-limit.md);
+WEEKLY_LIMIT_UNITS = 690e6  # the seed of the spend plugin's weekly limit (docs/findings/token-weights-and-weekly-limit.md),
+# used only when that plugin does not answer (`limit_units`);
 # a packet token counts as one unit (a fresh Sonnet input token), so a share here is a floor estimate
 MISREAD_SIGNS = re.compile(r"^[\s?.!]*\?[\s?.!]*$|не зрозумів|не так|я ж казав|(?:^|\s)що\?|чому ти|^\s*ні,",
                            re.IGNORECASE)  # an owner message puzzled by or correcting the agent (kind `misread`)
@@ -538,9 +550,12 @@ def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, 
         found += 1
         landed += item.status.lower() in ("fixed", "worked")
         rejected += item.status.lower() == "rejected"
-    share = tokens / WEEKLY_LIMIT_UNITS * 100
+    days = {str(row.get("date") or today()) for row in runs}
+    sizes = {day: limit_units("--day", day) for day in days}  # each run at the size of its day
+    share = sum(int(row.get("tokens") or 0) * 100 / sizes[str(row.get("date") or today())] for row in runs)
     print(f"deep findings | {found} | landed {landed} | rejected {rejected}", file=out)
-    print(f"limit | {WEEKLY_LIMIT_UNITS / 1e6:g}M units (spend plugin seed); a packet token counts as one unit", file=out)
+    shown = ", ".join(sorted({f"{size / 1e6:.0f}M" for size in sizes.values()})) or "-"
+    print(f"limit | {shown} units; a packet token counts as one unit", file=out)
     state = load_project(folder)
     current = state.get(DEEP_EVERY) if isinstance(state.get(DEEP_EVERY), int) and state.get(DEEP_EVERY) > 0 else 1
     print(f"deep-cost: ~{share:.2g}% of the weekly limit over {len(runs)} runs, {found} findings, {landed} landed; "

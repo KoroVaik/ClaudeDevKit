@@ -78,39 +78,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Docs, and the switch after he types. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live (dev-kit 0.1.364 or later): the title of «Discuss: Навчальна гра», whose game server and watcher only stand, loses `>` at the next
   minute check with no turn of it. [Session titles show open questions](docs/features/session-titles-show-state.md)
-- [ ] Later, not now (owner, 2026-12-25): propose how to spend less on upkeep that is not work on his projects: the leads, the retros, the docs checks,
-  the vacancies schedule. Together about 10% of the weekly limit on 2026-12-24 (an estimate); the leads are the biggest part. Figures and his words:
-  [plans/limit-reset.md](plans/limit-reset.md), "For the Lead: cheaper upkeep". Nothing is switched off without his yes.
-- [ ] Build after 2026-12-30 16:00, agreed with the owner: reminders of an expiring limit reset that come more often as its end gets near, the alarm
-  line in the Leads' chats, the stop word «натиснув», and the defect that offers listed before the first check are never judged. All points:
-  [plans/limit-reset.md](plans/limit-reset.md), "Owner's approval". [Claude updates news](docs/features/claude-updates-news.md)
-- [ ] Defect: a talk opened during the owner's full stop gets no idle compact. The keep list is fixed when the stop starts, so `Test-AutostartBlocks` (`plugins/pc-kit/scripts/watch-servers.ps1`, `Test-SendHeld`, `Test-MoveHeld`, `Test-KeptInStop`) holds the move ask of a «Discuss:», «Design:» or «Interaction:» session that is not on it, while `Test-TaskHeld` already lets every talk come back (`$TalkNamePattern`). Seen 2026-12-29: «Discuss: Вигляд тексту в чаті», started at 15:58, silent from 17:38, no MOVE line in `servers.log`; the owner's «Ну і?» the next day wrote about 254k tokens to a cold cache. Fix: a talk counts as kept, in the watcher and in the hook `autostart-gate.py`. Check: a test with a stop and an unlisted talk idle 50 min gets the ask.
-- [ ] Defect: a talk the owner closed during the full stop stays open, and he cannot get rid of it. Owner, 2026-12-30: «треба з цим розібратися, бо це бісить, що лишаються сесії висіть».
-  Case: «Discuss: Аналіз рецептів через API» (Zhratva), closed with his «Так» on 2026-12-27, still open on 2026-12-30. Checked in the code:
-  1. `ЗАКРИТО` wakes no lead during the stop (`STANDS` and `cannot_wait` in `plugins/dev-kit/scripts/autostart.py`; the rule of 2026-12-26 in
-     [Stop everything automatic](docs/features/stop-everything-automatic.md), "Sessions write to each other without waking anyone"). Settled: [plans/economy-modes.md](plans/economy-modes.md), "Closing a
-     finished talk".
-  2. On his «Напиши Ліду, нехай закриє.» the session refused three times: `SAVING_WORK` in `plugins/dev-kit/hooks/autostart-gate.py` does not say that his
-     own ask goes as `ДОРУЧЕННЯ` and does wake the lead. Add it.
-  Build with the saving modes ([plans/economy-modes.md](plans/economy-modes.md)), whose letter rules replace these.
-- [ ] Build after 2026-12-30 16:00: two saving modes for the weekly limit, a saving and a super saving one, by a Manager «M: Режими економії» that works from the plan alone (the
-  talk is over). His words, the costs and what is agreed:
-  [plans/economy-modes.md](plans/economy-modes.md). [Stop everything automatic](docs/features/stop-everything-automatic.md)
-- [ ] Defect: a task's or session's share of the weekly limit is told about 1.5-2 times too high while Claude counts usage at half (2026-12-21 to 2027-01-04): spend-kit
-  keeps one size of the limit. [plans/economy-modes.md](plans/economy-modes.md), «The doubled limits».
-- [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job):
-  one line in square brackets and italic, `*[Два комутатори з'єднані кабелем через port 49]*`, with no number and no word such as «Рисунок». A number
-  stands in it only when the owner has to choose between several pictures of one set.
-  Why: a numbered caption («2. Два комутатори ...») above a lesson text read as the number of a new task; italic alone was hard to notice, so the
-  brackets.
-  To change: the caption rule in `plugins/agent-kit/rules.md` («Every picture has a caption of one line: its number, ...») and its example label
-  `caption_example` in `plugins/agent-kit/values.json` and in the owner's `C:/Users/korov/.claude/agent-kit.json`, which holds its own example;
-  `plugins/agent-kit/hooks/picture-caption.py`, whose refusal text asks for a number and which prints the asterisks of `*...*` on the picture as they
-  are: it must take them off and print the line in italic; its test `plugins/agent-kit/tests/test_picture_caption.py`; the descriptions of the
-  caption in `docs/tech/hooks.md` («Picture caption») and in the feature below.
-  Checked 2026-12-27 in the Claude app on his Android phone: `*text*` in the `caption` of `SendUserFile` shows in italic above the picture;
-  `<u>text</u>` shows with its tags.
-  [One look for service lines](docs/features/one-look-for-service-lines.md)
+- [ ] Check live (agent-kit 0.2.75 or later): the next picture sent to the owner's phone shows its caption in square brackets and italic, above the picture and on it, with no
+  asterisks. [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Check live from 2027-01-05 (agent-kit 0.2.67 or later, Claude Code's reminder about silence off since 2026-12-29): count the step notes in
   the sessions the owner talks with by `plugins/agent-kit/hooks/step-notes.py` (`step_notes`), per message of his. Before, from 2026-12-23: a note
   after 30 of 1240 messages, the texts the reminder asked for left out; with them, 199 notes from 2026-12-18 to 29.
@@ -121,17 +90,19 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old; `archived.json` takes the chat's row away
   and the Remote Control row stays (seen live, 2026-12-29, after an app restart). Not checked: that this row still opens the chat.
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check live (agent-kit 0.2.72 or later): a new background `M:` session starts with the short «Questions to the user» section and no «The count line» (its title in the start
+  payload was seen only with `claude -p --name`). [Global rules plugin](docs/features/global-rules-plugin.md)
 - [ ] Check live (rules-kit 0.1.77 or later): the next whole retro run searches old rule files for repeats and merges one with no detail lost (tried only step by
   step on a test project). [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: `tools/tests/test_no_addon.py` fails on main (4 failures, 2026-12-30): with an add-on plugin missing, `dev-kit-install-check` reports paths into that plugin (such as
-  `plugins/pc-kit/scripts/resume-lib.ps1`, named in `claude-facts.md`) as not found, so its answer differs from the whole copy. [Tech: hooks](docs/tech/hooks.md)
-- [ ] Defect (critical tokens): a session that answers the context-fill ask with «Без змін:» is never asked again, since `FillAsked` marks it once per id
-  (`plugins/pc-kit/scripts/watch-servers.ps1`), so it runs compaction after compaction. Seen: «Interaction: Розробка додавання точок» (Prishch, e7138db9),
-  6 compactions at about 370K, 12.6% of the weekly limit on 2026-12-25. Fix: store the tokens at the ask and ask again after growth of 10% of the window with no handoff;
-  the ask says «Start no new helper or run; once none runs ...» instead of «At a safe point». Check: a watcher test with a grown session past an asked one. (retro)
-- [ ] Defect: the spend table's `hook context` keeps adding hook text across compactions (`hook_context_tokens` in `plugins/rules-kit/scripts/retro_spend.py`
-  never resets `chars`). Fix: reset on a `system` entry `compact_boundary`. Check: a test with a transcript that compacts. (retro)
-- [ ] Defect: the re-ask sign counts plain phrases as a repeat question («не так кидається в очі», `plugins/rules-kit/scripts/packets.py`). Fix: match «не так» only
-  before punctuation or the end of the message; keep the paid-api copy equal (`tools/tests/test_parts.py`). Check: a test with the phrase. (retro)
-- [ ] Defect: the talk check flags a suggestion as a «why» question («чому б зараз не закрити сесію?», `plugins/rules-kit/scripts/talk.py`). Fix: skip when the
-  word after «чому» is «б» or «би». Check: a test with the phrase. (retro)
+- [ ] Later, not now (owner, 2026-12-25): a proposal to him on how to spend less on upkeep that is not work on his projects, with the saving of each step;
+  nothing is built or switched off without his yes. His words: «треба сказати DevKit ліду, щоб подумав, як зменшити витрати на цих ретро і
+  перевірку документів. Бо виглядає це як величезні витрати по 10% на день тільки на не бізнес роботу».
+  The figures (store, `message_cost`, list price, 2026-12-24 UTC; about 23 USD per weekly 1%, an estimate): leads 151 USD (about 6.5%), retros 39 (1.7%),
+  docs checks 23 (1%), the vacancies schedule 28 (1.2%); together about 10%. The leads are the biggest part, not the retros and the docs; how much of it
+  is upkeep and how much leads real tasks is not measured.
+- [ ] Check live (dev-kit 0.1.376, pc-kit 0.1.122 or later), the first time a saving mode is on: the push comes, `dev-kit-autostart check` names no turn the mode does not
+  allow, a finished Manager still wakes its lead, and at the reset the closed sessions come back with no turn. Tried on 2026-12-30 only with `--dry-run`.
+  [Save the weekly limit](docs/features/save-the-weekly-limit.md)
+- [ ] Check live (unity-kit 0.2.14 or later): at the next usual operator run of over 3 minutes in Prishch, its record holds `unity-kit-wait` calls until `ENDED` and the session that
+  started it got one notice, none «is waiting on its own background work». L: Prishch was asked on 2026-12-30 and reports.
+  [Check and show Unity play](docs/epics/check-and-show-unity-play.md)
