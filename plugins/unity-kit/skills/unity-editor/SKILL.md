@@ -19,7 +19,8 @@ the defaults here. Without that section, tell the owner which facts are missing;
 - Never enable a bridge's arbitrary code execution and never change the bridge's version without the
   owner's agreement.
 - Who runs what: the manager runs the short commands (compile, editor state) itself; everything longer
-  goes to `unity-kit:unity-operator` with the exact commands and the owner's consent in its brief. One
+  goes to `unity-kit:unity-operator` with the exact commands and the owner's consent in its brief (how
+  it waits is set in `agents/unity-operator.md`, so the brief does not say it). One
   Unity operator at a time: the editor is one, and the manager runs no Unity command of its own while
   the operator runs.
 
@@ -42,12 +43,13 @@ the defaults here. Without that section, tell the owner which facts are missing;
 ## Order of a run
 
 - While a command runs, the editor is busy: warn before a long one (a Play Mode run, a build).
-- One command at a time and one blocking wait. No polling, watcher scripts or parallel commands.
+- One command at a time, waited for to its end. No polling of the editor, watcher scripts or parallel commands. The
+  operator waits with `unity-kit-wait`, as its agent file says.
 - Compile first. Then, for speed, a build if code changed since the last one; then the runs one by one.
   No build or player run while the editor is in Play Mode or compiling.
-- During Play Mode the bridge may not answer: do not poll it; wait once for the end signal the profile
+- During Play Mode the bridge may not answer: do not poll it; wait for the end signal the profile
   names, at most repeats x timeout plus one minute.
-- A built player: one blocking wait for its exit, at most repeats x timeout plus two minutes. If it did
+- A built player: wait for its exit, at most repeats x timeout plus two minutes. If it did
   not exit, stop that process (only the one the agent started) and tell the owner.
 - A build that switches the target keeps the editor busy for the whole time (the first switch may take
   tens of minutes): one build at a time.

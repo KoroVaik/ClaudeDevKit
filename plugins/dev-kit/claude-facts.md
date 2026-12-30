@@ -1323,9 +1323,19 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: read that section of the docs page | safe
 - Status: checked (2026-12-30)
 
+### A subagent that ends its turn over its own background command gives its owner session an extra, interim notice
+- What happens: A subagent that ends its turn while a background command of its own still runs sends its owner session a task notification at once: `<status>completed</status>`, summary `Agent "..." is waiting on its own background work`, note "This agent stopped with background work of its own still running. It may resume on its own when that work completes or reports, and the same task-id notifies again if it does; the result below may be interim." When the command ends, the subagent resumes and a second notification `Agent "..." finished` brings the result. Each interim notice is a turn of the owner session, read from its whole context (cache reads of 205,579, 324,485 and 266,934 tokens, answered "No response requested."). A subagent that waits inside its turn gives one notification only, and the background command's own completion adds no turn after the subagent's answer.
+- Workaround: the subagent starts the command with `run_in_background: true`, then makes repeated foreground calls, each shorter than the host's limits (120 s default tool timeout, 180 s move to background), that watch the output file for an end mark (`unity-kit-wait`, 110 s calls, unity-kit 0.2.14).
+- App: subagents, background sessions | Claude Code: 2.1.358
+- Seen: 2026-12-20 to 2026-12-30 | transcripts read: 53 interim notices in 12 sessions (for example session d8c15815, subagent agent-a9e741c9c85615b94, 19:01:41 interim, 19:04:12 result; agent-a74e2444946f7018e, 03:51:20 interim) | Prishch
+- Seen: 2026-12-24 | one notification with the wait done by hand (agent-ad398e54dbccf16ca) | Prishch
+- Seen: 2026-12-30 (2.1.358) | live test: a `claude --bg` session (sonnet), helper `unity-kit:unity-operator` with `unity-kit-wait`, stand-in commands of 270 s and 20 s: launched 17:35:12, one notification 17:40:10 | ClaudeDevKit, unity waits
+- Re-check: grep `is waiting on its own background work` in the session transcripts under `~/.claude/projects/C--Users-korov-MyRepositories-Prishch*/` (shows the interim notice; the one-notification wait needs a new session) | safe
+- Status: checked (2026-12-30)
+
 ### In a subagent a foreground Bash run is moved to the background at about 180 s
 - What happens: In a subagent a foreground Bash call that is still running at about 180 s is moved to the background: "Command was moved to the background (ID: ...) after running for 180s. Output is being written to: ...". It happened with a passed `timeout` far above 180 s (920000, 600000, 320000, 280000 ms), so the 180 s limit does not follow the call's `timeout`. A call with `timeout` 175000 or 200000 ms that ended sooner was not moved. This is a separate message from the one at the tool's own timeout ("Command did not complete within its 120s timeout and was moved to the background"), which was not seen in these transcripts. The subagent then has to poll the output file.
-- Workaround: a command that may run over about 170 s is run by the caller, not in a subagent (see `plugins/dev-kit` coder agent, 0.1.157).
+- Workaround: a command that may run over about 170 s is run by the caller, not in a subagent (see `plugins/dev-kit` coder agent, 0.1.157). Or the subagent starts it in the background and waits inside its turn with shorter foreground calls (`plugins/unity-kit` agent, 0.2.14; see "A subagent that ends its turn over its own background command gives its owner session an extra, interim notice").
 - App: subagents, Bash tool | Claude Code: 2.1.332
 - Seen: 2026-11-29 | error text and the `timeout` of each tool call read from three subagent transcripts (five moved calls) | ClaudeDevKit, retro per project, session 2f54fb1e, subagents af72e9b23a4d472a3, a7c79ed7afd72570e, a56852a32288f1320
 - Seen: 2026-12-18 | the recorded transcripts still hold the message (a read of the record, not a new run) | ClaudeDevKit, retro

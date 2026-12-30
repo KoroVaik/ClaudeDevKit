@@ -28,4 +28,5 @@ The project's bridge, recipe and report folders, scene, state command and click 
 - `plugins/unity-kit/scripts/user_check.py`
 - `plugins/unity-kit/bin/unity-kit-user-check`
 - `plugins/unity-kit/agents/unity-operator.md`
-- `tools/tests/test_user_check.py`
+- `plugins/unity-kit/scripts/wait_run.py`, `plugins/unity-kit/bin/unity-kit-wait` (the operator's wait)
+- `tools/tests/test_user_check.py`, `tools/tests/test_wait_run.py`

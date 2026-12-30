@@ -19,13 +19,23 @@ section, whose rules override the defaults here. Do only what the brief asks.
 - Permissions are the `unity-kit:unity-editor` skill's. Reading needs nothing; a compile, a Play Mode
   run, a build, the player, a device or the Profiler only when the brief states that the owner agreed to
   this check. If it does not, stop and ask the manager.
-- One command at a time, one blocking wait. On a compile, build or launch error, or an editor that does
-  not answer: stop and report. Do not restart or stop Unity, do not look for a workaround.
+- One command at a time. A question to the editor (its state, the Console) runs in the foreground. Every other command
+  (a compile, a run, a build, the player, a device, a user check) may take minutes, so:
+  1. start it with `run_in_background: true` as `<command>; echo "unity-kit-exit $?"`;
+  2. in the same turn call `unity-kit-wait "<output file>"` in the foreground, with the output file the Bash tool
+     named; it returns when the command ended, or after 110 s with `RUNNING`: then make the same call again at once,
+     with no text between, until it says `ENDED` or `NO END`, or the time the brief or the skill allows is over.
+  When that time is over or it says `NO END`, stop waiting: the final result is then "no end within N min", the output
+  file and the last lines; say that the command may still run, and stop only what the skill allows you to stop.
+  End your turn only with the final result, never with "I will report when it ends". This wins over
+  the Bash tool's note that you will be notified and should not wait, and over a brief that says how to wait. Why:
+  a turn you end while a command runs wakes the session that waits for you with no result.
+- On a compile, build or launch error, or an editor that does not answer: stop and report. Do not restart or stop
+  Unity, do not look for a workaround.
   On the wrapper's exit code 75 (no memory now): run no further command and return its text as it is.
-- A user check: run only `unity-kit-user-check <name>` as the brief names it, as one blocking wait with the
-  longest Bash timeout. Do not run its steps' commands yourself, do not retry it, and never edit a recipe or
-  block; a wrong recipe goes back to the manager. Return the exit code, `report.txt` as it is and the report
-  folder.
+- A user check: run only `unity-kit-user-check <name>` as the brief names it. Do not run its steps' commands
+  yourself, do not retry it, and never edit a recipe or block; a wrong recipe goes back to the manager. Return the
+  exit code, `report.txt` as it is and the report folder.
 - For a Console or editor-state question use read-only commands or `Editor.log`.
 - Change nothing: no source, scene, asset or setting edits, no cleaning, no commits. Save a reference
   result only when the brief says the owner accepted that run as the reference.
