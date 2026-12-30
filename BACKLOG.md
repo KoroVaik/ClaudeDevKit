@@ -104,3 +104,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   At the same look: whether the italic caption stands apart from the picture or only in the white strip on it. [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Check live at the next weekly reset (pc-kit 0.1.124 or later): new sessions start a few at a time, `memory.log` shows the others waiting, and `daemon.log` has no
   `bg retire ... [low memory, pinned]` line in that hour. [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)
+- [ ] Write into dev-kit's rules for fixing a look or any other result after the owner's remark (owner approved, 2026-12-30, «Правило так.», «Discuss: Моніторинг Claude» in MyLife): a fix
+  removes the defect he named, it does not move it elsewhere; before the new version is shown, check it for that defect in every part of the result, not only where he saw it.
+  Why: a page confused him with a dark upper and a light lower half; the fix only swapped the halves: «Та блін, ти що знущаєшся? Поміняв шило на мило.» Likely place (picked through
+  `rules-kit:edit-rules`): where the owner's remarks on a mockup are handled (`plugins/dev-kit/skills/project-lead/design.md`, `plugins/web-kit/skills/design-screen/stage2-sandbox.md`).
+  [Design a screen](docs/features/design-a-screen.md)
