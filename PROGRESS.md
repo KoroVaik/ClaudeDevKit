@@ -20,23 +20,26 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 16:02 · Two agreed builds run in Manager sessions: the new look of questions ([plans/question-context.md](plans/question-context.md)), the two saving modes
-  ([plans/economy-modes.md](plans/economy-modes.md)). Next: a Manager for
-  the new entries of IDEAS.md after the look of questions is merged (the same rule file), then the reset reminders ([plans/limit-reset.md](plans/limit-reset.md)).
+- 2026-12-30, 16:48 · The new look of questions is merged and live ([plans/question-context.md](plans/question-context.md)); the plan and its script go once the owner
+  has judged the look. The two saving modes ([plans/economy-modes.md](plans/economy-modes.md)) are built, their last tests run in «M: Режими економії».
+- 2026-12-30, 16:47 · «M: Записані ідеї» (branch `c/ideas`): the entries of IDEAS.md with the owner's yes, a recommendation for the others. «M: Правки після ретро»
+  (branch `c/retro-fixes`): the tasks and small defects the retro of 2026-12-30 handed over. Next, once one of them ends: the reset reminders
+  ([plans/limit-reset.md](plans/limit-reset.md)).
 - 2026-12-30, 16:37 · «Discuss: Режими економії» talks with the owner about what stays on in the saving modes (plans/economy-modes-talk.md on `c/economy-talk`). The build on
   `c/economy-modes` is merged only after that talk says his decisions on the list are in it.
-- 2026-12-30, 16:35 · After the retro of 2026-12-30 (merged): one Manager «M: Правки після ретро» starts once the look of questions is
-  merged (the same files), each commit with its trailer `Retro-Item: <set>/<key>`: `ClaudeDevKit/foreground-slow-tests` (a long commands section in `.claude/dev-kit.md`),
-  `agent-kit/asks-nobody-loads-question-rules` (`session-line.py`), `rules-kit/repeated-call-browser-noise`, `rules-kit/returns-count-generic-place`,
-  `spend-kit/dup-launch-same-description`, and the three small rules-kit defects the retro added at the end of [the backlog](BACKLOG.md). Then a Manager for
-  `unity-kit/operator-background-waits` (a live Unity run, agreed with L: Prishch first). The fixes
-  `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the Lead, 2026-12-30: the count adds unrelated cases). The urgent defect about the context-fill ask went to «M: Режими економії».
+- 2026-12-30 · From the retro, not started: a Manager for `unity-kit/operator-background-waits` (a live Unity run, agreed with L: Prishch first; trailer
+  `Retro-Item: unity-kit/operator-background-waits`). The fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
+  Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked), its numbers came by 2026-12-23; point 1 of the build order (quality signals are kept) built 2026-12-23; next, once its signals fill for a few retro runs (from 2026-12-23 to 2026-12-24 there was 1), the first step of the current goal: point 2 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md).
 
 ## Open questions
 
+- 2026-12-30 · Lead: Новий вигляд питань: він уже працює, приклади з твоїх чатів стоять вище. Так добре? (show with the three replies of plans/question-context.md)
+- 2026-12-30 · Lead: Твої знімки екрана: чат показав тобі новий вигляд рядків, не глянувши на знімки з твого телефона, і рядки не влізли. Записати правило, що спершу
+  дивимось твої знімки? (place: dev-kit, `discuss.md`)
+
 ### Питання від ретро
 
-- 2026-12-30 · «Ретро»: Ретро ClaudeDevKit за тиждень: 2 зміни у роботі сесій. Показати? (раджу так, бо побачиш, що змінилось у роботі сесій) (report: run `rules-kit report --project <root> --out <file>.html` again)
+- 2026-12-30 · «Ретро»: Тижневий звіт: за тиждень у роботі сесій ClaudeDevKit 2 зміни, звіт на одну сторінку. Показати? (report: run `rules-kit report --project <root> --out <file>.html` again)
