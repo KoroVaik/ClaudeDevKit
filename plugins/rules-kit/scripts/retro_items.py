@@ -462,7 +462,7 @@ def change_arguments(command, required=False):
 def asked_argument(command):
     """`--asked` (`change`, `describe`): the report leaves the change out (`fixes.OWNER`)."""
     command.add_argument("--asked", action="store_true",
-                         help="the owner's own remark or request caused the change and he said yes to it: not in the report")
+                         help="the owner's own remark or request caused the change and he saw its changed-rule line: not in the report")
 
 
 def describe_arguments(command):
@@ -834,8 +834,8 @@ def docs_finding_command(directory, file=None, passage="", change="", key=None, 
     return 0
 
 
-# The retro's own commits: its fixes, their `git revert --no-edit` and the restore of a needless edit's files.
-SWEEP_SKIP = ("retro-fix", 'Revert "retro-fix', "retro-revert")
+# The retro's own commits (its fixes, their `git revert --no-edit`, the restore of a needless edit's files) and the owner's undo.
+SWEEP_SKIP = ("retro-fix", 'Revert "retro-fix', "retro-revert", "rule-undo: ")  # the last: `owner_undo.SUBJECT`
 
 
 def sweep_root(subscription, project):
@@ -975,6 +975,23 @@ def sweep_dates(subscription, since, sets_root, out):
     return made
 
 
+def undo_command(key, set_name=None, by_hand=None, dry_run=False, out=None):
+    """`rules-kit revert --owner`: the owner's «поверни» about one rule edit (`owner_undo.py`). Exit 4 on a conflict."""
+    sets_root = retro_dir() / SETS_FOLDER
+    paths = fixes.item_paths(sets_root, key, set_name)
+    item, registry = item_or_error(key, set_name or (paths[0].parent.parent.name if paths else None))
+    if not item:
+        return 2
+    repo = fixes.set_repo(registry.sets.get(item.set), subscriptions.global_dir())
+    refusal = None if dry_run or by_hand else fixes.revert_refusal(repo, subscriptions.global_dir())
+    if refusal:
+        print(refusal, file=sys.stderr)
+        return 1
+    code, text = owner_undo.undo(item, sets_root, retro_dir(), repo, by_hand, dry_run)
+    print(text, file=(out or sys.stdout) if code == 0 else sys.stderr)
+    return code
+
+
 def revert_command(key, set_name=None, out=None, change=None, dry_run=False):
     """`rules-kit revert`: `fixes.revert` in the set's folder; `change`: as `fixed_command` (used for a `needless`
     item, whose removal is a change of the retro); `dry_run`: print the diff the revert would make, change nothing
@@ -1071,6 +1088,9 @@ def list_command(days=None, out=None):
     out = out or sys.stdout
     lines = fixes.list_lines(retro_dir(create=False), days)
     print("\n".join(lines) if lines else "(nothing)", file=out)
+    made = owner_undo.edits(retro_dir(create=False) / SETS_FOLDER, days)
+    if made:
+        print("\n## Rule edits of sessions\n" + "\n".join(made), file=out)
     return 0
 
 

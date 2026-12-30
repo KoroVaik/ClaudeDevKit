@@ -127,6 +127,10 @@ default one when it has no file, is reviewed by that project).
                                                   another session's edit only its rule files go back to before that
                                                   commit (commit `retro-revert: <set> <key>`); --dry-run prints the
                                                   diff it would make and changes nothing
+    rules-kit revert --item KEY --owner [--set S] [--dry-run | --commit HASH]
+                                                  the owner's «поверни», run by the session he said it in: takes out only
+                                                  the lines of that edit, status `rejected` (`owner_undo.py`); exit 4 on a
+                                                  conflict; --commit records an undo made by hand
     rules-kit mark --item KEY --status S [--set S] [--note TEXT]
                                                   set a status by hand (`worked`, `second-try`, `parked`, `rejected`...)
     rules-kit revert-request KEY [--set S] [--from NAME]
@@ -136,7 +140,8 @@ default one when it has no file, is reviewed by that project).
                                                   files with uncommitted changes (exit 1), `commit` commits only those
                                                   files (`git commit -- <files>`) and prints the hash, `restore` undoes
                                                   the edit of only those files (a rejected fix)
-    rules-kit list [--days N]                     the done list, one plain line per action (the Lead shows it on the owner's ask)
+    rules-kit list [--days N]                     the done list, one plain line per action (the Lead shows it on the owner's ask),
+                                                  then the rule edits of sessions (the last 14 days without --days)
     rules-kit due [--project DIR] [--json] [--run-signals]
                                                   what is due for each retro project, one line each `due | <project
                                                   folder> | <root> | <reason> | <detail>`, and its flag file (see "Due")
@@ -621,6 +626,7 @@ import claude_benefits  # noqa: E402  the phone pushes about temporary Claude be
 import claude_news  # noqa: E402  the daily check of the official Claude news sources, no model
 import claude_path  # noqa: E402  the `claude` command (a copy of dev-kit's, no plugin imports another's code)
 import fixes  # noqa: E402  the fix loop on the item files: expiry, cap, replay, check, revert, done list
+import owner_undo  # noqa: E402  the owner's «поверни» about one rule edit
 import later_bugs  # noqa: E402  the bugs fixed after the task that made them was accepted, from git and the store
 import folder_naming  # noqa: E402  the project's folder name and main checkout (a copy of dev-kit's `dev_kit_state`)
 import packets  # noqa: E402  the parts with a sign and their packets for the part reader
@@ -2375,6 +2381,8 @@ def main(argv=None):
         if name == "revert":
             command.add_argument("--dry-run", action="store_true", dest="dry_run",
                                  help="print the diff the revert would make; change nothing")
+            command.add_argument("--owner", action="store_true", help="the owner's «поверни»: take out only this edit's lines")
+            command.add_argument("--commit", help="with --owner: the commit that took the edit out by hand")
         if name == "mark":
             command.add_argument("--status", required=True)
             command.add_argument("--note", default="")
@@ -2420,6 +2428,10 @@ def main(argv=None):
     if args.command == "describe":
         return describe_command(args.item, {"change": args.change, "why": args.why, "asked": args.asked or None,
                                             **texts_of(args)}, args.set_name, args.at, args.project)
+    if args.command == "revert" and args.commit and not args.owner:
+        parser.error("--commit goes with --owner")
+    if args.command == "revert" and args.owner:
+        return undo_command(args.item, args.set_name, args.commit, args.dry_run)
     if args.command == "revert":
         return revert_command(args.item, args.set_name, change=change_of(args), dry_run=args.dry_run)
     if args.command == "change":

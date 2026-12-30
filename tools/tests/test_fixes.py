@@ -26,8 +26,8 @@ def days_ago(count):
     return (TODAY - datetime.timedelta(days=count)).isoformat()
 
 
-class FixLoopTestCase(RetroFixture):
-    """The fix loop's commands on the project's own set `repo` (its root is the temp git repository)."""
+class FixLoopFixture(RetroFixture):
+    """Helpers for the fix loop's commands on the project's own set `repo` (its root is the temp git repository)."""
 
     def setUp(self):
         super().setUp()
@@ -67,6 +67,16 @@ class FixLoopTestCase(RetroFixture):
 
     def status(self, key, set_name="repo"):
         return fixes.Item(self.set_folder(set_name) / "items" / f"{key}.md", set_name).status
+
+    def code(self, *args):
+        """`(exit code, stdout, stderr)` of a retro command."""
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch("sys.stdout", out), mock.patch("sys.stderr", err):
+            return retro.main(list(args)), out.getvalue(), err.getvalue()
+
+
+class FixLoopTestCase(FixLoopFixture):
+    """The fix loop's commands."""
 
     # protects: Rule
     def test_a_one_off_unseen_for_14_days_expires_and_others_stay(self):
@@ -550,12 +560,6 @@ class FixLoopTestCase(RetroFixture):
             with run(stdout):
                 self.assertTrue(self.run_cmd("budget", "--session-id", "s1").startswith(word + ":"), stdout)
 
-
-    def code(self, *args):
-        """`(exit code, stdout, stderr)` of a retro command."""
-        out, err = io.StringIO(), io.StringIO()
-        with mock.patch("sys.stdout", out), mock.patch("sys.stderr", err):
-            return retro.main(list(args)), out.getvalue(), err.getvalue()
 
     # protects: Rule
     def test_a_revert_runs_only_in_a_worktree_never_in_a_main_checkout_and_in_place_in_the_global_folder(self):

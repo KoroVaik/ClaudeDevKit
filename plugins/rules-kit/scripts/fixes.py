@@ -16,7 +16,7 @@ Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `
 A `change:` line is one change for the retro report (`retro.py`, "Report"; docs/features/fix-agent-problems-in-the-retro.md,
 "What you see"): `source` `retro` (`fixed --change`), `session` or `sweep` (an edit another session made, later
 `rules-kit change`), `handed` (it builds a finding the retro handed over) or `owner` (OWNER: an edit whose cause was the
-owner's own remark or request and that he said yes to, `change --asked` or `describe --asked`; the report leaves it out);
+owner's own remark or request and that he saw in the changed-rule line, `change --asked` or `describe --asked`; the report leaves it out);
 `saves` the estimated share of the weekly limit it saves per week (a number, `-` for none);
 `change` (the solution), `why` (the cause: the problem in plain words) and `effect` (the mechanic it fixes, `-` for none;
 kept, shown nowhere) one plain Ukrainian line each, `|` made `/`. `texts`: the report's other texts, a JSON object on the
@@ -103,6 +103,7 @@ A new line goes after the last `- ` line of the head (the lines before the first
   failed too); a failed revert is aborted, nothing recorded. A revert request of the item is removed. A park also
   asks the owner: `ask(item, why)` (from `retro.py`: a question record in the state of each project that reviews the
   set, shown by `rules-kit due` as `question`), `why` = `question_why(item)`, one Ukrainian line.
+- The owner's «поверни» about one edit: `owner_undo.py` (only that edit's lines go back, status `rejected`).
 - Revert request (`request`): `<data>/requests/<set>--<key>.json`; `items` of the reviewing project lists them.
 - Done list: `<data>/done.jsonl`, one JSON object per action: `{"date", "set", "key", "action", "text"}` (and
   `"kind": "docs run"` or `"repeat"` on such an item's fix); `action`
