@@ -36,6 +36,7 @@ NOT_MERGING = re.compile(r"^\s*ВКАЗІВКА\b")  # the Lead's answer to a Г
 PREVIEW = 80  # characters of a letter in the list form
 LETTER_ID = re.compile(r"^\d{14}-[0-9a-f]{4}$")
 FOLDER_ID = re.compile(r"^[0-9A-Za-z-]+$")
+PICTURE = "[a picture with no text]"
 READ_HINT = "Read them whole: dev-kit-sessions mail read"
 
 
@@ -237,26 +238,31 @@ def handoff_saved(state_dir, name, ids, paused=False):
     return False
 
 
+def _content_text(content):
+    """The text of a message's content (a string or a list of parts), PICTURE for one of only pictures."""
+    if isinstance(content, list):
+        parts = [part for part in content if isinstance(part, dict)]
+        text = "\n".join(str(part.get("text") or "") for part in parts if part.get("type") == "text").strip()
+        return text or (PICTURE if any(part.get("type") == "image" for part in parts) else "")
+    return content.strip() if isinstance(content, str) else ""
+
+
 def _owner_text(entry):
     """The text of an owner message (not a peer, meta note, tool result or bare slash command), else ''. An owner
     message typed while the session is mid-turn is only an `attachment` entry of type `queued_command`, mode `prompt`,
-    origin kind `human`, with the text in `attachment.prompt`."""
+    origin kind `human`, with the text in `attachment.prompt`: a string, or a list of parts as in a usual message."""
     if entry.get("type") == "attachment":
         item = entry.get("attachment") or {}
         origin = item.get("origin") or entry.get("origin") or {}
         if (item.get("type") != "queued_command" or item.get("commandMode") != "prompt"
-                or origin.get("kind") != "human" or not isinstance(item.get("prompt"), str)):
+                or origin.get("kind") != "human"):
             return ""
-        return item["prompt"].strip()
+        return _content_text(item.get("prompt"))
     if entry.get("type") != "user" or entry.get("isMeta"):
         return ""
     if (entry.get("origin") or {}).get("kind") not in (None, "human"):
         return ""
-    content = (entry.get("message") or {}).get("content")
-    if isinstance(content, list):
-        content = "\n".join(part.get("text", "") for part in content
-                            if isinstance(part, dict) and part.get("type") == "text")
-    content = content.strip() if isinstance(content, str) else ""
+    content = _content_text((entry.get("message") or {}).get("content"))
     if content.startswith("<"):
         found = re.search(r"<command-args>(.*?)</command-args>", content, re.S)
         content = found.group(1).strip() if found else ""

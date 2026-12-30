@@ -343,9 +343,10 @@ def same(text, expected):
 
 
 def is_pause(text):
-    """Whether the text ends with the pause line of a custom compact (compact_pause.PAUSE_LINE)."""
+    """Whether the text ends with the pause line or the notice of a custom compact (compact_pause.PAUSE_LINE, compact_talk.SOON)."""
     lines = text.strip().splitlines() if isinstance(text, str) else []
-    return bool(lines) and question_count.old_form(lines[-1]).strip().startswith("**Пауза:** ")
+    return bool(lines) and question_count.old_form(lines[-1]).strip().startswith(
+        ("**Пауза:** ", "**Кастомний компакт:** ", "**Custom compact:** "))
 
 
 def line(entries, end=None):

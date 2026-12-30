@@ -1,0 +1,194 @@
+"""The custom compact of a session the owner talks with (docs/features/catch-wasted-work.md, "A compact in a talk").
+
+Three parts. The notice: from the moment a session decides to compact until it happens, the last line of every reply is one
+of SOON (a go marker stands) or LATER (its `FILL self:` came, but its own helper or run holds the save); the hook
+`hooks/compact-notice.py` asks for it. The gate (`wait`): the Watcher stops the session only when his last message is
+answered and he had the time to read the reply. The carry-over (`carry`): what was said after the handoff was written goes
+into the new chat word for word, answered messages apart from the open ones.
+A message that comes between the stop and the load is held by `hooks/autostart-gate.py`: right before the stop the Watcher
+turns the marker into a woken one (`stopping`), as if a pause ended (compact_pause.py), and `unstop` takes it back.
+Standard library only: hooks import this at every prompt."""
+import re
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script's own folder out
+import compact_pause  # noqa: E402
+import session_mailbox as mailbox  # noqa: E402
+
+SOON = ("**Кастомний компакт:** за хвилину", "**Custom compact:** in a minute")
+LATER = ("**Кастомний компакт:** після цієї роботи", "**Custom compact:** after this work")
+NOTICE_RE = re.compile(r"^\*\*(?:Кастомний компакт|Custom compact):\*\* ")
+READ_MIN, READ_MAX = mailbox.TALK_AFTER_REPLY, 60  # seconds a reply stays on the screen before the chat is cleared
+WORDS_PER_S = 3
+FILL = b"FILL self: "
+FILL_GO = b" --go"  # a Lead's own FILL line has none: it moves silently, once its chat is quiet
+SETTLED = re.compile(rb"handoff (?:save|refuse|clear)\b")
+SERVICE_LINE = re.compile(r"^\$\\color\{\w+\}\{(?:\\small)?\\textsf\{.*\}\}\$$")
+REPLY_CHARS = 4000  # of one carried reply
+NOTE = "NOTE FROM THE WATCHER: "
+OPEN_HEAD = "=== OWNER MESSAGES SENT AFTER THE COMPACT WAS ASKED (the old session may not have answered them; answer them now) ==="
+OPEN_HOW = ("The chat was cleared and no longer shows them, so the first text you write after the load, even if it is only a status "
+            "line, opens with each of them you still have to answer as a one-line Markdown quote (a long one shortened). If the "
+            "answer takes longer, a status line under the quote says that you look for it. Every later text of yours opens with "
+            "that quote too, up to and including the answer; before the answer that status line stands under it, and a count "
+            "line, if one is due, below. This wins over a no-change line or a count line alone.")
+DONE_HEAD = ("=== ALREADY ANSWERED IN THE OLD CHAT (do not answer these again; his words count like the handoff's «Дослівно»; do now what "
+             "a reply promised for the new chat; a question to him open in the last reply is asked again in full) ===")
+
+
+# --- The notice ------------------------------------------------------------------------------------------------------
+
+def last_line(text):
+    lines = [line.strip() for line in str(text or "").splitlines() if line.strip()]
+    return lines[-1] if lines else ""
+
+
+def without_notice(text):
+    return "\n".join(line for line in str(text or "").splitlines() if not NOTICE_RE.match(line.strip())).strip()
+
+
+def go_marker(session, folder=None):
+    """(path, data) of the go marker of this session that waits for its move, else None."""
+    if not session:
+        return None
+    return compact_pause.latest(folder, lambda path, data: data.get("go") is True and not compact_pause.state_of(data) and (
+        data.get("session") == session or path.stem == f"handoff-{session}"))
+
+
+def asked(transcript):
+    """Whether this chat got the `FILL self:` line of a talk session and has not saved or refused its handoff since."""
+    try:
+        with open(transcript, "rb") as handle:
+            rows = handle.read()
+    except OSError:
+        return False
+    at = rows.rfind(FILL)
+    while at >= 0:
+        start, end = rows.rfind(b"\n", 0, at) + 1, rows.find(b"\n", at)
+        row = rows[start:end if end >= 0 else len(rows)]
+        # Only a message to the session: its own texts, tool results and hook notes may quote the line.
+        if (b'"type":"user"' in row or b'"type": "user"' in row) and b"tool_result" not in row and b"Watcher:" in row and FILL_GO in row:
+            return not any(b"tool_use" in line and SETTLED.search(line) for line in rows[at:].splitlines())
+        at = rows.rfind(FILL, 0, start) if start else -1
+    return False
+
+
+def due(session, transcript, folder=None):
+    """The lines one of which ends this session's replies now (SOON or LATER), or None."""
+    if go_marker(session, folder):
+        return SOON if compact_pause.watcher_ready() else None  # with no Watcher no move comes
+    return LATER if transcript and asked(transcript) else None
+
+
+# --- What was said ---------------------------------------------------------------------------------------------------
+
+def said(rows):
+    """[(epoch, 'owner' or 'reply', text, final)] oldest first, of transcript entries newest first. A reply is final when
+    its turn ended with it."""
+    found, later = [], None
+    for entry in rows:
+        if entry.get("isSidechain"):
+            continue
+        owner = mailbox._owner_text(entry)
+        if entry.get("type") == "attachment" and not owner:
+            continue
+        if owner:
+            found.append((mailbox.epoch(entry.get("timestamp")) or 0.0, "owner", owner, True))
+        elif entry.get("type") == "assistant":
+            text = mailbox._reply_text(entry)
+            ends = later is None or (later.get("type") in ("user", "attachment") and not mailbox._has(later, "tool_result"))
+            if text and text != "No response requested.":
+                found.append((mailbox.epoch(entry.get("timestamp")) or 0.0, "reply", text,
+                              ends and not mailbox._has(entry, "tool_use")))
+        later = entry
+    return found[::-1]
+
+
+def read_seconds(text):
+    """How long he reads a reply: 0 for one of only the notice, a pause line and grey lines."""
+    lines = [line.strip() for line in without_notice(text).splitlines()]
+    words = sum(len(re.findall(r"\w+", line)) for line in lines
+                if not SERVICE_LINE.match(line) and not line.startswith(("**Пауза:**", "**Pause:**")))
+    return min(max(words / WORDS_PER_S, READ_MIN), READ_MAX) if words else 0
+
+
+def wait(rows, at):
+    """(seconds, why) the move still waits: 'unanswered' his last message has no answer yet, 'reading' he reads the reply;
+    (0, '') when it may go."""
+    talk = said(rows)
+    asked_at = max((when for when, who, _text, _final in talk if who == "owner"), default=None)
+    if asked_at is None or at - asked_at >= mailbox.TALK_OWNER_MINUTES * 60:
+        return 0, ""
+    replies = [(when, text) for when, who, text, final in talk if who == "reply" and final and when >= asked_at]
+    if not replies:
+        return mailbox.TALK_AFTER_REPLY, "unanswered"
+    left = max(when + read_seconds(text) - at for when, text in replies)
+    return (left, "reading") if left > 0 else (0, "")
+
+
+def carry(rows, since, cut=False):
+    """What was said after `since`, as the text the load prompt brings, '' when nothing is to be carried. `cut`: the stop
+    broke a running turn, so the last message may have no whole answer."""
+    groups = []  # [[owner texts], [reply texts], the last text of an unfinished turn]
+    for when, who, text, final in said(rows):
+        if when < since:
+            continue
+        if who == "owner":
+            if not groups or groups[-1][1]:
+                groups.append([[], [], ""])
+            groups[-1][0].append(text)
+        else:
+            if not groups:
+                groups.append([[], [], ""])
+            if final and without_notice(text):
+                groups[-1][1].append(without_notice(text))
+            groups[-1][2] = without_notice(text)
+    if not any(group[0] for group in groups) and not (cut and groups and groups[-1][2]):
+        return ""
+    last = groups[-1]
+    open_group = last if cut or not last[1] else None
+    done = [group for group in groups if group[0] and group is not open_group]
+    out = [NOTE + ("this move was forced while the old session was still working, so the handoff file may miss what follows. It is "
+                   "given verbatim." if cut else
+                   "the talk went on after the handoff file was written, so the file may miss what follows. It is given verbatim.")]
+    if done:
+        out.append(DONE_HEAD)
+        for group in done:
+            out += [f"--- owner message ---\n{text}" for text in group[0]]
+            out.append("--- reply he got ---\n" + "\n".join(group[1])[-REPLY_CHARS:])
+    if open_group and open_group[0]:
+        out += [OPEN_HEAD, OPEN_HOW] + [f"--- owner message ---\n{text}" for text in open_group[0]]
+    if open_group and open_group[2]:
+        out.append("=== LAST REPLY OF THE OLD SESSION AFTER THAT (may be cut off by the stop) ===\n" + open_group[2][-REPLY_CHARS:])
+    return "\n".join(out)
+
+
+# --- The marker right before the stop ----------------------------------------------------------------------------------
+
+def stopping(data, session, name, now=None):
+    """The marker's data once the move begins: messages to the session are held from now on and answered in the new chat.
+    A marker already woken (a pause ended) stays as it is."""
+    if compact_pause.state_of(data):
+        return data
+    now = time.time() if now is None else now
+    out = dict(data)
+    out.update(go=True, go_at=data.get("go_at") or now, woken=now, paused_at=now, session=session, name=name,
+               before={key: data.get(key) for key in ("go", "go_at", "session", "name")})
+    return out
+
+
+def unstopped(data):
+    """The marker's data as it was before `stopping`."""
+    before = data.get("before")
+    if not isinstance(before, dict):
+        return data
+    out = {key: value for key, value in data.items() if key not in ("woken", "paused_at", "before", *before)}
+    out.update({key: value for key, value in before.items() if value is not None})
+    return out
+
+
+def began(data):
+    """Whether the move of this marker began with `stopping`, not with the end of a pause."""
+    return isinstance((data or {}).get("before"), dict)

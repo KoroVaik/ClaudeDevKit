@@ -227,6 +227,13 @@ text the session ends with: the pause line, above it the count line while a ques
 `status` prints `paused NAME <seconds>` (since `paused_at`); `go` on a paused marker wakes it as a message does; a save
 with no `--pause` ends the pause.
 
+`handoff ready|stopping --id <session id>` is the Watcher's look right before it stops a session to move it
+(compact_talk.py): `wait <seconds> unanswered` (his last message has no answer yet), `wait <seconds> reading` (he reads the
+reply), else `ready`; `stopping --name N` then also turns the marker into a woken one, so a message that comes during the move
+is held and answered in the new chat; `--force` skips the look. `unstop` takes that back (`unstopped`; `held` when a message
+is held already: the marker stays and the move goes on). `carry --id I --since <epoch> [--cut]` prints what was said
+after the go, or after the handoff file was written when that is earlier, for the load prompt (nothing: no output).
+
 `handoff ... --session <id>` is the same handshake for a registry session (a Manager, a `Discuss:` session), which the
 watcher moves to a fresh context when it has been idle about 50 minutes (the watcher asks it; docs/features/catch-wasted-work.md):
 the marker is `handoff-<id>.json` in the same state folder, the same fields; without `--session` everything is as above
@@ -367,6 +374,7 @@ request), 2 registry unreadable, 3 the session list could not be read.
 """
 import argparse
 import importlib.util
+import itertools
 import json
 import os
 import re
@@ -383,6 +391,7 @@ import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
 import standing_runs  # noqa: E402  the background commands that are no work
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
 import autostart  # noqa: E402  the owner's full stop
+import compact_talk  # noqa: E402  the compact in a talk: its notice, gate and carry-over
 import compact_pause  # noqa: E402  the pause after an idle handoff (`handoff save --pause`)
 import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and watcher slots
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
@@ -2069,7 +2078,7 @@ def needs_project(args):
     (`mail read`) would say `no letters` of the wrong mailbox. Not `archive`: it writes no state, and pc-kit's
     service_session.py runs `archive --bridge` from any folder."""
     if args.action == "handoff":
-        return args.handoff_action != "status"
+        return args.handoff_action not in ("status", "ready", "carry")
     if args.action == "restart":
         return args.restart_action != "status"
     if args.action == "mail":
@@ -2078,8 +2087,9 @@ def needs_project(args):
 
 
 # Bug 2026-12-09: a session kept polling after --go, stayed busy, and called the pending move a failure.
-GO_NOTE = ("the move starts within about 30-40 s of go (the watcher stops this session if it is still busy): "
-           "tell the owner once (кастомний компакт), then end your turn now with no more calls; a pending move is not a failure")
+GO_NOTE = ("the move starts within about a minute (a message of the owner that comes first is answered here, the move waits): "
+           "end your turn now with no more calls; a pending move is not a failure. Until the move the very last line of every reply, "
+           f"below the count line and grey lines, is «{compact_talk.SOON[0]}» (in an English chat «{compact_talk.SOON[1]}»)")
 
 
 PAUSE_OFF_NOTE = "the pause is off or this session's own id is unknown: the move starts now, as with --go"
@@ -2139,6 +2149,64 @@ def marker_id(path, given):
     return None if short else given
 
 
+def own_marker(own, session):
+    """Whether the marker of `session` ('' for a lead's) is the caller's own: a Lead may save one for another session."""
+    if not own:
+        return False
+    ids = {own} | {str(state.get(key) or "") for _short, state in job_states(own) for key in ("sessionId", "resumeSessionId")}
+    return not session or session in ids
+
+
+def handoff_written(file):
+    """The write time of a handoff file by its bare name (its folder is the project's, `~/.claude/handoffs/<project>`), else None."""
+    found = []
+    for path in (compact_pause.claude_home() / "handoffs").glob(f"*/{file}"):
+        try:
+            found.append(path.stat().st_mtime)
+        except OSError:
+            continue
+    return max(found) if found else None
+
+
+def cmd_move_step(args, target, saved):
+    """`handoff ready`, `stopping`, `unstop` and `carry`: the Watcher's steps of one move (see the module doc)."""
+    at = time.time()
+    transcript = find_transcript(args.id) if getattr(args, "id", "") else None
+
+    def rows():
+        return tail_entries(transcript, attachments=True) if transcript else []
+
+    if args.handoff_action == "carry":
+        written = handoff_written(saved["file"]) if saved else None
+        since = min(args.since, written) if written else args.since
+        text = compact_talk.carry(itertools.islice(rows(), ANSWER_ENTRIES), since, args.cut)
+        if text:
+            print(text)
+        return 0
+    if saved is None:
+        print("dev-kit-sessions: no handoff is saved", file=sys.stderr)
+        return 1
+    if args.handoff_action == "unstop":
+        if not compact_talk.began(saved):
+            print("unstopped")
+        elif any(row.get("pause") == saved.get("paused_at") for row in autostart.held()):
+            print("held")  # a message already waits for the new chat: the move goes on at the next round
+        else:
+            save(target, compact_talk.unstopped(saved))
+            print("unstopped")
+        return 0
+    woken = compact_pause.state_of(saved) == "woken" and not compact_talk.began(saved)  # a message waits for this move
+    if not (woken or getattr(args, "force", False)):
+        left, why = compact_talk.wait(itertools.islice(rows(), ANSWER_ENTRIES), at)
+        if why:
+            print(f"wait {left:.0f} {why}")
+            return 0
+    if args.handoff_action == "stopping" and not compact_pause.is_off():
+        save(target, compact_talk.stopping(saved, args.id, session_titles.bare(args.name), at))
+    print("ready")
+    return 0
+
+
 def cmd_handoff(args, path, records):
     given = args.session
     if args.session and not SESSION_ID.fullmatch(args.session):
@@ -2161,6 +2229,8 @@ def cmd_handoff(args, path, records):
         return cmd_refuse(args, path)
     target = path.with_name(handoff_file_name(args.session))
     saved = read_handoff(path, args.session)
+    if args.handoff_action in ("ready", "stopping", "unstop", "carry"):
+        return cmd_move_step(args, target, saved)
     if args.handoff_action == "save":
         if not HANDOFF_NAME.fullmatch(args.file):
             print(f"dev-kit-sessions: {args.file!r} is not a bare file name like handoff-1.md", file=sys.stderr)
@@ -2179,6 +2249,8 @@ def cmd_handoff(args, path, records):
                 data[key] = saved[key]
         if go and not (saved and saved.get("go")):
             data["go_at"] = data["saved"]
+        if own_marker(own, args.session):
+            data["session"] = own  # the notice hook finds the marker by it (compact_talk.go_marker)
         if pause:
             data.pop("go_at", None)
             job = next((state for _short, state in job_states(own)), {})
@@ -2189,7 +2261,7 @@ def cmd_handoff(args, path, records):
         print(f"handoff saved: {args.file}")
         if pause:
             print(pause_note(args.session))
-        elif go and (args.session or args.pause):  # a Lead's own --go has its own warning flow
+        elif go:
             print(GO_NOTE)
             if args.pause:
                 print(PAUSE_OFF_NOTE)
@@ -2203,12 +2275,14 @@ def cmd_handoff(args, path, records):
             else:
                 saved["go"] = True
                 saved["go_at"] = time.time()
+                own = os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
+                if own_marker(own, args.session):
+                    saved["session"] = own
             save(target, saved)
             live("handoff", args.project, action="go", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
                  marker_session=args.session or None, file=saved["file"])
             print(f"handoff go: {saved['file']}")
-            if args.session:  # not the Lead: its move has its own warning flow
-                print(GO_NOTE)
+            print(GO_NOTE)
         elif saved.get("asked"):
             print(f"handoff already asked: {saved['file']}")
         else:
@@ -3344,6 +3418,16 @@ def main(argv=None):
     handoff_refuse.add_argument("--reason", required=True, help="why the move would lose work or a decision")
     for action in ("go", "request", "status", "clear"):
         handoff_sub.add_parser(action)
+    for action in ("ready", "stopping", "unstop", "carry"):  # the Watcher's
+        step = handoff_sub.add_parser(action)
+        if action != "unstop":
+            step.add_argument("--id", required=True, help="the full session id the list shows")
+        if action == "stopping":
+            step.add_argument("--name", required=True, help="the session's name")
+            step.add_argument("--force", action="store_true", help="do not wait for an answer or its reading")
+        if action == "carry":
+            step.add_argument("--since", type=float, required=True, help="epoch of the go")
+            step.add_argument("--cut", action="store_true", help="the stop broke a running turn")
     for action_parser in handoff_sub.choices.values():
         action_parser.add_argument("--session", default="", help="a registry session's id (default: the lead's marker)")
     rekey = sub.add_parser("rekey", help="the registry record of the old session id takes the new id (after a /clear move)")
