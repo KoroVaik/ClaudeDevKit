@@ -18,4 +18,19 @@ He has not said yes or no to it.
 
 ## State
 
-Not started.
+Talk open since 2026-12-30; the first question (at most one retro in 3 days per project) is put to him with the example below.
+
+## Facts found for the talk
+
+- The example shown: Job, lessons for the Google interview (item `Job/explanation-without-scheme`). Explanations came as plain words; seen 12-14 and 12-16, fixed 12-16; on the
+  night of 12-17 he wrote «Ні, поки я не розумію. Ти мене тільки заплутав»; the retro of 12-17 evening reverted the fix and had a wider one made the same evening; checked as
+  worked 12-30. With 3 days between runs the second fix would have come about 12-19, not 12-17.
+- What makes a retro due (`retro_items.py`, `retro_reasons`): 100 messages or 3 days with no wait; else, 20 hours after the last run, 5 finding lines, a Claude news line, a revert
+  request or a second try. A step of 3 days must say what each of these does.
+- Critical lines start no retro even now: the Lead gives them to a helper at once. So "urgent at once" stays with no work.
+- A loss the proposal did not name: some reading is a fixed number per run (up to 20 returned talks with helpers and 10 random ones, 2 random actions of each automatic kind, 2 whole
+  sessions of each of the four kinds, the worst conversation of each kind). With 9 runs of 32 left it falls about 3.5 times, unless the numbers per run grow, which costs some of the saving.
+  All owner messages are still read.
+- To settle if he says yes: his «поверни» and the promise that Claude news are read within a day (`docs/features/claude-updates-news.md`).
+
+Spend: not counted yet; API: 0 USD.
