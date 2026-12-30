@@ -13,7 +13,8 @@ itself by a custom compact». State lives in project files and the registry; the
 (the context is emptied, the session and its phone link stay, so no push), then resumes it again with the
 handoff prompt of step 4; if any of that fails it starts a fresh Lead with the same prompt instead (one push).
 
-1. The watcher sends the line `FILL self: ...` once when the Lead's context passes the fill limit (the Lead's own
+1. The watcher sends the line `FILL self: ...` when the Lead's context passes the fill limit, and again when it grew by 10% of its
+   window more with no handoff saved (the Lead's own
    `dev-kit-sessions fill --self` printing OVER starts it too). At the nearest point where a stop breaks nothing (as in
    the handshake of "Restart for a plugin update": a merge and its clean-up finished, an edit committed,
    a subagent waited for), the Lead runs `continue-work-in-another-context save` (its extra items for «Дослівно»: the current window's
@@ -147,14 +148,14 @@ and end its turn. When the line names the Lead itself, it does the same with its
 
 ## A full talk session moves itself
 
-A «Discuss:», «Design:» or «Interaction:» session past the fill limit gets the watcher's line `FILL self: ...` itself, once, held
+A «Discuss:», «Design:» or «Interaction:» session past the fill limit gets the watcher's line `FILL self: ...` itself (again after 10% of its window more with no move), held
 while the owner talks in it. It does what the line says, with `--go`: it moves at once, with no pause (`dev-kit:manager`, "A task from the
 project lead"), and the watcher moves it once its turn is over and no helper runs. The Lead gets no line and does nothing, unless the
 move fails or waits 15 minutes: then the `move failed:` or `move waits:` line reaches it ("Move ask"). Why: the Lead only passed the notice on, a needless wake and message.
 
 ## Refresh an overfull Manager
 
-1. The watcher sends the Manager the order itself, once, held while the owner talks in it (`FILL save: ...`): at the
+1. The watcher sends the Manager the order itself (again after 10% of its window more with no handoff), held while the owner talks in it (`FILL save: ...`): at the
    nearest checkpoint between steps run `continue-work-in-another-context save` and send the Lead a `ВІДПОВІДЬ` with the
    handoff file name. The Lead starts here at that answer, with step 2. It sends the same order by hand (a `ВКАЗІВКА`,
    `${CLAUDE_PLUGIN_ROOT}/messages.md`) only to a session a `fill:` line names, or to a Manager still OVER with no file

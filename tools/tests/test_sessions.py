@@ -1136,7 +1136,7 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual((0, ""), self.run_main("check"))
         folder = dev_kit_state.project_state_dir(self.project)
         self.assertEqual({"g1-session": {"gone": "2026-11-20T09:00:00Z"}, "o1-session": {"finished": "2026-11-20T10:00:00Z"},
-                          "f1-session": {"fill": "fill"}}, json.loads((folder / sessions.DELIVERED).read_text()))
+                          "f1-session": {"fill": "fill:130000"}}, json.loads((folder / sessions.DELIVERED).read_text()))
         self.assertEqual("lim-1", json.loads((folder / sessions.LIMITS).read_text())["l1-session"])
         self.assertIn("notified", json.loads((folder / sessions.RESTART).read_text()))
         self.assertEqual("not marked", self.run_main("mark", "--kind", "restart", "--key", "1.0.0")[1][:10])
@@ -1697,6 +1697,19 @@ class SessionsTestCase(unittest.TestCase):
         self.transcript("ffff0000-1111", [self.assistant(0, 0, 150000)])
         self.listing([{"id": "ffff0000", "kind": "background", "sessionId": "ffff0000-1111", "pid": 11, "state": "working"}])
         self.assertIn("fill | Discuss: x | ffff0000-1111 | 75% of 200000 | fill\n", self.run_main("check")[1])
+
+    # protects: Bug
+    def test_session_that_did_not_move_is_reported_again_after_growth_or_a_compaction(self):
+        # Retro 2026-12-30: one ask per id let a session run compaction after compaction with no second ask.
+        self.add("abcd1234-0000", name="Interaction: x")
+        self.listing([{"id": "abcd1234", "kind": "background", "sessionId": "abcd1234-0000", "pid": 11, "state": "working"}])
+        for tokens, told in ((70000, True), (89000, False), (90000, True), (20000, False), (65000, False), (67000, True)):
+            self.transcript("abcd1234-0000", [self.assistant(0, 0, tokens)])
+            out = self.run_main("check")[1]
+            self.assertEqual(told, "fill | Interaction: x | abcd1234-0000 | " in out, (tokens, out))
+            if told:
+                self.run_main("mark", "--kind", "fill", "--id", "abcd1234-0000", "--key", "fill")
+                self.assertNotIn("fill | ", self.run_main("check")[1], tokens)
 
     # protects: Edge
     def test_rekey_refuses_an_unknown_old_id_and_a_new_id_of_another_record(self):

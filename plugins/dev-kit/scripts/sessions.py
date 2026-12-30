@@ -148,12 +148,13 @@ none; exit 0, exit 3 when the session list cannot be read, no lock. Watched: the
 active records. Kinds (detection is the same code as `watch`): `gone` (detail = state; key = the timestamp of the
 last transcript entry, or `none`, so a session that came back and went again reports again; the CLOSED_GRACE of a
 closed session works across calls: `check-closed.json` next to the registry keeps the epoch each closed session was
-first seen, moved on while the owner's full stop stands (autostart.py); besides it `check` writes only the registry, for follow_jobs and for the Remote Control ids
+first seen, moved on while the owner's full stop stands (autostart.py); besides it `check` writes the size in a `fill` mark (fill_due) and the registry, for follow_jobs and for the Remote Control ids
 fill_bridges stores; a call with `--id` keeps the clocks of the other ids); `finished` (owner
 sessions; key = timestamp of the last assistant reply); `limited` (detail `resets <time or unknown>`; key = the limit
 key; delivered when LIMITS holds it); `stale` (detail `waiting <N> min`; key = wait start, `#s<n>` added for the n-th push; delivered when STALE holds
 it); `fill` (an active registry record that is not an owner session and whose context reaches `--fill-limit` of its
-window; detail like `65% of 1000000`; key `fill`, so once per id); `restart` (an open, not ready, not notified
+window; detail like `65% of 1000000`; key `fill`; again once it grew by FILL_GROW of the window since the last one
+taken, or passed the limit anew after a compaction, see fill_due); `restart` (an open, not ready, not notified
 request of `restart.json`: `restart | - | - | <version> | <version>`; the detail reads `<version> clean` for a clean request); `handoff` (a saved handoff that was asked for
 with `handoff request`, is not `go` and not notified: `handoff | - | - | <file> | <file>`); `missed` (an active
 non-owner record whose report clock ran out: `missed | <name> | <id> | no report for N min of work (last estimate ~M min)
@@ -162,11 +163,11 @@ silence; delivered when `delivered.json` holds it). For `missed`, `check` runs e
 worked since the last call (session_works: a busy turn, or idle on its own background run or helper with no ПИТАННЯ,
 ЗАСТРЯГ or ЧЕКАЮ sent last; not while gone, finished, limited or with a saved handoff marker), arms a marked clock again
 and drops the clocks of records no longer active: so it writes `report-clock.json`. `check` never writes LIMITS,
-STALE, the delivered marks, the restart file or the handoff file. `mark --kind K [--id X] --key KEY` records the
+STALE, the restart file, the handoff file or the delivered marks, save the size in a `fill` mark, which it lowers after a compaction. `mark --kind K [--id X] --key KEY` records the
 delivery after the caller got the message: limited writes LIMITS and stale writes STALE (the same files `watch` keeps),
 restart sets `notified` on the open request when its version is KEY (else prints `not marked restart - ...`, exit 0),
 handoff sets `notified` on the saved handoff when its file is KEY (else `not marked handoff - ...`, exit 0), gone,
-finished, fill and missed write `delivered.json` next to the registry (`{id: {kind: key}}`; ids of ended records are dropped);
+finished, fill and missed write `delivered.json` next to the registry (`{id: {kind: key}}`; for fill `fill:<tokens now>`; ids of ended records are dropped);
 it prints `marked <kind> <id>` (`marked restart -`, `marked handoff -`). `check` leaves out what is marked.
 
 `size --id <full session id> ...` prints `<id> | <tokens> | <window> | <model>` for each id that has a transcript (the
@@ -423,6 +424,7 @@ STALE_KEEP_DAYS = 7
 CLOSED = "check-closed.json"  # id -> epoch when `check` first saw the session closed (the grace spans calls)
 DELIVERED = "delivered.json"  # id -> {kind: key} of the gone, finished and fill events already delivered
 FILL_LIMIT = 0.33  # a third of the window: past it a long session costs more than a fresh one (owner, 2026-11-23)
+FILL_GROW = 0.10  # a session told of its fill is told again after this much more of the window ($FillGrow of the watcher)
 MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed")
 NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ", "ГОТОВО")  # the last message sent was one of these: an idle wait is
 # not work (after ГОТОВО the Manager waits on the merge or a review, IDEAS.md «no `missed` line for a done Manager»)
@@ -2333,8 +2335,22 @@ def event_line(kind, name, wanted, detail, key):
     return f"{kind} | {name or '(no name)'} | {wanted} | {detail} | {key}"
 
 
+def fill_due(mark, tokens, window, limit):
+    """(whether the fill event of a session at `tokens` is due, the size its mark must be lowered to or None). `mark`: its
+    delivered mark, `fill:<tokens>` (the lowest size since the last ask), the older bare `fill`, or None. Due again
+    after FILL_GROW of the window more, or past the limit anew once a compaction brought the size under it. Why: a session
+    that did not move on its one ask ran compaction after compaction unasked (2026-12-25, 12.6% of the weekly limit)."""
+    if mark is None:
+        return tokens >= limit * window, None
+    size = str(mark).partition(":")[2]
+    low = int(size) if size.isdigit() else limit * window
+    if tokens < low:
+        return False, tokens
+    return tokens >= limit * window and (low < limit * window or tokens >= low + FILL_GROW * window), None
+
+
 def cmd_check(args, path, records):
-    """One round of `watch` with no side effects but the closed-session clock, follow_jobs and fill_bridges: one line per event not delivered yet
+    """One round of `watch` with no side effects but the closed-session clock, follow_jobs, fill_bridges and the size in a `fill` mark: one line per event not delivered yet
     (see `mark`): `<kind> | <name> | <id> | <detail> | <key>`."""
     at = time.time()
     if args.id:
@@ -2405,6 +2421,7 @@ def cmd_check(args, path, records):
             lines.append(event_line("stale", name, wanted, waiting_detail(name, wanted, waited, agents, at), key))
     for name, wanted, detail, key in missed_reports(records, agents, path, watched_ids, bool(args.id), ended, at):
         lines.append(event_line("missed", name, wanted, detail, key))
+    lowered = {}
     for record in active(records):
         wanted = str(record.get("id"))
         if (args.id and wanted not in watched_ids) or record.get("owner") is True:
@@ -2414,8 +2431,18 @@ def cmd_check(args, path, records):
         if usage is None:
             continue
         window = window_for(usage[1])
-        if usage[0] / window >= args.fill_limit and fresh("fill", wanted, "fill"):
+        marks = delivered.get(wanted)
+        due, low = fill_due(marks.get("fill") if isinstance(marks, dict) else None, usage[0], window, args.fill_limit)
+        if low is not None:
+            lowered[wanted] = f"fill:{low}"
+        if due:
             lines.append(event_line("fill", record.get("name"), wanted, f"{usage[0] / window:.0%} of {window}", "fill"))
+    if lowered:
+        known = read_map(path.with_name(DELIVERED))  # read anew: a mark may have come since
+        for wanted, key in lowered.items():
+            if isinstance(known.get(wanted), dict):
+                known[wanted]["fill"] = key
+        write_map(path.with_name(DELIVERED), known)
     for line in lines:
         print(line)
     return 0
@@ -2457,7 +2484,12 @@ def cmd_mark(args, path, records):
         ended = {str(record.get("id")) for record in records if record.get("status") != "active"}
         known = {key: value for key, value in known.items() if key not in ended}
         marks = known.get(wanted)
-        known[wanted] = {**(marks if isinstance(marks, dict) else {}), args.kind: args.key}
+        key = args.key
+        if args.kind == "fill":  # with its size now: fill_due counts the growth from it
+            transcript = find_transcript(wanted)
+            usage = last_usage(transcript) if transcript else None
+            key = f"fill:{usage[0]}" if usage else key
+        known[wanted] = {**(marks if isinstance(marks, dict) else {}), args.kind: key}
     write_map(target, known)
     print(f"marked {args.kind} {wanted}")
     return 0

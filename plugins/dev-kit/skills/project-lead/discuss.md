@@ -82,7 +82,7 @@ context and turned his decisions into letters. The one exception is the next poi
 
 - **Where.** Before the first build and before each later large part run `dev-kit-sessions fill --self`. Small work (a few edits, one helper) is built here at once, never put off:
   the chat's cache goes cold after an hour. Large work (several helpers or parts) in a chat that is OVER the limit, or will be before the build ends, goes to
-  a new session, since this chat would be compacted anyway (a `FILL self` line that comes with such a build not started yet: hand it over first, then move
+  a new session, since this chat would be compacted anyway (a `FILL self` line that comes with such a build not started yet: hand it over first, its section check still runs, then move
   only if the talk goes on):
   1. Bring the written section to the state of a handoff: his words, each decision with its reason, what was dropped, the files and facts found, what the
      builder decides. The section check (below) reads it against the talk; nothing may live only in this chat. Commit it and hand it in as a
