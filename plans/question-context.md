@@ -28,9 +28,10 @@ Talked over in «Discuss: Вигляд тексту в чаті», 2026-12-30; b
 - Gone with it (he was told): the advice line and the place where a rule will be written. A question is still worded so that «так» is the advice.
 - No question mark beside the dot: he raised it and saw himself that the dot is enough; a request to act keeps its word «Зроби:».
 
-## Open
+### Grey service lines
 
-Grey service lines on the phone (his screenshot, 2026-12-30): a line wider than the screen does not wrap and gets a scroll bar. Proposed to him, step by step:
+«Давай.», 2026-12-30, to: grey lines short, with no label, the model named for Fable only. A line wider than the phone does not wrap and gets a scroll bar
+(his screenshot).
 
 - no «Помічник:» or «Працює:»: the grey and the time say it runs, `Звірка питання (1 хв)`; the end keeps its word, `Готово: звірка питання`;
 - only the costly model class is named (his idea): `Пошук причини збою (Fable, 9 хв)`;
