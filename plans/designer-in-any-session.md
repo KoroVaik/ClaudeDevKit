@@ -92,3 +92,6 @@ variants at once with no search for examples. The question he answered: empty an
 - In a web project with web-kit, a new page starts by this flow; web-kit keeps the check of the built screen, its sandbox and its gallery and catalogue, which the
   new plugin reads.
 - The backlog item on drawing from the page's purpose (2026-12-30) is closed by this work.
+- At the end give him a short prompt for sessions already open, so they use the plugin in their work (owner, 2026-12-30: «дасиш коротенький промпт для
+  сесій, щоб вони підключали собі цей плагін і юзали його в своїй роботі»; he designs in some «Discuss:» talks now). It must work in a session that
+  started before the plugin was enabled, so it names the skill file's path too.
