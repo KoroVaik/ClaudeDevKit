@@ -27,3 +27,18 @@ It is a request to think, not an approved design.
 ## Status
 
 - Waits for the owner's yes to a talk «Discuss: Дизайнер для будь-якої сесії».
+
+## Found at the start of the talk (2026-12-30)
+
+- The pages were hand-written HTML photographed headless; about nine new looks in an evening. By the session's reading, 12 of his 17 remarks were things a
+  designer should catch before the show.
+- The web-kit designer was played by `dev-kit:reviewer` reading `designer.md`: it judged finished pictures only. Nobody drew from the page's purpose until
+  the round after «Тобі це подобається?», which began from five questions of the person who opens the page and two different concepts.
+- web-kit enabled everywhere would also start its headless browser server and load its web checks in every session.
+
+## Proposal (not approved)
+
+- A designer that draws, not only judges: purpose and person first, real data, a few concepts of its own, its own choice, obvious flaws fixed before the show.
+- A remark that hits the page's idea leads to a new page, not a patch.
+- It needs no project: with a standard, feature file or sandbox it uses them, without them it takes real data and the shared gallery and catalogue.
+- Where it lives (a small plugin on in every project, or another way) is the session's "how".
