@@ -113,3 +113,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old; `archived.json` takes the chat's row away
   and the Remote Control row stays (seen live, 2026-12-29, after an app restart). Not checked: that this row still opens the chat.
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Build: the retro itself looks for repeats and mismatches in old rules and fixes them with one check before the fix and no later tracking.
+  Agreed 2026-12-30, starts after 2026-12-30 16:00 with no new «так», in a new Manager session (`M: Повтори в правилах`), not in the talk:
+  [plans/rule-repeats.md](plans/rule-repeats.md), «Owner's approval». [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
