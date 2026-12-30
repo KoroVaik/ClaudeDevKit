@@ -158,7 +158,12 @@ class StateTests(unittest.TestCase):
                 self.assertEqual(good, out is None)
                 if out:
                     self.assertIn(SOON, out["reason"])
-        self.assertIn(SOON, json.dumps(self.prompt("а що далі?"), ensure_ascii=False))
+        his = json.dumps(self.prompt("а що далі?"), ensure_ascii=False)
+        self.assertIn(SOON, his)
+        self.assertIn("do not write the handoff again", his)
+        letter = json.dumps(self.prompt("<cross-session-message from=\"x\">ГОТОВО</cross-session-message>"), ensure_ascii=False)
+        self.assertIn("to the saved handoff file", letter)
+        self.assertNotIn("do not write the handoff again", letter)
 
     # protects: Rule
     def test_the_notice_fits_a_phone_and_stands_under_the_count_line(self):

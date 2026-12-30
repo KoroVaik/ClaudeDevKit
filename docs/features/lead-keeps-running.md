@@ -55,8 +55,8 @@ Why: owner «так», 2026-11-23, to moving a long session at a third instead o
 resume with `/clear` in the same session, so no new session and no push ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 
 A plugin update that renames things (a session prefix, a role, a command, a message format) restarts the Lead the
-same way, with a clean context, so it forgets the old names: it writes «Перезапуск: оновлення
-(30 с)» and is moved 30 seconds later. Small fixes keep the Lead's conversation, as before. The
+same way, with a clean context, so it forgets the old names: its last reply ends with the same
+compact notice and it is moved 30 seconds later. Small fixes keep the Lead's conversation, as before. The
 plugin itself tells which update needs it: the agent that releases it marks it. If the clean move fails, the Lead
 is restarted the old way.
 Why: owner, 2026-11-26: after an update renamed the session

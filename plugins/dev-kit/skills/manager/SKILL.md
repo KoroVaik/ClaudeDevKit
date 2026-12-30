@@ -118,7 +118,7 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   ends its turn with no more calls (no status
   polls): the watcher moves a session only when its turn is over and no helper runs (a server left running does not hold it and survives the move, so it is not stopped for one), and a pending move is never called a failure. Why: a
   session that kept polling after `--go` held off the move and told the owner the compact failed.
-  The notice of a compact: from the `FILL self:` line or its own `--go` until the chat is cleared, the very last line of every reply, below the count
+  The notice of a compact: from a `FILL self:` line that names `--go` (a Lead's does not: its notice starts at its `handoff go`) or its own `--go` until the chat is cleared, the very last line of every reply, below the count
   line and the grey lines, is «**Кастомний компакт:** за хвилину» («**Custom compact:** in a minute»), and while its own helper or run still holds
   the save, «**Кастомний компакт:** після цієї роботи» («**Custom compact:** after this work»). The hook `hooks/compact-notice.py` sends back a reply without it. A message the
   owner writes after it is answered in the old chat; the move waits until he has read the answer (20-60 s by its length) and brings both into the new

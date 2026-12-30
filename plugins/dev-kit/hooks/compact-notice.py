@@ -19,6 +19,11 @@ SOON_NOTE = ("The custom compact of this chat comes by itself once this message 
              "below the count line and grey lines: {line}")
 KEPT = "; the new chat gets the message and your reply word for word, so do not write the handoff again"
 LEAD_KEPT = ", then add his words and your answer to the saved handoff file: the new chat gets nothing else"
+OTHER_KEPT = (", then add what it says, what you did and what is left to do to the saved handoff file: the Watcher brings only the "
+              "owner's own messages into the new chat")
+# The start of a prompt that the owner did not type: a letter of a session or the Watcher, the end of running work, the app's note.
+NOT_HIS = ("<cross-session-message", "Another Claude session sent a message", "[EVT-", "[SELF-PUSH]", "Scheduled wake ",
+           "<task-notification", "<system-reminder", "<agent-message", "[SYSTEM NOTIFICATION")
 LATER_NOTE = ("Until the custom compact asked for by the `FILL self:` line happens, the very last line of every reply, below the count "
               "line and grey lines, is: {line} (after `handoff save --go`: {soon})")
 
@@ -27,9 +32,11 @@ def named(lines):
     return f"{lines[0]} (in an English chat: {lines[1]})"
 
 
-def kept(session):
+def kept(session, prompt):
     """What brings this message into the new chat: the Watcher's carry-over, which a Lead's move does not have."""
     import compact_talk
+    if prompt.lstrip().startswith(NOT_HIS):
+        return OTHER_KEPT
     marker = compact_talk.go_marker(session)
     return LEAD_KEPT if marker and marker[0].name == "handoff.json" else KEPT
 
@@ -73,7 +80,7 @@ def handle(call):
             lines = compact_talk.LATER  # the line itself: not in the transcript yet
         if not lines:
             return None
-        note = (SOON_NOTE.format(line=named(lines), keep=kept(session)) if lines is compact_talk.SOON
+        note = (SOON_NOTE.format(line=named(lines), keep=kept(session, prompt)) if lines is compact_talk.SOON
                 else LATER_NOTE.format(line=named(lines), soon=named(compact_talk.SOON)))
         return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": note}}
     text = call.get("last_assistant_message")
