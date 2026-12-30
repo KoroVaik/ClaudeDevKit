@@ -244,12 +244,46 @@ def time_problem(given, moment):
     return None
 
 
+def topics(text):
+    """The `# <Topic>` parts of a reply with several topics, [(name, body)]; [] when it has fewer than two headings, or
+    '' as the name of a text before the first one. A heading in a code fence is none."""
+    parts, fenced = [["", []]], False
+    for line in text.splitlines():
+        fenced ^= bool(re.match(r"\s*(?:```|~~~)", line))
+        if not fenced and re.match(r"#\s+\S", line):
+            parts.append([line.lstrip("# ").strip(), []])
+        else:
+            parts[-1][1].append(line)
+    found = [(name, "\n".join(body).strip()) for name, body in parts]
+    return found[0 if found[0][1] else 1:] if len(found) > 2 else []
+
+
+def topics_problem(parts, expected, moment):
+    """The same as `form_problem` for a reply with several topics (project-lead, "Message templates", "Several topics"): free text is
+    fine under a heading, a line `---` parts two topics, and the topic with the blocks keeps their form."""
+    for number, (name, body) in enumerate(parts):
+        if not name:
+            return "текст перед першим заголовком теми"
+        rows = body.splitlines()
+        if number < len(parts) - 1:
+            if not rows or not re.match(r"-{3,}\s*$", rows[-1]):
+                return f"немає рядка «---» після теми «{name}»"
+            body = "\n".join(rows[:-1]).strip()
+        if not body:
+            return f"порожня тема «{name}»"
+        if any((unchanged_line.parse_title(row) or ("",))[0] in TITLES for row in body.splitlines()):
+            problem = form_problem(body, expected, moment)
+            if problem:
+                return problem
+    return None
+
+
 def form_problem(text, expected="", moment=None):
     """None when the text keeps the form, else a short reason in Ukrainian. `expected` is the forced line the
     transcript gives (unchanged_line.old_line; the same line in the look passes too), '' or an undated line when it dates
     none: then any forced line passes. `moment` is the message's own local time; the first block title must carry a time
-    near it (any time when None). Dot lines with their questions, the grey lines beside other text and the `# <Topic>`
-    headings are left out before the blocks are read."""
+    near it (any time when None). Dot lines with their questions, the grey lines beside other text and a lone `# <Topic>`
+    heading are left out before the blocks are read; two or more headings: `topics_problem`."""
     configure()
     if unchanged_line.QUOTE_RE.match(text) and OWED_RE.match(  # first: its running line reads as a launch line too
             question_count.old_form(unchanged_line.QUOTE_RE.sub("", text)).strip()):
@@ -269,6 +303,9 @@ def form_problem(text, expected="", moment=None):
         return None
     if not text or text.startswith(ONE_LINERS) or PAUSE_END_RE.match(text):
         return None
+    parts = topics(look)
+    if parts:
+        return topics_problem(parts, expected, moment)
     if look != text:  # the reply has dot or grey lines
         text = question_count.without_marks(look)
         if not text:

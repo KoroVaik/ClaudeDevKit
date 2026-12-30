@@ -709,5 +709,5 @@
   "0.1.361": {"kind": "routine", "date": "2026-12-27", "reason": "a talk shows a number and pushes only for a real question; one that waits for the owner's look asks for it"},
   "0.1.371": {"kind": "routine", "date": "2026-12-29", "reason": "the lead's messages, titles and pushes follow the new look of chat text; a new look is shown on a real reply"},
   "0.1.372": {"kind": "routine", "date": "2026-12-30", "reason": "the lead's window, titles and pushes follow the new look of questions; shorter grey lines", "clean": true},
-  "0.1.373": {"kind": "routine", "date": "2026-12-30", "reason": "the order «закрийся» closes a «Discuss:» session with no closing question"}
+  "0.1.373": {"kind": "routine", "date": "2026-12-30", "reason": "the order «закрийся» closes a «Discuss:» session with no closing question; a lead's message on several topics has a heading for each; a new chat look is checked on the owner's phone screenshots first"}
 }

@@ -177,8 +177,8 @@ session](../features/catch-wasted-work.md).
 ## Lead reply form (dev-kit, Stop)
 
 `plugins/dev-kit/hooks/lead-reply-form.py` checks a lead session's turn that the owner did not start: no text before or
-between tool calls (launch lines and named one-liners aside), and a final text that is empty, a named short line or only the
-bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_line.py` gives. On a miss it asks once
+between tool calls (launch lines and named one-liners aside), and a final text that is empty, a named short line, only the
+bold blocks, or two or more `# ` topics with `---` between them (free text is fine there, the blocks keep their form); the forced line must be the one `plugins/dev-kit/scripts/unchanged_line.py` gives. On a miss it asks once
 (`stop_hook_active`) for a short step that sends no new text. In every turn of a lead, the owner's too, it also sends back a
 `claude.ai/code/session_...` address that no output in the transcript showed and no background job has. An error lets the reply pass. The rule the user sees:
 [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).

@@ -91,6 +91,12 @@ with no sign of the last real activity ([Messages between sessions through a mai
 something other than the Lead or you shows as «чекає» with its reason and resume time, not «працює» (owner yes,
 2026-11-23).
 
+### Several topics in one message
+When a message holds more than the states and the window (a report, samples, a rule question), each topic stands under its own heading `# <Тема>`
+with its question at its end and a line between topics; the session states are the topic `# Сесії`, a rule question comes last under
+`# Нове правило`. The check at the end of a turn accepts text under such headings and sends back text with no heading. Why: owner, 2026-12-30: «тут
+як мінімум мали б бути заголовки розбито на блоки, бо тут декілька різних тем в одному повідомленні ти мені надаєш».
+
 ### How a question and a state are written
 An urgent question is one where a session stands and cannot move without your answer; a session that asks and goes
 on, or a closed session with a leftover question, is not urgent. The window shows questions from sessions and the

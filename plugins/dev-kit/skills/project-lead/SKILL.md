@@ -59,7 +59,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
 
 - Two blocks, in this order: «**Статуси сесій:**» and the question window in agent-kit's dot forms (a third,
   «**Стан проєкту:**», only when nothing works, between them: "The project state" below). Each block title
-  is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
+  is followed by an empty line, so the list under it renders as a list. Nothing else (another topic: "Several topics" below): no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. The one named exception: a project status
   section ("Project push kinds and status sections") and a step the owner may do («**Можна зробити:**», "States") go as list items inside «Статуси сесій». The second: the turn
   that finishes or fails a request the owner gave in the Lead's chat opens with one first line: «**Готово:**
@@ -81,6 +81,12 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   rule-edit question always stands in the window, with two older ones there as a third item until he answers it (a named
   exception to the 2 items). A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
+- Several topics. A message that holds more than the blocks and the lines above allow (a report, samples, a second answer, a rule
+  question) is split as agent-kit's "Unrelated topics" says («Reply style»): each topic under its own `# <Тема>` with its text and,
+  at its end, its question; a line `---` between topics. The blocks are the topic `# Сесії`, after the others; a rule-edit question with
+  its mistake line comes last, under `# Нове правило`. The window there holds only questions no other topic shows; the numbers
+  run through the message, the shown ones enter the queue, and a bare «так» answers them all. Why: a report, session states,
+  samples and a rule question in one run of text left the owner unsure what each was about.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
   «**Статуси сесій:** на 14:05» (a window alone has no title, so no time): the line `dev-kit-sessions now` prints just before the message, never guessed. The
   other titles carry none. The forced-output line ("Forced output") later names this same time
@@ -138,7 +144,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   this: `plugins/dev-kit/claude-facts.md`, "The host forces a visible reply on some wake-ups, and an empty turn is
   not accepted".
 - Every event that needs the owner (an overlap, a blocked merge, a failed step) becomes a status line
-  or the Lead's own question; the Lead never writes a free-text note beside the blocks. An event with
+  or the Lead's own question; the Lead never writes a free-text note beside the blocks (a real topic: "Several topics"). An event with
   no change for the owner (a usage-limit line «ЛІМІТ: ...», a Manager freeing the shared app, a
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
