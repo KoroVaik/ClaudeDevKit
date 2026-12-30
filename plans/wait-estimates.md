@@ -1,7 +1,7 @@
 # Wait estimates close to the real time
 
-Status: points 1-4 built 2026-12-04 (dev-kit 0.1.173); point 5 failed on 2026-12-24, its cause is fixed (below); the check runs again on new sessions.
-Spend: ~3% of the weekly limit, estimate; API: 0 USD
+Status: points 1-4 built 2026-12-04 (dev-kit 0.1.173); point 5: 65% of long waits within 2 times (2026-12-31), no better fix proved; accepting this is proposed (last section).
+Spend: ~4% of the weekly limit, estimate (this task under 1%, the replays included); API: 0 USD
 
 Owner's words (2026-12-03, Zhratva «Discuss: Перевірка фото рецептів»): «передай ліду щоб додав в беклог розгояд оціночного часу виконання, бо похибка надто велика».
 Owner's yes to the talk: 2026-12-04, «Так».
@@ -64,3 +64,49 @@ Fixed: the launch line always comes after the call (agent-kit 0.2.49), and the h
 Zhratva, helper runs over a minute in sessions started from 2026-12-24, 04:00 to 2026-12-30 (UTC): 56 with a time told in the launch line. Within 2 times of the real one: 32;
 told longer: 19 (up to 33 times); shorter: 5. Before the fix it was 19, 31 and 3 of 53, so it is better but not enough. The lines were matched to runs by order, so a pair launched
 together may be swapped. The cause of what is left was not looked for.
+
+## Task of «M: Час очікування помічників» (2026-12-31)
+
+The backlog defect «the time told for helper waits over a minute in Zhratva is still often too long».
+
+1. Find the cause of the 19 waits told too long: was the hook's hint given, was it right, did the session follow it, or did it write its own guess? Match line to run surely
+   (a pair launched together may be swapped), then sort the 19 and the 5 told shorter by cause.
+2. Fix the cause that explains most of them: a better hint by script first, a rule only when a script cannot. A rule edit goes through the approver of the edit-rules slot.
+3. Replay the fix on the same 56 waits.
+
+Success: a cause with its count for each miss, and the replay gives clearly more than 32 of 56 within 2 times, with no more waits told too short. If no fix does that, say so with the
+figures and propose to accept the present state or drop the check. The backlog item is closed or replaced to match.
+
+### Result (2026-12-31): no fix that a replay proves; proposal: accept the present state
+
+Method: helper runs of 60 s or more in Zhratva and its design sandbox, sessions started 2026-12-24, 04:00 to 2026-12-30 (UTC). Runs, hints and finish notices are tied by the
+call id; the told time was read by hand from the launch line. 85 runs, 75 with a time told. The 56 of the earlier check were not kept as a list, so this is a wider
+set, not the same one. The earlier match by order was partly wrong: the «40 and 9 min told for 72 s» (`b8927171`) were the times of sessions in a status
+list; the helper's own line said 1 min for 72 s.
+
+| | within 2 times | longer | shorter |
+|---|---|---|---|
+| told now | 49 (65%) | 22 | 4 |
+| if the hint were always repeated | 53 | 9 | 13 |
+| if only one line for helpers launched together took the longest hint | 58 | 13 | 4 |
+
+The 22 told longer:
+- 9 (three launch lines): 3 or 4 helpers launched together, one time for the group of 3-6 min against hints of 1-2 min. Real: 1.0-1.2 min.
+- 5: the session repeated the hint and the hint was too long (one past run, or past runs from 91 s to 13 min).
+- 4: no hint, no past run of the type in the project; the session's own guess (20 min to 3 h).
+- 4: one helper, the session's own guess in place of a hint of 1-3 min.
+
+The 4 told shorter: the hint was repeated and was too low (13, 22.6, 4.4 and 2.0 min real).
+
+Why a session puts its own guess above the hint is not verified: the records hold no reason. Its own guess is often right: 28 waits were told a time other than the hint,
+15 of them within 2 times of the real one, and 7 of these the hint would have made too short. So «always repeat the hint» is worse on short ones.
+
+Tried:
+- A better hint: eight other ways to compute it (at least 3 label matches, a mix with all runs of the type, closest labels first), each also with other projects' runs as a
+  fallback, on 83 runs of this period and 391 earlier ones. None beats the present one by more than 1 of 83 or 4 of 391.
+- A clause in the hint, «launched together: the time of the longest, not the sum»: the three group launches replayed on shortened copies of the real sessions, 6 times each. With
+  the present hint 17 of 18 gave the hint's time, with the clause 16 of 18 (the 3 misses repeated the helper's 12-minute limit). The fault does not come back in a
+  replay, so the clause is not shown to help; not built. The 58 above is only what full obedience would give.
+- Not tried: a hook that sends back a launch line above the hint. It would cost a turn each time and would also hit the guesses that were right.
+
+Proposal: accept the present state and drop the check. The backlog item is removed on this branch.

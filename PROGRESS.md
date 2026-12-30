@@ -14,14 +14,13 @@
 
 ## Top priorities
 
-- Live checks of the mailbox, the wait estimates, the retro's picks and
+- Live checks of the mailbox, the retro's picks and
   the silent Lead event turns: each is an item of [the backlog](BACKLOG.md).
 
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-31, 00:55 · «M: Час очікування помічників» (branch `c/wait-times`): why the time told for helper waits is still often too long ([plans/wait-estimates.md](plans/wait-estimates.md)).
 - 2026-12-31, 00:55 · «M: Рядок над картинками» (branch `c/picture-line`): is the line of text over a set of pictures still needed; the backlog defect on it.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).

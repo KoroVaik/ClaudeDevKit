@@ -54,6 +54,8 @@ rejected.
 The time told for a wait is the median of past runs of the same kind in that project, given by a hook before a
 background launch, so a helper's launch line comes after the call; with no past run it is a plain guess with no padding. The hard
 stop limit is never told.
+Measured in Zhratva, 2026-12-24 to 30: 49 of 75 helper waits over a minute (65%) were told within 2 times of the real time, 22 too long,
+4 too short. Accepted as it is on 2026-12-31: eight other ways to compute the hint were no better, and always repeating it makes more waits too short.
 
 How the long commands hook works: [hooks](../tech/hooks.md).
 
