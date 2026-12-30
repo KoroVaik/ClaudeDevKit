@@ -76,7 +76,7 @@ after Unity closed at 22:44 over 8 GB were free, yet the sessions took over 5 mi
 - Left: the whole `test_pc_memory.py` and the other watcher tests; lint; docs (the feature, `start-leads-at-logon-and-heal-them.md` «one session per check», `plugins/pc-kit/README.md`,
   `docs/tech/map.md` if needed); `BACKLOG.md`: the live check of the guard with real Unity and sessions; a pc-kit version bump with its release mark; an independent review; merge main; `ГОТОВО` to the Lead.
 
-Spend: not measured yet; API: 0 USD
+Spend: ~0.2% of the weekly limit for the second chat (the first one not measured), estimate; API: 0 USD
 
 ## Part 2, more words of the owner (2026-12-30, passed by the Lead)
 
@@ -110,19 +110,12 @@ The owner, 2026-12-30, passed by the Lead with a shot of the phone's list: «Ч�
 - Wanted: after a server start the spare empty session leaves the list within minutes; never the kept one, never one the owner wrote in or just opened with «+». How to tell that
   one apart: find it in the records; if there is no sure way, write to the Lead. The Claude facts entry gets the find through `dev-kit:facts-keeper`: both may come up together.
 
-## State of part 2 (2026-12-30, 23:30)
+## State of part 2 (2026-12-30, handed in on its own)
 
-On the branch, not yet handed in. `test_watch_servers_heal.py` and `test_pc_memory.py` passed before the last small edit (`Test-JustTried`); `rules-kit:approver` said yes to the `hub.md` lines.
-The review's points, all still to fix, then a test for each, and the heal and memory tests again:
-
-1. Critical: `main()` of `pc_memory.py` returns 0 for a failed `return`, so the watcher counts it as granted and brings all back unchecked. Make a failed `return` exit non-zero (the watcher's plain check, one per round, stands in).
-2. Critical: a scheduled session may be respawned twice in one round (`Invoke-TaskHeal`, then `Invoke-Schedule` on the same old `$agents`). Skip an id tried just now (`$taskHeals`, `Test-JustTried`).
-3. `saving-lib.ps1:175-189` still brings back one per round: same `$memoryCounted` logic, a loop, the double-respawn guard too.
-4. `Invoke-TaskHeal` skipped while `$starting` leaves `$liveSessions` empty, so `Invoke-LimitCheck` and `Invoke-SizeCheck` drop state: run it, skip only its respawn part.
-5. A hung or long full start holds every other session back: bound it (say 30 s from the first round seen starting), then go on; log it.
-6. `fits` counts returns nobody asks for any more: rounds without a pause up to 5 minutes. Check only ids refused in this round.
-7. The 20 s guard is cut to 10 s by the second look: when the log names the job, keep asking `Test-SureClosed`.
-
-Doubt to check on a throwaway session: whether `claude stop` drops the pid before the state reads `stopped` (then an old `spawned` line would count as surely closed).
-Also left for part 2: `plugins/dev-kit/claude-facts.md` line 650 «brings back one per round» through `dev-kit:facts-keeper`; pc-kit version bump and release mark (main has 0.1.128); merge main; the partial `ГОТОВО`.
-The guard is on the same branch (`keep_guard` in `cmd_serve`): part 2 goes in first, so take the guard's start out of that merge or hand it in switched off.
+- The 7 points of the first review and 4 of a second one are fixed, a test for each. All `test_watch_servers_*.py` and `test_pc_memory.py` passed. Not tried live:
+  a real restart of the PC.
+- Checked on a throwaway session: `claude stop` drops the process 1.7 s before `daemon.log` tells it. So a job whose last line there is its start gets a second look,
+  unless a daemon that took over no session started after it (a reboot).
+- The guard is not in force: `cmd_serve` of `pc_memory.py` does not call `keep_guard()`. Its step puts the call back (inside `serve.lock`, only when `args.min_free > 0`,
+  `OSError` suppressed); without it `free_some` after a low spell never runs either.
+- Left for later: two full starts right after each other give the second one no 30 s of its own (`$startSeen`); harmless, the queue still counts the memory.

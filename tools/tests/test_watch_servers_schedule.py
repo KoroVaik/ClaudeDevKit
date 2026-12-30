@@ -108,7 +108,7 @@ class WatchServersScheduleTest(unittest.TestCase):
         with open(self.sched_transcript, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry) + "\n")
 
-    def run_watch(self, rounds, own_console=False):
+    def run_watch(self, rounds, *extra, own_console=False):
         """own_console: a hidden console of its own (code page IBM437, as the real watcher has), not this test's."""
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
                    RECORDS_DIR=str(self.tmp / "records"), RECORDS_CLAUDE_DIR=str(self.tmp / "claude"),
@@ -122,7 +122,7 @@ class WatchServersScheduleTest(unittest.TestCase):
                         "-StateDir", str(self.pult), "-DevKitStateDir", str(self.state),
                         "-DaemonLog", str(self.tmp / "daemon.log"), "-DevKitDir", str(self.plugins / "dev-kit"),
                         "-RulesKitDir", str(self.plugins / "rules-kit"),
-                        "-SessionsPy", str(self.bin / "fake_sessions.py"), "-WakeExe", str(self.bin / "wake.cmd"),
+                        "-SessionsPy", str(self.bin / "fake_sessions.py"), *extra, "-WakeExe", str(self.bin / "wake.cmd"),
                         "-WakeCooldownSec", "0", "-ScheduleSec", "0"],
                        env=env, check=True, capture_output=True, timeout=300, **(self.hidden_console() if own_console else {}))
         log = (self.pult / "logs" / "servers.log").read_text(encoding="utf-8-sig")
