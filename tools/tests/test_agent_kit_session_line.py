@@ -251,7 +251,7 @@ class AgentKitTests(unittest.TestCase):
         self.assertEqual("", module.rules_text(str(self.project), False, True))
 
     def test_slots_split_the_text_at_sections_in_order(self):  # Bug
-        # The host cuts one hook's text over 10,000 chars to a preview: each slot stays at most 9,000.
+        # The host cuts one hook's text over 10,000 chars to a preview: each slot stays at most 9,400.
         module = self.hook_module()
         sections = [f"## S{n}\n" + ("word " * 300).strip() for n in range(8)]  # about 1,500 chars each
         text = "agent-kit: line.\n\n" + "\n\n".join(sections)

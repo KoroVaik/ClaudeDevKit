@@ -18,7 +18,7 @@ as written. Setting `rules` false gives the line only.
 
 Slots: the host replaces one hook's text over 10,000 chars with a short preview, so hooks.json runs this file 6 times
 per event with the argument 0..5 (none means 0). Each run builds the same text (the line first), packs it into chunks
-of at most 9,000 chars at section boundaries (a longer section at paragraphs) and prints only its own chunk, nothing
+of at most 9,400 chars at section boundaries (a longer section at paragraphs) and prints only its own chunk, nothing
 when there is none. A section goes into the first chunk with room for it, so a chunk's sections may not follow each
 other in rules.md: packed strictly in order, a long section left the chunk before it half empty and the last sections
 fell out (2026-12-24). What still does not fit is named in a line at the end of the last chunk. Never fails: any error ends with exit code 0, and a failure in
@@ -47,7 +47,7 @@ RULES_PATH = PLUGIN / "rules.md"
 DOCS_PATH = PLUGIN / "docs"
 MARKER = re.compile(r"^<!--\s*to:\s*([^>]*?)\s*-->\s*$")
 PLACEHOLDER = re.compile(r"\{\{\s*([\w.]+)\s*\}\}")
-CHUNK = 9000  # the host cuts one hook's additionalContext over 10,000 chars to a preview; several hooks arrive whole
+CHUNK = 9400  # the host cuts one hook's additionalContext over 10,000 chars to a preview; several hooks arrive whole
 NARROW = {  # helper types with a fixed output that never talk to the user
     "dev-kit:overlap-checker", "dev-kit:question-reader", "dev-kit:records-reader", "dev-kit:mechanical-editor",
     "rules-kit:part-reader", "rules-kit:message-reader", "rules-kit:replayer", "rules-kit:talk-reader",
