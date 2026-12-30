@@ -29,6 +29,11 @@ He has not said yes or no to it.
    - «поверни» reverts the edit in any session. The retro checks these edits as before, and its report shows them.
    - Why it is safe enough: in December one plain no was found among his answers to such questions; the retro has worked this way since 2026-11-24.
 
+   - From the Lead, 2026-12-30: nobody else edits agent-kit and rules-kit now. «M: Менше службової роботи» (branch c/less-upkeep; may be messaged) edits project-lead/SKILL.md
+     («Wake-up», «Acceptance and merge»), project-lead/background.md, manager/SKILL.md, maintain-project-docs/SKILL.md, docs_weekly.py, sessions.py and
+     docs/features/fix-agent-problems-in-the-retro.md: keep out of these until it is merged. Free for this build: small-rule-edit.md, plugin-backlog.md, «Message templates».
+     Also to change: the `внутрішнє` kind of the question reader and «The reader check» (new in main today) still say a rule change is shown to him.
+
 Not agreed yet: the split of the retro (below).
 
 ## State
