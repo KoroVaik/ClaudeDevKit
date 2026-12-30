@@ -27,7 +27,9 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-30, 17:51 · The two saving modes are in main ([Save the weekly limit](docs/features/save-the-weekly-limit.md)); «Discuss: Режими економії» was told so and closes with the
   owner's word. After it: delete `plans/economy-modes.md` and the talk's `plans/economy-modes-talk.md`.
 - 2026-12-30 · From the retro, not started: a Manager for `unity-kit/operator-background-waits` (a live Unity run, agreed with L: Prishch first; trailer
-  `Retro-Item: unity-kit/operator-background-waits`). L: Prishch was asked for a free editor at 17:52; its answer starts the Manager. The fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
+  `Retro-Item: unity-kit/operator-background-waits`). Settled with L: Prishch, 2026-12-30: no Unity run
+  of our own (its editor waits for the owner's licence sign-in). The Manager finds in past transcripts how a run over 180 s ends in a helper, the fix is merged, and Prishch's next
+  usual long run from a new session checks it: after the merge write L: Prishch what to look at in the helper's record. Starts after «M: Частка ліміту». The fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
