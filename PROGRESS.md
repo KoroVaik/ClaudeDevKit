@@ -35,5 +35,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-30 · Lead: Дешевше обслуговування: 24 грудня близько 10% тижневого ліміту пішло на сесії Lead, ретро, перевірку документів і розклад вакансій. Запустити нову сесію
-  «M: Дешевше обслуговування», яка порахує, що здешевити, і принесе тобі пропозицію? (BACKLOG.md, "Later, not now"; nothing is switched off without his yes)
+- 2026-12-30 · Lead: Дешевше обслуговування: 25 грудня ти просив подумати, як менше витрачати на ретро й перевірку документів, але не тоді. Запустити нову сесію, яка все порахує й
+  принесе пропозицію? (BACKLOG.md, "Later, not now"; its figures were counted before the limit's size was fixed: count anew)
