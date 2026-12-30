@@ -28,6 +28,7 @@ An owner message (`prompt_kind` "owner") is a `user` line with `origin.kind: "hu
 result, loaded skill text (`isMeta`) or the resume note a pc-kit script sends (`resume_note`, a "command"); a message of another session (`origin.kind: "peer"`), a background task
 (`task-notification`) or a coordinator is "other", also when the line is `isMeta` (an event wake opens its own turn)."""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -405,6 +406,20 @@ def target(part, registry, own=None):
     return own
 
 
+WALK_SKIP = {".git", "node_modules", "worktrees", "__pycache__", ".venv", "Library"}  # no rule file lies there, and they hold most files
+
+
+def walked(root, wanted):
+    """The files under `root` whose relative path the compiled glob `wanted` matches; the folders of WALK_SKIP are not entered (a
+    plain `**` glob read hundreds of thousands of files for each packet)."""
+    for folder, folders, names in os.walk(root):
+        folders[:] = [name for name in folders if name not in WALK_SKIP]
+        rel = Path(folder).relative_to(root).as_posix()
+        for name in names:
+            if wanted.match(name if rel == "." else f"{rel}/{name}"):
+                yield Path(folder) / name
+
+
 def expand(subscription, rule):
     """The files a Files row matches under its set's root (a worktree folder left out), at most MAX_FILES."""
     root = Path(subscription.root)
@@ -413,7 +428,8 @@ def expand(subscription, rule):
         return [path] if path.is_file() else []
     found = []
     try:
-        for path in sorted(root.glob(rule.pattern)):
+        for path in sorted(walked(root, subscription.glob(rule.pattern)) if "**" in rule.pattern.split("/")[:1]
+                           else root.glob(rule.pattern)):
             if len(found) >= MAX_FILES:
                 break
             rel = path.relative_to(root).parts

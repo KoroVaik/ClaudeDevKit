@@ -138,17 +138,21 @@ def talk_packet(folder, path, label, marks, registry, own):
 
 
 def talk_scores_command(directory=None, answers=None, out=None):
-    """`rules-kit talk-scores`: score each conversation of the owner-batch answers, append the scores to the history,
+    """`rules-kit talk-scores`: score each conversation of the owner-batch answers (none given: of the levels kept since the last
+    weekly reading), append the scores to the history,
     write a packet for the lowest score under 10 per kind (module doc, "Talk scores"); prints the lines."""
     out = out or sys.stdout
     project = project_for(directory)
     if not project:
         return no_project(directory)
-    try:
-        text = Path(answers).read_text(encoding="utf-8-sig", errors="replace")
-    except (OSError, TypeError):
-        print(f"no answers file at {answers}", file=sys.stderr)
-        return 2
+    if answers is None:
+        text = kept_levels(project, weekly_at(load_project(project_folder(project))))
+    else:
+        try:
+            text = Path(answers).read_text(encoding="utf-8-sig", errors="replace")
+        except (OSError, TypeError):
+            print(f"no answers file at {answers}", file=sys.stderr)
+            return 2
     sessions = {}  # id8 -> {"label", "levels": {line: (level, why)}}
     for ref, (level, why) in parse_levels(text).items():
         id8, number = MESSAGE_REF.search(ref).groups()
@@ -208,16 +212,18 @@ def average_text(scores):
 
 PICK_KINDS = ("ask", "write", "misread", "work")  # the analysis kinds, in the order a session is given to one
 RULE_EDIT_KIND = "rule-edit"
-PICK_PER_KIND = 2
+PICK_PER_KIND = 3  # one of them calm: picked at random among the sessions with no sign
+PICK_SIGN_OWNER = 10  # a session with this many owner messages, or PICK_SIGN_UNITS units, has a sign: these held 86-91% of the useful finds
+PICK_SIGN_UNITS = 3_450_000  # (docs/findings/retro-parts-cost-and-yield.md)
 PICK_MIN_OWNER = 3  # a candidate has at least this many owner messages («Retro:»/«Docs:» ones for `work` excepted)
 PICK_MIN_REPLIES = 3  # `write` counts a session with at least this many replies to the owner
-PICK_CAP = 150000  # the default token cap over all packets of one `pick` run
+PICK_CAP = 250000  # the default token cap over all packets of one `pick` run
 PICK_EDIT_BEFORE = 10  # the owner messages before a rule edit its packet starts with
 CHARS_PER_TOKEN = 4
 PICK_PACKETS = "picks"  # in the packets folder
 DEEP_KEY = "deep_kind"  # a pick packet's JSON: its kind; `add --packet` ends the finding `| deep: <kind>`
-DEEP_EVERY = "deep_every"  # project state: `pick` runs every N retro runs (default 1)
-DEEP_RUN = "deep_run"  # project state: `{"review": last_review seen, "index": run count, "picked": index of the last pick}`
+DEEP_EVERY = "deep_every"  # project state: `pick` runs every N weekly readings (default 1)
+DEEP_RUN = "deep_run"  # project state: `{"review": the last weekly reading seen, "index": run count, "picked": index of the last pick}`
 DEEP_RUNS = "deep-runs.jsonl"  # in the project's retro folder: one line per `pick` run that wrote packets
 DEEP_COST_RUNS = 5  # `deep-cost` reads the last this many pick runs
 DEEP_ITEM = "deep-analysis-cost"  # the standing item of RETRO_SET on the deep analysis' frequency
@@ -371,12 +377,14 @@ def pick_packet(folder, path, entries, label, kind, count, span, registry, own, 
 
 
 def deep_turn(state):
-    """Count this retro run for the deep analysis (a run: `last_review` changed since the last `pick`) and say whether
+    """Count this weekly reading for the deep analysis (one: `weekly_at` changed since the last `pick`) and say whether
     `pick` is due: `(due, every, runs to the next)`. Changes `state` (the caller saves it)."""
     every = state.get(DEEP_EVERY) if isinstance(state.get(DEEP_EVERY), int) and state.get(DEEP_EVERY) > 0 else 1
     run = state.get(DEEP_RUN) if isinstance(state.get(DEEP_RUN), dict) else {}
-    if "review" not in run or run.get("review") != state.get("last_review"):
-        run = {**run, "review": state.get("last_review"), "index": int(run.get("index") or 0) + 1}
+    last = weekly_at(state)
+    last = last.isoformat() if last else None
+    if "review" not in run or run.get("review") != last:
+        run = {**run, "review": last, "index": int(run.get("index") or 0) + 1}
     picked = run.get("picked")
     due = picked is None or picked == run["index"] or run["index"] - picked >= every
     if due:
@@ -400,9 +408,9 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
         due, every, left = deep_turn(state)
         save_project(folder, state)
     if not due:
-        print(f"pick: not this run (every {every} runs, next in {left})", file=out)
+        print(f"pick: not this run (every {every} weekly readings, next in {left})", file=out)
         return 0
-    since = message_since(state)
+    since = weekly_at(state) or message_since(state)
     mapper = Mapper()
     registry = prepare(mapper, roots=[project.root], out=sys.stderr)
     takes = background_sets_of(registry, project)
@@ -464,14 +472,21 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
         for span in edit_ranges(row["counts"]["owner_lines"], row["counts"]["edits"]):
             emit(row, RULE_EDIT_KIND, sum(1 for line in row["counts"]["edits"] if span[0] <= line <= span[1]), span)
     taken = set()
+    units = session_units([row["path"].stem for row in candidates])
+    signed = {str(row["path"]) for row in candidates if row["background"] or row["counts"]["owner"] >= PICK_SIGN_OWNER
+              or units.get(row["path"].stem, 0) >= PICK_SIGN_UNITS}
     for kind in PICK_KINDS:
-        rows = [row for row in candidates if str(row["path"]) not in taken and row["counts"][kind] > 0
-                and (not row["background"] or kind == "work")]
+        free = [row for row in candidates if str(row["path"]) not in taken and (not row["background"] or kind == "work")]
+        rows = [row for row in free if str(row["path"]) in signed and row["counts"][kind] > 0]
         rows.sort(key=lambda row: (-row["counts"][kind], -row["start"]))
+        calm = [row for row in free if str(row["path"]) not in signed]
+        random.shuffle(calm)
         written = 0
-        for row in rows:  # a row whose packet the cap kept out is not taken: the next one may still fit
+        for row in calm + rows:  # a row whose packet the cap kept out is not taken: the next one may still fit
             if written >= PICK_PER_KIND:
                 break
+            if str(row["path"]) not in signed and written:
+                continue  # one calm session a kind
             last = max((number for number, _ in row["entries"]), default=1)
             if emit(row, kind, row["counts"][kind], (1, last)):
                 taken.add(str(row["path"]))
@@ -481,6 +496,22 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
         stream.write(json.dumps({"date": today(), "run": now_utc().isoformat(), "packets": dict(per_kind),
                                  "tokens": total, "files": files}, ensure_ascii=False) + "\n")
     return 0
+
+
+def session_units(ids):
+    """`{session id: units}` of the sessions, helpers included, from the store of records; {} with no store."""
+    conn = fixes.open_store()
+    if conn is None or not ids:
+        return {}
+    try:
+        with contextlib.closing(conn):
+            found = {}
+            for group in chunks(ids, 500):
+                found.update(conn.execute("SELECT session_id, SUM(units) FROM spend_rollup WHERE session_id IN "
+                                          f"({','.join('?' * len(group))}) GROUP BY session_id", group).fetchall())
+            return {session: units or 0 for session, units in found.items()}
+    except sqlite3.Error:
+        return {}
 
 
 def places_of(text):
@@ -528,7 +559,7 @@ def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, 
         if not path.is_file():
             path.write_text(f"# {DEEP_ITEM_TITLE}\n- status: worked\n", encoding="utf-8")
         item = fixes.Item(path, RETRO_SET)
-        item.add(fixes.change_line(datetime.date.today(), "retro", f"Глибокий розбір сесій тепер раз на {every} ретро",
+        item.add(fixes.change_line(datetime.date.today(), "retro", f"Глибокий розбір сесій тепер раз на {every} тижневих читань",
                                    why, "", saves, False, texts))
         item.write()
         print(f"deep_every: {every}; change line on {RETRO_SET}/{DEEP_ITEM}", file=out)
@@ -559,5 +590,5 @@ def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, 
     state = load_project(folder)
     current = state.get(DEEP_EVERY) if isinstance(state.get(DEEP_EVERY), int) and state.get(DEEP_EVERY) > 0 else 1
     print(f"deep-cost: ~{share:.2g}% of the weekly limit over {len(runs)} runs, {found} findings, {landed} landed; "
-          f"every {current} runs", file=out)
+          f"every {current} weekly readings", file=out)
     return 0

@@ -1,5 +1,5 @@
-"""The retro's review stage: `items`, `done`, the due reasons and the run file, `add`, and the item commands of the fix
-loop (`replay`, `fixed`, `describe`, `self-check`, `check`, `change`, `docs-finding`, `sweep`, `link`, `revert`,
+"""The retro's review stage: `items`, `done`, the run file, `add`, and the item commands of the fix
+loop (`replay`, `fixed`, `describe`, `self-check`, `change`, `docs-finding`, `sweep`, `link`, `revert`,
 `global`, `mark`, `request`, `list`). A stage of `retro.py`: it binds these functions to its own names (the stage loop there), so the
 shared helpers and constants come from `retro.py`."""
 
@@ -45,6 +45,7 @@ def items(directory=None, out=None):
     for set_name, key in fixes.expire(retro_dir(), retro_dir() / SETS_FOLDER, names):
         print(f"expired: {set_name}/{key}", file=out)
     recent = fixes.recent_fixes(retro_dir() / SETS_FOLDER, names)
+    split_facts(names)  # the news run's lines (`retro_due.py`, "Facts lines")
     folder = project_folder(project)
     with project_lock(folder) as held:
         if not held:
@@ -53,7 +54,7 @@ def items(directory=None, out=None):
         shown = []
         for name in names:
             new = set_dir(name) / "new"
-            files = sorted(new.glob("*.md")) if new.is_dir() else []
+            files = [path for path in sorted(new.glob("*.md")) if not path.name.startswith(FACTS_FILE)] if new.is_dir() else []
             lines[name] = [breakage_note(line, recent) for path in files for line in read_lines(path)]
             shown += [f"{name}/{path.name}" for path in files]
         state = load_project(folder)
@@ -128,24 +129,25 @@ def done(directory=None, out=None, branch=None):
             source = set_dir(name) / "new" / Path(file_name).name
             if name not in names or not file_name or not source.is_file():
                 continue
-            seen = set_dir(name) / "seen"
-            seen.mkdir(parents=True, exist_ok=True)
-            target = seen / source.name
-            while target.exists():
-                target = seen / f"{source.stem}-{secrets.token_hex(3)}{source.suffix}"
-            os.replace(source, target)
-            os.utime(target)  # the age counts from the review, not from the finding
+            move_to_seen(name, source)
             moved += 1
+        read_before = weekly_at(state)
         state["last_review"] = now_utc().isoformat()
         pending = state.pop(MESSAGES_PENDING, None)
         pending_at = state.pop(MESSAGES_PENDING_AT, None)
+        weekly = state.pop(MESSAGES_WEEKLY, None) is True
+        state.pop(CHECK_SAMPLE, None)
         if isinstance(pending, dict):  # the lines `messages` gave this run's readers are read
-            cursor = state.get(MESSAGES_CURSOR) if isinstance(state.get(MESSAGES_CURSOR), dict) else {}
-            cursor = {key: value for key, value in {**cursor, **pending}.items() if Path(key).is_file()}
-            state[MESSAGES_CURSOR] = cursor
+            state.setdefault(HELPERS_CURSOR, state.get(MESSAGES_CURSOR) or {})  # before 2026-12-31 one cursor held both
+            state.setdefault(WEEKLY_AT, read_before.isoformat() if read_before else state["last_review"])
             state[MESSAGES_AT] = pending_at or state["last_review"]
-        state[MESSAGE_COUNT] = {key: [entry[0], 0] + entry[2:3] for key, entry in (state.get(MESSAGE_COUNT) or {}).items()
-                                if isinstance(entry, list) and len(entry) >= 2}
+            for key in (MESSAGES_CURSOR, *([HELPERS_CURSOR] if weekly else [])):
+                cursor = {**(state.get(key) or {}), **pending}
+                state[key] = {path: line for path, line in cursor.items() if Path(path).is_file()}
+        if weekly:
+            state[WEEKLY_AT] = pending_at or state["last_review"]
+            state[MESSAGE_COUNT] = {key: [entry[0], 0] + entry[2:3] for key, entry
+                                    in (state.get(MESSAGE_COUNT) or {}).items() if isinstance(entry, list) and len(entry) >= 2}
         if branch:
             state["retro_branch"] = branch
         else:
@@ -163,65 +165,22 @@ def done(directory=None, out=None, branch=None):
     return 0
 
 
+def move_to_seen(name, source):
+    """Move a file of a set's `new/` to its `seen/`; its age counts from the review, not from the finding."""
+    seen = set_dir(name) / "seen"
+    seen.mkdir(parents=True, exist_ok=True)
+    target = seen / source.name
+    while target.exists():
+        target = seen / f"{source.stem}-{secrets.token_hex(3)}{source.suffix}"
+    os.replace(source, target)
+    os.utime(target)
+    return target
+
+
 def older(state, key, hours):
     """True when the stamp `key` is missing or at least `hours` old."""
     stamp = parse_time(state.get(key, ""))
     return not stamp or now_utc() - stamp >= datetime.timedelta(hours=hours)
-
-
-def new_record_count(names):
-    """The finding lines (`- `) waiting in the `new/` of the sets `names`."""
-    return sum(len(read_lines(path)) for name in names for path in (set_dir(name) / "new").glob("*.md"))
-
-
-def news_waits(names):
-    """Whether a line of the daily Claude news check (claude_news.py) waits in the `new/` of the sets `names`."""
-    return any(NEWS_LINE in line for name in names for path in (set_dir(name) / "new").glob("*.md")
-               for line in read_lines(path))
-
-
-def retro_reasons(names, state, registry=None):
-    """Why a retro is due, one short English text per reason (empty: not due): the last review is at least
-    REVIEW_HOURS old (or none) and, in the sets (`names`) the project reviews, RETRO_ENOUGH or more finding lines wait
-    in `new/`, or one Claude news line does (its facts are promised within a day,
-    docs/features/claude-updates-news.md), or a revert request waits, or a `reverted` item waits for its second try. The checks that
-    wait (`waiting_checks`) are named only beside another reason. The messages details (`<N> new messages`,
-    `3 days since review`, module doc "Due") need no REVIEW_HOURS wait."""
-    found = []
-    messages = message_total(state)
-    if messages >= DUE_MESSAGES:
-        found.append(f"{messages} new messages")
-    elif messages and older(state, "last_review", DUE_DAYS * 24):
-        found.append(f"{DUE_DAYS} days since review")
-    if not older(state, "last_review", REVIEW_HOURS):
-        return found
-    count = new_record_count(names)
-    if count >= RETRO_ENOUGH:
-        found.append(f"{count} new records")
-    elif news_waits(names):
-        found.append("Claude news waits")
-    found += [f"revert request {name}/{key}" for name, key in fixes.requests(retro_dir(), names)]
-    items_now = list(fixes.items_of(retro_dir() / SETS_FOLDER, names))  # a generator, read twice below
-    found += [f"second try waits {item.set}/{item.key}" for item in items_now if item.status.lower() == "reverted"]
-    return found + waiting_checks(items_now, state, registry) if found else []
-
-
-def waiting_checks(items_now, state, registry=None):
-    """`check waits <set>/<key>` for each `fixed` item of the retro's own fixes (not `Item.others_edit`: reading every
-    project's sessions for each of them made `due` slow) with sessions started since its fix and the last review that its
-    check has not read yet (`registry`: to place the fix in its repository; without it none is found). No reason of its
-    own: `rules-kit check` reads every fixed item in each run, so the check waits for a retro due for another reason,
-    and a retro started only for it was a needless wake of the Lead."""
-    since = parse_time(state.get("last_review", ""))
-    mapper = Mapper()
-    reads = fixes.Reads()
-    found = []
-    for item in items_now:
-        subscription = registry.sets.get(item.set) if registry else None
-        if item.status.lower() == "fixed" and not item.others_edit and fixes.has_new_sessions(
-                item, subscription, projects_dir(), since, sessions_of_set(subscription, mapper), reads):
-            found.append(f"check waits {item.set}/{item.key}")
-    return found
 
 
 def sessions_of_set(subscription, mapper):
@@ -244,89 +203,12 @@ def sessions_of_set(subscription, mapper):
     return wanted
 
 
-def message_total(state):
-    """The new messages of the project state's MESSAGE_COUNT (the transcripts of skipped sessions left out)."""
-    total = 0
-    for entry in (state.get(MESSAGE_COUNT) or {}).values():
-        if isinstance(entry, list) and len(entry) >= 2 and isinstance(entry[1], int) and not (len(entry) > 2 and entry[2]):
-            total += entry[1]
-    return total
-
-
-def count_messages(raw_lines, since):
-    """`(count, skipped)` of raw transcript lines: the owner messages and the named sends dated at or after `since` (a
-    line with no time counts), and whether a «Retro:» or «Docs:» title stands among them."""
-    count, skipped, ids, mail = 0, False, set(), set()
-    for raw in raw_lines:
-        if b'"custom-title"' not in raw and b'"human"' not in raw and b'SendMessage' not in raw \
-                and b'mail send' not in raw and b'mail sent' not in raw:
-            continue  # most lines are neither: not parsed
-        try:
-            entry = json.loads(raw)
-        except ValueError:
-            continue
-        if not isinstance(entry, dict):
-            continue
-        if entry.get("type") == "custom-title":
-            skipped = skipped or str(entry.get("customTitle") or "").strip().startswith(SKIP_TITLES)
-            continue
-        stamp = parse_time(entry.get("timestamp") or "")
-        if stamp and stamp < since:
-            continue
-        if parts.prompt_kind(entry) == "owner":
-            count += 1
-        elif entry.get("type") == "assistant":
-            for block in (entry.get("message") or {}).get("content") or []:
-                if named_send(block) and block.get("id") not in ids:
-                    ids.add(block.get("id"))
-                    count += 1
-                elif mail_call(block):
-                    mail.add(block.get("id"))
-        elif entry.get("type") == "user":
-            for block in mail_results(entry, mail):
-                mail.discard(block.get("tool_use_id"))
-                count += 1
-    return count, skipped
-
-
-def update_message_count(project, state, mapper):
-    """Add the messages written since the last `due` to the state's MESSAGE_COUNT (only the new bytes of each main
-    transcript of the project are read; a transcript with no entry from the last review, else DUE_DAYS days back)."""
-    since = parse_time(state.get("last_review") or "") or now_utc() - datetime.timedelta(days=DUE_DAYS)
-    counted = state.get(MESSAGE_COUNT) if isinstance(state.get(MESSAGE_COUNT), dict) else {}
-    paths = {str(path): path for path in project_transcripts(project, mapper, since.timestamp() - MTIME_MARGIN_S)}
-    for key in list(counted):
-        if key not in paths:
-            if Path(key).is_file():
-                paths[key] = Path(key)
-            else:
-                del counted[key]
-    for key, path in paths.items():
-        entry = counted.get(key)
-        offset, count, skipped = (entry + [False])[:3] if isinstance(entry, list) and len(entry) >= 2 else (0, 0, False)
-        try:
-            if path.stat().st_size < offset:
-                offset = 0  # rewritten: read again
-        except OSError:
-            continue
-        lines, offset = read_new_lines(path, offset)
-        found, skip = count_messages(lines, since)
-        counted[key] = [offset, count + found, bool(skipped or skip)]
-    state[MESSAGE_COUNT] = counted
-    return state
-
-
-def retro_due(names, state, registry=None):
-    """Whether a retro is due (`retro_reasons` gives any reason); the run file's `retro_due`."""
-    return bool(retro_reasons(names, state, registry))
-
-
 def write_run_file(project, state, names, registry=None):
     """Write the project's run file from its state (see "Run file" in the module doc); `names`: the sets the project
     reviews. The caller holds the project lock. A write failure is ignored: the next start or review writes it again."""
     data = {"root": state.get("root"), "retro_started": state.get("retro_started"),
             "last_review": state.get("last_review"), "retro_branch": state.get("retro_branch"),
-            "retro_due": retro_due(names, state, registry)}
+            "retro_due": bool(retro_reasons(names, state, registry))}
     with contextlib.suppress(OSError):
         write_json(retro_dir() / RUNS_FOLDER / f"{project.folder}.json", data)
 
@@ -559,56 +441,6 @@ def self_check_command(key, files, set_name=None, out=None):
     return 3 if refusal else 0
 
 
-def check_command(directory=None, out=None):
-    out = out or sys.stdout
-    project = project_for(directory)
-    if not project:
-        return no_project(directory)
-    registry = prepare(roots=[project.root], out=sys.stderr)
-    names = reviewed_sets(registry, project)
-    shown = 0
-    listed = {}  # a session list already printed -> the item it was printed under
-    table = {}  # session id -> (start, transcript) of every session named: printed once, after the items
-    mapper = Mapper()
-    reads = fixes.Reads()  # shared by all items: each repository and transcript is read once
-    store = fixes.open_store()  # read only; None: every figure says the store is unreadable
-    for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
-        status = item.status.lower()
-        if status not in ("fixed", "worked"):
-            continue
-        subscription = registry.sets.get(item.set)
-        wanted = sessions_of_set(subscription, mapper)
-        own = fixes.store_project(subscription.root) if wanted is not None else None
-        returned = fixes.returned_after_worked(store, item, own) if status == "worked" else None
-        if status != "fixed" and not returned:
-            continue
-        text, found, moment = fixes.check_detail(item, subscription, projects_dir(), wanted, reads)
-        sessions = [f"{title or '-'} ({main.stem[:8]})" for _, title, main in found]
-        table.update({main.stem: (begin, main) for begin, _, main in found})
-        print(f"{item.set} | {item.key} | {text} | sessions after: {len(sessions)}", file=out)
-        if returned:
-            print(f"  {returned}", file=out)
-        first = listed.setdefault(tuple(sessions), f"{item.set}/{item.key}")
-        if sessions and first != f"{item.set}/{item.key}":
-            print(f"  the same sessions as {first}", file=out)  # one list per distinct set, not one per item
-        else:
-            if sessions:
-                print("  sessions: " + "; ".join(sessions), file=out)
-        if moment is not None:
-            for line in fixes.impact_lines(store, item, projects_dir(), moment, found, wanted, reads, own):
-                print(f"  {line}", file=out)
-        shown += 1
-    if store is not None:
-        store.close()
-    if table:
-        print("## Sessions (id | start | transcript)", file=out)
-        for begin, main in sorted(table.values(), key=lambda row: row[0], reverse=True):
-            print(f"{main.stem[:8]} | {begin.astimezone().strftime('%Y-%m-%d %H:%M')} | {main}", file=out)
-    if not shown:
-        print("no fixed items to check", file=out)
-    return 0
-
-
 def file_owner(registry, name):
     """`(set, path relative to its root)` of a rule file a session edited, or `(None, None)`: the file as given (relative
     to the current folder), else its path in the main checkout (an edit in a worktree), else, for a
@@ -635,11 +467,12 @@ def file_owner(registry, name):
     return None, None
 
 
-def change_command(directory, files, commit, change, key=None, set_name=None, out=None):
+def change_command(directory, files, commit, change, key=None, set_name=None, out=None, point=("", "", "")):
     """`rules-kit change`: a session's rule edit becomes a check item per set (module doc, "Edits of other sessions";
     `fixes.edit_item`); with `key`, the retro item whose handed finding the edit builds gets the lines (source
     `handed`). A file no set owns: `no set: <file>`, skipped. `commit` is needed (exit 2 without) unless every file is
-    in no git repository: then the item key ends a short hash of the file paths and the fix is date-only."""
+    in no git repository: then the item key ends a short hash of the file paths and the fix is date-only. `point`: `(problem key, kind,
+    place)` of the problem the edit answers (`fixes.point_of`), so that the script can check the edit."""
     out = out or sys.stdout
     project = project_for(directory)
     if not project:
@@ -676,9 +509,15 @@ def change_command(directory, files, commit, change, key=None, set_name=None, ou
         return 0
     short = commit[:7] or hashlib.sha1("\n".join(sorted(map(str, files))).encode("utf-8")).hexdigest()[:7]
     item_key = f"edit-{today_date.isoformat()}-{short}"
+    problem, note = fixes.point_of(*point) if any(point) else (None, "")
+    if note:
+        print(note, file=out)
     for name, rels in by_set.items():
-        fixes.edit_item(sets_root, name, item_key, change.get("change"), commit or None, rels, today_date, "session",
-                        change)
+        item = fixes.edit_item(sets_root, name, item_key, change.get("change"), commit or None, rels, today_date, "session",
+                               change)
+        if problem and problem not in item.lines:
+            item.add(problem)
+            item.write()
         print(f"edit item: {name}/{item_key} | {', '.join(rels)}", file=out)
     return 0
 
@@ -1094,14 +933,19 @@ def list_command(days=None, out=None):
     return 0
 
 
-def retro_command(claude, project, memory=None):
-    """The command line of the retro session of `project` (module doc, "Start"); through `memory`, the pc-memory slot's argv, if any."""
-    name = f"{RETRO_TITLE} {project.name}"
+def retro_name(project, news=False):
+    return f"{RETRO_TITLE} {'news ' if news else ''}{project.name}"
+
+
+def retro_command(claude, project, memory=None, news=False):
+    """The command line of the retro session of `project` (module doc, "Start") or, with `news`, of its news run; through
+    `memory`, the pc-memory slot's argv, if any."""
+    name, prompt = retro_name(project, news), "/rules-kit:retro news" if news else "/rules-kit:retro"
     if memory:
         return [*memory, "session", "--name", name, "--cwd", str(project.root), "--arg=--settings",
-                f"--arg={NO_REMOTE_CONTROL}", "--model", "sonnet", "--effort", "medium", "--prompt", "/rules-kit:retro"]
+                f"--arg={NO_REMOTE_CONTROL}", "--model", "sonnet", "--effort", "medium", "--prompt", prompt]
     return [claude, "--bg", "--name", name, "--settings", str(NO_REMOTE_CONTROL),
-            "--model", "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]
+            "--model", "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", prompt]
 
 
 def migrate_items(registry, out):

@@ -29,12 +29,10 @@ import hashlib
 import json
 import os
 import re
-import secrets
-import subprocess
 import time
 from pathlib import Path
 
-import claude_path
+import claude_ask
 from autostart_stop import autostart_stopped
 
 RUMOUR_FEED = "https://www.testingcatalog.com/tag/claude/rss/"
@@ -289,31 +287,9 @@ def answer_json(text):
 
 def ask_model(folder, prompt, text):
     """One headless haiku call on the subscription with no tools; the answer's JSON object. Raises when it fails."""
-    claude = claude_path.find_claude()
-    if not claude:
-        raise OSError("no claude command found")
-    work = Path(folder) / "news" / "judge"  # its own folder: no project rules load there
-    work.mkdir(parents=True, exist_ok=True)
-    tag = secrets.token_hex(6)
-    (work / "in.txt").write_text(f"{prompt}\n\nBEGIN-{tag}\n{text[:TEXT_MAX]}\nEND-{tag}\n", encoding="utf-8")
-    env = {name: value for name, value in os.environ.items() if name != "ANTHROPIC_API_KEY"}  # never a paid key
-    command = [claude, "-p", "--no-session-persistence", "--model", MODEL, "--safe-mode", "--tools", "",
-               "--system-prompt", " ".join(RULES.split()), "--output-format", "json"]
-    with open(work / "in.txt", "rb") as given, open(work / "out.json", "wb") as out, open(work / "err.txt", "wb") as err:
-        process = subprocess.Popen(command, stdin=given, stdout=out, stderr=err, cwd=work, env=env,
-                                   creationflags=0x08000000 if os.name == "nt" else 0)  # CREATE_NO_WINDOW
-        try:
-            process.wait(CALL_WAIT_S)
-        except subprocess.TimeoutExpired:
-            if os.name == "nt":  # claude.cmd: the real process is its child
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True,
-                               creationflags=0x08000000, timeout=30)
-            process.kill()
-            raise
-    reply = json.loads((work / "out.json").read_text(encoding="utf-8"))
-    if process.returncode or reply.get("is_error"):
-        raise ValueError(f"the call failed: {str(reply.get('result'))[:120]}")
-    return answer_json(str(reply.get("result")))
+    answer, _ = claude_ask.ask(Path(folder) / "news" / "judge", " ".join(RULES.split()),
+                               f"{prompt}\n\n{claude_ask.marked(text[:TEXT_MAX])}", MODEL, CALL_WAIT_S)
+    return answer_json(answer)
 
 
 # --- One day ---

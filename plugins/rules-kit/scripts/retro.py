@@ -253,43 +253,7 @@ whether the branch is merged it asks git itself. The other way, `start` and `due
 folder name>/docs.json` (`docs_started`, `docs_done`; env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`) as a file to
 start no retro session while a docs session may still run (`docs_may_run`).
 
-Due (owner, 2026-11-29, docs/features/fix-agent-problems-in-the-retro.md): nothing on a clock runs in a Lead, so the
-Watcher runs `rules-kit due` and wakes the Lead with its lines; a Lead reads its flag file at its start, since a
-message to a stopped Lead is lost. For each known retro project (its state folder records a `root` that is a retro
-project; `--project`: only that one) it prints one line per reason (`--json`: a list of `{"project", "root",
-"reason", "detail"}`), in this order:
-- `retro`: `retro_reasons` gives any (as `retro_due` above; detail e.g. `7 new records; check waits <set>/<key>`, the check only beside another reason; one Claude
-  news line is enough: `Claude news waits`), no
-  retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and newer than `last_review`;
-  past START_GRACE_MINUTES only while a `Retro: <project>` session is live or the session list is unreadable) and
-  no docs session may still run. The Lead then runs `rules-kit start`. RETRO_ENOUGH: see its comment. Two more
-  details come from the messages (owner, 2026-12-04, docs/features/fix-agent-problems-in-the-retro.md: «100 нових повідомлень або три дні, що
-  раніше»), with no REVIEW_HOURS wait: `<N> new messages` when the owner messages plus the sends to named sessions
-  (as in "Messages") written since `last_review` reach DUE_MESSAGES, else `3 days since review` when `last_review` is
-  DUE_DAYS days old (or missing) and one or more such messages wait. Each `due` counts them incrementally into the
-  project state's `message_count` (`{transcript path: [byte offset, count, skipped]}`, `skipped`: a «Retro:» or
-  «Docs:» title stands in it, its count is left out; a transcript with no entry is counted from `last_review`, else
-  DUE_DAYS days back; when the project state stays locked, the count waits for the next `due`), so a `due` reads only
-  the new bytes; `done` sets every count to 0 and keeps the offsets;
-- `critical`: a critical line (`is_critical`: `| experiment alarm |`, `| move refusal |`, or a `| token spend |` /
-  `| token waste |` line whose detail has the spend plugin's `critical`; and every line of a file `add --critical` wrote,
-  `add-...-critical.md`) waits in `new/` of a set the project reviews and its mark `<set>/<file>#<line>` is not in the
-  state's `critical_announced`; detail `<N> new; first: <kind>: <session>`. No retro starts out of turn any more: the
-  Lead hands the item to a helper. `--mark critical` puts the marks of all critical lines waiting now there;
-- `question`: one line per record in the state's `questions` (`{"item": "<set>/<key>", "why", "date"}`, left by
-  `revert` when it parks an item after the second failed try, `fixes.question_why`), detail `<set>/<key>: <why>`,
-  until `--mark question` empties the list;
-- `report`: the state's `report_offered` is REPORT_WEEK_DAYS days old or missing and at least one interesting change
-  (as in "Report") is in the report's window (detail `<N> interesting change(s); last offer <date or never>`); the
-  Lead builds the report (`rules-kit report`) and asks its `offer:` line unless it is `none`. `--mark report` (PC
-  Service runs it once the line is delivered, so mostly before the report is built) keeps the window ("Report"); a
-  second mark within REPORT_WEEK_DAYS days changes nothing;
-- `signals`: the state's `signals_run` (stamped by every `rules-kit signals` of the project) is DUE_DAYS days old or
-  missing; with `--run-signals` `signals` runs now for the project (its output on stderr) and, when it succeeds, there
-  is no line.
-Each run also writes, per project it checked, the flag file `<retro folder>/due/<project folder>.json`: `{"root",
-"checked": <ISO time>, "reasons": [{"reason", "detail"}]}` (no reasons: an empty list); `--mark` and a new question
-rewrite it too. `--mark` needs `--project`; a state that stays locked: exit 1.
+Due: `retro_due.py`.
 
 Start: `rules-kit start --project DIR` (the Lead, on a `retro` due line or the owner's ask) refuses with exit 1 and a
 `not started: <why>` line when a docs session may still run, a retro of the project still runs (`retro_running`) or
@@ -602,6 +566,7 @@ project's lines, `невідомо` when none is priced). Tokens become a share 
 Exit codes: 0 done, 2 bad arguments, 3 a refused self-fix (`fixed`).
 """
 import argparse
+import concurrent.futures  # noqa: F401  for retro_daily.py
 import contextlib
 import datetime
 import hashlib
@@ -622,6 +587,7 @@ from collections import Counter, defaultdict, namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the launcher runs this file with runpy, which adds nothing
+import claude_ask  # noqa: E402  one headless haiku call
 import claude_benefits  # noqa: E402  the phone pushes about temporary Claude benefits
 import claude_news  # noqa: E402  the daily check of the official Claude news sources, no model
 import claude_path  # noqa: E402  the `claude` command (a copy of dev-kit's, no plugin imports another's code)
@@ -641,7 +607,10 @@ import slot_plugin  # noqa: E402  runs the paid-api slot's command (token spend)
 import subscriptions  # noqa: E402  the rule sets, their subscription files and who owns a file
 import talk  # noqa: E402  the talk rules checked on every reply to the owner
 import retro_analyse  # noqa: E402  stage: transcript counters, owner re-asks, Managers without a result, `lines`
-import retro_items  # noqa: E402  stage: `items`, `done`, the due reasons, `add` and the item commands (fixed, sweep, ...)
+import retro_items  # noqa: E402  stage: `items`, `done`, `add` and the item commands (fixed, sweep, ...)
+import retro_due  # noqa: E402  stage: the finds that wait, when a run may start, `due` and the facts lines
+import retro_daily  # noqa: E402  stage: the daily read of the owner's messages and the match of finds to causes, no session
+import retro_checks  # noqa: E402  stage: `check` and the script's own verdicts on other sessions' edits
 import retro_messages  # noqa: E402  stage: mail letters, the `messages` batches and `message-finds`
 import retro_talk  # noqa: E402  stage: `talk-scores`, `pick` and `deep-cost`
 import retro_spend  # noqa: E402  stage: `spend-table` and the `report` of changes
@@ -649,7 +618,8 @@ import retro_samples  # noqa: E402  stage: the talks with helpers of `messages`,
 
 # The stage modules hold code only: each of their functions is bound here to this module's names, so they call the
 # shared helpers below and a test's patch of `retro.<name>` (today, spawn, WINDOWS, the lock waits) reaches them.
-for _stage in (retro_analyse, retro_items, retro_messages, retro_talk, retro_spend, retro_samples):
+for _stage in (retro_analyse, retro_items, retro_due, retro_daily, retro_checks, retro_messages, retro_talk, retro_spend,
+               retro_samples):
     for _name, _value in vars(_stage).items():
         if _name.startswith("__") or isinstance(_value, types.ModuleType):
             continue
@@ -674,17 +644,10 @@ DOCS_KEY_WORDS = 4  # words of the passage in a docs-run item's default key
 KIND_ORDER = {fixes.DOCS_KIND: 0, fixes.REPEAT_KIND: 2}  # the order of `items`; any other kind: 1
 DOCS_OPEN = ("owner", "open")  # the docs items `docs-finding --from-item` moves
 DOCS_PATH = re.compile(r"[\w./-]+\.[A-Za-z]\w*")  # a file path in a docs item's `seen:` text
-REVIEW_HOURS = 20  # no retro is due while the last review is younger
 START_GRACE_MINUTES = 10  # a retro stamped this recently blocks a start even before its session shows in the list
 AGENTS_ENV = "RULES_KIT_AGENTS_JSON"  # a file standing in for `claude agents --json` (tests)
 START_GUARD_HOURS = 6  # a retro started this recently and not reviewed since (`done`) still runs: no second start
-# A retro run costs a Sonnet session and an Opus approver; fewer new lines than this rarely show a cause that repeats,
-# so they wait for more (build choice).
-RETRO_ENOUGH = 5
 DUE_DAYS = 3  # the `signals` run is due again after this many days (the owner's «every 3 days»)
-DUE_FOLDER = "due"  # in the retro folder: the due flag file of each project (see the module doc, "Due")
-DUE_REASONS = ("retro", "critical", "question", "report", "signals")  # the order of the `due` lines of a project
-DUE_MARKS = ("critical", "report", "question")  # what `due --mark` stamps
 CRITICAL_SEEN = "critical_announced"  # project state: the `<set>/<file>#<line>` of the critical lines already announced
 QUESTIONS = "questions"  # project state: the owner questions of the retro (`fixes.revert` parks an item)
 REPORT_OFFERED = "report_offered"  # project state: when the Lead last offered the report (`due --mark report`)
@@ -736,6 +699,7 @@ HOOK_REFUSALS_MIN = 2  # one refusal is the hook doing its work; a second one of
 PART_FINDINGS = ("repeated call", "failed calls", "hook refusal")  # the technical findings laid to a part's set
 PACKETS_FOLDER = "packets"  # in the retro folder: the packets of `rules-kit parts`
 PACKETS_MAX = 20  # the packets one `parts` run writes at most (each costs one part reader); a re-ask packet is not counted
+PACKETS_WEEKLY = 40  # the same for the week `parts --project` of a weekly reading looks at
 REASK_SIGN = "owner correction"  # the general sign of an owner's re-ask (packets.GENERAL): its packets are always written
 NEEDLESS_KIND = "needless message"  # a needless message or a bad order between sessions (`message-finds`)
 # The find kinds of `rules-kit:message-reader` (module doc, "Messages"): an owner kind becomes REASK_SIGN, a send kind
@@ -751,12 +715,13 @@ TALK_KINDS = ((session_titles.LEAD_PREFIXES, "L:"), (session_titles.MANAGER_PREF
               (session_titles.INTERACTION_PREFIXES, "Interaction:"),
               (session_titles.RETRO_PREFIXES, "Retro:"), (session_titles.DOCS_PREFIXES, "Docs:"))
 MTIME_MARGIN_S = 120  # a transcript changed this little before the window still is read (clock and write delays)
-DUE_MESSAGES = 100  # new messages (owner's plus named sends) since the last review that make a retro due
 MESSAGE_COUNT = "message_count"  # project state: `{path: [byte offset, count, skipped]}` of the new messages (`due`)
-MESSAGES_CURSOR = "messages_cursor"  # project state: `{path: line count}` read by the last reviewed `messages`
+MESSAGES_CURSOR = "messages_cursor"  # project state: `{path: line count}` of the letters read by the last reviewed `messages`
 MESSAGES_AT = "messages_at"  # project state: when that `messages` ran
 MESSAGES_PENDING = "messages_pending"  # project state: the cursor of the last `messages`, moved by `done`
 MESSAGES_PENDING_AT = "messages_pending_at"
+MESSAGES_WEEKLY = "messages_pending_weekly"  # project state: that `messages` was of a weekly reading
+HELPERS_CURSOR = "helpers_cursor"  # project state: as MESSAGES_CURSOR, for the talks with helpers (weekly)
 MESSAGE_FINDS_SEEN = "message_finds_seen"  # project state: record key -> day of each `message-finds` find written
 NAMED_HEX = re.compile(r"^[0-9a-f]{8,}$", re.IGNORECASE)  # a subagent's id as a SendMessage `to`: not a named session
 KIND_WORD = re.compile(r"^[\W_]*([A-ZА-ЯІЇЄҐ'’]{2,}(?: [A-ZА-ЯІЇЄҐ'’]{2,})*)(?![\w'’])")  # `ПИТАННЯ`, `ВЛАСНИК ВІДПОВІВ`
@@ -775,7 +740,6 @@ WAITING_TOOLS = {"AskUserQuestion"}
 SCRIPT_MIN_CHARS = 30  # shorter Bash commands (git status, ls) are not worth a script
 DETAIL_CHARS = 160
 CLAUDE_APP_KIND = "claude app"  # a finding about the Claude app itself, not about the session: routed to DEVKIT_NAME
-NEWS_LINE = f" | {CLAUDE_APP_KIND} | news "  # in a finding line of the daily Claude news check (claude_news.py)
 DEVKIT_NAME = "claudedevkit"  # the retro project (lower-case repository folder name) that gets every `claude app` line
 MAIL_SHELLS = {"Bash", "PowerShell"}  # the tools a `dev-kit-sessions mail send` letter is sent with
 MAIL_COMMAND = "mail send"  # in the call's command
@@ -1883,7 +1847,7 @@ def state_busy():
     return 1
 
 
-def parts_command(session=None, since=None, limit=PACKETS_MAX, out=None, directory=None):
+def parts_command(session=None, since=None, limit=None, out=None, directory=None):
     """Split the chosen transcripts into parts, write a packet per part with a sign and list them (module doc,
     "Parts"); `directory`: only the sessions of that project (None: every project's)."""
     out = out or sys.stdout
@@ -1893,6 +1857,11 @@ def parts_command(session=None, since=None, limit=PACKETS_MAX, out=None, directo
         if not only:
             return no_project(directory)
     root = projects_dir()
+    if directory and not session and not since:  # a retro's weekly reading
+        since = weekly_at(load_project(project_folder(only)))
+        since = since.astimezone().date().isoformat() if since else None
+        limit = PACKETS_WEEKLY if limit is None else limit
+    limit = PACKETS_MAX if limit is None else limit
     if not session and not since:
         since = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
     try:
@@ -2020,7 +1989,7 @@ def hook_start(payload):
     folder = project_folder(project)
     retro = retro_dir()
     if load_state(retro)["last_scan"] != today() and lock_free(retro):
-        spawn(script_command("scan"))
+        spawn(script_command("scan", "--then-daily"))
     with project_lock(folder) as held:
         if not held:
             return
@@ -2031,8 +2000,8 @@ def hook_start(payload):
         write_run_file(project, state, reviewed_sets(registry, project), registry)  # dev-kit's docs session reads it
 
 
-def retro_session_alive(project):
-    """Whether a session named `Retro: <project>` (a mark before the name aside) is in `claude agents --json` (live sessions only); None when the
+def retro_session_alive(project, news=False):
+    """Whether a session named `Retro: <project>` (with `news` its news run; a mark before the name aside) is in `claude agents --json` (live sessions only); None when the
     list cannot be read."""
     try:
         source = os.environ.get(AGENTS_ENV)
@@ -2052,7 +2021,7 @@ def retro_session_alive(project):
         return None
     if not isinstance(data, list):
         return None
-    name = f"{RETRO_TITLE} {project.name}"
+    name = retro_name(project, news)
     return any(isinstance(item, dict) and session_titles.bare(item.get("name")) == name for item in data)
 
 
@@ -2071,9 +2040,10 @@ def retro_running(state, project=None):
     return retro_session_alive(project) is not False
 
 
-def start_command(directory=None, out=None):
-    """`rules-kit start`: the Lead starts its project's retro session now (module doc, "Start"). Exit 1 with the reason
-    when a docs session may still run, a retro still runs, no `claude` command is found or the state stays locked."""
+def start_command(directory=None, out=None, news=False):
+    """`rules-kit start`: the Lead starts its project's retro session now (module doc, "Start"), or with `news` the news run. Exit 1
+    with the reason when a docs session may still run, a retro still runs, no `claude` command is found or the state stays
+    locked; a news run waits for neither session: it edits other files."""
     out = out or sys.stdout
     if autostart_stopped():
         print("not started: the owner stopped everything automatic (dev-kit-autostart); not stamped, it stays due", file=out)
@@ -2082,10 +2052,10 @@ def start_command(directory=None, out=None):
     if not project:
         return no_project(directory)
     folder = project_folder(project)
-    if docs_may_run(project):
+    if not news and docs_may_run(project):
         print(f"not started: the docs session of {project.name} may still run; try again after it ends", file=out)
         return 1
-    name = f"{RETRO_TITLE} {project.name}"
+    name = retro_name(project, news)
     claude = claude_path.find_claude()
     if not claude:
         print("not started: no claude command found", file=out)
@@ -2094,15 +2064,15 @@ def start_command(directory=None, out=None):
         if not held:
             return state_busy()
         state = load_project(folder)
-        if retro_running(state, project):
+        if not news and retro_running(state, project):
             print(f"not started: the retro of {project.name} started at {state.get('retro_started')} still runs",
                   file=out)
             return 1
-        if retro_session_alive(project):  # one that waited long for memory starts long after its stamp
+        if retro_session_alive(project, news):  # one that waited long for memory starts long after its stamp
             print(f"not started: a session «{name}» is open; close it first when it is done", file=out)
             return 1
         state["root"] = str(project.root)
-        state["retro_started"] = now_utc().isoformat()
+        state[NEWS_STARTED if news else "retro_started"] = now_utc().isoformat()
         save_project(folder, state)
         registry = load_registry(roots=[project.root])
         write_run_file(project, state, reviewed_sets(registry, project), registry)  # dev-kit's docs session reads it
@@ -2110,108 +2080,8 @@ def start_command(directory=None, out=None):
         print(f"not started: {NO_START_ENV}=1 (stamped)", file=out)
         return 0
     memory = slot_plugin.command("pc-memory")
-    spawn(retro_command(claude, project, memory), cwd=str(project.root))
+    spawn(retro_command(claude, project, memory, news), cwd=str(project.root))
     print(f"started: {name}" + (" (or it waits for the PC's memory: pc-memory status)" if memory else ""), file=out)
-    return 0
-
-
-def due_reasons(project, folder, state, registry):
-    """`[(reason, detail)]` due for the project now, in DUE_REASONS order (module doc, "Due")."""
-    names = reviewed_sets(registry, project)
-    found = []
-    if not retro_running(state, project) and not docs_may_run(project):
-        details = retro_reasons(names, state, registry)
-        if details:
-            found.append(("retro", "; ".join(details)))
-    announced = set(state.get(CRITICAL_SEEN) or [])
-    critical = [(mark, line) for mark, line in critical_waiting(names) if mark not in announced]
-    if critical:
-        found.append(("critical", f"{len(critical)} new; first: {critical_label(critical[0][1])}"))
-    for entry in state.get(QUESTIONS) or []:
-        if isinstance(entry, dict):
-            found.append(("question", f"{entry.get('item')}: {entry.get('why')}"))
-    if older(state, REPORT_OFFERED, REPORT_WEEK_DAYS * 24):
-        shown = [change for change in report_changes(names, report_window(state)) if change.interesting]
-        if shown:
-            stamp = parse_time(state.get(REPORT_OFFERED, ""))
-            found.append(("report", f"{len(shown)} interesting change(s); last offer "
-                          + (f"{stamp.astimezone():%Y-%m-%d}" if stamp else "never")))
-    if older(state, SIGNALS_RUN, DUE_DAYS * 24):
-        stamp = parse_time(state.get(SIGNALS_RUN, ""))
-        found.append(("signals", f"last {stamp.astimezone():%Y-%m-%d}" if stamp else "never"))
-    return found
-
-
-def write_due_file(project, folder, registry, reasons=None):
-    """Write the project's due flag file `<retro folder>/due/<project folder>.json` (module doc, "Due"); `reasons`:
-    `due_reasons` when None. A write failure is ignored: the next `due` writes it again."""
-    if reasons is None:
-        reasons = due_reasons(project, folder, load_project(folder), registry)
-    data = {"root": str(project.root), "checked": now_utc().isoformat(),
-            "reasons": [{"reason": reason, "detail": detail} for reason, detail in reasons]}
-    with contextlib.suppress(OSError):
-        write_json(retro_dir() / DUE_FOLDER / f"{project.folder}.json", data)
-
-
-def mark_due(project, folder, registry, reason, out):
-    """`due --mark REASON`: stamp the announcement so it is not repeated; 1 when the state stays locked."""
-    with project_lock(folder) as held:
-        if not held:
-            return state_busy()
-        state = load_project(folder)
-        if reason == "critical":
-            state[CRITICAL_SEEN] = [mark for mark, _ in critical_waiting(reviewed_sets(registry, project))]
-        elif reason == "report":
-            mark_report(state)
-        else:
-            state[QUESTIONS] = []
-        save_project(folder, state)
-    write_due_file(project, folder, registry)
-    print(f"marked: {reason} | {project.folder}", file=out)
-    return 0
-
-
-def due_command(directory=None, as_json=False, mark=None, run_signals=False, out=None):
-    """`rules-kit due`: the due reasons of every known retro project (or the one of `directory`), one line each, and
-    each project's flag file (module doc, "Due")."""
-    out = out or sys.stdout
-    if mark and not directory:
-        print("--mark needs --project", file=sys.stderr)
-        return 2
-    if directory:
-        project = project_for(directory)
-        if not project:
-            return no_project(directory)
-        projects = [(project, project_folder(project))]
-    else:
-        projects = list(retro_projects())
-    registry = load_registry(roots=[project.root for project, _ in projects])
-    if mark:
-        return mark_due(projects[0][0], projects[0][1], registry, mark, out)
-    rows = []
-    mapper = Mapper()
-    for project, folder in projects:
-        with project_lock(folder) as held:
-            state = update_message_count(project, load_project(folder), mapper)
-            if not state.get(REPORT_OFFERED) and not state.get(REPORT_FROM):  # the first window keeps its start
-                state[REPORT_FROM] = (now_utc() - datetime.timedelta(days=REPORT_WEEK_DAYS)).isoformat()
-            if held:  # else the count waits for the next `due` (it reads the same bytes again)
-                save_project(folder, state)
-        reasons = due_reasons(project, folder, state, registry)
-        if run_signals and any(reason == "signals" for reason, _ in reasons):
-            with contextlib.redirect_stdout(sys.stderr):
-                code = signals_command(str(project.root), out=sys.stderr)
-            if code == 0:
-                reasons = [(reason, detail) for reason, detail in reasons if reason != "signals"]
-        write_due_file(project, folder, registry, reasons)
-        rows += [{"project": project.folder, "root": str(project.root), "reason": reason, "detail": detail}
-                 for reason, detail in reasons]
-    if as_json:
-        print(json.dumps(rows, ensure_ascii=False), file=out)
-    else:
-        for row in rows:
-            print(f"due | {row['project']} | {row['root']} | {row['reason']} | {' '.join(row['detail'].split())}",
-                  file=out)
     return 0
 
 
@@ -2242,6 +2112,13 @@ def main(argv=None):
     command.add_argument("--days", type=float, default=1)
     command.add_argument("--force", action="store_true")
     command.add_argument("--transcript")
+    command.add_argument("--then-daily", action="store_true", dest="then_daily", help="after the scan the daily read of every project")
+    command = sub.add_parser("daily")
+    command.add_argument("--project", help="any folder of the project (default: every known retro project)")
+    command.add_argument("--force", action="store_true", help="also a second time today and in a throwaway folder")
+    command = sub.add_parser("facts")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--done", action="store_true", dest="finished", help="the lines the last call printed are worked")
     for name in ("items", "done", "add", "check"):
         command = sub.add_parser(name)
         command.add_argument("--project", help="any folder of the project (default: the current folder)")
@@ -2264,6 +2141,9 @@ def main(argv=None):
     command.add_argument("--set", dest="set_name", help="the set of --item (when the key is in several)")
     change_arguments(command, required=True)
     asked_argument(command)
+    command.add_argument("--problem", default="", help="the key of the problem in the store this edit answers")
+    command.add_argument("--kind", default="", help="with --place: the kind of that problem")
+    command.add_argument("--place", default="", help="with --kind: its place, as the store has it")
     command = sub.add_parser("docs-finding")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--file", help="the rule file of the finding")
@@ -2296,7 +2176,7 @@ def main(argv=None):
     command.add_argument("--project", help="only the sessions of this project (default: every project's)")
     command.add_argument("--session", help="the start of a session id")
     command.add_argument("--since", help="a date YYYY-MM-DD (default: yesterday)")
-    command.add_argument("--limit", type=int, default=PACKETS_MAX)
+    command.add_argument("--limit", type=int)
     sub.add_parser("sets")
     command = sub.add_parser("messages")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
@@ -2306,7 +2186,7 @@ def main(argv=None):
     command.add_argument("--file", required=True, dest="answers", help="the message readers' answer lines")
     command = sub.add_parser("talk-scores")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
-    command.add_argument("--file", required=True, dest="answers", help="the message readers' owner-batch answer lines")
+    command.add_argument("--file", dest="answers", help="owner-batch answer lines (default: the levels kept since the weekly reading)")
     command = sub.add_parser("pick")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--cap", type=int, default=PICK_CAP, help="the token cap over all packets of the run")
@@ -2364,6 +2244,7 @@ def main(argv=None):
     command.add_argument("--run-signals", action="store_true", help="run a due `signals` now instead of a line")
     command = sub.add_parser("start")
     command.add_argument("--project", required=True, help="any folder of the project")
+    command.add_argument("--news", action="store_true", help="the news run: only the Claude facts lines")
     command = sub.add_parser("report")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--days", type=float, help="the last N days (default: since the last offer, else 7 days)")
@@ -2376,7 +2257,12 @@ def main(argv=None):
     if args.command in ("hook-start", "hook-end"):
         return hook_main(args.command[len("hook-"):])
     if args.command == "scan":
-        return scan(days=args.days, force=args.force, transcript=args.transcript)
+        code = scan(days=args.days, force=args.force, transcript=args.transcript)
+        return daily_command() if args.then_daily else code  # the scan's lock is free by now
+    if args.command == "daily":
+        return daily_command(args.project, args.force)
+    if args.command == "facts":
+        return facts_command(args.project, args.finished)
     if args.command == "items":
         return items(args.project)
     if args.command == "check":
@@ -2397,7 +2283,7 @@ def main(argv=None):
         return revert_command(args.item, args.set_name, change=change_of(args), dry_run=args.dry_run)
     if args.command == "change":
         return change_command(args.project, args.files, args.commit, {**change_of(args), "asked": args.asked}, args.item,
-                              args.set_name)
+                              args.set_name, point=(args.problem, args.kind, args.place))
     if args.command == "news-copies":
         return claude_news.copy_into(retro_dir(), args.into)
     if args.command == "benefits":
@@ -2426,7 +2312,7 @@ def main(argv=None):
     if args.command == "due":
         return due_command(args.project, args.as_json, args.mark, args.run_signals)
     if args.command == "start":
-        return start_command(args.project)
+        return start_command(args.project, news=args.news)
     if args.command == "report":
         return report_command(args.project, args.days, args.out_path)
     if args.command == "add":
