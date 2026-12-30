@@ -133,10 +133,6 @@ Built, on the same path as the message after a Claude error (`Invoke-ErrorCheck`
 - the Watcher sends one «go on» message 20 s after the start; none for a session that ran a turn since, waits for the owner (orange dot), is paused or was interrupted by him; the full stop and a hold keep it back;
 - `send-to-lead.ps1 -ForRestart` notes a session at work in `~/.claude/pc-kit/restart-asked/<session id>`.
 
-Left:
-- `test_watch_servers_error.py` and `test_sessions.py` passed (one test mended and rerun alone); a test of `-ForRestart` beside the one of `send-to-lead.ps1` in `test_lead_rename.py` (its fake `claude` must list a `sessionId` and `status`; give `-AskedDir`);
-- `hub.md`, «A message on the owner's ask»: PC Service adds `-ForRestart` when he asks to stop everything for a restart of the PC (`rules-kit:edit-rules`, then `rules-kit:approver`);
-- the feature doc `start-leads-at-logon-and-heal-them.md` (a section and criteria), `plugins/pc-kit/README.md`; two facts through `dev-kit:facts-keeper` (the two throwaway results above; the entry «`claude respawn <id>` brings back
-  a session Claude Code closed» says a cut turn went on by itself: here it did not);
-- an open corner: a finished session whose forgotten dev server died gets one short turn; accepted, since telling it from a waiting one is a guess;
-- a dev-kit and a pc-kit version with their marks, an independent review, all watcher tests, merge main, partial `ГОТОВО`.
+Handed in on 2026-12-31: a review (7 points) fixed and checked once more, the rule in `hub.md` approved, the full test run passed. Limits taken: an ask to stop counts
+when the last reply came within 30 minutes after it and the owner wrote nothing since; work cut over 3 days before is left; a session ended with `claude stop` in the middle of its
+turn and opened within 3 days gets the message; a finished session whose forgotten dev server died gets one short turn. Not tried live: a real restart of the PC.
