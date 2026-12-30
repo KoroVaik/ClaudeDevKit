@@ -88,6 +88,13 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Build after 2026-12-30 16:00: the new look of questions to the owner and short grey lines, by a Manager «M: Вигляд питань», agreed («виглядає ок.», «Давай.»), no new «так».
   When built, show him the section «Settled by the session, not shown to him» on real replies: [plans/question-context.md](plans/question-context.md).
   [One look for service lines](docs/features/one-look-for-service-lines.md)
+- [ ] Defect: a talk the owner closed during the full stop stays open, and he cannot get rid of it. Owner, 2026-12-30: «треба з цим розібратися, бо це бісить, що лишаються сесії висіть».
+  Case: «Discuss: Аналіз рецептів через API» (Zhratva), closed with his «Так» on 2026-12-27, still open on 2026-12-30. Checked in the code:
+  1. `ЗАКРИТО` wakes no lead during the stop (`STANDS` and `cannot_wait` in `plugins/dev-kit/scripts/autostart.py`; the rule of 2026-12-26 in
+     [Stop everything automatic](docs/features/stop-everything-automatic.md), "Sessions write to each other without waking anyone"). The change is asked in PROGRESS.md "Open questions".
+  2. On his «Напиши Ліду, нехай закриє.» the session refused three times: `SAVING_WORK` in `plugins/dev-kit/hooks/autostart-gate.py` does not say that his
+     own ask goes as `ДОРУЧЕННЯ` and does wake the lead. Add it.
+  Build with the saving modes ([plans/economy-modes.md](plans/economy-modes.md)), whose letter rules replace these.
 - [ ] Build after 2026-12-30 16:00: two saving modes for the weekly limit, a saving and a super saving one, by a Manager «M: Режими економії» that works from the plan alone (the
   talk is over). His words, the costs and what is agreed:
   [plans/economy-modes.md](plans/economy-modes.md). [Stop everything automatic](docs/features/stop-everything-automatic.md)
