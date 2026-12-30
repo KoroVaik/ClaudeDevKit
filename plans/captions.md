@@ -26,4 +26,9 @@ Checked 2026-12-27 in the Claude app on his Android phone: `*text*` in the `capt
 
 ## State
 
-Spend: none yet.
+Built in b0928e41 (agent-kit 0.2.75, web-kit 0.4.42): the rule, both example labels, the hook, word-caps' caption match, tests, docs, web-kit's caption lines.
+A helper read two stamped pictures: italic, brackets kept, no asterisks. Two review findings (asterisks inside a caption, numbers of a choice inside an item) are fixed.
+- The owner's `C:/Users/korov/.claude/agent-kit.json` is edited (`caption_example`) but not committed: that folder's `.gitignore` ignores the file and it was never tracked. Not force-added.
+- Not seen yet: a real send with the new form through the released hook, on the owner's phone.
+
+Spend: <0.1% of the weekly limit, estimate; API: 0 USD
