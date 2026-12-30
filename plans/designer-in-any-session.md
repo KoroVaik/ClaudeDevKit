@@ -95,3 +95,14 @@ variants at once with no search for examples. The question he answered: empty an
 - When the plugin works, this session itself writes to the open sessions that design something now, to use the new way (owner, 2026-12-30: «краще сам напишеш тим
   сесіям, щоб вони вже юзали цей новий підхід, да і все. Щоб я не морочив голову.»; it replaces his ask for a prompt he would paste). The message names the
   skill file's path, so it works in a session started before the plugin was enabled.
+- That message also asks those sessions to rethink their designs and do one full new round by the new way (owner, 2026-12-30: «попросиш ці сесії переосмислити, зав'язати нові
+  дизайни, новий підхід, щоб ще раз ітерацію по дизайну, щоб вони зробили повну. Цікаво, що з цього.»).
+
+## Settled after the section check (the session)
+
+- OpenUI, two trials: pictures are large and clear; search by a description gives nothing; an exact product name, then its set of screens, works (4-5 calls a page), and
+  finds were only partly fitting. So it is one source among others, never a condition; generic words only, never his data.
+- Judge: a new helper of design-kit; web-kit's designer keeps built screens. The judge reports what each variant answers and its weak spot, the session picks.
+- The second «так» is asked once, when no remark is open. Files of a page live in the user's .claude folder, design-kit/<page>; an agreed page is copied to its project.
+- Lessons in the designer's own words from his choices go to design-kit/lessons.md there (private, not in the public repo), as the session told him.
+- Web projects keep their present boards until he answers whether the new way replaces them; he is asked after he has seen a result.
