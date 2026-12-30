@@ -26,7 +26,9 @@ It is a request to think, not an approved design.
 
 ## Status
 
-- Approved 2026-12-30, being built in «Discuss: Дизайнер для будь-якої сесії». OpenUI is connected for all sessions on the PC (user scope, his sign-in).
+- design-kit 0.1.0 is in main and on for every session on the PC (2026-12-30). «Discuss: Моніторинг Claude» and «Discuss: Меню на кілька днів» were asked for a full new round by it.
+- Next: when he has seen their results, ask him whether the new way also replaces the mockups of web projects; fix what those rounds show.
+- Approved 2026-12-30, built in «Discuss: Дизайнер для будь-якої сесії». OpenUI is connected for all sessions on the PC (user scope, his sign-in).
 
 ## Found at the start of the talk (2026-12-30)
 
