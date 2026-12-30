@@ -15,9 +15,9 @@ settings folder) stood only in the first one. The question as shown:
 
 ## Owner's approval
 
-Talked over in «Discuss: Вигляд тексту в чаті», 2026-12-30; built there.
+Talked over in «Discuss: Вигляд тексту в чаті», 2026-12-30, closed the same day on his «Закривай чат» before the build: a Manager builds it from this file.
 
-- Rejected: a line «Про що: <the event>» above the question («Погано, подумай ще, як це покращити.»).
+- Rejected: a line «Про що: <the event>» above the question («Погано, подумай ще, як це покращити.», passed on by the Lead).
 - «виглядає ок.» to this look of a real Lead's reply (`●` is the orange dot):
 
       ● **1. Пошук у папці Claude:** Lead шукав файл по всій папці й завис на дві хвилини. Заборонити такий пошук усім сесіям?
@@ -31,7 +31,8 @@ Talked over in «Discuss: Вигляд тексту в чаті», 2026-12-30; b
 ### Grey service lines
 
 «Давай.», 2026-12-30, to: grey lines short, with no label, the model named for Fable only. A line wider than the phone does not wrap and gets a scroll bar
-(his screenshot).
+(his screenshot). He was told before it: the line no longer shows whether a helper or the session itself works; a larger phone font can bring the bar
+back; up to 40 characters (36 came from the measuring after); both changes go live in one build.
 
 - no «Помічник:» or «Працює:»: the grey and the time say it runs, `Звірка питання (1 хв)`; the end keeps its word, `Готово: звірка питання`;
 - only the costly model class is named (his idea): `Пошук причини збою (Fable, 9 хв)`;
@@ -39,17 +40,39 @@ Talked over in «Discuss: Вигляд тексту в чаті», 2026-12-30; b
   lines 15 were too wide, every one of them fits once reworded. At most 36 characters: 40 wide letters do not fit. What cannot be that short (a session's
   name, a link) stands in normal text, which wraps. Readers (`question_count.py`, `launch-line-once.py`, dev-kit's) must know a running line by its time.
 
+## Settled by the session, not shown to him
+
+He sees them on real replies once built; a no from him changes them.
+
+- «Розкажи:» stays for a question to answer in words, so a yes/no question is told apart from it; «Зроби:» and «Чекаю на тебе (N):» stay.
+- A reading check: `● **Уточнення:** ти мав на увазі <X>?`. A next-step question: `● **<Тема>:** <де ми зараз>. <крок>?`, its state in place of an event.
+- A rule question: `● **<Тема>:** <що сталося>. Записати правило, що <ідея>?`. `mistake-form.py` knows it by «записати» in the dot line's question.
+- What he would lose by a yes stands in the story, as does "I have no advice" when there is no basis; no line under the question.
+- A bare «так» accepts every question shown, each worded so that yes is the advice (`rules.md`, the bullet on "every advice shown"; `question_count.py` counts
+  the dot questions themselves as advised, save «Розкажи:» and «Зроби:»).
+- Urgent: `!` after the number, `● **1!. <Тема>:**`, a lone one `● **! <Тема>:**`. The Lead's window takes the same numbered dot lines.
+- Length: the story at most 15 words and the question at most 15, the topic not counted (the approved sample 1 has 16 in all).
+- Grey: «Готово:», «Без змін:», «Злито:», «Перезапуск:», «Пуш:», «Дрібниця:» keep their word; only «Помічник:» and «Працює:» go. «Готово:» drops the helper's type.
+  A running line always has its time in brackets; reasoning is not shown. «Запущено:» for a session is normal text and stays as it is.
+  One cap, 36 characters, replaces "about 60 characters" and "the label and 5 words".
+- All old forms are still read, since running sessions write them.
+
 ## When it is built
 
-The weekly limit was 96% on 2026-12-30 13:10, reset at 16:00: the build waits for it, unless he says «запускай».
+He was told: with his first message after 16:00 on 2026-12-30, when the weekly limit resets (96% at 13:10), or on «запускай». His «Закривай чат» came after:
+the Lead starts it after the reset, with no new «так».
+
+At the first look at the result ask him the one idea of the closed talk he never answered: before showing him a style, look at his screenshots first (dev-kit,
+`discuss.md`). Not decided either: a Lead's reply with two topics that each open with «Готово:» is sent back by `lead-reply-form.py`.
 
 ## Where things are
 
 - The forms: `plugins/agent-kit/rules.md` ("Questions to the user", "The count line", "Message forms"), `plugins/agent-kit/values.json` and
   the owner's `~/.claude/agent-kit.json` (labels, templates); the Lead's window: `plugins/dev-kit/skills/project-lead/SKILL.md`, "Message templates".
-- Hooks that check the forms: `plugins/agent-kit/hooks/question-line.py`, `mistake-form.py`, `plugins/dev-kit/hooks/lead-reply-form.py`.
-- The new look of chat text, live since 2026-12-29: [chat-text-look.md](chat-text-look.md). Its talk «Discuss: Вигляд тексту в чаті» is still open
-  and edits the same files.
+- Hooks that check the forms: `plugins/agent-kit/hooks/question-line.py`, `mistake-form.py`, `plugins/dev-kit/hooks/lead-reply-form.py` (`OWED_RE`, `early_texts`).
+- Other readers and writers: agent-kit `scripts/question_count.py`, `hooks/word-caps.py`; dev-kit `scripts/title_count.py`, `unchanged_line.py`, `self_push.py`,
+  `hooks/autostart-gate.py` (writes «Працює:»); `plugins/rules-kit/scripts/talk.py`. A running line's time also comes as `(2 год: <чому>)`, `(Fable, 9 хв)`, `(40 с)`.
+- The new look of chat text, live since 2026-12-29: [chat-text-look.md](chat-text-look.md). Its talk is closed.
 
 ## Success criterion
 

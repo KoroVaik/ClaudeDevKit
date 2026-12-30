@@ -125,7 +125,48 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: let a session finish a turn with notifications on and read the notification | owner-only
 - Status: checked
 
+### What Markdown and HTML in chat text look like in the desktop app
+- What happens: In the dark theme: `#` is a little larger than the body text; `##`, `###` and `####` look like bold text; `#####` and `######` are grey, bold, body size; strikethrough and quote text are grey; a checked task item is grey and struck through. Inline code is a grey chip in a monospace font, `<kbd>` a smaller chip, `<u>` underlines, links are blue. Shown as source text: HTML `span`, `sub`, `sup`, `mark`, `small`, `details`, and `[!NOTE]`. A `diff` code block shows `+` green, `-` red, `!` orange and `#` grey; a comment in a code block is grey; every code block has a frame and a copy button. An emoji circle shows.
+- Workaround: none needed.
+- App: desktop app, chat text | Claude Code: unknown
+- Seen: 2026-12-29 | owner's screenshots, dark theme | ClaudeDevKit, «Discuss: Вигляд тексту в чаті» (`plans/chat-text-look.md`)
+- Re-check: send a sample of these forms and look at it in the desktop app | owner-only
+- Status: checked (2026-12-29)
+
+### A formula colours chat text in the desktop app, always in a serif font
+- What happens: `$\color{orange}{\textsf{...}}$` shows as coloured text. Cyrillic is in a serif font whatever the font command; `\textbf` is bolder. A colour written `#hex` breaks: the source shows as text. Hex without the hash works (`\color{D9A05B}`). Light, middle and dark greys come out the same; dark colours are lightened, so a shade differs from the phone's. `\tiny`, `\small`, `\large`, `\boxed`, `\colorbox` (dimmed), `\fcolorbox` and `\underline` work. `$\color{orange}{\bullet}$` is a small dot of letter height, `\cdot` a tiny one; text after either stays in the normal font.
+- Workaround: none for the serif font; grey text in the app's own font comes from the `#####` or `######` heading, strikethrough or a quote (see "What Markdown and HTML in chat text look like in the desktop app").
+- App: desktop app, chat text | Claude Code: unknown
+- Seen: 2026-12-29 | owner's screenshots, dark theme | ClaudeDevKit, «Discuss: Вигляд тексту в чаті» (`plans/chat-text-look.md`)
+- Re-check: send colour formulas, one with `#hex`, and look at them in the desktop app | owner-only
+- Status: checked (2026-12-29)
+
 ## Phone app
+
+### What Markdown in chat text looks like in the phone app
+- What happens: In the dark theme on Android: `#` headings are much larger than in the desktop app; `#####` and `######` are white and bold; quote text is white; inline code is blue; a `#` line in a `diff` block is white, a comment in a Python block grey; `---` shows. Thin italics (`*...*`) is the quietest line plain Markdown gives. So the forms that are grey in the desktop app (see "What Markdown and HTML in chat text look like in the desktop app") are not grey here.
+- Workaround: grey text comes from a colour formula (see "A formula colours chat text in the phone app, in the phone's own font").
+- App: phone app, Android, chat text | Claude Code: unknown
+- Seen: 2026-12-29 | owner's screenshots, dark theme | ClaudeDevKit, «Discuss: Вигляд тексту в чаті» (`plans/chat-text-look.md`)
+- Re-check: send a sample of these forms and look at it on the phone | owner-only
+- Status: checked (2026-12-29)
+
+### A formula colours chat text in the phone app, in the phone's own font
+- What happens: Coloured formula text shows in the phone's own font, not the desktop app's serif: `orange`, `D9A05B`, `7FB58A` (green), `7FA6D9` (blue); hex is written without the hash. A pure grey (`gray`, `808080`) turns white; a tinted one stays grey (`7A8494` the most neutral, `94877A` warmer, `6B7F99` bluish; `5F6875` shows as grey on both apps); `8A8F99` stays bright. Dark colours are lightened, so a shade differs from the desktop's. `\tiny`, `\small` and `\large` do nothing; `\boxed` works. A `~` inside the formula is a space; a Markdown link cannot stand inside it.
+- Workaround: for grey text take a tinted grey, such as `5F6875`.
+- App: phone app, Android, chat text | Claude Code: unknown
+- Seen: 2026-12-29 | owner's screenshots, dark theme | ClaudeDevKit, «Discuss: Вигляд тексту в чаті» (`plans/chat-text-look.md`)
+- Re-check: send the grey and colour formulas and look at them on the phone | owner-only
+- Status: checked (2026-12-29)
+
+### A one-line formula does not wrap in the phone app
+- What happens: A one-line formula such as `$\color{5F6875}{\small\textsf{...}}$` does not wrap. Wider than the text column (about 36-40 characters; 40 wide letters do not fit) it is cut at the edge and gets a horizontal scroll bar. Normal text wraps.
+- Workaround: keep a formula line at most 36 characters; put what cannot be that short (a session's name, a link) in normal text.
+- App: phone app, Android, chat text | Claude Code: unknown
+- Seen: 2026-12-30 | owner's screenshot; the width scaled from his screenshots | ClaudeDevKit, `plans/question-context.md`, "Grey service lines"
+- Re-check: send a formula line of 50 characters and look at it on the phone | owner-only
+- Status: checked (2026-12-30)
+- History: 2026-12-29, a line of about 60 characters was read as seen whole on both screens; the 2026-12-30 screenshot shows it does not hold.
 
 ### An image the main session opens with `Read` shows in the owner's phone chat; one a subagent opens does not
 - What happens: In the phone app a PNG the session opens with its own `Read` shows in the owner's chat as a picture, unnumbered, next to the set being sent (seen twice on 2026-12-16: once from `Read`, once from `SendUserFile`). A PNG opened with `Read` by a subagent does not show on the phone (tested twice).
@@ -409,7 +450,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: a `SessionStart` hook (`source: resume`) that sets the app title to the bare name with a PUT (0.4 s) runs before the takeover, so the name stays (2 of 2 wakes, then 3 of 3 with `plugins/dev-kit/hooks/title-count.py`). No marked title may be set for about 15 s after the wake. For a mark left by a respawn: scripts compare names without marks (`session_titles.bare`, `Get-BareName` in pc-kit `resume-lib.ps1`), and a message to such a session is addressed to the name with the mark.
 - App: background sessions, Remote Control, desktop app | Claude Code: 2.1.352
 - Seen: 2026-12-18 | live tests, throwaway `claude --bg` sessions (haiku), transcript, `state.json` and `respawnFlags` read | ClaudeDevKit, `plans/talk-title-unknown.md`
-- Seen: 2026-12-25 (version unknown) | the Lead's report; `~/.claude/jobs/c73dfddf/state.json`, transcript and `servers.log`, read only | ClaudeDevKit, task rename-defects
+- Seen: 2026-12-25 (version unknown) | the Lead's report; the session's job `state.json` (job c73dfddf, since removed), transcript and `servers.log`, read only | ClaudeDevKit, task rename-defects
 - Re-check: throwaway background session, `claude stop`, PUT a new title, `claude --bg --resume <id> -- "x"`, read `state.json` `name` after 5 s (starts a session and uses the owner's login token) | owner-only
 - Status: checked (2026-12-18)
 
