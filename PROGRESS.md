@@ -20,7 +20,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 19:15 · «M: Ранній компакт» (branch `c/early-compact`): no automatic compact under 150k tokens ([plans/early-compact.md](plans/early-compact.md)).
+- 2026-12-30, 19:40 · «M: Чому закрився Lead без пам'яті» (branch `c/lead-memory`): why Claude closed leads for low memory at 16:07-16:20 past the memory queue ([plans/lead-closed-low-memory.md](plans/lead-closed-low-memory.md)).
 - 2026-12-30, 19:15 · «M: Картинка під текстом» (branch `c/picture-order`): in a reply with pictures each stands right under its text ([plans/picture-order.md](plans/picture-order.md)).
 - 2026-12-30, 19:35 · «Discuss: Як часто робити ретро» (branch `c/rare-retro`): step 1 of the cheaper upkeep, with the owner (the proposal: [plans/cheaper-upkeep.md](plans/cheaper-upkeep.md); its task file is on the branch).
 - 2026-12-30 · Cheaper upkeep: counted and proposed, nothing built; each step waits for its answer in "Open questions" ([plans/cheaper-upkeep.md](plans/cheaper-upkeep.md), «Proposal»).
