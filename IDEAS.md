@@ -5,7 +5,7 @@ change requests from agents in other projects: they add their wanted plugin chan
 plugins; the plugin's own agent decides and builds them: a rule change after its approver's yes, a feature after the owner's. A project's own web-kit or unity-kit
 change needs no entry: that project's session lands it (`dev-kit:manager`, "Exception: a project's own kit plugin").
 An idea leaves this file when the owner agrees it (it becomes a task in [BACKLOG.md](BACKLOG.md), a feature rule or a
-plan) or drops it.
+plan) or drops it; a rule change leaves when it is built or its approver turned it down.
 
 Entry format: see the Idea kind in [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 A reviewed entry gets a `Verdict:` line (the project lead's recommendation) and waits: an entry that changes a rule for the approver, any other for the owner's yes or no.

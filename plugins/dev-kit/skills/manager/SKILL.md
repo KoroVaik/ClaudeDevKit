@@ -429,7 +429,8 @@ subagent, no new session for this edit).
    script change goes to a `dev-kit:coder` (opus), its brief naming the worktree's path.
 3. Run the repo checks there: `python -I -X utf8 tools/lint.py` and `python -I -X utf8 tools/run-tests.py`
    (in the background, ~7 min; that repo's `README.md`, "Develop").
-4. Steps 3, 5 and 6 of the `edit-rules` slot's skill: its approver, not the owner, says yes to the diff before the merge.
+4. Steps 3, 5 and 6 of the `edit-rules` slot's skill: its approver, not the owner, says yes to the diff before the
+   merge; how it lands is steps 5-6 here, not that skill's.
 5. Bump `plugins/<kit>/.claude-plugin/plugin.json` and add the release mark to `plugins/<kit>/releases.json`, as that
    repo's `.claude/dev-kit.md` says.
 6. Commit, run `python -I -X utf8 tools/release-number.py` and commit what it renumbers, rebase on a newer main if there is one, merge `--ff-only` into ClaudeDevKit's main, push (that repo pushes

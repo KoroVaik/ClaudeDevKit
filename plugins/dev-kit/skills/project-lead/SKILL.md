@@ -840,8 +840,7 @@ is ([small-rule-edit.md](small-rule-edit.md)); never a Python or shell script ar
 
 Before acting on a Manager's `ГОТОВО` that an «Interaction:» session of the Lead names in «May message», read
 [interaction.md](interaction.md); after merging a Manager that builds a part of a talk, send that talk «Частина в main» ([discuss.md](discuss.md), "Build in the talk"). Before merging a part of a «Discuss:» session or closing it, read [discuss.md](discuss.md); before closing a «Design:» session,
-read [design.md](design.md). No session is closed while its rule edit runs: its commit is not on main yet, or its last line on it is the grey running one
-(agent-kit's "Rule edits").
+read [design.md](design.md). No session is closed while its rule edit runs: it is neither on main nor dropped (agent-kit's "Rule edits").
 
 After a merge, without asking the owner, run in the Bash tool (in PowerShell these extensionless plugin files open the
 Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin` commands run only in the Bash tool")
