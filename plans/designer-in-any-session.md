@@ -109,3 +109,8 @@ variants at once with no search for examples. The question he answered: empty an
 - The second «так» is asked once, when no remark is open. Files of a page live in the user's .claude folder, design-kit/<page>; an agreed page is copied to its project.
 - Lessons in the designer's own words from his choices go to design-kit/lessons.md there (private, not in the public repo), as the session told him.
 - Web projects keep their present boards until he answers whether the new way replaces them; he is asked after he has seen a result.
+
+## What the first rounds show (to land together in design-kit 0.1.1)
+
+- «Меню на кілька днів»: after two redraws the judge still finds trifles (a button against the edge), and the limit leaves no step for them. Change: after the last redraw one
+  short fix of trifles that touches no idea or layout, checked by the drawer on its own shot, with no new judge.
