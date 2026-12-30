@@ -298,7 +298,6 @@ his picks.
 - `plugins/rules-kit/scripts/retro_checks.py`
 - `plugins/rules-kit/scripts/claude_ask.py`
 - `plugins/rules-kit/templates/cause-matcher.md`
-
 - `plugins/rules-kit/scripts/retro_messages.py`
 - `plugins/rules-kit/scripts/retro_talk.py`
 - `plugins/rules-kit/scripts/retro_spend.py`
@@ -329,6 +328,5 @@ his picks.
 - `tools/tests/test_parts.py`
 - `tools/tests/test_retro_messages.py`
 - `tools/tests/test_retro_daily.py`
-
 - `tools/tests/test_retro_samples.py`
 - `tools/tests/test_message_form.py`

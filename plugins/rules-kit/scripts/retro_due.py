@@ -16,7 +16,7 @@ A fixing run is due (`retro_reasons`), never sooner than FIX_GAP_DAYS days after
 - `weekly reading: <N> new messages`: the last weekly reading (`weekly_at`) is WEEKLY_DAYS days old and messages came since
   (the owner's plus the sends to named sessions). A fixing run due then for another reason does the weekly reading too;
 - `<N> finds wait since <date>`: none of these, any find waits and the last run is WAIT_DAYS days old.
-With no gap: `revert request <set>/<key>`. A project with no finds and no new messages is never due. The checks that wait
+With no gap: `revert request <set>/<key>`, once: one that a run could not carry out waits for the gap like the rest. A project with no finds and no new messages is never due. The checks that wait
 (`waiting_checks`) are named only beside another reason.
 The new messages are counted by each `due` into the project state's `message_count` (`{transcript path: [byte offset, count,
 skipped]}`, `skipped`: a «Retro:» or «Docs:» title stands in it, its count is left out; a transcript with no entry is counted
@@ -33,13 +33,12 @@ is lost. For each known retro project (its state folder records a `root` that is
 it prints one line per reason (`--json`: a list of `{"project", "root", "reason", "detail"}`), in this order:
 - `retro`: `retro_reasons` gives any, no retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and
   newer than `last_review`; past START_GRACE_MINUTES only while a `Retro: <project>` session is live or the session list is
-  unreadable) and no docs session may still run. The Lead then runs `rules-kit start`;
+  unreadable) and no docs session may still run and no daily read works now. The Lead then runs `rules-kit start`;
 - `critical`: a critical line (`is_critical`: `| experiment alarm |`, `| move refusal |`, or a `| token spend |` /
   `| token waste |` line whose detail has the spend plugin's `critical`; and every line of a file named `...-critical.md`:
-  `add --critical`, or the daily read's urgent finds) waits in `new/` of a set the project reviews and its mark
-  `<set>/<file>#<line>` is not in the state's `critical_announced`; detail `<N> new; first: <kind>: <session>`. No retro starts
+  `add --critical`, or the daily read's urgent finds) waits in `new/` of a set the project reviews and its mark (`<set>#<hash of the line without its cause>`) is not in the state's `critical_announced`; detail `<N> new; first: <kind>: <session>`. No retro starts
   out of turn: the Lead hands the item to a helper. `--mark critical` puts the marks of all critical lines waiting now there;
-- `news`: a facts line of the daily news check or the weekly re-check waits in a set the project reviews and the last news run
+- `news`: a facts line of the daily news check, of a new Claude Code version or of the weekly re-check waits in a set the project reviews and the last news run
   started NEWS_GAP_HOURS or more ago. The Lead then runs `rules-kit start --news`;
 - `question`: one line per record in the state's `questions` (`{"item": "<set>/<key>", "why", "date"}`, left by
   `revert` when it parks an item after the second failed try, `fixes.question_why`), detail `<set>/<key>: <why>`,
@@ -69,26 +68,27 @@ DUE_FOLDER = "due"  # in the retro folder: the due flag file of each project (mo
 DUE_MARKS = ("critical", "report", "question")  # what `due --mark` stamps
 WEAK_LEVELS = ("low", "hint")  # an owner find of these levels never starts a run
 ROUTINE_KINDS = ("sign-gap", "spend sign")  # a sign's own gap and the regular look at the biggest consumer: no problem by themselves
-QUIET_STATUSES = ("handed", "parked", "no-fix", "rejected", "needless", "settled")  # a repeat of such a cause changes nothing now
+QUIET_STATUSES = ("handed", "parked", "no-fix", "needless", "settled")  # a repeat of such a cause changes nothing now
 FACTS_FILE = "facts-"  # the start of a file of facts lines in `new/`
 FACTS_SHOWN = "facts_shown"  # project state: the `<set>/<file>` the last `facts` printed
 FACTS_LINE = re.compile(r"^- [^|]+\| [^|]+\| (?:claude app|owner check)\b", re.IGNORECASE)
-NEWS_DUE = re.compile(r"\| claude app \| (?:news |weekly re-check due)")  # the facts lines that start a news run
+NEWS_DUE = re.compile(r"\| claude app \| (?:news |updated |weekly re-check due)")  # the facts lines that start a news run
 CAUSE_END = re.compile(r" \| cause: ([a-z0-9][a-z0-9-]*)\s*$")
 LEVEL_IN_LINE = re.compile(r"(?:\bL\d+: |\| level: )(high|medium|low|hint)\b")
 FILE_DAY = re.compile(r"\d{4}-\d\d-\d\d")
+DAY_IN_LINE = re.compile(r"(?<=\| day: )\d{4}-\d\d-\d\d\b")  # the day of the message itself: its file may be of a later day
 SAMPLE_CAUSES = 3  # the causes a reason names
 Find = collections.namedtuple("Find", "set path line kind level cause session day")
 
 
 def find_of(set_name, path, line):
     """One finding line as a `Find`: its kind (the third field, or the start of it for an added line), the level of an owner find or
-    None, the cause the daily read gave it or None, the session (its id8, else what the line names) and the day of its file."""
+    None, the cause the daily read gave it or None, the session (its id8, else what the line names) and the day of the message, else of its file."""
     fields = [field.strip() for field in line.removeprefix("- ").split(" | ")]
     kind = fields[2] if len(fields) > 2 else ""
     level, cause = LEVEL_IN_LINE.search(line), CAUSE_END.search(line)
     session = fixes.ID8.search(line)
-    day = FILE_DAY.search(path.name)
+    day = DAY_IN_LINE.search(line) or FILE_DAY.search(path.name)
     return Find(set_name, path, line, kind.split(":")[0], level.group(1) if level else None, cause.group(1) if cause else None,
                 session.group(1) if session else (fields[1] if len(fields) > 1 else line), day.group(0) if day else today())
 
@@ -110,7 +110,7 @@ def repeated_causes(finds, items_now):
     """`[<set>/<key>]` of the causes with a new find that were seen in two sessions or on two days (module doc)."""
     causes = defaultdict(list)
     for find in finds:
-        if find.cause:
+        if find.cause and find.kind != "part reader":  # the second line of one already counted
             causes[(find.set, find.cause)].append(find)
     known = {(item.set, item.key): item for item in items_now}
     found = []
@@ -144,7 +144,8 @@ def weekly_due(state):
 
 def retro_reasons(names, state, registry=None):
     """Why a fixing run is due, one short English text per reason (module doc); empty: not due. `names`: the sets the project reviews."""
-    found = [f"revert request {name}/{key}" for name, key in fixes.requests(retro_dir(), names)]
+    found = [f"revert request {name}/{key}" for name, key in fixes.requests(retro_dir(), names)
+             if older(state, "last_review", FIX_GAP_DAYS * 24) or request_is_new(name, key, state)]
     if not found and not older(state, "last_review", FIX_GAP_DAYS * 24):
         return []
     items_now = list(fixes.items_of(retro_dir() / SETS_FOLDER, names))
@@ -164,6 +165,15 @@ def retro_reasons(names, state, registry=None):
             if count:
                 found.append(f"{count} finds wait since {f'{reviewed.astimezone():%Y-%m-%d}' if reviewed else 'the start'}")
     return found + waiting_checks(items_now, state, registry) if found else []
+
+
+def request_is_new(name, key, state):
+    """Whether a revert request came after the last run."""
+    reviewed = parse_time(state.get("last_review") or "")
+    try:
+        return reviewed is None or fixes.request_path(retro_dir(), name, key).stat().st_mtime > reviewed.timestamp()
+    except OSError:
+        return False
 
 
 def text_item_waits(item, reviewed):
@@ -336,7 +346,7 @@ def due_reasons(project, folder, state, registry):
     """`[(reason, detail)]` due for the project now, in DUE_REASONS order (module doc, "Due")."""
     names = reviewed_sets(registry, project)
     found = []
-    if not retro_running(state, project) and not docs_may_run(project):
+    if not retro_running(state, project) and not docs_may_run(project) and not daily_running(project):
         details = retro_reasons(names, state, registry)
         if details:
             found.append(("retro", "; ".join(details)))

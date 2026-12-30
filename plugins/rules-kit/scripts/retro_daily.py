@@ -21,7 +21,7 @@ One run per project a day (`--force`: again), in this order; each model call is 
    `rules-kit due` tells the Lead at once.
 4. With no model: the expiry of one-off items and the script's verdicts on other sessions' edits (`retro_checks.py`).
 None of it stamps a review or moves another cursor: that is `done`.
-No run while the owner's full stop stands; it is looked at before each call. With env RULES_KIT_DIR set (a throwaway folder)
+No run while the owner's full stop stands (looked at before each call) or a retro of the project runs; no retro starts while it holds DAILY_LOCK. With env RULES_KIT_DIR set (a throwaway folder)
 nothing is called without `--force`."""
 import re
 
@@ -38,6 +38,7 @@ DAILY_CALL_WAIT_S = 240
 DAILY_CALLS_AT_ONCE = 3
 DAILY_BUDGET_S = 40 * 60  # no new call after this long for one project: the rest waits for the next day
 PACKETS_PER_CALL = 5
+LOCK_TRIES = 30  # each waits PROJECT_LOCK_WAIT_S
 MATCH_BATCH = 40  # finding lines per matcher call
 MATCH_LINE_CHARS = 420
 MATCH_SKIP_KINDS = ("sign-gap", "spend sign", "weak code spot", "experiment alarm", "experiment result")  # no cause to look for
@@ -61,6 +62,12 @@ def prompt_of(name, start=None, stop=None):
     if start:
         text = text[:text.index(start)] + text[text.index(stop):]
     return f"{DATA_NOTE}\n\n{text.strip()}"
+
+
+def daily_running(project):
+    """Whether the daily read of the project works now."""
+    age = lock_age(project_folder(project) / DAILY_LOCK)
+    return age is not None and age <= DAILY_LOCK_STALE_S
 
 
 def model_caller(project, out):
@@ -198,7 +205,8 @@ def read_owner(project, call, out):
     for number, (chunk, answer) in enumerate(zip(batches, answers), 1):
         wanted = {MESSAGE_REF.search(f"{label} L{item['line']}").groups() for label, item in chunk}
         good = [line for line in (answer or "").splitlines()
-                if any(MESSAGE_REF.search(ref).groups() in wanted for ref in parse_levels(line))]
+                if any(MESSAGE_REF.search(ref).groups() in wanted and (level == "none" or why)  # a level with no reason makes no finding
+                       for ref, (level, why) in parse_levels(line).items())]
         if answer is not None and not good:
             print(f"daily read: batch {number} gave no usable line, read again tomorrow", file=out)
         lines += good
@@ -209,11 +217,13 @@ def read_owner(project, call, out):
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     packets_made = []
     message_finds_command(str(project.root), str(path), out=out, made=packets_made)
-    with project_lock(folder) as held:
-        if held:
-            state = load_project(folder)
-            state[PACKETS_UNREAD] = [*(state.get(PACKETS_UNREAD) or []), *packets_made]
-            save_project(folder, state)
+    for _ in range(LOCK_TRIES if packets_made else 0):  # their finds are written: nobody would make these packets again
+        with project_lock(folder) as held:
+            if held:
+                state = load_project(folder)
+                state[PACKETS_UNREAD] = [*(state.get(PACKETS_UNREAD) or []), *packets_made]
+                save_project(folder, state)
+                break
     read = keep_levels(project, "\n".join(lines))
     return read, len(rows) - read
 
@@ -311,7 +321,9 @@ def match_answers(answer, count):
 def match_causes(project, call, registry, out):
     """Step 3 (module doc): `(lines given a cause, lines left)`."""
     names, own = reviewed_sets(registry, project), project_set_name(registry, project)
-    split_facts(names)
+    with project_lock(project_folder(project)) as held:
+        if held:
+            split_facts(names)
     finds = [find for find in new_finds(names) if not find.cause and find.kind not in MATCH_SKIP_KINDS]
     offered = sorted({*names, *shared_sets(registry), own})
     causes = known_causes(offered)
@@ -433,7 +445,11 @@ def daily_project(project, folder, force, call, out):
     if load_project(folder).get(OWNER_READ_DAY) == today() and not force:
         print(f"daily | {project.name} | already read today", file=out)
         return
+    if retro_running(load_project(folder), project):  # it reads the same messages and findings; not stamped
+        print(f"daily | {project.name} | a retro of the project runs, tomorrow", file=out)
+        return
     registry = prepare(roots=[project.root], out=sys.stderr)
+    begun = now_utc()  # before the transcripts are listed: a message that comes meanwhile is later than the stamp
     if not claim_owner(project, folder):
         print(f"daily | {project.name} | the project state is locked", file=out)
         return
@@ -442,7 +458,6 @@ def daily_project(project, folder, force, call, out):
             state = load_project(folder)
             state[OWNER_READ_DAY] = today()
             save_project(folder, state)
-    begun = now_utc()
     read, left = read_owner(project, call, out)
     answered, named = read_packets(project, call, registry, out)
     given, unmatched = match_causes(project, call, registry, out)

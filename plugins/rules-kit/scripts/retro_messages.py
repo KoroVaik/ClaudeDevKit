@@ -644,7 +644,8 @@ def message_finds_command(directory=None, answers=None, out=None, made=None):
         target = background_set(title)
         target = target if target in registry.sets else own
         lines[target].append(f"- {path.parent.name} | {label} | {kind} | {detail}"
-                     + (f" | part: {part.label()}" if part is not None else ""))
+                     + (f" | part: {part.label()}" if part is not None else "")
+                     + (f" | day: {day_said}" if (day_said := local_day(by_line.get(number, {}).get("timestamp"))) else ""))
         keys[key] = (kind, mapper.name_of_transcript(path), path.stem, by_line.get(number, {}).get("timestamp"), find)
         counts["written"] += 1
         if part is None:

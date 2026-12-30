@@ -76,7 +76,7 @@ Other record kinds:
 Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
 There are no out-of-turn runs: a critical line is the Lead's (`rules-kit due`: `critical`). A critical line this run
-finds still waiting (`experiment alarm`, `move refusal`, or a token line marked critical) is done first, then the rest
+finds still waiting (`experiment alarm`, `move refusal`, a token line marked critical, or a line of a `...-critical.md` file) is done first, then the rest
 as usual (`<spend>` is the name of the plugin that fills the paid-api slot: its agents' prefix and its command):
 - `experiment alarm`: one `<spend>:run-reader` (model haiku) gets the packet path the line names as its whole brief.
   `obvious: <why>` -> `<spend> experiment stop --type <type> --variant <variant> --reason "<why>"` the same day, then an
@@ -168,8 +168,7 @@ minutes. Give it both outputs, the transcripts folder (`~/.claude/projects/<proj
 - the fix: one plain line, the exact edit with `file:line`, steps 1-2 of `rules-kit:edit-rules` done on it, and what
   it removes or merges so the rules do not grow; for `ignored rule` another means (a hook, a check, a script);
 - urgent or not: lost work, a critical token problem, blocked work, or one cause repeated the same day;
-- per item of `check`: `worked`, `did not work`, `not met yet` or `needless` (its situation never met in a month
-  since it landed, or it repeats another rule, with that rule's `file:line`), from the listed sessions only; for an
+- per item of `check`: `worked`, `did not work`, `not met yet` or `needless` (its situation never met in a month since it landed, or it repeats another rule, with that rule's `file:line`), from the listed sessions only; for an
   edit of the global or a plugin set, also whether it clashes with this project's own rules (a clash is a new
   finding); per
   `possible breakage: <key>` line: whether fix `<key>` caused it.
@@ -215,8 +214,8 @@ waiting, handed or reverted, `fixed` for fixed, worked and settled, `not_a_probl
 
 ## 3. Decide each item
 
-- Already fixed: no item. Noise: an item with the line's cause key and `status: no-fix`, so that the daily read puts the next line of that
-  cause aside and it starts no run; no item when the line has no cause. `code bug` and `other set`: as "Scope" says.
+- Already fixed: no item. Noise: when no item has the line's cause key, one with that key and `status: no-fix`, so that
+  the next line of that cause starts no run; an item that has the key keeps its status, and a line with no cause gets no item. `code bug` and `other set`: as "Scope" says.
 - An item of kind `docs run` (a rule-text finding of the weekly docs run, `rules-kit docs-finding`; `items` lists them
   first): fix it in this run through step 4 with no repeat needed and outside the weekly cap; its reviewer line only
   confirms the passage still reads so. Why: the problem is plain in the text
@@ -322,7 +321,8 @@ commit. A project set lands by its lead's merge; the global set's commits stay i
 ## The news run
 
 Only in the project that reviews the Claude facts file (ClaudeDevKit), in a session started with the argument `news`. No other step of
-this skill runs, save "Worktree" and the closing `ГОТОВО` of step 6 (no `rules-kit done`).
+this skill runs, save the closing `ГОТОВО` of step 6 (no `rules-kit done`). First the check of "Spend cap": on `over` or `unknown` only the
+`ГОТОВО`, the lines wait for the next day. Then `EnterWorktree` (name `retro-news-<YYYY-MM-DD>`: a fixing run may work beside it).
 
 `rules-kit facts --project .` prints the lines about the Claude app and the official Claude news. One `dev-kit:facts-keeper` (model
 sonnet) gets its `claude app` and `owner check` lines as candidates and writes `plugins/dev-kit/claude-facts.md` in the worktree; its
@@ -343,7 +343,7 @@ that line in plain Ukrainian, under 200 characters (`messages.md` of dev-kit), e
 `rules-kit benefits` lists: it has its own push. Why the Lead: a push from a background session is
 refused (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refused").
 
-After the commit `rules-kit facts --project . --done`, then the `ГОТОВО`. Why a run of its own: the news are promised within a day
+After the commit, or when the keeper changed nothing, `rules-kit facts --project . --done`, then the `ГОТОВО`. Why a run of its own: the news are promised within a day
 (`docs/features/claude-updates-news.md` of the plugin repo), a fixing run starts at most once in 3 days.
 
 ## 5. Revert and the second try
@@ -388,8 +388,7 @@ A project lead (`dev-kit:project-lead`) follows this section; the Lead's skill n
 retro slot's skill". Every project with a lead has its own retro; no Lead runs a scan. rules-kit hooks only log each
 ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of
 `dev-kit:project-lead`, "Wake-up", or the start check below; the reasons: the docstring of `scripts/retro_due.py`).
-The retro session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn,
-and none sooner than 3 days after the last one, save for the owner's «поверни». Both retro commands (`rules-kit due` and `rules-kit start`) run in the background, so the owner can write to the Lead
+The retro session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn, and no fixing run or weekly reading sooner than 3 days after the last one, save for the owner's «поверни». Both retro commands (`rules-kit due` and `rules-kit start`) run in the background, so the owner can write to the Lead
 meanwhile. Why: foreground runs took up to 16 minutes and held the owner's
 messages.
 

@@ -96,6 +96,13 @@ class DailyReadTestCase(DailyFixture):
         self.assertIn("messages: 1 owner in 1 session(s)", self.project_cmd("messages"), "a fixing run reads what is left")
         self.assertIn("read 1, left 0", self.day())
 
+    # protects: Edge
+    def test_a_level_with_no_reason_is_read_again_and_a_running_retro_keeps_the_daily_read_away(self):
+        self.lead_session()
+        self.assertIn("read 0, left 2", self.day(lambda text: self.calm(text).replace("none", "high")))
+        retro.save_project(self.pfolder, {**self.state(), "retro_started": ago(minutes=1), "last_review": ago(days=5)})
+        self.assertIn("a retro of the project runs", self.day())
+
     # protects: Rule
     def test_the_daily_read_stamps_no_review_and_moves_no_cursor_of_a_run(self):
         self.lead_session()
@@ -193,6 +200,19 @@ class DueTestCase(DailyFixture):
         self.assertEqual(self.reasons(**past), [])
         self.put("new/scan-2026-12-21-1.md", self.ONE)
         self.assertEqual(self.reasons(**past), ["seen again: repo/slow-tool"])
+
+    # protects: Bug - a finding's file is of the day it was read, so one session on one day counted as two days
+    def test_a_message_counts_by_its_own_day_not_by_the_day_it_was_read(self):
+        self.put("new/scan-2026-12-20-1.md", self.ONE)
+        self.put("new/messages-2026-12-21-1.md", self.ONE.replace("| cause", "| day: 2026-12-20 | cause"))
+        self.assertEqual(self.reasons(last_review=ago(days=retro.FIX_GAP_DAYS)), [])
+
+    # protects: Rule
+    def test_a_revert_request_starts_one_run_with_no_gap_and_then_waits_for_it(self):
+        self.put("items/k.md", "# t\n- status: fixed\n")
+        retro.fixes.request(fixes.Item(self.folder / "items" / "k.md", "repo"), self.retro)
+        self.assertEqual(self.reasons(last_review=ago(hours=1)), ["revert request repo/k"])
+        self.assertEqual(self.reasons(last_review=ago(minutes=-1)), [], "a run could not carry it out")
 
     # protects: Rule
     def test_weak_routine_and_settled_finds_never_start_a_run(self):

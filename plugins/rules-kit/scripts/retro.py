@@ -660,7 +660,7 @@ START_GRACE_MINUTES = 10  # a retro stamped this recently blocks a start even be
 AGENTS_ENV = "RULES_KIT_AGENTS_JSON"  # a file standing in for `claude agents --json` (tests)
 START_GUARD_HOURS = 6  # a retro started this recently and not reviewed since (`done`) still runs: no second start
 DUE_DAYS = 3  # the `signals` run is due again after this many days (the owner's «every 3 days»)
-CRITICAL_SEEN = "critical_announced"  # project state: the `<set>/<file>#<line>` of the critical lines already announced
+CRITICAL_SEEN = "critical_announced"  # project state: the marks (`critical_waiting`) of the critical lines already announced
 QUESTIONS = "questions"  # project state: the owner questions of the retro (`fixes.revert` parks an item)
 REPORT_OFFERED = "report_offered"  # project state: when the Lead last offered the report (`due --mark report`)
 REPORT_FROM = "report_from"  # project state: the start of the last offer's window (never offered: of the first one)
@@ -1405,15 +1405,15 @@ def critical_label(line):
 
 
 def critical_waiting(names):
-    """`[(mark, line)]` of the critical lines in the `new/` of the sets `names`, mark `<set>/<file>#<line number>`
-    (each file is written once, so a mark stays): a line `is_critical` says so of, or any line of an `add --critical`
+    """`[(mark, line)]` of the critical lines in the `new/` of the sets `names`, mark `<set>#<hash of the line without its cause>`
+    (the daily read moves lines between files, so a file and a number would not stay): a line `is_critical` says so of, or any line of an `add --critical`
     file (CRITICAL_FILE_END)."""
     found = []
     for name in names:
         for path in sorted((set_dir(name) / "new").glob("*.md")):
-            for number, line in enumerate(read_lines(path), 1):
+            for line in read_lines(path):
                 if path.name.endswith(CRITICAL_FILE_END) or is_critical(line):
-                    found.append((f"{name}/{path.name}#{number}", line))
+                    found.append((f"{name}#{text_hash(CAUSE_END.sub('', line))}", line))
     return found
 
 
@@ -2067,6 +2067,9 @@ def start_command(directory=None, out=None, news=False):
     if not news and docs_may_run(project):
         print(f"not started: the docs session of {project.name} may still run; try again after it ends", file=out)
         return 1
+    if not news and daily_running(project):
+        print(f"not started: the daily read of {project.name} works; try again in some minutes", file=out)
+        return 1
     name = retro_name(project, news)
     claude = claude_path.find_claude()
     if not claude:
@@ -2270,7 +2273,7 @@ def main(argv=None):
         return hook_main(args.command[len("hook-"):])
     if args.command == "scan":
         code = scan(days=args.days, force=args.force, transcript=args.transcript)
-        return daily_command() if args.then_daily else code  # the scan's lock is free by now
+        return daily_command() if args.then_daily and lock_free(retro_dir()) else code  # the scan's lock is free by now
     if args.command == "daily":
         return daily_command(args.project, args.force)
     if args.command == "facts":

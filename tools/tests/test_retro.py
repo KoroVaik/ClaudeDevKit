@@ -2201,7 +2201,7 @@ class DeepTestCase(RetroFixture):
     # protects: Rule
     def test_pick_runs_every_n_weekly_readings_and_writes_nothing_between(self):
         self.talk("aaaaaaaa1", ["one", "two", "three"], [call("a", "Agent", {}, "2026-12-10T10:02:00Z")])
-        retro.write_json(self.pfolder / "state.json", {"root": str(self.repo), "deep_every": 2, "last_review": "2026-12-01T10:00:00+00:00"})
+        retro.write_json(self.pfolder / "state.json", {"root": str(self.repo), "deep_every_weeks": 2, "last_review": "2026-12-01T10:00:00+00:00"})
         self.assertTrue(self.picks(self.project_cmd("pick")))
         state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
         retro.write_json(self.pfolder / "state.json", {**state, "deep_read_at": "2026-12-08T10:00:00+00:00"})
@@ -2228,7 +2228,7 @@ class DeepTestCase(RetroFixture):
         self.assertRegex(last, r"^deep-cost: ~[\d.e-]+% of the weekly limit over 1 runs, 2 findings, 2 landed; every 1 weekly readings$")
         self.project_cmd("deep-cost", "--every", "3", "--why", "few findings", "--title", "Рідший розбір")
         state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
-        self.assertEqual(state["deep_every"], 3)
+        self.assertEqual(state["deep_every_weeks"], 3)
         item = (self.set_folder("rules-kit") / "items" / f"{retro.DEEP_ITEM}.md").read_text(encoding="utf-8")
         self.assertIn("- status: worked", item)
         self.assertIn('Глибокий розбір сесій тепер раз на 3 тижневих читань | few findings | - | {"title": "Рідший розбір"}', item)

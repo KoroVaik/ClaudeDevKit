@@ -236,8 +236,8 @@ class MessageFindsTestCase(MessagesFixture):
         self.assertIn("2 malformed line(s)", err)
         text = self.new_text()
         self.assertIn("- proj | L: repo (aaaa1111) | owner correction | L3: owner says wrong: he asked for a blue "
-                      "button; owner: «кнопка не та, зроби синю» | part: session\n", text)
-        self.assertIn("| needless message | L9: bare ack: a bare «ок»; to M: task: «ок» | part: session\n", text)
+                      "button; owner: «кнопка не та, зроби синю» | part: session", text)
+        self.assertIn("| needless message | L9: bare ack: a bare «ок»; to M: task: «ок» | part: session", text)
         self.assertIn("| needless message | L4: reversed order: replaced a minute later; to M: task:", text)
         self.assertNotIn("L11", text)
         packet_lines = [line for line in out.splitlines() if " | signs: " in line]
