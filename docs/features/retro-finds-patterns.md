@@ -113,7 +113,7 @@ of the [discussion](../../plans/discuss-retro-architecture.md), which numbers th
 ## Built in
 - `plugins/rules-kit/scripts/fixes.py`: the commits tied to items, the handed tasks with no build, the count of returned
   problems (`returns:`), the before/after figure (`figure:`) and its verdict.
-- `plugins/rules-kit/scripts/retro_items.py`: the commands `rules-kit link` and `rules-kit check`; `plugins/rules-kit/scripts/retro.py`
+- `plugins/rules-kit/scripts/retro_items.py` and `plugins/rules-kit/scripts/retro_checks.py`: the commands `rules-kit link` and `rules-kit check`; `plugins/rules-kit/scripts/retro.py`
   runs them.
 - `plugins/rules-kit/scripts/later_bugs.py`: the bugs fixed after a task was accepted (run by `rules-kit link`).
 - `plugins/dev-kit/scripts/records/quality.py`, `plugins/dev-kit/scripts/records/sources.py`: the test runs and the

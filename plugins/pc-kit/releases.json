@@ -262,5 +262,6 @@
   "0.1.120": {"kind": "routine", "date": "2026-12-29", "reason": "PC Service writes its lines in the new look of chat text"},
   "0.1.122": {"kind": "routine", "date": "2026-12-30", "reason": "the Watcher keeps two saving modes for the weekly limit: closes sessions after their compact and brings them back at the reset; a session that did not move is told again of its full context"},
   "0.1.124": {"kind": "routine", "date": "2026-12-30", "reason": "the memory queue counts a new session with its work, 1 GB for 10 minutes, so a mass start no longer takes the memory at once"},
-  "0.1.125": {"kind": "routine", "date": "2026-12-30", "reason": "the watcher wakes a scheduled session on what a script printed and tells the Lead once when the script fails"}
+  "0.1.125": {"kind": "routine", "date": "2026-12-30", "reason": "the watcher wakes a scheduled session on what a script printed and tells the Lead once when the script fails"},
+  "0.1.126": {"kind": "routine", "date": "2026-12-30", "reason": "the watcher passes the retro's news line to the Lead"}
 }

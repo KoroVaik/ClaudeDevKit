@@ -42,7 +42,7 @@ Why: owner, 2026-12-17: «можна і копії статей просто м�
 
 ### Outdated rules fixed by the retro, not by the owner
 When a facts entry changes, the instructions that cite it by its title are found by search and handed to the
-ClaudeDevKit retro. The retro decides whether each needs a change and fixes it through its approver and replay. The
+ClaudeDevKit retro, for its next fixing run. The retro decides whether each needs a change and fixes it through its approver and replay. The
 owner is asked only when the retro is in real doubt; he never gets a stream of proposals.
 Why: owner, 2026-12-17: proposals he would approve without reading are noise; «лід має якось сам зрозуміти, чи
 варто це вносити».
@@ -125,7 +125,7 @@ No benefit or rumour push comes from 23:00 to 08:00; it waits for the morning. Y
 ## Built in
 - `plugins/rules-kit/scripts/claude_news.py`: the daily check of the sources with no model, run by the full
   `rules-kit scan` when ClaudeDevKit is a known project; text copies, each day's changed versions and the added lines in
-  the retro's local folder. One waiting news line makes the ClaudeDevKit retro due (at most once in 20 hours);
+  the retro's local folder. One waiting news line makes a small session of its own due, «Retro: news ClaudeDevKit» (at most once in 20 hours; `rules-kit due`, `news`);
   `rules-kit news-copies` then commits the versions of each day into `docs/claude-news/`, one commit per day (not in a
   plugin: the Claude Code changelog alone is 1.7 MB). Known defects: open bug issues with
   50 or more reactions, and those labelled `oncall` (taken by Anthropic staff). Tests: `tools/tests/test_claude_news.py`.
@@ -139,7 +139,7 @@ No benefit or rumour push comes from 23:00 to 08:00; it waits for the morning. Y
   line out (`ALARM` in `plugins/dev-kit/scripts/unchanged_line.py`). Tests: `tools/tests/test_lead_mail_inject.py`, `tools/tests/test_lead_reply_form.py`.
 - `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-PushQueue`): sends each push file when its time comes, once; none of a pressed benefit.
   Tests: `tools/tests/test_watch_servers_push_queue.py`.
-- `plugins/rules-kit/skills/retro/SKILL.md` (step 4, the facts keeper): news to the facts keeper, the copies and
+- `plugins/rules-kit/skills/retro/SKILL.md` ("The news run"): news to the facts keeper, the copies and
   the source in the commit, the title search into retro findings, a `ПУШ` to the Lead for a big update (a
   background session's own push is refused).
 - `plugins/dev-kit/agents/facts-keeper.md` and the "How to use" of `plugins/dev-kit/claude-facts.md`: news candidates.

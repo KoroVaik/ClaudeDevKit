@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Use when a background session named «Retro: <project>» starts (the project's Lead starts it with `rules-kit start`, which runs "/rules-kit:retro") to review the problems logged from this project's sessions, fix the rules behind them through an approver and a replay, check earlier fixes and revert the ones that did not work, and merge repeats in old rule text, all with no owner ask. Also for a project lead at its start and on a `retro due` line («The Lead's part»).
+description: Use when a background session named «Retro: <project>» starts (the project's Lead starts it with `rules-kit start`, which runs "/rules-kit:retro") to review the problems logged from this project's sessions, fix the rules behind them through an approver and a replay, check earlier fixes and revert the ones that did not work, and merge repeats in old rule text, all with no owner ask; or, started with the argument `news`, to bring the official Claude news into the Claude facts file. Also for a project lead at its start and on a `retro due` line («The Lead's part»).
 ---
 
 # Retro of session problems
@@ -16,6 +16,15 @@ folders, the commands and the item lines: the docstrings of `scripts/retro.py` a
 
 This session is a helper session the owner is not in, so `rules-kit start` starts it on Sonnet; the approver of step 4 runs on
 Opus, another model than the one that wrote the fix.
+
+Three kinds of work, each started only when it is needed (when: the docstring of `scripts/retro_due.py`):
+- the daily read, by a script with no session (`scripts/retro_daily.py`): the owner's messages, the cause of each new
+  finding, the script's verdicts on other sessions' edits. This session never runs it;
+- a fixing run: steps 1-6 without the parts marked «Weekly reading»;
+- the weekly reading: those parts, inside a fixing run or in a run of its own. The first line of `rules-kit messages` says whether
+  this run does it (`weekly reading: yes`); a run started only for it still fixes only what step 3 says to fix now.
+With the argument `news` this session does only "The news run" below. Why: most of the cost was runs with little to fix
+(`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
 Spend cap: before step 1 and before each fix run `rules-kit budget --session-id <this session's id>` (env
 `CLAUDE_CODE_SESSION_ID`); on `over` or `unknown` (the paid-api slot's plugin missing or failing: the command fails closed and exits 1
@@ -95,17 +104,19 @@ patterns to find the cause of, beside the new findings; a single point is never 
 is also how any other count, session or spend is looked up in this run. Without the store (the command is not found or
 refuses) go on with the findings alone and note it in the closing `ГОТОВО`.
 
-Run `rules-kit messages --project .`: it writes the owner's messages (each with the reply before it), the
-messages between sessions and a capped sample of the talks of sessions with their helpers (sent-back ones and random
-ones) added since the last run into batch files. Then `rules-kit auto-picks --project .`: it prints each kind of work no
+Run `rules-kit messages --project .`: it writes the messages between sessions added since the last run into batch files, all of them, and the owner's messages the daily
+read could not read (mostly none). In a weekly reading it adds a capped sample of the talks of sessions with their helpers
+(sent-back ones and random ones); then also run `rules-kit auto-picks --project .`: it prints each kind of work no
 message of the owner opened with its count and cost, and writes a few random actions of each into one more batch. For
 each batch path they print, one `rules-kit:message-reader` gets that path as its whole brief (model haiku for an owner
 batch, opus for any other); every batch is read, none skipped. Why the random ones: looking only where a sign shows
 misses every loss that gave no sign. Put all their answer lines into one file and run `rules-kit message-finds --project
-. --file <that file>`; it records each find and prints a packet path per find, read below like the packets of `parts`.
+. --file <that file>`; it records each find and prints a packet path per find. One `rules-kit:part-reader` (model haiku) gets up to 5 of these
+paths, one per line, as its whole brief. Each answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
+reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
+dropped.
 
-Then `rules-kit talk-scores --project . --file <the owner batches' answer file>` scores each conversation by the
-levels, keeps the history and prints at most one `pick` per session kind (the lowest score). For each pick one
+Weekly reading: `rules-kit talk-scores --project .` scores each conversation by the levels the daily read kept, keeps the history and prints at most one `pick` per session kind (the lowest score). For each pick one
 `rules-kit:talk-reader` (model sonnet) gets the packet path as its whole brief; each `missed` or `improve` line it
 returns is recorded with `rules-kit add --set <set> --text "talk reader: <what> | <file>:<line> | <ref> | <why>"
 --packet <packet path>`; a `fix held` or `fix broken` line is a `check` verdict (`worked` or `did not work`) for its
@@ -115,7 +126,8 @@ items are never urgent: a change needs the same rule line behind a loss in a sec
 retro improves what exists, with no invented improvements where nothing was lost. Why: the owner's own messages show most problems, sessions write to each other more than needed,
 and missing nothing matters more (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
-Whole-session analysis: `rules-kit pick --project .` picks 2 sessions for each of four kinds by a cheap count (`ask`:
+Weekly reading, whole sessions: `rules-kit pick --project .` picks 3 sessions for each of four kinds, two by a cheap count among
+those with many owner messages or a high spend, and one calm session at random (`ask`:
 needless questions or decisions taken alone; `write`: too much text, or a table, list or picture would read better;
 `misread`: misread the owner or a fact stated unchecked; `work`: a helper or session where a script would do), plus
 every part where a rule was edited in its own session, under a token cap it keeps itself. For each packet it prints,
@@ -126,33 +138,31 @@ off against its cost. When its findings that landed do not justify the cost over
 `rules-kit deep-cost --project . --every <N> --why "<the numbers in plain words>" --saves <pct>` (and the other texts of a
 change, `rules-kit:edit-rules` step 7); that line is a change of the report; run it more often again the same way when a rarer run misses what pays.
 
-Spend outside the talks with the owner (wakes, hooks' per-turn context, context moves, «Retro:» and «Docs:» sessions, paid
+Weekly reading, spend outside the talks with the owner (wakes, hooks' per-turn context, context moves, «Retro:» and «Docs:» sessions, paid
 API calls): `rules-kit spend-table --project .`. Two things go to the reviewer below, which looks for one saving in
 each: its `top` consumer and the largest cause of its line `без повідомлення власника`; a saving becomes an item like a `spend sign`. What
 runs with no message of the owner gets more attention, since he does not see it: an `automatic session move`
 sign is worked before the other spend signs.
 
-Run `rules-kit parts --project .`. One `rules-kit:part-reader` (model haiku) gets up to 5 of the packet paths that it
-and `message-finds` printed, one per line, as its whole brief. Each answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
-reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
-dropped. Then run `rules-kit sweep --project .` (a check item for each rule commit made since the last review
-that has none, step 3), `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`),
-`rules-kit link --project . --flag` (links each handed item to the commits on main whose `Retro-Item: <set>/<key>`
+Weekly reading: `rules-kit parts --project .`; its packets are read and recorded like those of `message-finds`.
+
+In every run then `rules-kit sweep --project .` (a check item for each rule commit made since the last review
+that has none, step 3), `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`; the end `| cause: <key>` of a line is the daily read's guess, an item's key
+or a new one), `rules-kit link --project . --flag` (links each handed item to the commits on main whose `Retro-Item: <set>/<key>`
 trailer names it, lists `stale handed` items with no build after 7 days, each once: they go into the closing
-`ГОТОВО` as `unbuilt: <set>/<key> | <task>` lines, and stores the bugs found in accepted tasks) and `rules-kit check` (the fixed items, whether each reached main, the sessions started
-after that, and per item `returns:`, the problems of its kind and place after the fix, and `figure:`, problems and
+`ГОТОВО` as `unbuilt: <set>/<key> | <task>` lines, and stores the bugs found in accepted tasks) and `rules-kit check` (the fixed items, whether each reached main, the sessions started after that; of the edits other sessions made only those whose recorded problem came back and, in a weekly
+reading, 10 random ones with no recorded problem: the script closes the others itself, `scripts/retro_checks.py`; and per item `returns:`, the problems of its kind and place after the fix, and `figure:`, problems and
 cost per session before and after the fix, judged from 10 sessions, with a `quality:` line of the same sessions (failed
 test runs, owner corrections, bugs after acceptance) where the store has these signs; a `worked` item whose problem came back since that
 verdict is listed again with a `returned after worked:` line and gets a new verdict like a fixed one).
 
-One `rules-kit:rule-reviewer` (model sonnet) checks the new findings and the `check` output (in ClaudeDevKit not the
-`claude app` and `owner check` lines: step 4 hands them to the facts keeper); brief it to stop and report after 30
+One `rules-kit:rule-reviewer` (model sonnet) checks the new findings and the `check` output; brief it to stop and report after 30
 minutes. Give it both outputs, the transcripts folder (`~/.claude/projects/<project folder>/`, a session's file is
 `<id>.jsonl`, the 8 hex characters in brackets after a title start the id, subagent files are in
 `<id>/subagents/`), this project's main checkout, the plugin folder and the owner's global rules folder. Per finding:
 - noise, already fixed (with the `file:line` of the fix) or real, with the transcript lines it read (a watcher an
   older lead re-armed by design, an expected failed test, an owner who was away, are noise);
-- the cause key: an existing key when the cause is the same, else a new short kebab-case key;
+- the cause key: the line's `| cause:` key when it is right, an existing key when the cause is the same, else a new short kebab-case key;
 - the cause kind: `no rule`, `ignored rule` (with the rule's `file:line`), `one-off`, `code bug`, `sign-gap` or
   `other set`;
 - the fix: one plain line, the exact edit with `file:line`, steps 1-2 of `rules-kit:edit-rules` done on it, and what
@@ -166,7 +176,7 @@ minutes. Give it both outputs, the transcripts folder (`~/.claude/projects/<proj
 
 A line it marks unsure goes to a second reviewer before it counts.
 
-Repeats in old rules, also in a run with no findings: after a `budget` that is `under`, run `rules-kit rule-files
+Weekly reading, repeats in old rules, also in a run with no findings: after a `budget` that is `under`, run `rules-kit rule-files
 --project .`: the few rule files no run has searched for the longest. One `rules-kit:rule-reviewer` (model sonnet)
 (stop and report after 30 minutes) gets those paths, the roots of the other sets (`rules-kit sets`) and steps 1-2 of
 `rules-kit:edit-rules`. For each rule in the files it searches the whole rule set for the same instruction written
@@ -185,7 +195,7 @@ One file per cause, `items/<cause key>.md` of the set that owns the file at faul
 that names no file of a set goes to the project's own set); a known key adds a `seen:` line instead:
 
     # <plain name of the problem in Ukrainian, at most 6 words; the done list quotes it>
-    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix | settled
+    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix | settled | closed-unchecked
     - kind: <cause kind>
     - from: <project the finding came from>
     - seen: <YYYY-MM-DD> | <session title (id8)> | <the finding line, its part and lines kept>
@@ -205,7 +215,8 @@ waiting, handed or reverted, `fixed` for fixed, worked and settled, `not_a_probl
 
 ## 3. Decide each item
 
-- Noise or already fixed: no item. `code bug` and `other set`: as "Scope" says.
+- Already fixed: no item. Noise: an item with the line's cause key and `status: no-fix`, so that the daily read puts the next line of that
+  cause aside and it starts no run; no item when the line has no cause. `code bug` and `other set`: as "Scope" says.
 - An item of kind `docs run` (a rule-text finding of the weekly docs run, `rules-kit docs-finding`; `items` lists them
   first): fix it in this run through step 4 with no repeat needed and outside the weekly cap; its reviewer line only
   confirms the passage still reads so. Why: the problem is plain in the text
@@ -250,7 +261,10 @@ waiting, handed or reverted, `fixed` for fixed, worked and settled, `not_a_probl
   an `edit-<date>-<hash>` item (`rules-kit:edit-rules` writes it); `rules-kit sweep` of step 1 gives each other commit
   to this project's sets since the last review a `check-<hash>` item. The check reads later sessions for them the same
   way (an edit of the global or a plugin set in every project's sessions); their `did not work` becomes a new finding,
-  never a revert of another session's work. They do not count to the weekly cap of landed fixes.
+  never a revert of another session's work. They do not count to the weekly cap of landed fixes. The script alone closes an
+  edit recorded with the problem it answers as `worked` (never in the report), and one with none as `closed-unchecked`, an honest
+  «nobody checked it», unless the weekly draw gave it to the reviewer. Why: silence proves nothing about an edit with no
+  problem to look for.
 - `needless` (the edit's situation never met in a month, or it repeats another rule): `rules-kit mark --item <key>
   --status needless --note "<why>"`; one `rules-kit:approver` (model opus) gets the item, that reason and the diff
   `rules-kit revert --item <key> --dry-run` prints (no replay: a rule never met has no problem part). `reject: <why>`
@@ -305,25 +319,32 @@ After the last fix, each changed plugin gets one version bump (`.claude-plugin/p
 mark in its own `releases.json` (the format of `plugins/dev-kit/releases.json`; create the file when missing), in one
 commit. A project set lands by its lead's merge; the global set's commits stay in its folder, with no push.
 
-In the ClaudeDevKit retro, one `dev-kit:facts-keeper` (model sonnet) gets the `claude app` lines and the added
-`claude app:` and `owner check` lines as candidates and writes `plugins/dev-kit/claude-facts.md` in the worktree,
-even when the run has no other fix; its brief also says "re-check", with `claude --version`, when a line reads
-`updated <old> -> <new>` or `weekly re-check due`, or the file's `Last re-check:` line is `none yet`. Its edits are
-one commit and alone need no bump. The owner-only questions it returns are not asked: they replace the body of
-`items/claude-facts-owner-check.md`, then `rules-kit mark --item claude-facts-owner-check --status parked --note
-"owner-only questions of the facts keeper"` (the note is the reason the done list shows).
+## The news run
+
+Only in the project that reviews the Claude facts file (ClaudeDevKit), in a session started with the argument `news`. No other step of
+this skill runs, save "Worktree" and the closing `ГОТОВО` of step 6 (no `rules-kit done`).
+
+`rules-kit facts --project .` prints the lines about the Claude app and the official Claude news. One `dev-kit:facts-keeper` (model
+sonnet) gets its `claude app` and `owner check` lines as candidates and writes `plugins/dev-kit/claude-facts.md` in the worktree; its
+brief also says "re-check", with `claude --version`, when a line reads `updated <old> -> <new>` or `weekly re-check due`, or the
+file's `Last re-check:` line is `none yet`. Its edits are one commit and need no bump. The owner-only questions it returns are not
+asked: they replace the body of `items/claude-facts-owner-check.md`, then `rules-kit mark --item claude-facts-owner-check --status
+parked --note "owner-only questions of the facts keeper"` (the note is the reason the done list shows).
 
 A `claude app | news <source>: <N> new line(s) in <file>` line (the scan's daily check of the official Claude news
 sources, `scripts/claude_news.py`) gives the facts keeper that file, never the whole page, as news candidates. Before
 the facts commit, `rules-kit news-copies --into <worktree>` and `git add docs/claude-news`; the commit
 message names each source page (the `Source:` line of each news file). For each entry the keeper returns as changed,
 Grep its title over the plugins and the repositories of the projects this retro serves; each place found is added
-with `rules-kit add --set <its set> --text "facts changed: <title>: <file:line>"` and worked like any finding: this
-session decides alone whether the rule needs a change. When the keeper returns `big update: <line>` (a new model, or a
+with `rules-kit add --set <its set> --text "facts changed: <title>: <file:line>"`: a finding of the next fixing run, which
+decides alone whether the rule needs a change. When the keeper returns `big update: <line>` (a new model, or a
 feature that changes how the owner or the agents work), this session sends its Lead one `ПУШ` per big update with
 that line in plain Ukrainian, under 200 characters (`messages.md` of dev-kit), except for a temporary benefit that
 `rules-kit benefits` lists: it has its own push. Why the Lead: a push from a background session is
 refused (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refused").
+
+After the commit `rules-kit facts --project . --done`, then the `ГОТОВО`. Why a run of its own: the news are promised within a day
+(`docs/features/claude-updates-news.md` of the plugin repo), a fixing run starts at most once in 3 days.
 
 ## 5. Revert and the second try
 
@@ -341,10 +362,9 @@ reason and never asked.
 
 ## 6. Close
 
-Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed): the weekly docs session
+Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed; it also stamps the weekly reading this run did): the weekly docs session
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
-what is needed (merge branch `<branch>`, the `task:` lines, `unbuilt:` lines, `question:` lines, or nothing); the result line also
-carries the two count lines `messages` printed (owner messages and sends; helper talks read of how many) and, on the same line, each
+what is needed (merge branch `<branch>`, the `task:` lines, `unbuilt:` lines, `question:` lines, or nothing); the result line also carries the count line `messages` printed and, after a weekly reading, its line of helper talks and, on the same line, each
 kind of automatic work with its count and share of the limit. A decision the run needs (whether to start or merge something included) is
 a `question: <topic>: <what happened>. <yes/no question>` line there, never a question in its own chat: its last
 turn is that `ГОТОВО`. The session then waits; the Lead closes it
@@ -367,9 +387,9 @@ item.
 A project lead (`dev-kit:project-lead`) follows this section; the Lead's skill names no add-on and points here as "the
 retro slot's skill". Every project with a lead has its own retro; no Lead runs a scan. rules-kit hooks only log each
 ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of
-`dev-kit:project-lead`, "Wake-up", or the start check below; the reasons: the docstring of `scripts/retro.py`, "Due").
-The retro session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
-Both retro commands (`rules-kit due` and `rules-kit start`) run in the background, so the owner can write to the Lead
+`dev-kit:project-lead`, "Wake-up", or the start check below; the reasons: the docstring of `scripts/retro_due.py`).
+The retro session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn,
+and none sooner than 3 days after the last one, save for the owner's «поверни». Both retro commands (`rules-kit due` and `rules-kit start`) run in the background, so the owner can write to the Lead
 meanwhile. Why: foreground runs took up to 16 minutes and held the owner's
 messages.
 
@@ -381,6 +401,8 @@ lost; it acts on each line it prints as on that event line, and after a `critica
 - `retro due: retro`: the Lead runs `rules-kit start --project <root>` in the background (it checks the docs gate and a running retro
   itself; a `not started: <why>` line needs nothing more; before it, also with no `ЛІМІТ` line seen, the Lead reads the
   weekly limit hold of a retro run in `limits.md` of `dev-kit:project-lead`). It starts the background session `Retro: <repo folder>`.
+- `retro due: news`: the Lead runs `rules-kit start --project <root> --news` in the background (near the weekly limit held like a
+  retro run). It starts the small session `Retro: news <repo folder>`; its `ГОТОВО` and `ПУШ` are handled like any retro session's.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in `dev-kit:project-lead`, "Acceptance and merge",
   with no «Approved design» check, then closes the session with `claude stop <id>` (its id from `claude agents --json`
   by its name); with nothing to merge, the Lead only closes it. After the close it removes the session's worktree and the branch its

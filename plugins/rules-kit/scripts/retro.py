@@ -7,6 +7,11 @@ project's retro handles only the sets its project reviews (`reviewed by` in the 
 default one when it has no file, is reviewed by that project).
 
     rules-kit scan [--force] [--days N]           the full scan of every transcript (once a day without --force)
+    rules-kit scan --then-daily                   the same, then `daily` of every project (what the SessionStart hook starts)
+    rules-kit daily [--project DIR] [--force]     the daily read: the owner's messages, their packets and the cause of each
+                                                  new finding by headless haiku calls, once a day per project (`retro_daily.py`)
+    rules-kit facts [--project DIR] [--done]      the lines about the Claude app and the Claude news, for the news run;
+                                                  --done: the lines the last call printed are worked (`retro_due.py`)
     rules-kit scan --transcript PATH              only that transcript and its subagents
     rules-kit items [--project DIR]               the new findings and the items of the sets the project reviews
     rules-kit done [--branch NAME] [--project DIR]
@@ -17,7 +22,7 @@ default one when it has no file, is reviewed by that project).
                                                   add a finding to a set's `new/` (any session, any project);
                                                   --owner-pointed: the line ends `| owner-pointed: yes` (from an
                                                   owner correction or puzzlement; exempt from the self-fix limits);
-                                                  --critical: it counts as a critical line (see "Due"),
+                                                  --critical: it counts as a critical line (`retro_due.py`),
                                                   e.g. `add --critical --set pc-kit --from "L: Zhratva" --text "move
                                                   refusal | <reason>"` for a session's refusal to move to a fresh
                                                   context; with
@@ -43,16 +48,17 @@ default one when it has no file, is reviewed by that project).
     rules-kit message-finds [--project DIR] --file ANSWERS
                                                   the readers' finds as findings, records and part packets (see
                                                   "Messages"); one line per packet
-    rules-kit talk-scores [--project DIR] --file ANSWERS
-                                                  score each conversation of the owner-batch answers, keep the scores,
+    rules-kit talk-scores [--project DIR] [--file ANSWERS]
+                                                  score each conversation of the owner-batch answers (no file: by
+                                                  the levels kept since the last weekly reading), keep the scores,
                                                   write a whole-conversation packet per pick (see "Talk scores")
     rules-kit pick [--project DIR] [--cap TOKENS] [--out DIR]
-                                                  the whole-session sample of the deep analysis: 2 sessions per kind
+                                                  the whole-session sample of the deep analysis: 3 sessions per kind
                                                   (ask, write, misread, work) and the rule-edit parts, one packet each,
                                                   under a token cap (see "Pick"); one line per packet
     rules-kit deep-cost [--project DIR] [--every N --why TEXT [--saves PCT] [TEXTS]]
                                                   the cost check of the deep analysis over the last pick runs; with
-                                                  --every: `pick` every N retro runs and a change line (see "Pick")
+                                                  --every: `pick` every N weekly readings and a change line (see "Pick")
     rules-kit spend-table [--project DIR] [--days N]
                                                   the token table of the spend outside the talks with the owner
                                                   (see "Spend table")
@@ -85,6 +91,7 @@ default one when it has no file, is reviewed by that project).
                                                   refusal (exit 3)
     rules-kit change [--project DIR] --file F [--file F ...] [--commit HASH] --change TEXT --why TEXT
                      [--saves PCT] [--visible] [TEXTS] [--asked | --item KEY [--set S]]
+                     [--problem KEY | --kind K --place P]
                                                   (--commit is needed unless the files are in no git repo: exit 2;
                                                   without it the key ends a short hash of the file paths)
                                                   any session after a rule edit: per set owning a file (the file, its
@@ -92,7 +99,8 @@ default one when it has no file, is reviewed by that project).
                                                   `edit-<date>-<hash7>` status `fixed` with a `fix:` line and a
                                                   `change:` line, source `session`; --item: that retro item gets them,
                                                   source `handed`; --asked: source `owner` (`scripts/fixes.py`), never in the
-                                                  report; a file of no set: `no set: <file>` (see "Sweep")
+                                                  report; --problem (or the newest of a kind at a place): the problem
+                                                  the edit answers, so a script can check it (`retro_checks.py`); a file of no set: `no set: <file>` (see "Sweep")
     rules-kit rule-files [--project DIR] [--checked PATH ...]
                                                   the rule files the retro searches for repeats this run, or stamp them
                                                   as checked (`retro_items.rule_files_command`)
@@ -117,6 +125,7 @@ default one when it has no file, is reviewed by that project).
     rules-kit check [--project DIR]               the post-change check of the fixed items of the sets the project
                                                   reviews: in main since when, and the sessions started after that
                                                   (title and id; one table at the end gives each id's transcript);
+                                                  of other sessions' edits only those `retro_checks.py` leaves to a reviewer;
                                                   per item `returns:` and `figure:` lines (`fixes.py`, "Fix impact");
                                                   a `worked` item too when its problem came back after that verdict
     rules-kit revert --item KEY [--set S] [--dry-run] [--change TEXT --why TEXT ...]
@@ -144,10 +153,11 @@ default one when it has no file, is reviewed by that project).
                                                   then the rule edits of sessions (the last 14 days without --days)
     rules-kit due [--project DIR] [--json] [--run-signals]
                                                   what is due for each retro project, one line each `due | <project
-                                                  folder> | <root> | <reason> | <detail>`, and its flag file (see "Due")
+                                                  folder> | <root> | <reason> | <detail>`, and its flag file (`retro_due.py`)
     rules-kit due --project DIR --mark critical|report|question
                                                   the Lead told the owner: that reason is not repeated
-    rules-kit start --project DIR                 the Lead starts its project's retro session now (see "Start")
+    rules-kit start --project DIR [--news]        the Lead starts its project's retro session now (see "Start"); --news:
+                                                  the news run, `Retro: news <repo folder>` with `/rules-kit:retro news`
     rules-kit report --out PATH.html [--project DIR] [--days N]
                                                   the project's retro report of the changes since the last offer
                                                   (none: the last 7 days; N: the last N days) as an HTML page;
@@ -221,17 +231,18 @@ log `scan-<date>.md` (all findings of a full scan and the `## Spend` tables) and
 has `<retro folder>/sets/<set name>/` with:
 - `new/`: findings no review has seen, one file per writer and run, never shared: `scan-<date>-<HHMMSS>.md` (full
   scan), `<date>-<session id8>-<HHMMSS>.md` (one transcript), `notes-<date>-<HHMMSS>.md` (owner notes), `add-...md`
-  (`add`), `signals-<date>-<HHMMSS>.md` (`signals`); each finding is a line starting `- `;
+  (`add`), `signals-<date>-<HHMMSS>.md` (`signals`), `daily-...md` (lines the daily read moved), `facts-...md` (`retro_due.py`, "Facts lines"); each
+  finding is a line starting `- `, which the daily read ends `| cause: <key>`;
 - `seen/`: files moved there by `done`, deleted after SEEN_DAYS days;
 - `items/<cause-key>.md`: one file per item, written by the retro session and the fix-loop commands; its lines:
   `scripts/fixes.py`.
 The retro folder also holds `done.jsonl` (the done list) and `requests/` (revert requests): `scripts/fixes.py`.
 Each retro project has `<retro folder>/<repo-folder-name>-<10 hex>/` (`folder_naming.folder_name`, the name of its
 state folder) with `state.json`: `root` (the main checkout), `last_review`, `retro_started`, `retro_branch`,
-`shown` (the `<set>/<file>` entries of `new/` the last `items` showed), and the keys of "Due" (`critical_announced`,
-`questions`, `report_offered`, `signals_run`, `message_count`), of "Report" (`report_from`, `report_to`,
+`shown` (the `<set>/<file>` entries of `new/` the last `items` showed), the keys of `retro_due.py` (`critical_announced`,
+`questions`, `report_offered`, `signals_run`, `message_count`, `deep_read_at`, `news_started`, `facts_shown`) and of `retro_daily.py`, of "Report" (`report_from`, `report_to`,
 `report_built`), of "Messages" (`messages_cursor`, `messages_at`,
-`messages_pending`, `messages_pending_at`, `message_finds_seen`) and of the records (`no_result_seen`, `signals_seen`). Written
+`messages_pending`, `messages_pending_at`, `messages_pending_weekly`, `helpers_cursor`, `message_finds_seen`) and of the records (`no_result_seen`, `signals_seen`). Written
 atomically (temp file and replace). The state folders of older versions also hold `new/`, `seen/` and `items/` of the
 time before sets: on the first run the retro copies them into the set folders (`migrate_items`: an item goes to the set
 of the files its `fix:` lines or text name, else to the project's own set; the old files stay where they are;
@@ -244,10 +255,7 @@ Transcripts: every `*.jsonl` under env DEV_KIT_PROJECTS_DIR, else `~/.claude/pro
 Run file: `<retro folder>/runs/<project folder name>.json`, written (atomically, under the project lock) at each
 `hook-start` of the project, by `start` and by `done`: `{"root": <main checkout>, "retro_started": <ISO time or null>,
 "last_review": <ISO time or null>, "retro_branch": <branch the retro left for its lead to merge or null>, "retro_due":
-<true when the last review is REVIEW_HOURS old or missing and, in the sets the project reviews, RETRO_ENOUGH or more
-finding lines wait in `new/`, or a revert request waits, or an item is `reverted` (its second try waits); a `fixed`
-item whose check waits makes no retro due by itself (`waiting_checks`); or, with no REVIEW_HOURS
-wait, a messages detail of "Due": `retro_due`>}`. dev-kit's
+<true when a fixing run may really start: `retro_reasons` of `retro_due.py` gives any>}`. dev-kit's
 weekly docs session start reads it as a file (never an import) to wait for the retro and for the merge of its branch;
 whether the branch is merged it asks git itself. The other way, `start` and `due` read dev-kit's `<state root>/<project
 folder name>/docs.json` (`docs_started`, `docs_done`; env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`) as a file to
@@ -309,7 +317,7 @@ showed (`<set>/<file>`); `done` moves exactly those to `seen/` of their set, set
 (`--branch`, else none) and deletes what is older than SEEN_DAYS in `seen/`. Findings that came after `items` stay
 new. `items`, `add` and `done` print the work of the first run (the migration) on stderr.
 `hook-start` (never fails, exit 0): a session titled `Retro:` or `Docs:` (or the old `Ретро:`, `Документація:`) does
-nothing; in a retro project a full scan is spawned (detached) when none ran today and the scan lock is free; then,
+nothing; in a retro project `scan --then-daily` is spawned (detached) when none ran today and the scan lock is free; then,
 under the project lock, it records `root` and writes the run file. It starts no session: the project's Lead starts the
 retro (`rules-kit start`, see "Due" and "Start"); the weekly retro session is gone (owner, 2026-11-29). The weekly
 docs session is not started here either: dev-kit's own SessionStart hook starts it.
@@ -395,7 +403,7 @@ whatever their `cwd` (the experiments belong to the plugins); a critical token l
 set besides the own set of its project. Its other kinds (`rework`, `model mismatch`, `duplicate work`) are routed by
 the `cwd` like the first four.
 
-A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11-29): `due` tells the Lead.
+A critical line (`retro_due.py`) no longer starts a retro out of turn (owner, 2026-11-29): `due` tells the Lead.
 
 Report (docs/features/fix-agent-problems-in-the-retro.md, "What you see": changes only, interesting ones by name, one project, at most weekly): `rules-kit report --out PATH.html [--project DIR] [--days N]` writes one HTML page (`report_page.py`) and
 prints its absolute path, then the line `offer: <question>` or `offer: none`. There is no report across projects.
@@ -437,6 +445,9 @@ written here: its own scan writes them.
 
 Messages (owner, 2026-12-04, docs/features/fix-agent-problems-in-the-retro.md: «важливіше нічого не пропустить»): a model
 reads every owner message and every message between sessions; this script only lays them out and records the finds.
+The owner's messages are read by the daily read (`retro_daily.py`); `messages` lays out only those it left (`owner_unread`; with no daily read for
+OWNER_LATE_HOURS hours all new ones). The letters are read in every run (`messages_cursor`), the talks with helpers only when the weekly
+reading is due (`weekly_due`; `helpers_cursor` and `deep_read_at`, moved by the `done` of such a run); its first line says `weekly reading: yes|no`.
 `rules-kit messages` reads the main transcripts of the project (subagent files only for the talks with helpers; «Retro:» and «Docs:» sessions left
 out, the old titles too) changed since `message_since` (the last reviewed `messages`, `messages_at`, else
 `last_review`, else DUE_DAYS days back): a transcript in `messages_cursor` (`{path: line count}`) from the line after
@@ -494,7 +505,7 @@ per item of the candidate sets with status `fixed`, `worked` or `second-try` the
 the fix> | <fix date> | <what>` from its last `fix:` line (`none` when empty), the candidate sets of the session part and their rule lines matched by the words of the whys.
 Beside it goes the packet's `.json` (as `packets.write` writes: session, transcript, the session part and its lines,
 the candidate sets, no signs), so `add --packet <talk packet>` takes it (no sign-gap line: it has no signs).
-Printed: per session `score | <kind> | <title (id8)> | <score or not scored> | messages <N> | high <a> medium <b> low
+With no --file the answers are the levels in LEVELS_FILE read since the last weekly reading. Printed: per session `score | <kind> | <title (id8)> | <score or not scored> | messages <N> | high <a> medium <b> low
 <c> hint <d> none <e>`, per pick `pick | <kind> | <title (id8)> | score <N> | <packet path>`, per kind with a score
 `average | <kind> | this run <avg> (<n>) | earlier <avg> (<n>)` (earlier: the history before this run; `- (0)` for
 none), then `talk-scores: <S> session(s), <K> scored, <P> pick(s); history: <path>`.
@@ -517,8 +528,7 @@ same for one edit, at once (`fixes.edit_item`). These items are checked like any
 global set's item in every project's sessions) and never count to the weekly cap.
 
 Pick (docs/features/fix-agent-problems-in-the-retro.md, "Whole sessions are read for what could be better"):
-`rules-kit pick` picks the sessions a `rules-kit:talk-reader` reads whole, by counts with no model. Window: the one of
-`messages` (`message_since`). Candidates: the project's main transcripts changed in it with PICK_MIN_OWNER or more owner messages (as `messages`
+`rules-kit pick` picks the sessions a `rules-kit:talk-reader` reads whole, by counts with no model. Window: since the last weekly reading (`weekly_at`). Candidates: the project's main transcripts changed in it with PICK_MIN_OWNER or more owner messages (as `messages`
 counts them: an `M:` / `Discuss:` / `Interaction:` session's first one is its brief); in the project that reviews
 RETRO_SET or DOCS_SET also the «Retro:» / «Docs:» sessions of every project as `parts` takes them, for kind `work`
 only. Counts per session:
@@ -529,10 +539,12 @@ only. Counts per session:
   «що?», «чому ти», «ні,» at the start);
 - `work`: Agent calls plus Bash / PowerShell commands that match LAUNCH_COMMAND (`dev-kit-sessions start`, `claude
   ... -p`).
+A session has a sign with PICK_SIGN_OWNER owner messages or PICK_SIGN_UNITS units (`session_units`); the others are calm.
 First the `rule-edit` parts of every candidate with owner talk: per Edit / Write / MultiEdit / NotebookEdit call on a
 file `file_owner` gives a set for, or a `rules-kit change` command, a part from the PICK_EDIT_BEFORE-th owner message
 before it through it (edits with no owner message between them: one part; none before it: no part). Then per kind in
-PICK_KINDS order the PICK_PER_KIND sessions with the highest count above 0 not yet taken by an earlier kind, ties to the
+PICK_KINDS order PICK_PER_KIND sessions not yet taken by an earlier kind: one calm one at random, whatever its count, and of those
+with a sign the ones with the highest count above 0, ties to the
 later start (a session whose packet the cap kept out is not taken and does not count: the next one is tried); a kind's
 packet is the whole session. A packet (`<retro folder>/packets/picks/`, or `--out`) has the
 header line `Kind: <kind>`, the owner messages, agent texts and the asks, launches and rule edits, and the rule lines
@@ -541,21 +553,21 @@ of its candidate sets as a talk packet has; its `.json` beside it is what `packe
 (default PICK_CAP); a packet that would pass it is not written (`(over the cap, not written)`), one longer than the
 cap alone is cut to its last lines that fit. Prints `pick | <kind> | <title (id8)> | <count> | <packet path>` per
 packet, then `pick total | <tokens> of <cap>`, and appends `{"date", "run", "packets": {kind: n}, "tokens", "files"}` to
-`<project folder>/deep-runs.jsonl`. Frequency: the project state's DEEP_EVERY (default 1); a retro run is counted
-when `last_review` changed since the last `pick` (DEEP_RUN); a run that is not due prints only `pick: not this run
-(every N runs, next in M)` and writes nothing; a second `pick` in a due run picks again.
+`<project folder>/deep-runs.jsonl`. Frequency: the project state's DEEP_EVERY (default 1); a weekly reading is counted
+when `weekly_at` changed since the last `pick` (DEEP_RUN); one that is not due prints only `pick: not this run (every N weekly
+readings, next in M)` and writes nothing; a second `pick` in a due run picks again.
 `rules-kit deep-cost` prints per the last DEEP_COST_RUNS pick runs `deep run | <date> | tokens N | packets: ...`, then
 `deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: ` or the place of a finding with it;
 landed: status `fixed` or `worked`), the limit used, and `deep-cost: ~X% of the weekly limit over N runs, F findings, L
-landed; every K runs`. X: the packets' tokens over `limit_units` (the spend plugin's `limit`, a token as one unit: a floor,
+landed; every K weekly readings`. X: the packets' tokens over `limit_units` (the spend plugin's `limit`, a token as one unit: a floor,
 the reader's own output and prompt not counted). `--every N --why TEXT [--saves PCT] [TEXTS]` sets DEEP_EVERY and adds a
-`change:` line (source `retro`, «Глибокий розбір сесій тепер раз на N ретро») to the item DEEP_ITEM of RETRO_SET,
+`change:` line (source `retro`, «Глибокий розбір сесій тепер раз на N тижневих читань») to the item DEEP_ITEM of RETRO_SET,
 made with status `worked` when missing.
 
 Spend table (point 8): `rules-kit spend-table` prints `spend-table | <project> | since <date> | ...`, then one row
 `<source> | <tokens> | <share of the weekly limit> | <USD> | <note>` per source, the largest share first, unknown ones
 last, then (with the store of records) `без повідомлення власника | ...` and `top | <source> | ~<share>`. Window:
-`--days`, else since the last review (none: DUE_DAYS days). Sources: wakes and custom compacts, both in units from the
+`--days`, else since the last weekly reading (none: DUE_DAYS days). Sources: wakes and custom compacts, both in units from the
 store (`retro_spend.py`, module doc; no store: «пробудження: невідомо», and the first message's prompt tokens of each
 `context_move` session); hook context (per hook-added context attachment of the project's transcripts its chars times
 the assistant messages after it, / CHARS_PER_TOKEN); the project's «Retro:» and «Docs:» sessions
@@ -1370,7 +1382,7 @@ def finding_kind(line):
 
 
 def is_critical(line):
-    """Whether a finding line is critical (module doc, "Due"): an experiment alarm, a refusal to move to a
+    """Whether a finding line is critical (`retro_due.py`): an experiment alarm, a refusal to move to a
     fresh context, or a token line the spend plugin marked `critical`."""
     return any(f" | {kind} | " in line for kind in CRITICAL_KINDS) or bool(CRITICAL_TOKEN.search(line))
 
@@ -2200,13 +2212,13 @@ def main(argv=None):
     describe_arguments(sub.add_parser("describe"))
     command = sub.add_parser("spend-table")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
-    command.add_argument("--days", type=float, help="the last N days (default: since the last review)")
+    command.add_argument("--days", type=float, help="the last N days (default: since the last weekly reading)")
     command = sub.add_parser("signals")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--days", type=float, default=SIGNALS_DAYS, help="the spend window in days")
     command = sub.add_parser("auto-picks")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
-    command.add_argument("--days", type=float, help="the last N days (default: since the last review)")
+    command.add_argument("--days", type=float, help="the last N days (default: since the last weekly reading)")
     for name in ("replay", "fixed", "revert", "mark"):
         command = sub.add_parser(name)
         command.add_argument("--item", required=True, help="the item's cause key")

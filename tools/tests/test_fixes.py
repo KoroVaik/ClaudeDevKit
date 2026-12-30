@@ -204,7 +204,9 @@ class FixLoopTestCase(FixLoopFixture):
         out = self.project_cmd("check")
         self.assertIn("sessions after: 1", out)
         self.assertIn("(cccc3333)", out)  # a slash command, then the owner: real work
-        self.assertIn("check waits repo/late", self.project_cmd("due"))
+        self.assertEqual(["check waits repo/late"], retro.waiting_checks(list(fixes.items_of(self.retro / "sets", ["repo"])),
+                                                                         retro.load_project(self.pfolder),
+                                                                         retro.load_registry(roots=[self.repo])))
 
     # protects: Flow
     def test_fixed_with_a_change_writes_the_change_line_the_report_reads(self):

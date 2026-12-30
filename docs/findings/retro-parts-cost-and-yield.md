@@ -25,3 +25,24 @@ the main session and of the finds by source is estimated.
 - Claim: with that gap 57 of 96 fixes land later, by 2 days at the median and 6 at worst; of the 13 he would notice 7, by 1-5 days. Weekly only: 83 of 96, median 5 days.
 - Weak spots: the replay knows the final cause of each find, so it assumes that repeats are recognised without a model; days with no real run count as blocked;
   the units per week are estimates; MyPC and MyLife are left out (one run each).
+
+## The new start conditions replayed
+
+Measured 2026-12-30 on the finding files, items and the store of 2026-12-16 to 30, with the conditions of `retro_due.py` (3 days between runs; a cause
+seen again; 7 days for any find; the weekly reading), a day as the smallest step.
+
+| Project | Runs that were | Runs now | Started for |
+|---|---|---|---|
+| ClaudeDevKit | 10 | 5 | a cause seen again each time, once with the weekly reading |
+| Zhratva | 10 | 5 | a cause seen again 3 times, the weekly reading twice |
+| Job | 9 | 4 | a cause seen again each time, once with the weekly reading |
+| Prishch | 6 | 3 | a cause seen again twice, once with the weekly reading |
+| MyLife, MyPC | 1 each | 1 each | the first run of each is where its replay starts |
+
+- Claim: 37 runs become 19. Of the 33 fixes landed in these days 27 would land later, by 2 days at the median and at most; 6 on the same day; none is lost.
+- Claim: the daily read costs 48 thousand units on a real day of Zhratva (32 owner messages, 7 packets, 23 findings; 6 calls) and 129 thousand on the
+  busiest kind of day of ClaudeDevKit (61 messages, 11 packets, 138 findings; 13 calls). The same Zhratva day cost 95 thousand
+  with prompt caching on and the default reasoning: a single call writes a cache nobody reads.
+- Estimate: about 30M units a week in place of 60M (in two weeks 19 runs of 2.7M with no weekly parts, 5 weekly readings of 1M, daily reads 0.3M a day).
+- Weak spots: a cause is taken as known from its item's `seen:` lines, which a model wrote later; the first run of each project is the real one; a fix is taken to
+  need the same work in the later run. Look again two weeks after it lands.

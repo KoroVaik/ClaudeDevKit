@@ -112,7 +112,10 @@ fit, `--asked` when the owner's own remark or request caused the edit and he see
 out; never with `--item`; an edit the session thought of itself goes without it, so the report shows it), and `--item <key> --set <set>` (both from the task's `(item <set>/<key>)`) when the edit
 builds a finding the retro handed over. Such a commit also carries the trailer line `Retro-Item: <set>/<key>`
 (`rules-kit link` ties it to the item). The retro then checks the edit in later sessions and, without `--asked`, lists
-it in its report once it worked. A «Retro:» fix skips this: `rules-kit fixed` records it. `rules-kit change --item`
+it in its report once a reviewer judged it worked. When the edit answers a problem the store of records holds, name it: `--problem <key>`, or
+`--kind <kind> --place <place>` for the newest one there (`dev-kit-records sql "SELECT key, kind, place, detail FROM problems WHERE
+session_id = '<id>'"`; a problem at a tool only by its key; the command says when it did not take it). A script then sees whether that
+problem comes back; an edit with none is mostly closed unchecked. A «Retro:» fix skips this: `rules-kit fixed` records it. `rules-kit change --item`
 closes an item of kind `repeat` with no later check. Why: every other rule edit, not only the retro's, is checked
 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
