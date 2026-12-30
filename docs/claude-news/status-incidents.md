@@ -1,3 +1,15 @@
+## Some Claude Code on the web and Claude Cowork sessions unresponsive
+Sun, 27 Dec 2026 13:14:16 +0000
+https://status.claude.com/incidents/vvbkfxvwkx5m
+Dec 27, 13:14 UTC
+Resolved - The issue affecting Claude Code on the web and Claude Cowork has been resolved. Some files in cloud sessions may be missing or damaged as a result. Check files from sessions, chats and project threads used between 02:40 PT / 10:40 UTC and 03:30 PT / 11:30 UTC on December 27, continue in a new session if files look missing or damaged, and don't delete or archive the old session.
+Dec 27, 12:13 UTC
+Update - Claude Code on the web and Claude Cowork sessions are working normally again, and we are continuing to monitor with our upstream cloud provider. A small share of sessions that were active between 10:54 and 11:30 UTC on December 27 may have missing or damaged files, including files written since. If you used a session then, we recommend checking your files and continuing in a new session. Please don't delete or archive the old one.
+Dec 27, 11:37 UTC
+Monitoring - The upstream cloud provider issue affecting Claude Code and Claude Cowork is recovering, and most sessions are working normally again. Some people may find that recent files in their cloud sessions are missing or damaged. We're continuing to monitor.
+Dec 27, 11:21 UTC
+Investigating - We are investigating an issue causing some existing Claude Code on the web and Claude Cowork sessions to become unresponsive. We will provide an update as soon as possible.
+
 ## Some users unable to sign in with Apple on the Claude iOS app
 Mon, 21 Dec 2026 16:37:47 +0000
 https://status.claude.com/incidents/km1ylh66ddcx
@@ -262,13 +274,3 @@ Oct 28, 17:59 UTC
 Update - We are continuing to investigate elevated errors affecting the Google Calendar connector, and are working with our upstream provider. We will provide another update as soon as we have more information.
 Oct 28, 16:19 UTC
 Investigating - We are investigating elevated errors affecting the Google Calendar connector. Some requests to list or search calendar events have been failing since October 26. We will provide an update as soon as possible.
-
-## Elevated errors affecting the Gmail connector
-Wed, 28 Oct 2026 05:48:13 +0000
-https://status.claude.com/incidents/9ftx658xtd5z
-Oct 28, 05:48 UTC
-Resolved - The issue affecting the Gmail connector on claude.ai, Claude Code, and Claude Cowork has been resolved. Impact occurred from 16:00 PT / 23:00 UTC on October 27 to 22:29 PT on October 27 / 05:29 UTC on October 28.
-Oct 28, 04:00 UTC
-Update - We are investigating elevated errors when searching and reading email with the Gmail connector. This issue does not affect other connectors.
-Oct 28, 03:59 UTC
-Investigating - We are investigating elevated errors when searching and reading email with the Gmail connector. This issue does not affect other connectors. We will provide an update as soon as possible.
