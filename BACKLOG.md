@@ -115,3 +115,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Why: «Тобі це подобається? Я хочу просто зрозуміти, якою логікою ти керуєшся, коли готуєш мені мокапи. Бо, втупу виконувати мої прохання, це, ти як модель, 3-річної давнини, тупа як пробка.»
   Related: the same day he asked the ClaudeDevKit lead to think of a generic UI/UX designer usable in any session; this rule may land there. Likely place (picked through
   `rules-kit:edit-rules`): `plugins/web-kit/skills/design-screen/SKILL.md`, `plugins/dev-kit/skills/project-lead/discuss.md` ("The talk"). [Design a screen](docs/features/design-a-screen.md)
+- [ ] Check live (dev-kit 0.1.383): the first letter of the script that merges a Manager's plain finished work: the merge, the closed session and the list of docs are right.
+  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check from 2027-01-06: what the cheaper upkeep saved, by the queries in [plans/cheaper-upkeep.md](plans/cheaper-upkeep.md), «After a week».
