@@ -16,4 +16,8 @@ Everything agreed, with the owner's words and how it is built: [discuss-rare-ret
 
 ## State
 
-Not started.
+2026-12-30, branch `c/rules-no-ask`. Built and committed: the owner's undo (`plugins/rules-kit/scripts/owner_undo.py`), agent-kit's "Rule edits" and its forms, the hooks
+`mistake-form.py` and `lead-reply-form.py`, the approver and `edit-rules`, the free dev-kit files, docs, versions with release marks. Both reviews (text, code) are fixed.
+- The approver on five past approved edits (86de7d4b, c9d49fb8, 2a80b329, a5d3c9f4, 41dd0ec8), sonnet: 3 approved and 2 rejected for a wider case not covered; after the text
+  let such a gap pass with a `gap:` line, those 2 were approved too. A mixed control edit (plain words + a lower money limit) was rejected both times with "ask the owner".
+- Left: the full test run, main merged in, hand-in of this first part; then, after c/less-upkeep is in main, the second part (its files are listed in the bounds above).
