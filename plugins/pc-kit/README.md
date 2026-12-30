@@ -44,7 +44,9 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   watcher sends it a «go on» message by the one-shot sender of the wakes (LIMIT-RESUME; then LIMIT-RESUME-TAKEN or
   LIMIT-END; a send the account refuses: LIMIT-RESUME-FAILED; the give-up: LIMIT-RESUME-GIVEUP, and only then the
   lead's `limited:` event line); when and how often: the feature, «A session stopped by the usage limit goes on
-  after the reset». It also removes
+  after the reset». A session back in a new process with work left undone gets a «go on» message too (the feature, «Work cut by a restart
+  of the PC or a close goes on by itself»; the ERROR-* log lines with the text `cut: turn`, `cut: background` or `cut: restart`;
+  `send-to-lead.ps1 -ForRestart` notes the sessions asked to stop for a restart in `~/.claude/pc-kit/restart-asked/`). It also removes
   dev-kit lock files whose owner is gone (log UNLOCK). It restarts a lead that runs on an older dev-kit version
   than the installed `plugins/dev-kit/.claude-plugin/plugin.json`, with no message from PC Service; when: the
   feature, «A lead on an old version is restarted when the update allows», by the release's mark in

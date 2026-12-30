@@ -103,6 +103,27 @@ class LeadRenameTest(unittest.TestCase):
         self.assertEqual("sent", out.stdout.strip(), out.stderr)
         self.assertIn("(Z) L: X", (self.tmp / "sent.txt").read_text(encoding="utf-8").splitlines()[0])
 
+    # protects: Rule
+    def test_only_a_session_at_work_asked_to_stop_for_a_restart_is_noted(self):
+        # The watcher tells a noted session to go on after the restart; a finished one must make no turn.
+        text = self.tmp / "text.txt"
+        text.write_text("ДОРУЧЕННЯ - x", encoding="utf-8")
+        (self.tmp / "wake.cmd").write_text('@echo {"result": "sent"}\r\n', encoding="ascii")
+        for number, (status, flags, noted) in enumerate((("busy", ["-ForRestart"], ["s-1"]), ("idle", ["-ForRestart"], []), ("busy", [], []))):
+            with self.subTest(status=status, flags=flags):
+                asked = self.tmp / f"asked{number}"
+                (self.tmp / "agents.json").write_text(json.dumps([
+                    {"pid": 1, "name": "L: X", "sessionId": "s-1", "status": status},
+                    {"pid": 2, "name": "L: Y", "sessionId": "s-2", "status": "busy"}]), encoding="utf-8")
+                (self.tmp / "claude.cmd").write_text('@type "%~dp0agents.json"\r\n', encoding="ascii")
+                out = subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                                      str(LIB.with_name("send-to-lead.ps1")), "-Lead", "L: X", "-TextFile", str(text),
+                                      "-WakeExe", str(self.tmp / "wake.cmd"), "-StateDir", str(self.tmp / "state"),
+                                      "-AskedDir", str(asked), *flags], capture_output=True, text=True, timeout=60,
+                                     env={**os.environ, "PATH": f"{self.tmp}{os.pathsep}{os.environ['PATH']}"})
+                self.assertEqual("sent", out.stdout.strip(), out.stderr)
+                self.assertEqual(noted, sorted(f.name for f in asked.glob("*")))
+
     # protects: Bug - start-servers.ps1 took any server whose command line merely held the name as already running
     def test_server_counts_as_running_only_by_its_exact_name(self):
         rc = "claude.exe remote-control --continue"

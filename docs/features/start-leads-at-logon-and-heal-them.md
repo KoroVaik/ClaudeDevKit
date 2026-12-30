@@ -59,6 +59,14 @@ an error. A session still working is left alone. While Claude itself is down the
 and the push is asked for after three failed tries. A session with no name, or with a name another live session has too, gets only the push. Why: owner, 2026-12-19: nobody noticed such
 a stop, and a session without you stood silent.
 
+### Work cut by a restart of the PC or a close goes on by itself
+A session that comes back with unfinished work gets one message from the watcher about 20 seconds after its start: what cut it, and to go on.
+Unfinished means: its turn was cut in the middle, the background command or helper it waited for died with it, or PC Service asked it to
+stop for a restart of the PC while it was at work. A session that was done, waits on you, is paused, was interrupted by you or already works again gets no message
+and makes no turn. Your full stop and a stop on purpose hold the message back. What you told a session not to start stays so. When the message does not help, you get one push, as after a Claude
+error. A finished session whose forgotten server died with it may make one short turn.
+Why: owner, 2026-12-30: «Після таких хард-стопів, тобто там компер запускається чи клод тушить сесії, то вони не відновлюють самі свою роботу.»
+
 ### A phone push a session did not make goes through another session
 The watcher counts a push it asked for as done only when the session really made it. A session whose turn ended without the
 push is replaced by another one; a session still working on it is waited for, at most 10 minutes. After three turns that ended plainly without the push it is dropped
@@ -165,6 +173,8 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - A lead restart crashes halfway: at the watcher's next check the pause is lifted and the stopped leads come back.
 - A lead restart hangs: after 10 minutes it is cut, logged, the pause is lifted, and the watcher goes on.
 - A session stops on a Claude error while you are away: it goes on after the watcher's message, or you get one push with the error.
+- The PC restarts while a session is in the middle of a turn: once back, it goes on by itself, with no message from you.
+- You ask PC Service to stop everything for a restart: after it, the sessions that were at work go on; those that were done or wait on you stay silent.
 - The session asked to push stops on an error: the push still comes, once, from another session.
 - A lead was renamed: after the next start of the leads the Claude app lists it under the new name.
 - PC Service was renamed: after its next start, or the next start of the leads, the Claude app lists it under the new name.
@@ -191,6 +201,9 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - `tools/tests/test_service_session.py`
 - `tools/tests/test_sync_app_titles.py`
 - `tools/tests/test_server_bridge_id.py`
+- `plugins/pc-kit/scripts/send-to-lead.ps1`
+- `plugins/dev-kit/scripts/session_transcripts.py`
+- `tools/tests/test_lead_rename.py`
 - `tools/tests/test_watch_servers_error.py`
 - `tools/tests/test_watch_servers_phone_outcome.py`
 - `tools/tests/test_watch_servers_restart.py`
