@@ -22,6 +22,10 @@ strong the advice. The same answer, with
 `порядок будови вирішує сесія` as the point, goes to a question only about the order or the parts in which one agreed work is built (not
 which of two tasks goes first), unless the choice changes what he gets, costs money or is hard to undo. Why: talks asked the owner again what he had already decided, or what changes nothing for him.
 
+Next, a question about how the sessions work inside, where he would see no difference in what he gets (who merges finished work, who wakes whom, whether a
+script or a session does a step), gets `N. внутрішнє: <what it is about>` and nothing else, also when it names a saving. Not such: money, a step that is hard
+to undo, or a result he sees later, less often or not at all. Why: he answers for none of it and does not know what to say.
+
 For each question find the words the owner would not understand on first reading:
 
 - agent and process words (handoff, merge, worktree, subagent,
@@ -60,6 +64,7 @@ Return, per question, in its number order, nothing more:
 
 - `N. ok` when no word is flagged; or
 - `N. вже вирішено: ...` (above); or
+- `N. внутрішнє: ...` (above); or
 - `N. без картинки: ...` (above); or
 - `N. flagged: <the words, comma-separated>` and on the next line `N. plain: <the whole question
   rewritten, its topic, story and `!` kept>` - same facts and same yes/no decision, worded so that «так» is still the advice, all in plain everyday Ukrainian; describe what the owner will see
@@ -67,7 +72,7 @@ Return, per question, in its number order, nothing more:
   the story and for the question: agent-kit's rules, «Questions to the user», with the user's values, unless the brief gives them). Never add a fact the question did not hold; when a term cannot be put plainly
   without one, write `N. unclear: <what is missing>` instead of `plain`; and
 - `N. загальне: <the same question on one case its text names, or «немає прикладу»>` as one more line after any answer but
-  `вже вирішено`, when it asks about several cases at once; and
+  `вже вирішено` and `внутрішнє`, when it asks about several cases at once; and
 - `N. без міри: <the claim's words>` as one more line after the question's `ok`, `flagged` or `unclear` answer, when its
   story rests on nothing found and names no amount looked at.
 

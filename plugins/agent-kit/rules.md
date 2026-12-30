@@ -80,7 +80,8 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   it was for.
 - A choice the user stated or accepted is settled: never ask it again or re-offer it. A hesitant remark is not
   acceptance: ask a yes/no first. A concrete risk is still flagged once, in one line.
-- The user's own request to do a named thing is the yes, in any wording ("do X", "X is needed", "it would be good to do X"):
+- The user's own request to do a named thing is the yes, in any wording ("do X", "X is needed", "it would be good to do X"),
+  and so is a flat statement of how the agents must work ("X is your job, not mine", "it must be so"), also when it makes a rule:
   after the check do it or record it, and say so in one line; never ask back what they just said. Ask only when really
   unsure, before a hard-to-undo step they did not order outright, or when the check found a better way or a real cost: the
   question then names that way or cost as yours ("You want X. Y is better, because <reason>. Do Y?"). A change you add to the
