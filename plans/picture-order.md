@@ -36,5 +36,5 @@ it does not name the line over a picture. The Job project's lesson rule (one pic
 
 ## State
 
-Built: rules, both hooks, facts, docs, tests; reviewed by the rule reviewer, its findings fixed.
-Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
+Built: rules, both hooks, facts, docs, tests; reviewed by the rule reviewer, its findings fixed. Full test run OK (120 files) before the last merge of main; after it the two changed test files and the lint.
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD

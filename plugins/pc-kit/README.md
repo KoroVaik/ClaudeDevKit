@@ -91,7 +91,7 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-WAIT-LONG, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, MOVE-FAILED, and a HANDOFF-FAILED or HANDOFF-TIMEOUT whose lead may be live with an empty context, go to
   your phone by a relay push (below). Every live session (a Manager, a
   `Discuss:` session, a lead, also while its task sessions work; not PC Service) idle 50 minutes, before its one-hour cache
-  expires, is asked for a custom compact (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a
+  expires, that grew 50k tokens and holds at least 150k, is asked for a custom compact (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a
   handoff and runs `dev-kit-sessions handoff save --pause` (a task session with `--session <its id>`), then stays paused with its chat kept
   (MOVE-PAUSED) until a message, a due letter or a schedule slot starts the move (MOVE-WOKEN; a move that did not come in 5 minutes: MOVE-UNMOVED, one message that has it answer in its old chat; [A paused session](../../docs/features/catch-wasted-work.md)), or refuses with
   `dev-kit-sessions handoff refuse --reason "<critical reason>"`, which is logged and reported to the retro as critical. A lead past a third of its own context that saved a handoff

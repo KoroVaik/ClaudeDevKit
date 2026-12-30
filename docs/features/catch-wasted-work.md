@@ -65,7 +65,10 @@ problems and limit tables meant nothing out of context, «не треба пер
 Sessions move by a custom compact through the handoff route at a safe point (no helper or build
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
 writes its handoff and is paused ("A paused session"), but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
-growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. An ask
+growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. A session that holds
+under 150 thousand tokens is not asked either: it goes cold with no notes and no pause. Why: of 27 such compacts 5 paid back, over 200
+thousand nearly all did ([measured](../findings/custom-compact-payback.md)); owner, 2026-12-30: «1 так». The floor does not touch a compact the owner or a
+lead asks for, the limit of a third of the context, or the notes before the super saving mode closes a session. An ask
 not yet delivered is dropped once the session works again (the owner talks with it), so it is never moved mid-talk. A session of a
 `## schedule` slot is paused the same way, outside its slot's work ([schedule wakes](scheduled-wakes.md)). PC Service
 is never moved: Claude Code's built-in auto compact keeps it short instead, since its server starts with
@@ -129,7 +132,7 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - Two helpers of one session reading the same files show as a duplicated-work finding.
 - A `dev-kit:coder` launch runs on Opus with low reasoning, its agent file's model (the experiment is decided).
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
-- An idle session that grew 50 thousand tokens since its start or last move writes its handoff before its cache expires and is paused with its chat kept, or its refusal is logged with the reason.
+- An idle session that grew 50 thousand tokens since its start or last move and holds at least 150 thousand writes its handoff before its cache expires and is paused with its chat kept, or its refusal is logged with the reason.
 - A handoff of a Lead, Manager, «Design:» or scheduled session names what its kind's list asks for, and the language of the owner's last message.
 - A paused session costs nothing until a message, a letter, an event or a schedule slot comes; that one clears the chat and is answered in the same go, and its text is not lost when the clear fails.
 - A paused session is not told to the Lead as waiting, is not asked again, and survives a PC restart paused.
@@ -137,6 +140,7 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A session that pauses with a question open ends with its count line and then the pause line, and its title still counts the question; with none open it ends with the pause line alone.
 - A paused talk's due reminder push comes to the phone and starts no turn in the paused session.
 - A session just moved by a custom compact that stays idle is not asked to move again.
+- An idle session of 140 thousand tokens gets no ask and no pause line, however much it grew; one of 160 thousand that grew gets the ask.
 - A session whose turn is over and that only keeps a server running gets no 50-minute ask, but its go moves it like an idle one; its fresh context names that server.
 - A session with a running helper is not moved on a watcher's ask; after 15 minutes its Lead gets one line about it.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
