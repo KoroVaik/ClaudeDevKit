@@ -2374,8 +2374,11 @@ def cmd_check(args, path, records):
     gone = not_new([item for item in gone_sessions(watched, agents) if item[1] not in done], agents, records, at)
     closed = read_map(path.with_name(CLOSED))
     mine = {wanted: since for wanted, since in closed.items() if wanted in watched_ids}
-    if autostart.stopped(at):  # the watcher brings nothing back now: the grace starts when the full stop ends
-        mine.update({item[1]: at for item in gone if is_closed(agents, item[1])})
+    # Closed by the watcher for a saving mode, or it brings nothing back now: the grace starts when that ends.
+    none_back = autostart.mode(at) in (autostart.FULL, autostart.SUPER)
+    shut = {row["short"] for row in autostart.closed_sessions()}
+    mine.update({item[1]: at for item in gone if is_closed(agents, item[1])
+                 and (none_back or any(str(agent.get("id")) in shut for agent in agent_entries(agents, item[1])))})
     gone = after_grace(gone, agents, mine, at)  # forgets the ids that are not closed any more
     others = {wanted: since for wanted, since in closed.items() if wanted not in watched_ids} if args.id else {}
     remembered = {**others, **mine}  # a call for some --id sessions keeps the clocks of the others
@@ -2728,7 +2731,7 @@ def mail_send(args, state_dir, at):
     print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={'-' if wait is None else wait}")
     for line in letter["text"].splitlines():
         print(line)
-    if autostart.stopped(at):
+    if autostart.wakes_nobody(letter["text"], at):
         print(autostart.WAKES_NOBODY)
     if kind == "ГОТОВО":  # the Manager copies this line instead of writing the time itself
         merge_by = time.strftime("%H:%M", time.localtime(at + 300))
@@ -2810,6 +2813,8 @@ def mail_due(args, state_dir, at):
             end = mailbox.talk_end(tail_entries(transcript, attachments=True), at, ANSWER_ENTRIES) if transcript else None
         except OSError:
             end = None
+        if autostart.mode(at) == autostart.SAVING:  # a letter no work stands on wakes nobody: it comes along with one that does
+            letters = [{**letter, "quiet": True} if autostart.wakes_nobody(letter["text"], at) else letter for letter in letters]
         ids = mailbox.due_ids(letters, end is not None, at)
         if ids:
             chosen = [letter for letter in letters if letter["id"] in ids]

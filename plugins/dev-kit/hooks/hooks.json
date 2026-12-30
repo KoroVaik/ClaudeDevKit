@@ -33,7 +33,7 @@
         ]
       },
       {
-        "matcher": "CronCreate|ScheduleWakeup|RemoteTrigger",
+        "matcher": "CronCreate|ScheduleWakeup|RemoteTrigger|Agent|Workflow",
         "hooks": [
           {
             "type": "command",

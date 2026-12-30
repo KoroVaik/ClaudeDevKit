@@ -103,7 +103,7 @@ def main():
         if not session_titles.bare(session_title(transcript)).startswith(session_titles.LEAD_PREFIXES):
             return
         # The gate hook holds this prompt for the pause: a limit line shown on it would be lost.
-        if not autostart.stopped() and compact_pause.holds(session_id, call.get("prompt")):
+        if autostart.mode() in ("", autostart.SAVING) and compact_pause.holds(session_id, call.get("prompt")):
             return
         letters = part(letters_text, cwd, session_id)
         # During the owner's full stop the gate hook may block this very prompt: a line shown on it would be lost.

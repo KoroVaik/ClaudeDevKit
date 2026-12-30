@@ -270,6 +270,27 @@ class PcMemoryTest(unittest.TestCase):
         self.serve()
         self.assertEqual(["Discuss: розмова"], self.started())
 
+    # protects: Rule
+    def test_super_saving_mode_starts_only_what_the_owner_said_yes_to(self):
+        self.free(1600)
+        self.start("M: Нова")
+        switch = self.tmp / "autostart-stop.json"
+        switch.write_text('{"since": 1, "until": null, "mode": "saving"}', encoding="utf-8")
+        self.free(9000)
+        self.serve()
+        self.assertEqual(["M: Нова"], self.started())
+        self.free(1600)
+        self.start("Discuss: стара")
+        switch.write_text('{"since": 1, "until": null, "mode": "super"}', encoding="utf-8")
+        self.free(9000)
+        self.serve()
+        code, out = self.start("M: Ще")
+        self.assertEqual((1, True), (code, "--approved" in out), out)
+        self.assertEqual(["M: Нова"], self.started())
+        self.assertEqual(0, self.start("M: Ще", "--approved", "Так")[0])
+        self.assertEqual(["M: Нова", "M: Ще"], self.started())
+        self.assertEqual(76, self.call("raw", "--name", "x")[0])
+
     # protects: Edge
     def test_start_whose_answer_was_lost_is_not_made_twice(self):
         self.free(1600)

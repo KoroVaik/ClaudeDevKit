@@ -49,6 +49,10 @@ from pathlib import Path
 WINDOWS = os.name == "nt"
 NO_WINDOW = 0x08000000 if WINDOWS else 0
 WAIT = 75
+REFUSED = 76  # the super saving mode: a new session needs the owner's yes
+SUPER_REFUSED = ("Super saving mode: a new session needs the owner's yes. Ask him one question: how many sessions, the model, the "
+                 "reasoning, and why it cannot be done in this chat. After his yes: `pc-memory session --name \"<name>\" --cwd <folder> "
+                 "--model <model> --effort <level> --prompt-file <file> --approved \"<his words>\"` (Bash tool).")
 MIN_FREE_MB = 1536
 SESSION_MB = 400
 RESERVE_SEC = 180  # a start counts with its usual size until it has grown, at most this long
@@ -357,18 +361,24 @@ def on_hold():
     return (state_dir().parent / "hold").exists()
 
 
-def stopped():
-    """True while the Watcher is on hold or the owner's full stop stands: nothing is started or freed then."""
-    if on_hold():
-        return True
+def stop_mode():
+    """The owner's switch (dev-kit's autostart.py): "stop", "saving", "super", or "" when none stands."""
     base = Path(os.environ.get("DEV_KIT_STATE_DIR") or Path.home() / ".claude" / "dev-kit")
     try:
         stop = json.loads((base / "autostart-stop.json").read_text(encoding="utf-8-sig"))
-        return not stop.get("until") or float(stop["until"]) > time.time()
+        if stop.get("until") and float(stop["until"]) <= time.time():
+            return ""
+        return stop.get("mode") if stop.get("mode") in ("saving", "super") else "stop"
     except FileNotFoundError:
-        return False
+        return ""
     except (OSError, ValueError, TypeError, AttributeError):
-        return True  # a stop that cannot be read still stands
+        return "stop"  # a stop that cannot be read still stands
+
+
+def stopped():
+    """True while the Watcher is on hold, or the owner's full stop or super saving mode stands: nothing is started or freed
+    then. In the saving mode the sessions already asked for still start."""
+    return on_hold() or stop_mode() in ("stop", "super")
 
 
 def owner_used(names, at):
@@ -491,14 +501,16 @@ def reserve(state, key, mb, at, seconds=RESERVE_SEC):
 def fitting(state, floor, at, asked=None):
     """The ids of the waiting items that may start now, in queue order. A small one may pass a larger one that does not
     fit yet; memory that is not known, or a floor of 0, lets everything go. Notes on each item since when it is short.
-    During the owner's full stop only his talks, returns and the item `asked` for right now start, so nothing else holds a place."""
-    held = stopped()
+    During the owner's full stop only his talks, returns and the item `asked` for right now start, so nothing else holds a place; in the
+    super saving mode in place of his talks what he said yes to (`approved`)."""
+    held, his = stopped(), stop_mode() == "super"
     free = free_mb() if floor > 0 else None
     left = None if free is None else free - reserved(state, at) - floor
     found = []
     state["queue"].sort(key=lambda item: (item["rank"], item["asked"]))
     for item in state["queue"]:
-        if item["state"] != "waiting" or (held and item["id"] != asked and item["kind"] != "return" and item["rank"] != RANK_OWNER):
+        if item["state"] != "waiting" or (held and item["id"] != asked and item["kind"] != "return"
+                                          and not (item.get("approved") if his else item["rank"] == RANK_OWNER)):
             continue
         if left is None or item["mb"] <= left:
             left = None if left is None else left - item["mb"]
@@ -629,6 +641,7 @@ def twin_of(item, since):
 
 def finish(item, short):
     """After the start: (short id, full id, message). Ties the reserved memory to the process and registers the session."""
+    keep_open(item["name"])
     job, full = item["run"], ""
     for _ in range(40):  # the session writes its file a moment after the command returns
         entry = next((s for s in sessions() or [] if s["short"] == short), None)
@@ -651,6 +664,14 @@ def finish(item, short):
     elif not job.get("argv") and not bare(item["name"]).startswith(ALONE_PREFIXES):
         message = keep_started(short, item["name"])
     return short, full, message
+
+
+def keep_open(name):
+    """In the super saving mode a session the owner said yes to joins the ones that stay open."""
+    if stop_mode() == "super":
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            subprocess.run([sys.executable, "-X", "utf8", str(Path(sessions_py() or "").with_name("autostart.py")), "keep", "--new", name],
+                           capture_output=True, timeout=60, creationflags=0x08000000 if os.name == "nt" else 0)
 
 
 def keep_started(short, name):
@@ -695,10 +716,14 @@ def cmd_session(args):
         for flag in ("task_id", "reason", "estimate", "parent", "predecessor"):
             if getattr(args, flag):
                 register += ["--" + flag.replace("_", "-"), str(getattr(args, flag))]
+    approved = bool((args.approved or "").strip())
+    if stop_mode() == "super" and not approved:
+        print(f"NOT started | {args.name} | {SUPER_REFUSED}")
+        return 1
     job = {"model": args.model, "effort": args.effort, "args": args.arg, "register": register}
     at = time.time()
     item = new_item("session", args.name, folder, SESSION_MB, rank_of(args.name, args.owner), at, run=job,
-                    key=f"session|{args.name}|{norm(folder)}")
+                    key=f"session|{args.name}|{norm(folder)}", approved=approved)
     try:
         keep_prompt(item, prompt)
         with locked() as state:
@@ -733,7 +758,7 @@ def cmd_script_session(args):
     """start-session.ps1 asks before it starts: 0 it starts the session itself, 75 it is queued with `command`."""
     at = time.time()
     item = new_item("session", args.name, os.path.abspath(args.cwd), SESSION_MB, RANK_OWNER, at,
-                    key=f"session|{args.name}|{norm(args.cwd)}", run={"argv": args.command})
+                    key=f"session|{args.name}|{norm(args.cwd)}", run={"argv": args.command}, approved=True)  # he asked for it
     keep_prompt(item, Path(args.prompt_file).read_text(encoding="utf-8-sig"))
     with locked() as state:
         item["mb"] = usual(state, "session", SESSION_MB)
@@ -741,6 +766,7 @@ def cmd_script_session(args):
         if go or kept is not item:
             drop_prompt(item)
         if go:
+            keep_open(args.name)
             return 0
         log(f"QUEUED session {args.name} ({short_line(state, kept, args.min_free)})")
         print(short_line(state, kept, args.min_free))
@@ -770,6 +796,9 @@ def cmd_return(args):
 def cmd_raw(args):
     """A raw `claude --bg` (the hook): 0 it may run, its size is reserved; 75 too little memory. Nothing is queued."""
     at = time.time()
+    if stop_mode() == "super":
+        print(SUPER_REFUSED)
+        return REFUSED
     with locked() as state:
         item = new_item("session", args.name or "?", os.getcwd(), usual(state, "session", SESSION_MB), rank_of(args.name or ""),
                         at, key=f"raw|{uuid.uuid4().hex}")
@@ -1439,6 +1468,7 @@ def main(argv=None):
     session.add_argument("--effort", default="medium")
     session.add_argument("--arg", action="append", default=[], help="one more claude flag, as --arg=<flag>")
     session.add_argument("--owner", action="store_true", help="the owner asked for this session: it goes first")
+    session.add_argument("--approved", help="super saving mode: the owner's words of his yes to this very start")
     script = add("script-session", cmd_script_session)
     for flag in ("--name", "--cwd", "--prompt-file"):
         script.add_argument(flag, required=True)

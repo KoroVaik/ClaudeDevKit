@@ -252,9 +252,24 @@ class GateTests(Env):
         self.assertIsNone(self.call(self.peer("ВІДПОВІДЬ - x", sender="L: Job"), name="M: Task"))
         self.assertIsNone(self.call(self.peer("ВІДПОВІДЬ - x"), name="(Z) L: Job"))  # brought back, its app title's mark stays
         self.assertEqual(self.call(self.peer("ВІДПОВІДЬ - x", sender="L: X"), name="M: Task")["decision"], "block")
-        for text in ("ГОТОВО - x", "ДО ВІДОМА - x", "ЗАКРИТО - x", "ПИТАННЯ - x", "ВКАЗІВКА - x", "ВЛАСНИК ВІДПОВІВ - x"):
+        for text in ("ГОТОВО - x", "ДО ВІДОМА - x", "ПИТАННЯ - x", "ВКАЗІВКА - x", "ВЛАСНИК ВІДПОВІВ - x"):
             self.assertEqual(self.call(self.peer(text))["decision"], "block", text)
         self.assertEqual(self.call("TICK", fire="TICK")["decision"], "block")
+
+    # protects: Regression
+    def test_a_talk_closed_during_the_stop_wakes_its_lead(self):
+        # Zhratva, 2026-12-27: a talk ended with his «Так» hung open for three days, the lead never got its letter.
+        self.run_cmd("stop")
+        self.assertNotIn("decision", self.call(self.peer("ЗАКРИТО - усе вже в main", sender="Discuss: X")) or {})
+        self.assertIn("ДОРУЧЕННЯ", str(self.call("Напиши Ліду", name="Discuss: X")))
+
+    # protects: Regression
+    def test_a_talk_the_stop_does_not_name_gets_its_idle_compact(self):
+        # 2026-12-29: a talk opened during the stop was never asked, and his next word paid for a cold cache.
+        self.run_cmd("stop")
+        ask = self.peer("[EVT-1] Watcher:\nMOVE idle: you have been idle 50 min")
+        self.assertIsNone(self.call(ask, name="Discuss: Вигляд"))
+        self.assertEqual(self.call(ask, name="M: Task")["decision"], "block")
 
     # protects: Rule
     def test_held_letters_come_once_with_the_owners_next_message_during_the_stop(self):
