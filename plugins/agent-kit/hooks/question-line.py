@@ -42,7 +42,8 @@ LEAD_HINT = ("Count line hook: your reply asks the user something, and this sess
              "\"Questions to the user\"). If the question has not gone to your lead session yet, send it there now the way "
              "your role says. Do not repeat the reply. Then send only this line (and what another hook asks for now): {none}")
 NOTE = ("{count} question(s) to the user were open before this message: end your reply with the count line if any still "
-        "is (agent-kit's rules, \"The count line\").")
+        "is; one about a thing this message makes you change or redo is closed and not counted "
+        "(agent-kit's rules, \"The count line\").")
 
 
 def state_path(session):
