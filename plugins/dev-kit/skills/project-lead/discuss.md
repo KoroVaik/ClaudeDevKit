@@ -48,8 +48,8 @@ setup, registration) with these differences:
 - On his «так» to a mockup, in the same turn, write the «Approved design» section in the feature file
   (`dev-kit:documentation`, "Feature file"); every other agreed point goes into the «Owner's approval» section of the task
   file, in the detail the builders need. Below both are "the written section". Keep a next-step line in PROGRESS.md.
-- A point that changes the rules or the owner's own work (what he does himself) is asked, never settled by the session,
-  unless he already said yes to it (a yes word, his own request to do that named thing, or his flat statement of how the agents must work); a purely technical "how" stays
+- A point that changes the owner's own work (what he does himself) is asked, never settled by the session,
+  unless he already said yes to it (a yes word, his own request to do that named thing, or his flat statement of how the agents must work); a change of the agents' rules goes to the approver (agent-kit's "Rule edits"), and a purely technical "how" stays
   the session's (why: a talk once settled such a point itself). The order and the parts in which agreed work is built are
   such a "how": never ask them, also when a new fact changes them, unless the choice changes what he gets, costs money or
   is hard to undo (why: he cares only for the result).

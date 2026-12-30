@@ -16,7 +16,7 @@ free text before, between or after them (block lines are bold-label lines in the
 docs/features/one-look-for-service-lines.md: «**Працює:** «M: X» - що (~15 хв)»; the old list line «- працює - ...»,
 «✅ Вирішено: ...» or a time left with «лишилось» is a miss; a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
 the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, or «**Зроби:** ...», a request for him to act with its
-«Чекаю на підтвердження "+"» line, or «**Помилка:** ...», an admitted mistake with its cause, may open the reply or be all of it, and so may the one-line «**Висновок:** ...» under a set of pictures, after it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
+«Чекаю на підтвердження "+"» line, or «**Помилка:** ...», an admitted mistake with its cause, or what became of a rule (RULE_LINES), may open the reply or be all of it, and so may the one-line «**Висновок:** ...» under a set of pictures, after it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
 rules demand (a grey line with its time, «**Запущено:** ...») are left out before the check: the Lead writes one between tool calls,
 and the transcript may not hold the turn's last message yet when the hook reads it, so that one comes with the call. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
@@ -66,6 +66,8 @@ ONE_LINERS = (
 )
 # First line: an owner request's result, the answer to his complaint or question, or a request for him to act.
 RESULT_LINES = ("**Готово:**", "**Не вийшло:**", "**Відповідь:**", "**Зроби:**")
+# What became of a rule (agent-kit's "Rule edits"): alone, or among the first lines, above the blocks.
+RULE_LINES = ("**Правило змінено:**", "**Правило не змінено:**", "**Повернуто:**", "**Передано:**")
 PICTURE = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 LATE_MINUTES = 3  # the title's time may be this many minutes before the message's own timestamp (writing takes time)
 # A block line: a bold-label line («**Працює:** «M: X» - що (~15 хв)», «**Чекає на тебе:** ...», «**Вирішено:** ...»),
@@ -281,7 +283,7 @@ def topics_problem(parts, expected, moment):
     fine under a heading, a line `---` parts two topics, and the topic with the blocks keeps their form."""
     if not parts[0][0]:  # above the first heading: only the first lines the form allows
         rows = [row.strip() for row in question_count.old_form(parts[0][1]).splitlines() if row.strip()]
-        if not all(row.startswith((*RESULT_LINES, "(напиши \"+\"")) or unchanged_line.CONCLUSION_RE.match(row)
+        if not all(row.startswith((*RESULT_LINES, *RULE_LINES, "(напиши \"+\"")) or unchanged_line.CONCLUSION_RE.match(row)
                    or unchanged_line.CONFIRM_RE.match(row) for row in rows):
             return "текст перед першим заголовком теми"
         parts = parts[1:]
@@ -300,6 +302,14 @@ def topics_problem(parts, expected, moment):
             if problem:
                 return problem
     return None
+
+
+def without_rule_lines(paragraphs):
+    """The paragraphs with the RULE_LINES that open them left out."""
+    while paragraphs and paragraphs[0].startswith(RULE_LINES):
+        rest = "\n".join(row for row in paragraphs[0].splitlines() if not row.startswith(RULE_LINES)).strip("\n")
+        paragraphs = ([rest] if rest else []) + paragraphs[1:]
+    return paragraphs
 
 
 def form_problem(text, expected="", moment=None):
@@ -337,8 +347,8 @@ def form_problem(text, expected="", moment=None):
             if question_count.dots(look):
                 return None
             text = question_count.old_form(look)  # only grey lines: each must be a line the form allows
-    paragraphs = [p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()]
-    if paragraphs[0].startswith(RESULT_LINES):  # the result of the owner's own request opens the reply, above the blocks
+    paragraphs = without_rule_lines([p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()])
+    if paragraphs and paragraphs[0].startswith(RESULT_LINES):  # the result of the owner's own request opens the reply, above the blocks
         request = paragraphs[0].startswith("**Зроби:**")
         paragraphs = paragraphs[1:]
         while paragraphs and paragraphs[0].startswith("**Зроби:**"):  # under the result line, one per step
@@ -352,6 +362,7 @@ def form_problem(text, expected="", moment=None):
             paragraphs = paragraphs[1:]
     if paragraphs and unchanged_line.CONCLUSION_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
         paragraphs = paragraphs[1:]  # the one conclusion under a set of pictures
+    paragraphs = without_rule_lines(paragraphs)  # under a mistake or a conclusion
     if not paragraphs:
         return None
     first = unchanged_line.parse_title(paragraphs[0].splitlines()[0])

@@ -16,7 +16,7 @@ Common rules for Claude Code agents in every project. It depends on no other plu
 - Refuses commands that do nothing (`:`, `true`, a bare `echo`), a recursive `rm` whose path starts
   with a variable and any `rm` with a glob.
 - When the user replies with puzzled or heated marks (`!!!`, `????`), asks the agent to look for a process mistake.
-- Sends back once a reply that admits a mistake without the mistake line, its cause and the rule-edit question (in a session that asks the user nothing: the line that its idea went to the lead).
+- Sends back once a reply that admits a mistake without the mistake line, its cause and a line on what becomes of the rule (in a session that asks the user nothing: the line that its idea went to the lead).
 - When a dictated user message reads like a question but has no `?`, reminds the agent to decide question or statement first.
 
 ## Install

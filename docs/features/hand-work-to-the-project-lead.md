@@ -63,7 +63,7 @@ flow); the Lead and the Manager (an agreed feature, technical details); or, for 
 «Так» to a task title does not agree it; a task that changes a rule's effect on you counts), a question
 first: up to 3 text questions through the queue. More than 3, any doubt from you, or any question about
 how a screen looks: the Lead proposes a «Discuss:» session and opens it after your «так». A small rule edit
-is no task: the Lead does it itself. A "how will it work" question whose answer needs reading code or docs the Lead
+is no task: the Lead does it itself, approved by a helper and not asked of you ([Rules change without asking you](global-rules-plugin.md)). A "how will it work" question whose answer needs reading code or docs the Lead
 researches with a read-only subagent and never puts to you.
 
 ### PC Service starts a session in a new folder you named
@@ -131,7 +131,7 @@ ClaudeDevKit Lead.
 
 ### A Manager asks only the Lead
 A Manager never asks you in its own chat; it asks the Lead. After a mistake too: it names the mistake and the cause, and the
-line «**Передано:** Lead - <ідея правила>» says the rule idea went to the Lead. A check at the end of its turn sends any question
+line «**Передано:** Lead - <ідея правила>» says the rule idea went to the Lead, which makes the edit without asking you. A check at the end of its turn sends any question
 back to go to the Lead; the retro and docs sessions have the same check. Every Manager shows in the Claude app with no push, and you may
 write in its chat: it follows your words, answers you in short and tells the Lead at once with your words. It messages no other session unless the Lead's brief for it
 or a later Lead instruction names one (sessions, not its own subagents). Only the Lead and a «Discuss:» session message other sessions

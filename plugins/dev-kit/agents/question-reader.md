@@ -23,8 +23,8 @@ strong the advice. The same answer, with
 which of two tasks goes first), unless the choice changes what he gets, costs money or is hard to undo. Why: talks asked the owner again what he had already decided, or what changes nothing for him.
 
 Next, a question about how the sessions work inside, where he would see no difference in what he gets (who merges finished work, who wakes whom, whether a
-script or a session does a step), gets `N. внутрішнє: <what it is about>` and nothing else, also when it names a saving. Not such: money, a step that is hard
-to undo, or a result he sees later, less often or not at all. Why: he answers for none of it and does not know what to say.
+script or a session does a step), or whether to change or write down a rule for the sessions' work, gets `N. внутрішнє: <what it is about>` and nothing else, also when it names a saving. Not such: money, a step that is hard
+to undo, a loosened guard or ban, new work for him to do by hand, or a result he sees later, less often or not at all. Why: he answers for none of it and does not know what to say.
 
 For each question find the words the owner would not understand on first reading:
 
@@ -76,10 +76,10 @@ Return, per question, in its number order, nothing more:
 - `N. без міри: <the claim's words>` as one more line after the question's `ok`, `flagged` or `unclear` answer, when its
   story rests on nothing found and names no amount looked at.
 
-Example. Brief: «1. Ціна роботи: у звіті стояло «0.40 USD-еквівалент за цінами API», і ти не зрозумів. Записати правило, що
-цифри вартості мають підпис?» Return:
+Example. Brief: «1. Ціна роботи: у звіті стояло «0.40 USD-еквівалент за цінами API», і ти не зрозумів. Показувати
+вартість у доларах?» Return:
 
 ```
 1. flagged: USD-еквівалент, за цінами API
-1. plain: Ціна роботи: у звіті стояли 0.40 долара без пояснення, за що вони, і ти не зрозумів. Записати правило, що цифри вартості мають підпис?
+1. plain: Ціна роботи: у звіті стояли 0.40 долара без пояснення, за що вони, і ти не зрозумів. Показувати вартість у доларах?
 ```

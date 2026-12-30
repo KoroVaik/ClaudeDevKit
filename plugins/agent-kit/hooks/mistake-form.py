@@ -1,15 +1,18 @@
 """Stop hook: a reply that admits a mistake keeps the standard form, so the user never has to ask whether it will repeat.
 
 The form (agent-kit's rules, "Process mistakes" and "Message forms"): a first line of the label of `templates.mistake`
-(«**Mistake:** <what happened>»), then the cause, then the rule-edit question whose label opens `templates.rule_edit`
+(«**Mistake:** <what happened>»), then the cause, then what becomes of the rule, one of: the line of `templates.rule_changed`
+or `templates.rule_kept`; the grey line of `templates.rule_running` (the edit is written and an approver reads it; a grey line of other
+work does not count); the line of `templates.rule_passed` (the edit belongs to another project); or, for what is still asked of the
+user, the rule-edit question whose label opens `templates.rule_edit`
 (a dot line whose question holds those words, «● **<Topic>:** <what happened>. Write down a rule that ...?», the older
 «● **Decide:** write down ...?» or «Write this down: ...?»). The labels come from `agent_kit_values.load()` merged with the plugin's own defaults, so
 both the user's labels and the English ones count. A reply admits a mistake when it has the mistake label or one of
 the admission phrases below (Ukrainian and English), outside code blocks and quoted lines. Such a reply that lacks the
-mistake label line, a cause line after it (not the rule-edit question, a title or an advice line) or the
-rule-edit question is sent back once (`decision: block`) with
-the form to use. A session that asks the user nothing (`scripts/session_kind.py`) is never asked for that question: it
-passes the rule idea to its lead and closes the form with the line of `templates.rule_passed`. A text after the `stop_hook_active` retry passes, so the hook never loops. Subagents are not checked
+mistake label line, a cause line after it (not one of those closing lines, a title or an advice line) or a
+closing line is sent back once (`decision: block`) with
+the form to use. A session that asks the user nothing (`scripts/session_kind.py`) passes the rule idea to its
+lead and closes the form only with the line of `templates.rule_passed`. A text after the `stop_hook_active` retry passes, so the hook never loops. Subagents are not checked
 (no SubagentStop entry). Unlike the word-caps hook it blocks: a hint for the next turn would come after the user
 already had to ask whether the mistake repeats; the agent sends only the missing lines, not the reply again. Any error ends it with exit code 0 and no output."""
 import json
@@ -43,7 +46,8 @@ ADVICE_LINE_RE = re.compile(r"\((?:бо|раджу так, бо|because|I advise
 HINT = ("Mistake form hook: your reply admits a mistake ({found}) but is not in the standard form of agent-kit's "
         "rules (\"Process mistakes\"): {missing}. Send only the missing lines, never the rest of the reply again: "
         "the user already saw it. The form: the first line «{mistake}», then the cause in one sentence, then the "
-        "rule-edit question «{rule_edit}». If the reply admits no mistake of yours (a "
+        "line on the rule: «{running}» while its edit runs, «{changed}» once it is in force, «{passed}» when it belongs to another "
+        "project, or, only for what \"Rule edits\" still asks the user, «{rule_edit}». If the reply admits no mistake of yours (a "
         "quote, someone else's words), end the turn with no text: the user already saw it.")
 LEAD_HINT = ("Mistake form hook: your reply admits a mistake ({found}) but is not in the form of agent-kit's rules "
              "(\"Process mistakes\") for a session that asks the user nothing: {missing}. Ask nothing in this chat. If the "
@@ -51,6 +55,21 @@ LEAD_HINT = ("Mistake form hook: your reply admits a mistake ({found}) but is no
              "allows only one report, keep it for that report and do not send that early. Then send only the missing lines, never the rest of the reply again. The "
              "form: the first line «{mistake}», then the cause in one sentence, then the line «{passed}». If the reply "
              "admits no mistake of yours (a quote, someone else's words), end the turn with no text.")
+
+
+def line_label(form):
+    """The label of a fixed line's template («**Rule changed:** ...» -> «Rule changed»), '' when it has none."""
+    form = question_count.old_form(form)
+    return form.split(":")[0].strip(" *") if ":" in form else ""
+
+
+def closing_forms():
+    """(the labels of the lines that close the form with no question, the words that open the running rule edit, the user's templates)."""
+    sources = [(values.get("templates") or {}) for values in
+               (agent_kit_values.load(), agent_kit_values.read_object(agent_kit_values.DEFAULTS_PATH) or {})]
+    closed = [line_label(str(forms.get(name) or "")) for forms in sources for name in ("rule_changed", "rule_kept", "rule_passed")]
+    running = [question_count.GREY_RE.match(str(forms.get("rule_running") or "").strip()) for forms in sources]
+    return [label for label in closed if label], [found.group(1).split("(")[0].strip() for found in running if found], sources[0]
 
 
 def passed_labels():
@@ -112,8 +131,9 @@ def is_cause(line, edits):
     return not ADVICE_LINE_RE.match(bare)
 
 
-def check(text, mistakes, edits, passed=None):
-    """None when the reply passes, else (what admits, what is missing). `passed`: the labels that close the form in place
+def check(text, mistakes, edits, passed=None, closed=(), running=()):
+    """None when the reply passes, else (what admits, what is missing). `closed`: the labels that close the form with no question;
+    `running`: the words that open the grey line of a running rule edit. `passed`: the labels that close the form in place
     of the rule-edit question, in a session that asks the user nothing."""
     lines = prose(text)
     body = question_count.old_form("\n".join(lines))
@@ -131,13 +151,17 @@ def check(text, mistakes, edits, passed=None):
     missing = []
     if label_at is None:
         missing.append("no mistake line")
-    elif not any(is_cause(line, edits + (passed or [])) for line in lines[label_at + 1:]):
+    elif not any(is_cause(line, [*edits, *(passed or []), *closed]) for line in lines[label_at + 1:]):
         missing.append("no cause")
     asked = [text for item in question_count.dots(text) for text in item.texts] if passed is None else []
-    if not (any(re.search(r"(?<!\w)" + re.escape(label) + r":", plain, re.IGNORECASE) for label in (edits if passed is None else passed))
+    settled = passed is None and (
+        any(re.sub(r"[*_`]", "", line).strip().casefold().startswith(f"{label}:".casefold()) for line in lines for label in closed)
+        or any(question_count.runs(line) and question_count.GREY_RE.match(line.strip()).group(1).strip().casefold().startswith(word.casefold())
+               for line in lines for word in running))
+    if not (settled or any(re.search(r"(?<!\w)" + re.escape(label) + r":", plain, re.IGNORECASE) for label in (edits if passed is None else passed))
             or any(re.search(r"(?<!\w)" + re.escape(label) + r"(?!\w)", question_count.question_part(question), re.IGNORECASE)
                    for question in asked for label in edits)):
-        missing.append("no rule-edit question" if passed is None else "no line that the rule idea went to your lead")
+        missing.append("no line on what becomes of the rule" if passed is None else "no line that the rule idea went to your lead")
     return (found, ", ".join(missing)) if missing else None
 
 
@@ -166,14 +190,16 @@ def on_stop(call):
         return None
     mistakes, edits, mistake_form, edit_form = labels()
     passed, passed_form = passed_labels() if session_kind.asks_nobody(call) else (None, "")
-    miss = check(text, mistakes, edits, passed)
+    closed, running, forms = closing_forms()
+    miss = check(text, mistakes, edits, passed, closed, running)
     if not miss:
         return None
     if passed is not None:
         return {"decision": "block", "reason": LEAD_HINT.format(
             found=miss[0], missing=miss[1], mistake=mistake_form or "**Mistake:** <what happened>", passed=passed_form)}
     reason = HINT.format(found=miss[0], missing=miss[1], mistake=mistake_form or "**Mistake:** <what happened>",
-                         rule_edit=edit_form or "Write this down: <idea>?")
+                         rule_edit=edit_form or "Write this down: <idea>?", running=forms.get("rule_running") or "",
+                         changed=forms.get("rule_changed") or "", passed=forms.get("rule_passed") or "")
     return {"decision": "block", "reason": reason}
 
 

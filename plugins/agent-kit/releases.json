@@ -80,5 +80,6 @@
   "0.2.76": {"kind": "routine", "date": "2026-12-30", "reason": "each picture stands right under its text, the question last; a text over a picture is no step note"},
   "0.2.77": {"kind": "routine", "date": "2026-12-30", "reason": "the user's flat statement of how things must be is a yes and is not asked back"},
   "0.2.78": {"kind": "routine", "date": "2026-12-30", "reason": "a question about a thing the session is redoing on the user's words is closed and not counted"},
-  "0.2.79": {"kind": "routine", "date": "2026-12-30", "reason": "advice that names a loss also names what already makes it smaller"}
+  "0.2.79": {"kind": "routine", "date": "2026-12-30", "reason": "advice that names a loss also names what already makes it smaller"},
+  "0.2.80": {"kind": "routine", "date": "2026-12-30", "reason": "a rule edit is approved by a helper, not asked of the user; one line tells what changed and how to undo it", "clean": true}
 }

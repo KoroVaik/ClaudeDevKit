@@ -717,5 +717,6 @@
   "0.1.377": {"kind": "routine", "date": "2026-12-30", "reason": "the records reader divides by the size the weekly limit had on the day asked about"},
   "0.1.378": {"kind": "routine", "date": "2026-12-30", "reason": "the install check no longer warns at a session's start about a lock file or about files of a plugin that is not installed"},
   "0.1.380": {"kind": "routine", "date": "2026-12-30", "reason": "a Lead's line over its picture is no miss; Claude facts: a longer text between tool calls reaches no app"},
-  "0.1.381": {"kind": "routine", "date": "2026-12-30", "reason": "a lead decides itself all that goes on inside the sessions; the question reader stops such a question"}
+  "0.1.381": {"kind": "routine", "date": "2026-12-30", "reason": "a lead decides itself all that goes on inside the sessions; the question reader stops such a question"},
+  "0.1.382": {"kind": "routine", "date": "2026-12-30", "reason": "the Lead makes rule edits without asking the owner and shows one line per changed rule", "clean": true}
 }

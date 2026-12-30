@@ -93,10 +93,11 @@ Claude Code 2.1.358). The rule the user sees: [One look for service lines](../fe
 
 `plugins/agent-kit/hooks/mistake-form.py` reads the turn's final reply (`last_assistant_message`, else the transcript)
 and, when it admits a mistake (the label of `templates.mistake` or a first-person admission phrase in Ukrainian or
-English, outside code and quotes) but lacks that label line, the cause after it or the rule-edit question (known by the word
-«записати» of `templates.rule_edit` in a dot line's question), blocks the stop once with the form to use, asking for only the missing lines, not the reply again; after the `stop_hook_active` retry it passes. In a session that asks the user nothing
+English, outside code and quotes) but lacks that label line, the cause after it or a line on what becomes of the rule (the label of
+`templates.rule_changed`, `rule_kept` or `rule_passed`, the grey line of `templates.rule_running`, or, for what is still asked, the question known by the word
+«записати» of `templates.rule_edit`), blocks the stop once with the form to use, asking for only the missing lines, not the reply again; after the `stop_hook_active` retry it passes. In a session that asks the user nothing
 (`plugins/agent-kit/scripts/session_kind.py`: its title, marks left out, starts with a prefix of the setting `no_user_title_prefixes`) it asks for
-the line of `templates.rule_passed` instead of the question, after the idea went to the lead. It blocks, unlike word caps:
+only the line of `templates.rule_passed`, after the idea went to the lead. It blocks, unlike word caps:
 a hint on the next turn comes after the owner already had to ask whether the mistake repeats. The
 rule: agent-kit's `rules.md`, "Process mistakes".
 

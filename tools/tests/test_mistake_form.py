@@ -36,7 +36,7 @@ class MistakeFormTests(unittest.TestCase):
         found, missing = mf.check(REAL, MISTAKES, EDITS)
         self.assertIn("моя помилка", found)
         self.assertIn("no mistake line", missing)
-        self.assertIn("no rule-edit question", missing)
+        self.assertIn("no line on what becomes of the rule", missing)
 
     def test_standard_form_passes(self):
         # Rule: the standard form (mistake line, cause, rule-edit question) passes.
@@ -60,7 +60,7 @@ class MistakeFormTests(unittest.TestCase):
 
     def test_label_without_question_caught(self):
         # Rule: the mistake line alone, with no rule-edit question, is not the form.
-        self.assertIn("no rule-edit question", mf.check("**Помилка:** не оновив час.\n\nПричина: x.", MISTAKES, EDITS)[1])
+        self.assertIn("no line on what becomes of the rule", mf.check("**Помилка:** не оновив час.\n\nПричина: x.", MISTAKES, EDITS)[1])
 
     def test_label_and_question_without_cause_caught(self):
         # Rule: the rule-edit question right after the mistake line is not a cause.
@@ -79,7 +79,7 @@ class MistakeFormTests(unittest.TestCase):
         for edits in (EDITS, [new]):
             self.assertIsNone(mf.check(mistake + "**Причина:** правила не було.\n\n" + ask, MISTAKES, edits))
             self.assertIn("no cause", mf.check(mistake + ask, MISTAKES, edits)[1])
-            self.assertIn("no rule-edit question", mf.check(mistake + "**Причина:** x.\n\n" + dot + "**Виріши:** лишити?", MISTAKES, edits)[1])
+            self.assertIn("no line on what becomes of the rule", mf.check(mistake + "**Причина:** x.\n\n" + dot + "**Виріши:** лишити?", MISTAKES, edits)[1])
             self.assertIsNone(mf.check(STANDARD, MISTAKES, edits))
 
     def test_question_with_a_story_closes_the_form(self):
@@ -89,7 +89,7 @@ class MistakeFormTests(unittest.TestCase):
         self.assertEqual(mf.edit_label(dot + "**<Topic>:** <what>. Write down a rule that <idea>?"), "Write down")
         start = "**Помилка:** не оновив час.\n\n**Причина:** правила не було.\n\n" + dot
         self.assertIsNone(mf.check(start + "**2. Час:** я писав час напам'ять. Записати правило, що час беруть з годинника?", MISTAKES, ["Записати"]))
-        self.assertIn("no rule-edit question",
+        self.assertIn("no line on what becomes of the rule",
                       mf.check(start + "**Час:** я забув записати час. Лишити так?", MISTAKES, ["Записати"])[1])
 
     def test_lead_first_line_then_mistake_passes(self):
@@ -124,6 +124,28 @@ class MistakeFormTests(unittest.TestCase):
             (home / ".claude" / "agent-kit.json").write_text(json.dumps(
                 {"values": {"templates": {"mistake": "**Помилка:** <що сталося>"}}}), encoding="utf-8")
             self.assertIn("**Помилка:** <що сталося>", self.run_hook({"last_assistant_message": REAL}, home)["reason"])
+
+    def test_a_line_on_the_rule_closes_the_form_with_no_question(self):
+        # Rule: a rule edit is approved by a helper, so the reply asks nothing: it shows the running edit, the changed rule,
+        # the reason against it, or where the idea went. Other running work says nothing about the rule.
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+            grey = "$\\color{5F6875}{\\small\\textsf{%s}}$"
+            (home / ".claude" / "agent-kit.json").write_text(json.dumps({"values": {"templates": {
+                "mistake": "**Помилка:** <що сталося>", "rule_changed": "**Правило змінено:** <що>. Не подобається - напиши «поверни».",
+                "rule_kept": "**Правило не змінено:** <причина>", "rule_running": grey % "Правка правила (N хв)",
+                "rule_passed": "**Передано:** <Lead> - <ідея>"}}}), encoding="utf-8")
+            start = "**Помилка:** відповідь вийшла довга.\n\n**Причина:** правило не мало межі.\n\n"
+            for last in ("**Правило змінено:** відповіді коротші. Не подобається - напиши «поверни».", "**Правило не змінено:** межа вже є.",
+                         "**Передано:** L: ClaudeDevKit - коротші відповіді", grey % "Правка правила (5 хв)", grey % "Rule edit (5 min)",
+                         "**Rule changed:** shorter replies."):
+                self.assertIsNone(self.run_hook({"last_assistant_message": start + last}, home), last)
+            for last in ("", grey % "Прогін тестів (5 хв)", "Далі правило змінено: буде коротше."):
+                out = self.run_hook({"last_assistant_message": start + last}, home)
+                self.assertIn("what becomes of the rule", out["reason"], last)
+                self.assertIn("**Правило змінено:** <що>", out["reason"])
+            self.assertIn("no cause", self.run_hook({"last_assistant_message": "**Помилка:** довга.\n\n**Правило змінено:** коротші."}, home)["reason"])
 
     def test_session_that_asks_nobody_passes_the_rule_to_its_lead(self):
         # Bug: the hook made a Manager ask the owner a rule-edit question in its own chat.

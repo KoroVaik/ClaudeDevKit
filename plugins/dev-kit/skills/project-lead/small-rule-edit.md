@@ -15,18 +15,20 @@ the project enables, which the Lead changes and releases itself (same section, "
 plugin"). This is the Lead's one
 exception to "no task work"; any other rule edit the Lead makes follows the edit-rules slot's skill too.
 
+- The owner is not asked: the approver of the edit-rules slot says yes (that skill, steps 3 and 6). Only a part agent-kit's "Rule edits" lists
+  under "Still asked" enters the owner queue as a yes/no item; the rest of the edit does not wait for it.
 - Up to 3 items at once: one `dev-kit:reviewer`, whose brief carries steps 1-2 of the edit-rules slot's skill,
   reviews them together and returns, per item, a recommendation with its reason, the idea in one plain
-  line and the exact edit.
+  line and the exact edit. An item it advises against is not made.
 - An IDEAS.md entry gets a `Verdict:` line with the recommendation and is removed after the edit (in the
-  worktree's commit, with its `ideas-evidence/<topic>` folder unless another entry links it) or on «ні». An owner-chat or process-mistake item has no entry.
-- The Lead asks the owner about the ideas, not the wording: each idea is its own yes/no item in the queue (linked ideas
-  make one item), and an idea that only follows the owner's own new decision is not asked. Why: no unlinked,
-  rhetorical or formal questions. On «так» the Lead makes a throwaway worktree of main (`git worktree add`, as for a
-  Manager); one `dev-kit:coder`, its brief naming that worktree's path, applies the edits there, bumps the plugin
-  version if a plugin changed (with its release mark, `.claude/dev-kit.md`) and runs the repo's lint; the Lead runs steps 5-6 of the edit-rules slot's skill on the diff,
-  commits, merges into main as in "Acceptance and merge" (its checks of the main checkout, `--ff-only`) and
-  removes the worktree. A rule edit never goes into the main checkout directly or around its guard: the
+  worktree's commit, with its `ideas-evidence/<topic>` folder unless another entry links it) or once the reviewer or the approver turned it down
+  (the reason in the commit message). An owner-chat or process-mistake item has no entry.
+- The Lead makes a throwaway worktree of main (`git worktree add`, as for a
+  Manager); one `dev-kit:coder`, its brief naming that worktree's path, applies the edits there, one commit per idea (so an undo takes out one), bumps the plugin
+  version if a plugin changed (with its release mark, `.claude/dev-kit.md`) and runs the repo's lint; the Lead runs steps 5-6 of the edit-rules slot's skill on each edit, drops one rejected twice,
+  merges into main as in "Acceptance and merge" (its checks of the main checkout, `--ff-only`) and
+  removes the worktree. Then step 7 of that skill, and the changed-rule line (agent-kit's "Rule edits") among the first lines of the Lead's next
+  ordinary message ("Message templates"), one per edit, never a message of its own unless the owner pointed the problem out in this chat. A rule edit never goes into the main checkout directly or around its guard: the
   harness blocks writes there by the Lead and its subagents (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to the main checkout from another worktree"). The owner's global files (the local `.claude` folder) are edited in place and committed in that
   folder's local git (step 6 of the edit-rules slot's skill).
 
