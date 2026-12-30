@@ -40,7 +40,7 @@ restarts 0.5%. Unlabelled turns in Manager sessions are not split.
 From 2026-12-21 to 2027-01-04 01:00 local time usage counts half toward the 5-hour and weekly limits, Max included (help center article 19096155, read
 2026-12-29). The per cent Claude shows already holds it. DevKit's own shares («N% of the weekly limit» of a session or a task) do not: `weekly_limit()` of
 `plugins/spend-kit/scripts/spend.py` keeps one size of the limit. Rough check in the store: about 6.8M units per 1% before, 10-12M after. The article was in
-the collected list, but the benefit check never judged it: the known defect of `plans/limit-reset.md`, point 1. The wrong shares are their own item of BACKLOG.md, not this build.
+the collected list, but the benefit check never judged it: a defect fixed on 2026-12-30 ([Claude updates news](../docs/features/claude-updates-news.md)). The wrong shares are their own item of BACKLOG.md, not this build.
 
 ## The two modes in short
 

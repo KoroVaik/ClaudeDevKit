@@ -233,7 +233,7 @@ def check(folder, day=None, fetch=None, out=None, ask=None, now=None):
     lines, fresh = [], []
 
     def compare(name, text):
-        """Overwrite the copy of `name`; return the added lines (None: a first copy, never news)."""
+        """Overwrite the copy of `name`; return the added lines (None: a first copy, no news for the facts keeper)."""
         path = copies / f"{name}.md"
         first = not path.exists()
         old = "" if first else path.read_text(encoding="utf-8")
@@ -263,7 +263,7 @@ def check(folder, day=None, fetch=None, out=None, ask=None, now=None):
     for name, (url, kind) in SOURCES.items():
         try:
             page = fetch(url)
-            text = to_text(kind, page)
+            text = served = to_text(kind, page)
             index = copies / f"{name}.md"
             if kind == "help" and index.exists():  # an article once listed stays: a page served in part makes none new later
                 text = "\n".join(dict.fromkeys(text.splitlines() + index.read_text(encoding="utf-8").splitlines()))
@@ -274,9 +274,22 @@ def check(folder, day=None, fetch=None, out=None, ask=None, now=None):
         new = compare(name, text)
         if kind not in PAGES:
             report(name, new)
-            if new and name in JUDGED:
-                fresh.append({"name": f"{name} {day}", "url": url, "text": "\n".join(new)})
+            if (first or new) and name in JUDGED:  # a first copy may already hold a live benefit
+                fresh.append({"name": f"{name} {day}", "url": url, "text": text if first else "\n".join(new)})
             continue
+        # Pages listed before the benefits were checked are read once: all at a first look, later the help center's.
+        for line in served.splitlines() if name in JUDGED and (first or kind == "help") else []:
+            page_url = line[2:]
+            copy = page_name(page_url)
+            if (copies / f"{copy}.md").exists() or line in (new or []):
+                continue
+            try:
+                post = page_text(kind, fetch(page_url))
+            except Exception as error:  # with no copy it is tried again tomorrow
+                print(f"news {copy}: fetch failed: {str(error)[:120]}", file=out)
+                continue
+            compare(copy, post)
+            fresh.append({"name": copy, "url": page_url, "text": post, "whole": True})
         for line in [] if first else new:  # a new page: its own copy, its whole text is the news
             slug = line.rsplit("/", 1)[-1]
             page_url, copy = PAGES[kind] + slug, f"{kind}-{slug}"

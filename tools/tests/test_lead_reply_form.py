@@ -294,6 +294,15 @@ class LeadReplyFormTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
 
+    # protects: Rule - the alarm line of an expiring limit reset stands above any reply and hides no miss
+    def test_the_alarm_line_above_a_reply_is_left_out_of_the_check(self):
+        alarm = "🚨 РЕЗЕТ ЗГОРИТЬ ЗАВТРА О 08:59. НАТИСНИ: САЙТ CLAUDE, НАЛАШТУВАННЯ, ВИКОРИСТАННЯ\n\n"
+        for text in ("**Без змін:**", f"**Статуси сесій:** на {self.now()}\n\n**Працює:** «M: X» - меню (~15 хв)"):
+            with self.subTest(text=text[:20]):
+                self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
+                self.assertIsNone(self.run_hook("L: Zhratva", PEER, alarm + text))
+        self.assertIsNotNone(self.run_hook("L: Zhratva", PEER, alarm + "Working as planned, nothing to change."))
+
     # protects: Edge - the transcript may not hold the last message yet; the hook gets it with the call
     def test_last_message_missing_in_the_transcript_is_checked(self):
         self.assertIsNotNone(self.run_hook("L: Zhratva", PEER, "", last="Working as planned, nothing to change."))

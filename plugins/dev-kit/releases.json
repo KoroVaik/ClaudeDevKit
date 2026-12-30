@@ -1,4 +1,5 @@
 {
+  "0.1.373": {"kind": "routine", "date": "2026-12-30", "reason": "every Lead's reply opens with an alarm line while a free limit reset is about to expire; the owner's «натиснув» stops it"},
   "0.1.370": {"kind": "routine", "date": "2026-12-29", "reason": "a talk builds small work at once; a large build after a long talk goes to a new session that works from the written section"},
   "0.1.369": {"kind": "routine", "date": "2026-12-29", "reason": "in the token-saving mode a lead asks once before large work: now or after the limit reset"},
   "0.1.368": {"kind": "routine", "date": "2026-12-29", "reason": "the question-reader no longer asks for pictures on questions about when or whether something happens"},

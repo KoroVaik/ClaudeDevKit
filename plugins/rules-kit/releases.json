@@ -1,4 +1,5 @@
 {
+  "0.1.80": {"kind": "routine", "date": "2026-12-30", "reason": "reminders of an expiring limit reset come more often as its end gets near; offers listed before the first check are read too"},
   "0.1.78": {"kind": "routine", "date": "2026-12-30", "reason": "the retro searches old rule files for repeats and clashes and merges them with one check and no later follow-up"},
   "0.1.75": {"kind": "routine", "date": "2026-12-25", "reason": "the talk scan knows the count line of a session that works on"},
   "0.1.73": {"kind": "routine", "date": "2026-12-25", "reason": "the retro report leaves out a change the owner raised and approved himself"},

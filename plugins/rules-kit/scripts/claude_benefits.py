@@ -10,10 +10,14 @@ for one push a week and never reaches the Claude facts file. No call while the o
 Push files: `<dev-kit state root>/push-queue/<id>--<n>.json` = {"id", "text", "at", "expires" (epoch s), "needs",
 "covers"}, read by the Watcher (pc-kit, `watch-servers.ps1`, Invoke-PushQueue), which sends each id once. Several files
 may hold one id: the wording for each stretch of time («до 25 грудня», «до завтра», «до сьогодні»); the first one sent
-ends the id. `needs`: an id that must have been sent before; `covers`: ids that count as sent with this one.
+ends the id. `needs`: an id that must have been sent before; `covers`: ids that count as sent with this one. Each
+reminder has its own id and expires when the next one is due, so a late Watcher sends one, never a heap.
+
+Beside the queue: `benefit-alarms.json`, the live benefits to press by hand, for the alarm line in the leads' chats, and
+`benefit-pressed.json`, what the owner pressed (both: dev-kit's `scripts/benefit_alarm.py`).
 
 State: `<retro folder>/news/benefits.json` = {"plan", "count", "unjudged": [{"name", "url", "text"}], "benefits":
-{key: {"kind", "given", "name", "press", "end", "timed", "day", "url", "page"}}, "rumours": {"seen": [links], "waiting":
+{key: {"kind", "given", "name", "press", "end", "timed", "day", "url", "page", "pressed" (only when true)}}, "rumours": {"seen": [links], "waiting":
 [titles], "last": "<the Sunday of the last digest>"}}. `plan` (set by `rules-kit benefits --plan`) only leaves out a
 benefit whose text plainly excludes it; with none set nothing is left out.
 With env RULES_KIT_DIR or RULES_KIT_NEWS set (a throwaway run) there is no model call, and with RULES_KIT_DIR but no DEV_KIT_STATE_DIR
@@ -40,7 +44,13 @@ RUN_BUDGET_S = 240  # no new call after this long in one run: the scan holds its
 TEXT_MAX = 16000  # characters of one text given to the model
 PUSH_MAX = 199
 FIELD_MAX = {"given": 90, "name": 60, "press": 60}
-REMIND_HOUR = 12
+REMIND_HOURS = (12, 20)  # of the last evening's day: a benefit that is no limit reset
+NIGHT_FROM, NIGHT_TO = 23, 8  # no reminder (the Watcher's -PushNightFrom, -PushNightTo)
+NIGHT_END_HOUR = 10  # an end from NIGHT_FROM to this hour counts as the evening before: he sleeps or has just got up
+RESET_AHEAD_S = 24 * 3600  # the first reminder of a limit reset comes this long before its target
+REMIND_STEP_S = 30 * 60  # never closer than this; every such step in the last LAST_STRETCH_S
+LAST_STRETCH_S = 2 * 3600
+PRESSED_SLACK_S = 36 * 3600  # an article's end may be read a day off; a later one is a new offer
 NO_END_DAYS = 30  # a benefit with no stated end: its push waits this long at most, its article is read this long
 KEEP_DAYS = 30  # an ended benefit stays known this long, so a late article about it is not pushed again
 RUMOUR_DAYS = 2  # the weekly push is dropped this long after its Sunday noon
@@ -172,8 +182,42 @@ def clean(text, limit):
     return line if len(line) <= limit else line[:limit].rsplit(" ", 1)[0].strip(" .,;:")
 
 
+def day_at(date, hour):
+    return datetime.datetime.combine(date, datetime.time(hour)).timestamp()
+
+
+def target_of(end):
+    """The moment the reminders count down to: the end, or 23:00 of the last evening when it falls in the night or early."""
+    moment = datetime.datetime.fromtimestamp(end)
+    if moment.hour >= NIGHT_FROM:
+        return day_at(moment.date(), NIGHT_FROM)
+    if (moment.hour, moment.minute) <= (NIGHT_END_HOUR, 0):
+        return day_at(moment.date() - datetime.timedelta(days=1), NIGHT_FROM)
+    return end
+
+
+def reminders(kind, end):
+    """The moments (epoch s, ascending) of the reminders of a benefit that must be pressed by hand."""
+    target = target_of(end)
+    if kind != "reset":
+        last = datetime.datetime.fromtimestamp(target)
+        day = last.date() if last.hour >= NIGHT_FROM else last.date() - datetime.timedelta(days=1)
+        return [day_at(day, hour) for hour in REMIND_HOURS]
+    counted, moment = [], target - RESET_AHEAD_S
+    while moment < target:
+        counted.append(moment)
+        left = target - moment
+        moment += REMIND_STEP_S if left <= LAST_STRETCH_S else max(REMIND_STEP_S, left / 3)
+    first, last = (datetime.datetime.fromtimestamp(edge).date() for edge in (counted[0], end))
+    mornings = [day_at(first + datetime.timedelta(days=n), NIGHT_TO) for n in range((last - first).days + 1)]
+    mornings = [at for at in mornings if at >= counted[0] and end - at >= REMIND_STEP_S]
+    kept = [at for at in counted if NIGHT_TO <= datetime.datetime.fromtimestamp(at).hour < NIGHT_FROM
+            and all(abs(at - morning) >= REMIND_STEP_S for morning in mornings)]
+    return sorted(kept + mornings)
+
+
 def pushes_of(key, benefit, now):
-    """The push files of one benefit from `now` on: the first push, and the reminder when it must be pressed by hand."""
+    """The push files of one benefit from `now` on: the first push, and the reminders when it must be pressed by hand."""
     given, press, end = benefit["given"], benefit["press"], benefit["end"]
     first, how = f"claude-{key}", f", натисни: {press}" if press else ", натискати нічого не треба"
     if end is None:
@@ -187,18 +231,46 @@ def pushes_of(key, benefit, now):
     clock = moment.strftime("%H:%M") if benefit["timed"] else ""
     if not press:
         return [{"id": first, "text": f"{given} до {date}{how}", "at": now, "expires": end}]
-    midnight = datetime.datetime.combine(moment.date(), datetime.time())
-    noon = (midnight - datetime.timedelta(days=1)).replace(hour=REMIND_HOUR).timestamp()
-    midnight = midnight.timestamp()
-    remind = f"{first}-end-{moment:%Y%m%d%H%M}"
     at = f" {clock}" if clock else ""
-    pushes = [{"id": first, "text": f"{given} до {date}{at}{how}", "at": now, "expires": noon}]
-    for word, start, stop in (("завтра", noon, midnight), ("сьогодні", midnight, end)):
-        pushes.append({"id": first, "text": f"{given} до {word}{',' + at if at else ''}{how}", "at": max(now, start),
-                       "expires": stop, "covers": [remind]})
-        pushes.append({"id": remind, "text": f"{benefit['name']} згорить {word}{' о' + at if at else ''}, якщо ще не "
-                                             f"натиснув: {press}", "at": max(now, start), "expires": stop, "needs": first})
-    return [push for push in pushes if push["expires"] > max(now, push["at"])]
+    midnight = datetime.datetime.combine(moment.date(), datetime.time())
+    tomorrow, midnight = (midnight - datetime.timedelta(days=1)).timestamp(), midnight.timestamp()
+    due = reminders(benefit["kind"], end)
+    # The wording changes at each midnight; a first push sent late stands for the reminder of its stretch of time.
+    edges = sorted({now, end, *(edge for edge in (tomorrow, midnight, *due) if now < edge < end)})
+    pushes = []
+    for start, stop in zip(edges, edges[1:]):
+        word = "сьогодні" if start >= midnight else "завтра" if start >= tomorrow else ""
+        remind = max((moment for moment in due if moment <= start), default=None)
+        text = f"{given} до {word}{',' + at if at else ''}{how}" if word else f"{given} до {date}{at}{how}"
+        mark = f"{first}-end-{moment:%Y%m%d%H%M}-{int(remind)}" if remind else ""
+        pushes.append({"id": first, "text": text, "at": start, "expires": stop, "covers": [mark] if mark else []})
+        if mark:
+            pushes.append({"id": mark, "text": f"{benefit['name']} згорить {word or date}{' о' + at if at else ''}, якщо ще не "
+                                               f"натиснув: {press}", "at": start, "expires": stop, "needs": first})
+    return pushes
+
+
+# --- What the leads' chats show ---
+
+def pressed_address(folder, benefit):
+    """Whether the owner had already pressed this reset before its article was judged (`benefit-pressed.json`)."""
+    path = queue_dir(folder).parent / "benefit-pressed.json"
+    try:
+        mark = json.loads(path.read_text(encoding="utf-8-sig")).get(benefit["url"])
+        return bool(mark and benefit["kind"] == "reset" and benefit["end"] and benefit["end"] <= mark["end"] + PRESSED_SLACK_S)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return False
+
+
+def write_alarms(folder, state, now):
+    """The live benefits to press by hand, with the time their reminders start."""
+    rows = {key: {**{name: benefit[name] for name in ("kind", "name", "press", "end", "timed", "url")},
+                  "from": reminders(benefit["kind"], benefit["end"])[0]}
+            for key, benefit in state["benefits"].items()
+            if benefit["press"] and benefit["end"] and benefit["end"] > now and not benefit.get("pressed")}
+    path = queue_dir(folder).parent / "benefit-alarms.json"
+    if rows or path.exists():
+        write_json(path, rows)
 
 
 # --- The model ---
@@ -287,7 +359,8 @@ def take_answer(folder, state, item, answer, day, now):
             own = old["url"] == item["url"]
             if benefit["end"] is not None and benefit["end"] != old["end"] and (own or old["end"] is None):
                 old.update(end=benefit["end"], timed=benefit["timed"])
-                queue(folder, pushes_of(key, old, now), replaces=f"claude-{key}-")
+                if not old.get("pressed"):
+                    queue(folder, pushes_of(key, old, now), replaces=f"claude-{key}-")
             if own:
                 old["page"] = page
             continue
@@ -296,10 +369,14 @@ def take_answer(folder, state, item, answer, day, now):
         state["count"] += 1
         key = f"{day.replace('-', '')}-{benefit['kind']}-{state['count']}"
         state["benefits"][key] = benefit
-        queue(folder, pushes_of(key, benefit, now))
+        if pressed_address(folder, benefit):
+            benefit["pressed"] = True
+        else:
+            queue(folder, pushes_of(key, benefit, now))
     for benefit in state["benefits"].values():  # also one the answer left out: the changed page is judged once
         if benefit["url"] == item["url"]:
             benefit["page"] = page
+    write_alarms(folder, state, now)
 
 
 def live(benefit, now, day):
@@ -371,6 +448,7 @@ def run(folder, day, fresh, read_page, read_feed, ask=None, now=None, out=None):
     except Exception as error:
         print(f"rumour feed: fetch failed: {str(error)[:120]}", file=out)
     write_json(state_path(folder), state)
+    write_alarms(folder, state, now)
     if autostart_stopped() or ask is None and (os.environ.get("RULES_KIT_DIR") or os.environ.get("RULES_KIT_NEWS")):
         return
     ask = ask or (lambda prompt, text: ask_model(folder, prompt, text))

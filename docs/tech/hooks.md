@@ -284,6 +284,9 @@ It also shows the usage limit lines the Watcher holds for an idle lead (`limit-h
 once, and notes them in `limit-shown.json`, which the Watcher reads as told. Rule:
 [An idle lead is not woken](../features/wind-down-at-weekly-limit.md).
 
+While a free limit reset is about to expire, it gives the alarm line for the top of the reply at every prompt, and marks the benefit as
+pressed on the owner's «натиснув» (`plugins/dev-kit/scripts/benefit_alarm.py`). Rule: [Claude updates news](../features/claude-updates-news.md).
+
 ## Retro (rules-kit, SessionStart and SessionEnd)
 
 `plugins/rules-kit/hooks/retro-start.py` and `retro-end.py` call `retro.hook_main("start")` and
