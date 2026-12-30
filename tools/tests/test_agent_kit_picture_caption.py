@@ -39,7 +39,7 @@ class PictureCaptionTests(unittest.TestCase):
 
     def test_picture_without_caption_is_refused(self):
         """Rule: a picture send with no caption is refused (owner's point 2a)."""
-        for caption in (None, "", "  ", "<u></u>"):
+        for caption in (None, "", "  ", "<u></u>", "*[]*"):
             ti = {"files": [self.picture()]}
             if caption is not None:
                 ti["caption"] = caption
@@ -64,10 +64,21 @@ class PictureCaptionTests(unittest.TestCase):
             self.assertGreater(im.height, 400)
 
     def test_short_one_line_caption_passes(self):
-        """Rule: the caption form of the rules (subject, value, opinion in brackets) is printed as it is."""
-        out = run({"files": [self.picture()], "caption": "1. Щипок, деталізація 6,6 мм (складка широка й м'яка)"})
+        """Rule: the caption form of the rules (subject, value, opinion in brackets) is printed."""
+        out = run({"files": [self.picture()], "caption": "*[Щипок, деталізація 6,6 мм (складка широка й м'яка)]*"})
         self.assertIn("updatedInput", out)
         self.addCleanup(shutil.rmtree, str(Path(out["updatedInput"]["files"][0]).parent), True)
+
+    def test_italic_form_loses_its_asterisks(self):
+        """Rule: `*[...]*` is printed in italic, brackets kept, asterisks taken off; other asterisks are text."""
+        for caption, line in (("*[Два комутатори, port 49]*", ("[Два комутатори, port 49]", "italic")),
+                              ("*[2. Варіант Б (легше)]*", ("[2. Варіант Б (легше)]", "italic")),
+                              ("*[Поле 3 * 4]*", ("[Поле 3 * 4]", "italic")),
+                              ("*[Маска *.png (нова)]*", ("[Маска *.png (нова)]", "italic")),
+                              ("**Готово**", ("Готово", "title")),
+                              ("Поле 3 * 4 * 5", ("Поле 3 * 4 * 5", "title"))):
+            self.assertEqual([line], pc.caption_lines(caption))
+        self.assertEqual("ariali.ttf", pc.FONT_FILES["italic"])
 
     def test_underline_marks_and_emoji_are_dropped(self):
         """Edge: emoji and <u> marks render as boxes or raw tags on the picture."""

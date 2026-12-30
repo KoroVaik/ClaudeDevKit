@@ -138,7 +138,7 @@ uses the board only to say where each fix belongs.
     owner's global rule on pictures): a block is one item (a question, a scenario, a board branch, the states
     of a check-look report). Every image goes in its own `SendUserFile` call (one call has one caption, which a
     hook prints on the picture), each caption in the one-line form of agent-kit's rules ("Answering"), naming its variant, state or scenario step
-    ("2. Варіант А, компонент другим рядком (легше читати)"), never one shared caption over several images; a close-up also names
+    (`*[2. Варіант А, компонент другим рядком (легше читати)]*`), never one shared caption over several images; a close-up also names
     what it zooms on and its variant. The chat reply does not repeat the captions; the screenshots carry the
     detail.
   - **Mockup and result: one picture.** A mockup shot and the app's shot of the same state go as one image,
@@ -166,8 +166,8 @@ uses the board only to say where each fix belongs.
     pictures in one turn were spam, and one look alone gave nothing to compare.
   - **One set per answer.** Every image has a caption. All images of one answer are sent in that
     answer's turn, after every one of them is ready (and reviewed, where the designer applies), never one now
-    and another later. Captions are numbered in the order the reply names them ("1. Table close-up"), except
-    when items go one message per item: then the number sits only in the item's heading and the captions or titles inside carry no number, so one item never reads as two (owner,
+    and another later. Captions have a number only in a set the owner chooses from (agent-kit's form), in
+    the order the reply names them, except when items go one message per item: then the item's number sits only in its heading and never in the captions or titles inside, so one item never reads as two (the pictures of a choice inside an item keep the numbers he answers by) (owner,
     2026-11-13). Within
     one answer the reply never points to an image from an earlier message: it sends that image again in
     the new set. This is about one answer, not about a later turn: the images of a finished result that the

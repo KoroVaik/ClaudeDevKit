@@ -162,7 +162,7 @@ remarks outrank the mockup walk.
 - **Delivery.** A board goes as a file attachment (in Claude Code: `SendUserFile` with `display: render`; how it opens: `plugins/dev-kit/claude-facts.md`, "A board sent with
   `SendUserFile` and `display: render` may not show as a page"), and the page carries its styles inside, so send the file from
   the mockups folder as it is. Do not open the browser pane yourself. Shots go **one `SendUserFile` call
-  per image**, each with its own numbered caption in agent-kit's one-line form ("Answering"), naming what differs on screen; never one call or one
+  per image**, each with its own caption in agent-kit's one-line form ("Answering"; numbered only in a set the owner chooses from), naming what differs on screen; never one call or one
   shared caption over several images (close-ups and whole-page shots too). The one exception: a mockup and
   its built result of one state are one picture (`web-kit-pair`) with its half labels drawn on it, also
   one call per picture. Sending, blocks and numbering follow browser-checks.md,
@@ -189,7 +189,7 @@ remarks outrank the mockup walk.
 - Take no variant to the owner that the designer did not pass. The designer filters; it does not choose,
   and neither does the session: the recommendation is a reasoned line, the owner picks. Exceptions: the drawn fix of a board
   that failed twice (step 4 of the loop), and a variant that draws the owner's own idea (one he proposed in his words), which is always shown, even when the designer fails
-  it; its caption names it as his idea and names its defect in plain words (e.g. «3. Варіант В, твоя ідея (назва страви
-  обрізається)»). Why: owner, 2026-12-17: he asked to see his ideas drawn; the session
+  it; its caption names it as his idea and names its defect in plain words (e.g. `*[3. Варіант В, твоя ідея (назва страви
+  обрізається)]*`). Why: owner, 2026-12-17: he asked to see his ideas drawn; the session
   dropped them after the designer failed them, and he asked where they were.
 - The reply follows the project's chat rules (language, length).

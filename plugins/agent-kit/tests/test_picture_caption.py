@@ -13,7 +13,7 @@ CAP = ('1. Картка «Сир» у списку: назва, ціна і кн
 
 
 def test_description_flag():
-    assert [d for _, d in pc.caption_lines(CAP)] == [False, True]
+    assert [d for _, d in pc.caption_lines(CAP)] == ['title', 'desc']
 
 
 def test_phrases_kept_whole():

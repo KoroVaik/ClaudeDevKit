@@ -75,5 +75,6 @@
   "0.2.68": {"kind": "routine", "date": "2026-12-29", "reason": "chat text has three looks: grey service lines that may be skipped, normal text with its type in bold, an orange dot where the user is needed; unrelated topics stand apart"},
   "0.2.70": {"kind": "routine", "date": "2026-12-30", "reason": "a question is a short story with its topic, no advice line; grey lines are short and have no label", "clean": true},
   "0.2.72": {"kind": "routine", "date": "2026-12-30", "reason": "a session that asks the user nothing starts with one short section in place of those on questions, the count line, news and launch lines"},
-  "0.2.73": {"kind": "routine", "date": "2026-12-30", "reason": "a rule question goes alone and the work question comes next; a form on an open site is filled by the agent; the step-note reminder repeats after a slip"}
+  "0.2.73": {"kind": "routine", "date": "2026-12-30", "reason": "a rule question goes alone and the work question comes next; a form on an open site is filled by the agent; the step-note reminder repeats after a slip"},
+  "0.2.75": {"kind": "routine", "date": "2026-12-30", "reason": "a picture caption is one line in square brackets and italic, with a number only when the user chooses between pictures", "clean": true}
 }

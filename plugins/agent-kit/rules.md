@@ -134,9 +134,11 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   never one stitched sheet. A
   mockup and its result of one state are one picture side by side, with «{{labels.mockup_pair.0}}» bold and centred
   over the left half, «{{labels.mockup_pair.1}}» over the right; the caption names the
-  state. Every picture has a caption of one line: its number, the subject, the value that differs and, in brackets, your
-  opinion in a few words, in the user's words (for example
-  «{{labels.caption_example}}»); a part that does not apply is left out. Nothing on why the picture is shown and no
+  state. Every picture has a caption of one line in square brackets and italic, `*[...]*`: the subject, the value that
+  differs and, in round brackets, your opinion in a few words, in the user's words (for example
+  `{{labels.caption_example}}`); a part that does not apply is left out. No number and no word such as "Picture"; only
+  when the user has to choose between several pictures of one set does each open with its number, `*[2. ...]*`. Why: a
+  numbered caption above a text read as the number of a new task. Nothing on why the picture is shown and no
   separate description. Where a skill bars a verdict, the caption and the conclusion only describe. A form of captions a skill names as its own wins. A hook prints the caption on the picture and
   refuses a picture with no caption or with a sign it cannot print (✕, an emoji: write the word). Other context a
   picture needs (a complaint, a proposed fix) goes in the final text, since a picture replaces the text written just

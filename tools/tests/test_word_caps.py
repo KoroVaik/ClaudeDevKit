@@ -235,6 +235,10 @@ class HookTest(unittest.TestCase):
         self.assertIn("16 слів", hint(lead, {"last_assistant_message": LONG_ITEM}))
         self.assertIsNone(hint([*lead, reply(LONG_ITEM)], {"last_assistant_message": GOOD_REPORT}))
 
+    def test_bracketed_caption_matches_its_list_item(self):
+        # Rule: a caption in the form `*[2. ...]*` is the same caption as the list item "2. ...".
+        self.assertTrue(caps.is_caption_item("Варіант Б (легше)", ["*[2. Варіант Б (легше)]*"]))
+
     def test_captions_read_from_the_turns_picture_sends(self):
         # Flow: the captions come from the turn's SendUserFile calls in the transcript.
         sends = [{"type": "assistant", "message": {"id": f"p{n}", "role": "assistant", "content": [
