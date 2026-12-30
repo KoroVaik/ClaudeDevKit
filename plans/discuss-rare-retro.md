@@ -45,5 +45,15 @@ Talk open since 2026-12-30; the first question (at most one retro in 3 days per 
   дорого. А запускати тільки ретро там, де це дійсно потрібно. Або якщо це дешево, то запускати постійно. Тобто якось треба поділити ретро на якісь частини логічні, зрозуміти, скільки що
   коштує зазвичай. І зрозуміти, що коли варто запускати. Вже статистики достатньо назбиралось. Тому можеш запускати ще саб-агента, щоб він сам подумав.»
   Done for it: the cost of each part, what each part gave, then an independent design by a helper.
+- Counted for it and tested on the past by an independent helper: [What each part of the retro costs and gives](../docs/findings/retro-parts-cost-and-yield.md).
+- The design put to him (the session's and the helper's merged):
+  1. Daily, every session: the script signs, and the Haiku reader of his messages, started by a script with no retro session around it.
+  2. The expensive part (main session, reviewer, fixes) per project: at least 3 days since the last one, and a cause seen again, an urgent one, his «поверни» or a second try.
+     Ceiling: 7 days when any find waits (55 of 102 landed fixes had one sighting only). Critical lines go through the Lead at once, as now.
+  3. Deep reading (session letters, talks with helpers, random actions, worst conversation, whole sessions, part reader, spend table, repeats in old rules): once a week, inside one of
+     those runs; sessions picked by cheap signs plus random calm ones.
+  4. Claude news need their own small daily start of the facts keeper, or the promise "within a day" breaks.
+  5. Open, technical: how the daily part recognises the same cause with no reviewer (match by the Haiku reader to the open items; a plain match of kind and place is true on
+     14-15 of 23 days). Open, his: checks of other sessions' edits (his «абсолютно всі» of 12-13): a script first plus a random sample.
 
 Spend: not counted yet; API: 0 USD.
