@@ -37,11 +37,11 @@ He has not said yes or no to it.
    How it is built (the session's choices, from a survey of every place; paths under `plugins/`):
    - **agent-kit** (base, names no add-on): `rules.md` "Rule edits" becomes: the session writes the edit, an independent approver (the one its rule-edit procedure names, else a fresh
      read-only helper, on another model where possible; short criteria in `docs/process-mistakes.md`) says approve or reject; then the line `templates.rule_changed`
-     («**Правило змінено:** <що тепер інакше>. Не подобається - напиши «поверни».»). A reject: the session mends the edit once, then drops it and says nothing but a note in the process
-     notes. Still asked by the old question: money, a loosened guard or hard ban (the approver's own file too), his hand work, a hard-to-undo step. Also `rules.md` lines on an idea in a
+     («**Правило змінено:** <що тепер інакше>. Не подобається - напиши «поверни».»). A reject: the session mends the edit once, then drops it. When he had pointed the problem out,
+     the next reply says so in one line with no question («**Правило не змінено:** <причина>»); one the session found itself gets only a note in the process notes. Still asked by the old question: money, a loosened guard or hard ban (the approver's own file too), his hand work, a hard-to-undo step. Also `rules.md` lines on an idea in a
      talk about a rule, on silent edits, "Process mistakes", the forms table; `README.md`.
-   - He does not wait for the approver: a reply that admits a mistake has the mistake line, the cause and the grey line of the running edit; the changed-rule line comes in the next reply
-     after it is committed. `hooks/mistake-form.py` takes any of: the changed-rule line, the passed-on line (`rule_passed`, now in every session: an edit that belongs to another project),
+   - He does not wait for the approver: a reply that admits a mistake has the mistake line, the cause and the grey line of the running edit; the changed-rule line comes in the turn
+     the approver's result starts, once the edit is on main (point «Landing» below). `hooks/mistake-form.py` takes any of: the changed-rule line, the passed-on line (`rule_passed`, now in every session: an edit that belongs to another project),
      a grey running line, or the old question.
    - **rules-kit**: `edit-rules` step 3 (the approver in place of his yes; step 6's reviewer and the approver are one run: `agents/approver.md`, widened to take a case, the idea line and
      the diff in place of an item file, and to reject what is still asked). `--asked` stays for an edit his own remark caused (his words of 2026-12-25: such a change is not in the report);
@@ -51,6 +51,20 @@ He has not said yes or no to it.
    - **dev-kit**: `small-rule-edit.md`, `plugin-backlog.md` (a rule entry is approved the same way, an idea for a feature still goes to him), "Message templates" and "The question window" of
      `project-lead/SKILL.md`, `hooks/lead-reply-form.py` (accepts the changed-rule line), `documentation` "Agent rules", the question reader's `внутрішнє`; `manager/SKILL.md` and
      `maintain-project-docs/SKILL.md` only after c/less-upkeep is merged.
+   - **Landing**: the line is shown only when the rule is in force: on main (the global folder: once committed). A session with its own branch puts the edit in its own small commit, which
+     lands at once by the project's usual merge, not with the task. A session does not close while a rule edit runs.
+   - **«поверни», exactly**: undo only this edit's own hunks (reverse-apply the patch; today's `restore_before` in `rules-kit/scripts/fixes.py` puts whole files back and would wipe later
+     edits). On a conflict the session takes the change out by hand and the approver checks it. A plugin gets a new version. Which edit: in the session that showed the line, the last one
+     shown; elsewhere the latest that fits his words, else the latest shown to him. The reply names it, «**Повернуто:** <що>», and never asks which. With no rules-kit or no record: a reverse
+     edit from git; outside git the old text is kept in the process notes.
+   - **Sessions that ask nobody** (M, C, Docs): the idea still goes to their Lead, who edits without asking. «Retro:» keeps its own way.
+   - **Passed-on edits**: L: ClaudeDevKit builds a rule entry of `IDEAS.md` when it finds it and puts the changed-rule line in its next ordinary message, never in one of its own; it also
+     checks the file at each wake-up (that place of `project-lead/SKILL.md` waits for c/less-upkeep).
+   - **Report**: only edits a session found itself. `--asked` now means: caused by his remark and shown to him in the changed-rule line. The retro checks both kinds.
+   - Two more places that ask him today: `project-lead/discuss.md`, "The talk" (only his own work stays asked); `edit-rules` step 2, "Conflicts" (the approver settles which rule wins).
+   - **Model**: a session's edit gets the approver on sonnet (its writer is Opus; cheaper); the retro keeps opus. Its test "a doubt is a reject" for edits of how sessions talk to him must
+     not stop an edit his own words asked for: try it on five past edits he approved.
+   - **A mixed edit** is split: the wording part lands, only the part still asked is asked. In doubt whether it loosens a guard, it does.
    - The repo's `CLAUDE.md` and `IDEAS.md` heads, the global `agent-kit.json` (Ukrainian template), product docs (`global-rules-plugin`, `one-look-for-service-lines`, `lead-messages-to-the-owner`,
      `hand-work-to-the-project-lead`, `fix-agent-problems-in-the-retro` after the merge), tests, versions with release marks.
 
@@ -58,7 +72,7 @@ Not agreed yet: the split of the retro (below).
 
 ## State
 
-Talk open since 2026-12-30; the first question (at most one retro in 3 days per project) is put to him with the example below.
+Talk open since 2026-12-30. Point 1 of the approval is checked against the talk and handed to the Lead for a Manager (this chat is near its size limit). The split of the retro is asked.
 
 ## Facts found for the talk
 
