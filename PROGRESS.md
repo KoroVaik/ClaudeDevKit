@@ -20,7 +20,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 19:35 · «Discuss: Як часто робити ретро» (branch `c/rare-retro`): step 1 of the cheaper upkeep, with the owner (the proposal: [plans/cheaper-upkeep.md](plans/cheaper-upkeep.md); its task file is on the branch).
 - 2026-12-30, 20:25 · «M: Правила без питань» (branch `c/rules-no-ask`): a helper approves rule edits, the owner gets one line and may say «поверни» ([plans/rules-no-ask.md](plans/rules-no-ask.md)).
 - 2026-12-30 · Next to start with no new yes, once «M: Правила без питань» and «M: Менше службової роботи» are merged (the same files): a Manager «M: Ретро по частинах»
   ([plans/discuss-rare-retro.md](plans/discuss-rare-retro.md), «Owner's approval», point 2; it takes the place of step 1 of the cheaper upkeep).
