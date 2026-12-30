@@ -33,6 +33,11 @@ A session he talks with, whose context is full, does what an idle one does since
 handoff with `--pause`, the chat and the open question stay, his next message starts the compact and is answered in the new chat. Costs: that
 answer comes about 40 s later, and the pause line shows in the middle of a talk. A compact he asks for stays as it is.
 
+Owner, 2026-12-30, to the first wording: «Перше, дивись, ми можемо просто писати в кінці кожного повідомлення, що зараз буде компакт, типу,
+бо в тому моменті він тупо зверху був цей надпис, я не побачив і почав писати свій промпт.» Checked in the transcript: the notice stood once,
+above the count line (20:33:12), and the next reply (20:34:02) had none. So the notice is the last line of every reply from the save to the
+compact, below the count line. The Lead asked him again on the second half (the start only from his message).
+
 With any answer: fix the defect above, and check a new message before the stop, not only a running turn.
 
 Weighed and not proposed: the leads' "quiet" check (its window is the 5 minutes he refused, and an open question may block it for

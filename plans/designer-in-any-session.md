@@ -26,4 +26,4 @@ It is a request to think, not an approved design.
 
 ## Status
 
-- Waits for the owner's yes to a talk «Discuss: Дизайнер для будь-якої сесії».
+- 2026-12-30: the talk «Discuss: Дизайнер для будь-якої сесії» is open (owner: «Друге так»).
