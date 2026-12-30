@@ -182,7 +182,7 @@ Why the reader check: owner, 2026-11-22: the rule «every question in your words
 API» in a question; a separate cheap reader checks them (agent `question-reader`, model haiku, sees only the
 question text, the picture names next to it and your list of terms in learning; a question that would change a
 screen comes back to be drawn first unless it has both pictures, as it is now and as proposed; one with an obvious or already given
-answer is not asked; one about several cases at once is asked on one example; advice that rests on «не знайдено» comes back when it does not
+answer is not asked, nor one about how the sessions work inside, with no difference for you; one about several cases at once is asked on one example; advice that rests on «не знайдено» comes back when it does not
 say how much was looked at, since a short look then reads as a checked fact).
 
 ## Acceptance criteria
