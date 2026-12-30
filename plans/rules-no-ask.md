@@ -1,6 +1,6 @@
 # Rule edits are approved by a helper, not by the owner
 
-Everything agreed, with the owner's words and how it is built: [discuss-rare-retro.md](discuss-rare-retro.md), «Owner's approval», point 1. That file belongs to the open talk: only read it.
+Everything agreed, with the owner's words and how it is built: `plans/discuss-rare-retro.md` in git history before 2026-12-31, «Owner's approval», point 1.
 
 ## Bounds from the Lead, 2026-12-30
 
