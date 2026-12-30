@@ -1,8 +1,10 @@
 """plugins/pc-kit/scripts/pc_memory.py: one place decides who gets the PC's memory (docs/features/
 share-pc-memory-between-projects.md). Runs the script on a temp state folder with a fake free-memory figure, fake process and
 session lists, a stub `claude` and a stub sessions.py, so no real session, program or letter is touched."""
+import contextlib
 import datetime
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -252,16 +254,26 @@ class PcMemoryTest(unittest.TestCase):
         self.free(1000)
         for name, key in (("Discuss: A", "aaaa1111"), ("Discuss: B", "bbbb2222")):
             self.assertEqual(75, self.call("return", "--name", name, "--id", key)[0])
-        self.assertEqual(75, self.call("fits")[0])
+        both = ("fits", "--id", "aaaa1111", "--id", "bbbb2222")
+        self.assertEqual(75, self.call(*both)[0])
         self.free(1500 + 400)
-        self.assertEqual(0, self.call("fits")[0])
+        self.assertEqual(0, self.call(*both)[0])
+        self.assertEqual(75, self.call("fits", "--id", "bbbb2222")[0], "A, which nobody asked about, is the one that fits")
         self.session("x", "Discuss: A", self.site, "idle")
         self.assertEqual(0, self.call("return", "--name", "Discuss: B", "--id", "bbbb2222")[0], self.log())
         self.assertEqual([], self.state()["queue"])
         self.assertEqual(75, self.call("return", "--name", "Discuss: C", "--id", "cccc3333")[0], "B's size is promised")
         self.session("y", "Discuss: B", self.site, "idle")
         self.shift(21)
-        self.assertEqual(0, self.call("fits")[0])
+        self.assertEqual(0, self.call("fits", "--id", "cccc3333")[0])
+
+    # protects: Bug
+    def test_failed_ask_for_a_return_is_no_yes(self):
+        # A 0 would let every closed session back at once, uncounted: the crowd that made Claude close them all.
+        pm = load(SCRIPT)
+        with mock.patch.dict(os.environ, {"PC_MEMORY_DIR": str(self.tmp / "state")}), \
+                mock.patch.object(pm, "ask_for", side_effect=OSError("broken")), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(1, pm.main(["return", "--name", "M: A", "--id", "aaaa1111"]))
 
     # protects: Contract
     def test_queued_session_starts_later_with_its_prompt_model_folder_and_registry_record(self):

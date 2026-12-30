@@ -331,6 +331,21 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.assertNotIn(key, state)
 
     # protects: Bug
+    def test_session_the_heal_just_brought_back_is_not_respawned_again_by_its_slot(self):
+        # Both steps look at the session list read at the start of the round.
+        self.agents(lead_live=True, sched=None)
+        Path(self.registry).mkdir(parents=True, exist_ok=True)  # its registry id is not the job's, as after a /clear
+        (Path(self.registry) / "sessions.json").write_text(json.dumps([{"id": "77777777-aaaa-bbbb-cccc-000000000007", "job": SCHED_SID[:8],
+                                                                  "name": SCHED, "status": "active"}]), encoding="utf-8")
+        (self.tmp / "free.txt").write_text("9000")
+        (self.tmp / "daemon.log").write_text(f"2026-12-24T02:00:00Z [bg] bg retire {SCHED_SID[:8]}: idle [low memory]\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"PC_MEMORY_TEST_FREE": str(self.tmp / "free.txt")}):
+            log = self.run_watch(1, "-MinFreeMB", "100")
+        self.assertEqual(1, len([l for l in log if l.startswith("HEAL-TASK ")]), log)
+        self.assertEqual(1, len((self.bin / "respawn.txt").read_text(encoding="ascii").split("respawn")) - 1, log)
+        self.assertEqual([], self.to_lead())
+
+    # protects: Bug
     def test_scheduled_session_closed_by_claude_comes_back_between_slots(self):
         # «Scheduled: Вакансії», 2026-12-24: closed on low memory, it stayed closed until its next slot.
         slot = f"{self.today}T00:00"
@@ -346,7 +361,7 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.assertFalse((self.bin / "respawn.txt").exists(), "stopped on purpose: no retire line")
         (self.tmp / "daemon.log").write_text(f"{spawned} (fleet)\n{retired}: idle-prompt, idle 13m [low memory, pinned]\n",
                                              encoding="utf-8")
-        log = self.run_watch(4)
+        log = self.run_watch(3)  # the fake stays down: a fourth round is the next try
         self.assertEqual(1, len([l for l in log if l.startswith(f"HEAL-TASK {SCHED} ")]), log)
         self.assertFalse([l for l in log if l.startswith("SCHEDULE-RESPAWN")], log)
 
@@ -359,7 +374,7 @@ class WatchServersScheduleTest(unittest.TestCase):
             with self.subTest(keep=keep):
                 (self.state / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": None, "keep": keep}),
                                                                 encoding="utf-8")
-                log = self.run_watch(4)
+                log = self.run_watch(3)
                 self.assertEqual(heals, len([l for l in log if l.startswith(f"HEAL-TASK {SCHED} ")]), log)
                 self.assertFalse([l for l in log if l.startswith("SCHEDULE-")], log)
 

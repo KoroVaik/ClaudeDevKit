@@ -21,7 +21,7 @@ $SavingCloseLine = 'MOVE close: a saving mode for the weekly limit closes this c
 $SavingAlonePattern = "^(Retro|$(-join [char[]](0x420, 0x435, 0x442, 0x440, 0x43E))|Docs|$(-join [char[]](0x414, 0x43E, 0x43A, 0x443, 0x43C, 0x435, 0x43D, 0x442, 0x430, 0x446, 0x456, 0x44F))|Scheduled):"
 $savingAsked = @{}    # short id -> epoch of the ask or of the first look at a busy one, in the mode that began at $savingAskedFor
 $savingAskedFor = 0.0
-$savingReturned = @{} # short id -> tries
+$savingReturned = @{} # short id -> times of its tries
 $savingTickAt = 0.0
 
 function Read-SavingRows([string]$Name) {
@@ -167,26 +167,27 @@ function Invoke-SavingSweep($Targets) {
 
 function Invoke-SavingReturn {
     $closed = @(Read-SavingRows 'autostart-closed.json')
-    if (-not $closed.Count -or $null -eq $agents -or (Test-Path -LiteralPath $hold)) { return }
-    $mode = Get-AutostartMode
+    if (-not $closed.Count -or $null -eq $agents) { return }
     foreach ($row in $closed) {
+        if (Test-Path -LiteralPath $hold) { return }
+        $mode = Get-AutostartMode
         $name = [string]$row.name; $short = [string]$row.short
         if ((Test-AutostartBlocks $name) -or ($mode -ceq 'saving' -and $name -cmatch $SavingAlonePattern)) { continue }
         $entry = $agents | Where-Object { [string]$_.id -ceq $short } | Select-Object -First 1
         if ($entry -and -not $entry.pid -and -not (Test-LeadName $name)) {
-            if (Test-RespawnWait $short "$name $short" $name) { return }
-            $script:roundHealed = $true
-            $savingReturned[$short] = [int]$savingReturned[$short] + 1
+            if ((Test-JustTried $savingReturned[$short]) -or (Test-RespawnWait $short "$name $short" $name)) { continue }
+            $script:roundHealed = -not $script:memoryCounted
+            $savingReturned[$short] = @($savingReturned[$short] | Where-Object { $_ }) + @(Get-Date)
             $r = Invoke-Bounded $ClaudeExe @('respawn', $short) $HealWaitSec
             if ($r.TimedOut -or $r.Code -ne 0) {
                 Write-Log "SAVING-RETURN-FAILED $name $short ($(($r.Out -replace '\s+', ' ').Trim()))"
-                if ($savingReturned[$short] -lt 3) { return }
+                if ($savingReturned[$short].Count -lt 3) { continue }
                 Write-Critical "GIVEUP-TASK $name $short (it was closed for the saving mode and did not come back in 3 tries; respawn it by hand)"
             } else { Write-Log "SAVING-RETURN $name $short" }
         }
         # Back, a lead (HEAL brings it), or removed meanwhile: nothing more to do for it.
-        Save-SavingRows 'autostart-closed.json' @($closed | Where-Object { [string]$_.short -cne $short })
-        return
+        $closed = @($closed | Where-Object { [string]$_.short -cne $short })
+        Save-SavingRows 'autostart-closed.json' $closed
     }
 }
 

@@ -893,12 +893,13 @@ def cmd_return(args):
 
 
 def cmd_fits(args):
-    """Asked by the Watcher between its rounds: 0 when a session that waits to come back may start now, else 75."""
+    """Asked by the Watcher between its rounds: 0 when one of the sessions `--id` it was refused may come back now, else 75."""
     with file_lock("lock", 10):
         state = load()
     drop_returned(state, sessions())
     fit = fitting(state, args.min_free, time.time())
-    return 0 if any(q["id"] in fit and q["kind"] == "return" for q in state["queue"]) else WAIT
+    keys = {f"return|{sid}" for sid in args.id}
+    return 0 if any(q["id"] in fit and q["key"] in keys for q in state["queue"]) else WAIT
 
 
 def drop_returned(state, live):
@@ -1656,9 +1657,6 @@ def cmd_serve(args):
         with file_lock("serve.lock", 0):
             at = time.time()
             (state_dir() / "round").write_text(str(at))
-            if args.min_free > 0:
-                with contextlib.suppress(OSError):
-                    keep_guard()
             with file_lock("lock", 10):
                 state = load()
             if not state["queue"] and not state["programs"]:
@@ -1728,7 +1726,7 @@ def main(argv=None):
     back.add_argument("--owner", action="store_true")
     back.add_argument("--wait-only", action="store_true", help="only keep its place in the queue")
     add("raw", cmd_raw, "--name")
-    add("fits", cmd_fits)
+    add("fits", cmd_fits).add_argument("--id", action="append", default=[], help="a session refused in the last round")
     for name, call in (("program", cmd_program), ("use", cmd_use)):
         program = add(name, call)
         program.add_argument("--program", required=True)
@@ -1752,7 +1750,8 @@ def main(argv=None):
         return 2
     except Exception as exc:  # fail open: a broken script blocks no start
         log(f"WARN {args.action} failed: {type(exc).__name__}: {exc}")
-        if args.action in ("answer", "critical", "cancel", "status", "serve", "fits"):
+        # A failed `return` is no yes: it would let every closed session back at once, uncounted. The Watcher then checks by itself.
+        if args.action in ("answer", "critical", "cancel", "status", "serve", "fits", "return"):
             print(f"pc-memory: {args.action} failed: {exc}", file=sys.stderr)
             return 1
         return 0

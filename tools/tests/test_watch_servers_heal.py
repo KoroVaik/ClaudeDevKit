@@ -344,14 +344,48 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
     def test_session_down_since_a_pc_reboot_comes_back_in_the_first_round_and_one_just_ended_after_a_second_look(self):
         # Owner, 2026-12-30: 15 GB were free after the reboot, and eight sessions waited, one a minute.
         self.started_closed(reason=None)  # its last line: spawned, days ago
+        self.assertEqual([], [l for l in self.watch_started(1) if " HEAL-TASK " in l], "it may be stopping: the log tells it 2 s late")
+        with open(self.tmp / "daemon.log", "a", encoding="utf-8") as log:
+            log.write("[2026-12-30T20:59:06.466Z] [bg] bg adopt: adopted=5 respawned=0 dead=0\n")
+        self.assertEqual([], [l for l in self.watch_started(1) if " HEAL-TASK " in l], "a restarted daemon took it over alive")
+        with open(self.tmp / "daemon.log", "a", encoding="utf-8") as log:
+            log.write("[2026-12-30T21:59:06.466Z] [bg] bg adopt: adopted=0 respawned=0 dead=13\n")
         self.assertEqual(1, len([l for l in self.watch_started(1) if " HEAL-TASK " in l]))
-        now = datetime.now(timezone.utc)
-        (self.tmp / "daemon.log").write_text(f"[{now:%Y-%m-%dT%H:%M:%S}.000Z] [bg] bg settled 29ca2aad (killed)\n", encoding="utf-8")
+
+        def ended_now():
+            now = datetime.now(timezone.utc)
+            (self.tmp / "daemon.log").write_text(f"[{now:%Y-%m-%dT%H:%M:%S}.000Z] [bg] bg settled 29ca2aad (killed)\n", encoding="utf-8")
+        ended_now()
         self.assertEqual([], [l for l in self.watch_started(1) if " HEAL-TASK " in l], "it may be moving")
+        ended_now()
+        self.assertEqual([], [l for l in self.watch_started(2) if " HEAL-TASK " in l], "two quick rounds do not cut the 20 s")
+        ended_now()
         begun = time.monotonic()
-        said = self.run_watch(2, "-GoPollSec", "1", interval=100)
+        said = self.run_watch(3, "-GoPollSec", "1", interval=100)
         self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
         self.assertLess(time.monotonic() - begun, 90)
+
+    # protects: Rule
+    def test_full_start_holds_closed_sessions_back_for_a_short_time_only(self):
+        self.started_closed()
+        self.task_closed()  # its list replaces the one above: both sessions are put in it
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed[1].update(pid=os.getpid(), state="blocked")
+        listed.append({"kind": "background", "name": "(2) Ideas", "sessionId": "29ca2aad-aaaa-bbbb-cccc-000000000009",
+                       "id": "29ca2aad", "state": "done"})
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        (self.tmp / "daemon.log").write_text("2026-12-24T13:40:50Z [bg] bg retire 29ca2aad: idle [low memory]\n", encoding="utf-8")
+        start = subprocess.Popen([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.scripts / "start-servers.ps1")],
+                                 env=dict(self.env(), TEST_HEAL_SLEEP="150"), stdout=subprocess.DEVNULL)
+        self.addCleanup(lambda: subprocess.run(["taskkill", "/T", "/F", "/PID", str(start.pid)], capture_output=True))
+        pins = self.tmp / "pins.json"
+        pins.write_text("[]", encoding="utf-8")
+        self.assertEqual([], [l for l in self.watch_started(2, "-PinFile", str(pins)) if " HEAL-TASK " in l])
+        self.assertEqual(["22222222"], json.loads(pins.read_text(encoding="utf-8")), "the live one is still looked at")
+        log = self.run_watch(3, "-StartHoldSec", "1")
+        self.assertIsNone(start.poll())
+        self.assertEqual(1, len([l for l in log if " START-LONG " in l]), log)
+        self.assertEqual(1, len([l for l in log if " HEAL-TASK Ідеї 29ca2aad " in l]), log)
 
     # protects: Rule
     def test_next_round_comes_early_when_memory_got_free(self):

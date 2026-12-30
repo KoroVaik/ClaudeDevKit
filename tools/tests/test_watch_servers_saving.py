@@ -136,6 +136,21 @@ class WatchServersSavingTest(WatchServersWakeHarness):
         self.assertEqual(["respawn 44444444"], self.calls("respawn"), log)
         self.assertEqual([], self.closed())
 
+    # protects: Rule
+    def test_all_sessions_closed_for_the_mode_come_back_in_one_round(self):
+        self.registry_task()
+        self.add("Retro: project", RETRO)
+        self.add("Docs: project", TALK)
+        self.mode("saving")
+        self.run_watch(2)
+        self.assertEqual(2, len(self.closed()))
+        self.end()
+        (self.tmp / "free.txt").write_text("5000")
+        with mock.patch.dict(os.environ, {"PC_MEMORY_TEST_FREE": str(self.tmp / "free.txt")}):
+            log = self.run_watch(1, "-MinFreeMB", "100")
+        self.assertEqual(["respawn 44444444", "respawn 55555555"], sorted(self.calls("respawn")), log)
+        self.assertEqual([], self.closed())
+
     # protects: Edge
     def test_saving_mode_waits_for_the_idle_ask_only_of_a_session_big_enough_to_get_it(self):
         for tokens, stops in ((160000, []), (140000, ["stop 22222222"])):
