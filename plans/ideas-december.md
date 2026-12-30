@@ -14,3 +14,13 @@ Only a recommendation, a `Verdict:` line in the entry (keep, build or drop, with
 work in two figures; when a custom compact pays off; italic for system lines (check it against the new look of grey lines); a picture under its text.
 
 Success: each built entry passes its own cheapest test (or the smallest replay of it), leaves IDEAS.md, and its rule stands in one home; the others carry a verdict.
+
+## Result (2026-12-30)
+- Built, with a review of the rule text: all four; agent-kit 0.2.71, dev-kit 0.1.373. Points 3 and 4 make one form: the rule question alone, the work question in the next
+  reply; beside an answer to something else the rule part is the last topic under its own heading.
+- Limits chosen here: what he has not seen is not merged after «закрийся»; the Lead's question window keeps its own rules.
+- Replays on the new text (`claude -p`, the old talks retold): the rule question came alone twice of two, the waiting work question came in full after the «Так», «Закрийся» gave
+  `ЗАКРИТО` with no question. REPLAY1
+- Verdicts: in IDEAS.md; the compact figures: [findings](../docs/findings/custom-compact-payback.md).
+
+Spend: ~0.5% of the weekly limit, estimate; API: 0 USD

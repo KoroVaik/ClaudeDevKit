@@ -130,7 +130,7 @@ The session asks «`$\color{D9A05B}{\bullet}$ **Кінець розмови:** <
 he judges himself, nothing waits ("The talk", waiting; a result he said he will look at first: «почекаєм», «потім подивимося»; new work agreed
 but not yet discussed) and the section check found nothing. The question is always alone in its message: a «так» to a batch
 or a «так всім» never closes the talk (a named exception to the owner's global "Batches of questions"). His direct order to close («закрийся») is this «так», given ahead: the session finishes the agreed work and closes as below, with
-no question; a point he left unanswered is named in `ЗАКРИТО` as not built. Other words that the talk is done do not skip the question: the session finishes, then asks.
+no question; `ЗАКРИТО` names a point he left unanswered as not built, and a built part he has not judged as not seen: its branch is kept and not merged. Other words that the talk is done do not skip the question: the session finishes, then asks.
 Before that it asks no topic question, never offers closing and never decides by itself that the talk is done; on «ні» it
 asks what else he wants and never picks a topic itself. Why: a session that judged the talk done by itself once closed a
 talk the owner had not finished.

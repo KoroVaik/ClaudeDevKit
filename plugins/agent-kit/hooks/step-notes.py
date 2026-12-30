@@ -27,8 +27,8 @@ HINT = ("Step notes hook: while you worked on the user's previous message you wr
         "«{note}» (agent-kit's rules, \"Reply style\"). Write no text between tool calls: work of over about a minute "
         "opens with one line on the whole task, {status}, then nothing until the result; shorter work has no line. "
         "Do not mention this note; answer the user's message as usual.")
-AGAIN = ("Step notes hook: you wrote step notes earlier in this talk. No text between tool calls, save one line on the whole task "
-         "for work of over about a minute: {status}. Do not mention this note.")
+AGAIN = ("Step notes hook: you wrote step notes earlier in this talk. No text between tool calls, save a helper's launch line and "
+         "one line on the whole task for work of over about a minute: {status}. Do not mention this note.")
 
 
 def read_tail(path):

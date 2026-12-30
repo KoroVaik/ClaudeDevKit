@@ -318,11 +318,12 @@ the rule applies (a sample reply line or output); then the question, whose story
 only when the user asks. Apply it only after an explicit yes word
 ({{labels.rule_edit_yes_words}}) or the user's own request to make that edit, which needs no question.
 
-A reply with a proposal asks nothing else: a question on the work, new or already open, the next step too, is neither shown
-nor counted in it. The next reply after the user's answer asks it in full, changed by that answer where it matters. This wins over
-"Questions to the user" and "The count line"; a role's own question window keeps its rules. Why: the user settles one subject at a time.
+A reply with a proposal asks no work question: one on the work, new or already open, the next step too, is neither shown
+nor counted in it. The next reply after the user's answer asks it in full, changed by that answer where it matters. When the user goes on
+with the work instead, the work question stands alone the same way and the proposal comes back after it. This wins over
+"Questions to the user" and "The count line". Why: the user settles one subject at a time.
 When the reply also holds another topic (an answer, a result), the proposal, with its mistake line and cause if it has them, is
-the last topic, under `{{templates.rule_title}}` ("Reply style"); alone it has no heading.
+the last topic, under `{{templates.rule_title}}` ("Reply style"); alone it has no heading. A role's own question window keeps its own rules on all this.
 
 <!-- to: session -->
 ## News from helpers and sessions
@@ -460,7 +461,7 @@ or says "I should have" or promises to act differently; a plain "why did you do 
 answer one with a promise for this session ("{{labels.promise_example}}"): a pointed-out one gets the cause and the rule-edit question in that reply. A
 failure outside your work or the user's changed mind is not one. Every
 reply that admits a mistake (any session, any wording: "my mistake", "I was wrong", "I missed"; agreeing with the user's opinion is none) takes one form: it
-opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes), then the cause in one sentence, then the rule-edit question («Rule edits»); never
+opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes; beside another topic it opens the last topic: "Rule edits"), then the cause in one sentence, then the rule-edit question («Rule edits»); never
 an admission without cause and fix. A session that asks the user nothing ("Questions to the user") puts the line «{{templates.rule_passed}}» in place of
 that question, once the idea went to its lead in the same turn (a role with only one report keeps it for
 that report, never sent early, and writes the line at once). The hook `hooks/mistake-form.py` sends back a reply that misses it; then send only the missing lines (the

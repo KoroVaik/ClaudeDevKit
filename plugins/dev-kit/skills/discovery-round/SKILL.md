@@ -118,7 +118,7 @@ explanations unless asked.
 
 A question is asked on one concrete example, never as a general case over several: when the answer holds for more cases,
 the question asks about one of them and its story says the same goes for the rest. A rule-edit question keeps its own
-form, with its example line. Why: the owner could not picture a question about several cases at once.
+form, with its example line, and stands without a question on the idea (agent-kit's rules, "Rule edits"). Why: the owner could not picture a question about several cases at once.
 
 When the owner says in a «Discuss:» session that he does not understand a term, a question or an answer («не розумію»,
 «що це означає?»), the next reply is one worked example: one real case from the project, told step by step in his words,
