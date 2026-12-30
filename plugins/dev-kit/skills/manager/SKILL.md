@@ -475,14 +475,14 @@ included, is answered from the store of records first, and a gap is recorded at 
 ## Stating the cost of work
 
 Work on the owner's subscription (sessions, subagents, `claude -p` on the subscription login) is not billed
-in money: a report or plan states its cost as a share of the owner's weekly subscription limit, marked as an
-estimate, never in USD: «**Вартість:** ~2% тижневого ліміту (оцінка)» (in English «**Cost:** ~2% of the weekly limit (estimate)»). The
+in money: a report or plan states its cost as a share of the owner's weekly subscription limit, marked as an estimate, never in USD. Every
+cost told to the owner, of done or proposed work, names that share and the API money, also when no paid call is made:
+«**Вартість:** ~2% тижневого ліміту (оцінка); API: 0 USD» (in English «**Cost:** ~2% of the weekly limit (estimate); API: 0 USD»). The share's
 figure comes from the `paid-api` slot's session-share command (the session that runs it and its subagents; `--id` or `--path` for
 another). Its uncertainty (`docs/findings/token-weights-and-weekly-limit.md` in the plugin repo) is carried by the word «оцінка», not by a number. Claude Code's own
 USD figure (`/cost`, `costUSD` in session records) is never quoted, labelled or
-not (`plugins/dev-kit/claude-facts.md`, "Claude Code's own USD figure prices tokens at API rates"). Real money, calls through the `paid-api` slot, stays in USD; a report with both writes them apart: «**Вартість:** ~1%
-тижневого ліміту (оцінка); API: 0.40 USD». A task file's spend line takes the same form: `Spend: ~N% of the
-weekly limit, estimate; API: N USD`. Finished plans keep their old lines.
+not (`plugins/dev-kit/claude-facts.md`, "Claude Code's own USD figure prices tokens at API rates"). Real money, calls through the `paid-api` slot, stays in USD. A task file's
+spend line takes the same form: `Spend: ~N% of the weekly limit, estimate; API: N USD`. Finished plans keep their old lines.
 
 Why: owner, 2026-11-21 (`docs/features/state-cost-as-a-share-of-the-weekly-limit.md` in the plugin repo): the retro counts tokens closely enough to state cost as a
 share of the subscription, and an API-priced dollar figure is not what the subscription costs.

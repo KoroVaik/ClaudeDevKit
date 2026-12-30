@@ -103,8 +103,9 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 - While one thing is tried step by step in a talk, a reply asks only what the next step needs; the other open questions
   are neither shown nor counted until the topic is settled. Why: owner, 2026-12-29: «Не задавай мені оцих купу всяких
   питань, поки ми робимо discussion».
-- A rule proposal: `**Як буде:** ...`, then `● **<Тема>:** <що сталося>. Записати правило, що <ідея>?`; beside another topic it is the last topic,
-  under `# Нове правило`, its question numbered on.
+- A rule proposal: `**Як буде:** ...`, then `● **<Тема>:** <що сталося>. Записати правило, що <ідея>?`. That reply asks nothing about the work:
+  the work question comes in full in the next one, after your answer. When the reply also answers something else, the proposal is the last topic, under
+  `# Нове правило`. Why: owner, 2026-12-28: «я хочу бути сфокусованим на одному домені».
 - A question in a timer-started session has the same form, then the line «так / ні».
 
 ### The other lines
@@ -133,7 +134,7 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 | taken-over session done | `**Готово:** роботу завершено` |
 | request from PC Service | `**Від PC Service:** <запит>` |
 | under a set of pictures | `**Висновок:** <що видно з усіх картинок разом>` |
-| cost | `**Вартість:** ~2% тижневого ліміту (оцінка)` |
+| cost | `**Вартість:** ~2% тижневого ліміту (оцінка); API: 0 USD` |
 | push test | `**Тест пушу:** напиши + ...` |
 
 The Lead's list: `**Статуси сесій:** на 14:05`, then `**Працює:** «M: Тести» - прогін тестів (~15 хв)`,
@@ -175,7 +176,7 @@ desktop app and the phone, and on the desktop its font has serifs. Sessions on o
 - A helper on Fable shows «(Fable, 9 хв)»; on any other model no model is named ("Helper and session launch").
 - No service line uses an emoji or ALL CAPS, except the 🚨 of an alert and the pause line; a phone push has no bold, dot or grey ("The three kinds", "Phone push").
 - Only an alert the owner must not miss starts with one 🚨 ("The three kinds").
-- Long work shows one grey line on the whole task and no step notes; after a note the session is reminded once ("One line
+- Long work shows one grey line on the whole task and no step notes; after a note the session is reminded with each later message until its context is compacted ("One line
   while a session works").
 
 ## Built in

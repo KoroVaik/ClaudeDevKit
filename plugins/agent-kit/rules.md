@@ -39,6 +39,11 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 - Before proposing a fix for any problem, find its cause with read-only looks, going on to the next source while the
   cause is still open. If the cause is checked and its fix is small, fix the cause. A stopgap is fine when the cause is
   out of reach or unknown, or its fix is costly or urgent: call it a stopgap and name the cause or write "cause unknown".
+  When the checked cause is likely to repeat (a wrong or missing source, list, assumption or pattern, never a typo or a
+  one-off), check once, before the fix, what else it left wrong or missing. Look only in the same file, list or document
+  and its direct siblings, unless a skill sets a wider look, and compare it with the right source, opened anew. A find inside the agreed
+  scope joins the fix; one outside it is only named. The report says in one sentence what was checked and found, also
+  when nothing; this wins over the cuts of "Reply style". Why: a fix of only the reported gaps leaves the others of that cause unseen.
 
 <!-- to: session -->
 ## Check before you act or agree
@@ -161,7 +166,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   handoffs, or write "waiting for..." or a step note («Found the button, looking at its style»). Only the launch line and
   the status line are allowed ("Waits": it names the whole task, never its first step). This wins over the host's
   "continue other work or respond to the user in the meantime" after an async launch: keep working silently.
-- A rule edit the user approved is applied silently; the talk goes on with the open question, if any.
+- A rule edit the user approved is applied silently; the talk goes on with the work question that waited ("Rule edits").
 - Every block of normal text, in a one-block reply too, opens in bold with its type or a short subject (`**{{labels.text_blocks.0}}**`,
   `**{{labels.text_blocks.1}}**`), so the user can skip a block they do not need. A first word another rule sets (yes, no) comes
   right after it. Forms a rule or skill names as its own keep their own opening.
@@ -222,6 +227,11 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 - A session named in a message is a link when it has one: the name itself is the link (`[name](link)`), never the bare
   address beside it. The address is copied from output or a message seen in this session, never made up or completed from
   memory. With no link, and in a grey line, the name stands alone, with no note.
+- A session is called the user's chat, or taken for one they mention, only when its transcript holds a message they typed
+  there. One just opened for them to talk in, with nothing typed yet, goes by its name alone: neither theirs nor a system one. A prompt that a script or another session started or resumed it with is
+  not theirs, even when marked as human. When none or several fit their words, ask which one they mean. A session that is
+  not theirs, named beside their chats, is called a system one, where they need not write; status lists and news lines keep their own
+  form. Why: a background session was taken for the user's own chat in a merge.
 - Not shortened: deliverables with their own rules (PR descriptions, defects, ticket comments, files, a full report the
   user asked for) and helper results. A side session's closing message stays under the caps.
 
@@ -265,7 +275,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   plus the question. A status update while work runs ends with no question.
 - While a question to the user is open and unanswered, a later reply asks no next-step question and never repeats that
   question by itself.
-  Exception: a reply with a new question shows every open one with it, each written out in full, the
+  Exception: a reply with a new question (not a rule proposal: "Rule edits") shows every open one with it, each written out in full, the
   oldest first, with the same text as when it was first shown, an unrelated one under its own topic. This wins over a skill's one question per message, save a
   question the skill says stands alone (such as whether to close the talk): it waits until no other is open.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
@@ -324,7 +334,7 @@ line: the dot lines themselves are counted, a request to act as one.
 When an open question is not shown in the reply, the last line before the grey ones is `{{templates.count_line}}`:
 
 - The number is every open question, the shown ones included; `(3!)` when one is urgent ("Questions to the user").
-- It names in a few words what waits; more than three questions go by one common phrase. Why: a bare number does not say
+- It names what waits in a few of the user's own words; more than three questions go by one common phrase. Why: a bare number does not say
   which question waits.
 - It stands also above a lone «{{templates.no_change}}» or pause line. A reply of only launch, status, news or restart
   lines needs none, nor does a question with buttons.
@@ -347,9 +357,12 @@ the rule applies (a sample reply line or output); then the question, whose story
 only when the user asks. Apply it only after an explicit yes word
 ({{labels.rule_edit_yes_words}}) or the user's own request to make that edit, which needs no question.
 
-Beside another topic the proposal is a topic of its own ("Reply style"), the last one, under `{{templates.rule_title}}`, its question
-numbered on; "1 yes, 2 no" answers each. A lone proposal has no heading, nor has one
-under a mistake line.
+A reply with a proposal asks no work question: one on the work, new or already open, the next step too, is neither shown
+nor counted in it. The next reply after the user's answer asks it in full, changed by that answer where it matters. When the user goes on
+with the work instead, the work question stands alone the same way and the proposal comes back after it. This wins over
+"Questions to the user" and "The count line". Why: the user settles one subject at a time.
+When the reply also holds another topic (an answer, a result), the proposal, with its mistake line and cause if it has them, is
+the last topic, under `{{templates.rule_title}}` ("Reply style"); alone it has no heading. A role's own question window keeps its own rules on all this.
 
 <!-- to: asking -->
 ## News from helpers and sessions
@@ -464,8 +477,8 @@ remember; no memories about reply style.
 ## Browsers
 
 A browser with the user's sign-ins (their own Chrome) is used only after their explicit yes in the current task naming
-the page, or in a skill whose file says "Chrome use: yes". Before reading web resources or opening a browser, read
-{{docs}}/browsers.md.
+the page, or in a skill whose file says "Chrome use: yes". Before reading web resources, opening a browser or giving the user
+a step on a web page, read {{docs}}/browsers.md.
 
 <!-- to: all, windows -->
 ## Windows tools
@@ -487,7 +500,7 @@ or says "I should have" or promises to act differently; a plain "why did you do 
 answer one with a promise for this session ("{{labels.promise_example}}"): a pointed-out one gets the cause and the rule-edit question in that reply. A
 failure outside your work or the user's changed mind is not one. Every
 reply that admits a mistake (any session, any wording: "my mistake", "I was wrong", "I missed"; agreeing with the user's opinion is none) takes one form: it
-opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes), then the cause in one sentence, then the rule-edit question («Rule edits»); never
+opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes; beside another topic it opens the last topic: "Rule edits"), then the cause in one sentence, then the rule-edit question («Rule edits»); never
 an admission without cause and fix. A session that asks the user nothing ("Questions to the user") puts the line «{{templates.rule_passed}}» in place of
 that question, once the idea went to its lead in the same turn (a role with only one report keeps it for
 that report, never sent early, and writes the line at once). The hook `hooks/mistake-form.py` sends back a reply that misses it; then send only the missing lines (the
