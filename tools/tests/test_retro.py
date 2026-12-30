@@ -1312,6 +1312,8 @@ if command == "findings":
     print(json.dumps({"findings": data.get("findings", []), "table": []}, ensure_ascii=False))
 elif command == "session" and sys.argv[3] in data.get("sessions", {}):
     print(f"~{data['sessions'][sys.argv[3]]}% of the weekly limit, estimate")
+elif command == "limit":
+    print(data.get("limit", "no answer"))
 elif command in ("stats", "experiments") and "--json" in sys.argv:
     key = "stats_closed" if "-1" in sys.argv else command
     if data.get(key) is None:
@@ -1347,6 +1349,13 @@ class LimitSpendTestCase(RetroFixture):
 
     def fake(self, **data):
         self.fake_json.write_text(json.dumps(data), encoding="utf-8")
+
+    # protects: Rule
+    def test_the_weekly_limit_is_the_spend_plugins_and_its_seed_without_an_answer(self):
+        self.fake(limit=1_100_000_000)
+        self.assertEqual(retro.limit_units("2026-12-22"), 1_100_000_000)
+        self.fake()
+        self.assertEqual(retro.limit_units("2026-12-22"), retro.WEEKLY_LIMIT_UNITS)
 
     def with_devkit(self, **state):
         """The retro project ClaudeDevKit, known by its state folder; `state`: more keys of that state."""

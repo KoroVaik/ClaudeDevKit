@@ -29,6 +29,19 @@ The weights are in `plugins/spend-kit/scripts/spend.py` (`WEIGHTS`, `MODEL_WEIGH
   models (Fable) are untested for lack of use. Anthropic does not publish how much faster Opus uses the limit;
   blogs say about 3x.
 
+## The limit holds more units during a usage offer
+
+- Claim: from 2026-12-21 19:00 to 2027-01-04 00:00 UTC Claude counts usage at half toward the 5-hour and weekly limits
+  ([help center article](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion)). The log shows it:
+  about 7.3M units per 1% before (2026-12-02..20, 5.8-7.9 by day) and about 11.1M during it (2026-12-21..30, 9.6-12.4),
+  so 1.5-1.6 times more, not 2; why it is not 2 is not checked.
+- Consequence: the weekly limit has two sizes, about 730M and 1113M units (fits of 2026-12-30). One fit over both gave
+  829M, which told shares during the offer 1.3-1.6 times too high (the fit kept moving) and before it too low. `spend-kit` keeps a fit per size
+  and counts each message with the size of its time (`OFFERS` in `plugins/spend-kit/scripts/spend.py`).
+- Check on whole weeks (our summed shares against the per cent Claude showed): 95.6 / 94, 101.1 / 98, 97.4 / 99, and 97.9 / 99
+  for the week of 2026-12-23 up to its last reading. In that week work of 18% more went on after the meter stood at 99%
+  (2026-12-25 to 30); what paid for it is not checked.
+
 ## Habits that cost most
 
 - Claim (2026-11-16..18): long sessions and the Opus coder runs of that time, at their default reasoning, carried the spend (3 days, 53 sessions; first real scan of one day,

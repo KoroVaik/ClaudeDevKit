@@ -31,10 +31,18 @@ at least 10 points; with fewer it keeps the last value. Manual `/usage` readings
 Why: owner, 2026-11-21: «треба подумать як краще відкалібрувать витрати»; the status line JSON carries the weekly
 per cent ([Claude facts](../../plugins/dev-kit/claude-facts.md), "The status line JSON holds the subscription limits"), so no typing of `/usage`.
 
+### A share uses the size the limit had at that time
+While Claude counts usage lower for some days (an offer), the weekly limit holds more work. Each part of a session, task or
+week is counted with the size that held when it was spent; the size during an offer is fitted apart from the usual one. The
+offer's dates are written once in `spend-kit`, so its end needs no step.
+Why: with one size, shares during the offer of December 2026 were told about 1.5 times too high
+([finding](../findings/token-weights-and-weekly-limit.md), "The limit holds more units during a usage offer").
+
 ## Acceptance criteria
 - An agent reports its task: the report says «**Вартість:** ~N% тижневого ліміту (оцінка); API: 0 USD», no dollar figure of `/cost`.
 - A task also made `spend-kit-api` calls: the report shows the share and the API dollars apart.
 - `spend-kit session` prints the share of the session that runs it.
+- Work done during an offer and after it: the summed shares of a week agree with the per cent Claude shows, within a few per cent.
 - The status line is set: after a turn, `usage-log.jsonl` has the weekly per cent.
 
 ## Built in
@@ -44,3 +52,4 @@ per cent ([Claude facts](../../plugins/dev-kit/claude-facts.md), "The status lin
 - `plugins/spend-kit/bin/spend-kit-statusline`
 - `plugins/dev-kit/skills/manager/SKILL.md`
 - `tools/tests/test_spend.py`
+- `tools/tests/test_spend_offers.py`

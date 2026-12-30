@@ -78,9 +78,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Docs, and the switch after he types. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live (dev-kit 0.1.364 or later): the title of «Discuss: Навчальна гра», whose game server and watcher only stand, loses `>` at the next
   minute check with no turn of it. [Session titles show open questions](docs/features/session-titles-show-state.md)
-- [ ] Defect: a task's or session's share of the weekly limit is told about 1.5-2 times too high while Claude counts usage at half (2026-12-21 to 2027-01-04): spend-kit
-  keeps one size of the limit. Claude's own per cent already holds the halving; `weekly_limit()` of `plugins/spend-kit/scripts/spend.py` does not. Rough check in the store: about 6.8M units
-  per 1% before, 10-12M after.
 - [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job):
   one line in square brackets and italic, `*[Два комутатори з'єднані кабелем через port 49]*`, with no number and no word such as «Рисунок». A number
   stands in it only when the owner has to choose between several pictures of one set.

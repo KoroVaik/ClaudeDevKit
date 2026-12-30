@@ -315,8 +315,10 @@ def spend_table_command(directory=None, days=None, out=None):
             moves += first_turn_input(entries)
     usd = api_usd(project, since)
 
+    limit = limit_units(since.isoformat())
+
     def share_of(tokens):
-        return tokens / WEEKLY_LIMIT_UNITS * 100
+        return tokens / limit * 100
 
     # (source, tokens text, share or None, USD text, note); a share None with no other figure is «невідомо»
     rows = [(f"пробудження: {UNKNOWN}", UNKNOWN, None, "-", "the spend plugin does not separate `claude -p` runs and watcher "

@@ -21,4 +21,15 @@ Goal it serves: `docs/product.md`, «Поточна ціль»: each kind of wor
 
 ## State
 
-Spend: none yet.
+Done 2026-12-30: cause, fix, tests, docs; the two sizes and the check on whole weeks are in `docs/findings/token-weights-and-weekly-limit.md`,
+"The limit holds more units during a usage offer".
+
+- Changed: `spend.py` (`OFFERS`, `Limits`, `Share`, a fit per size, `spend-kit limit`), every share in it; three shares of the retro in rules-kit
+  (they divided by a fixed 690M); the records reader and `records.md` of dev-kit (the brief gives the size of the day).
+- Not touched: the limit notices (`limit_notices.py`) and the saving modes read Claude's own per cent.
+- After the merge: the kept fit is still the mixed 829M until the first daily scan refits it by itself; `spend-kit calibrate` does it at once.
+- Kept totals told wrong before, not rewritten: `limit_units` 828771064 of the week 2026-12-23..30 in `~/.claude/spend-kit/weekly.jsonl` (about
+  1113M is right; its `pct` and units are right); `share_pct` and `limit_units` of the files `sessions/*.json` written 2026-12-21..30;
+  shares in the retro's findings of those days. A later comparison by units is not affected.
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD

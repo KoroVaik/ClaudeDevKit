@@ -59,6 +59,9 @@ class SpendFixture(unittest.TestCase):
         os.environ.pop(spend_dir.OLD_ENV, None)  # restored with the patch
         os.environ.pop("CLAUDE_CODE_SESSION_ID", None)
         self.addCleanup(patcher.stop)
+        offers = mock.patch.object(spend, "OFFERS", ())  # one size of the limit on any day the tests run
+        offers.start()
+        self.addCleanup(offers.stop)
 
     def write(self, rel, entries, mode="w"):
         """A transcript file; every line gets a `cwd`."""

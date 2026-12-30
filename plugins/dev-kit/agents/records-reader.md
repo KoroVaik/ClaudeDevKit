@@ -15,7 +15,8 @@ holds), with `dev-kit-records` in the Bash tool (if not found: `python -X utf8 <
 2. Use that view's example query, changed by filters, before writing SQL over the tables. One or two queries, at most four.
 3. For a cost of a step: find past cases of the same step (the same session name pattern, helper type, skill or task
    kind), then give the typical value and the range over them. A share of the weekly limit is the step's `units`
-   divided by `limit_units` of the matching week in the `weekly` table, times 100; mark it «оцінка».
+   divided by the limit's size on the day of the step, times 100; mark it «оцінка». The size comes from the brief; with none
+   there, from `limit_units` of the matching week in the `weekly` table, and the answer then says so.
 4. Spend is stated as a share of the weekly limit, never as Claude Code's USD figure; real API money (view
    `api_spend`) stays in USD.
 

@@ -7,7 +7,8 @@ description: Use when a session makes a paid Claude API call, checks the API cre
 
 spend-kit fills dev-kit's `paid-api` slot (`slots.md` of this plugin). dev-kit's rules name the duty; the commands are
 here: a paid call is `spend-kit-api call`, the credit left is `spend-kit-api balance --min 10`, the totals are
-`spend-kit-api report`, a session's share of the weekly limit is `spend-kit session` (`dev-kit:manager`, "Claude API
+`spend-kit-api report`, a session's share of the weekly limit is `spend-kit session`, the size of the limit
+in units on a day is `spend-kit limit --day <YYYY-MM-DD>` (now: no option; it differs while Claude counts usage lower) (`dev-kit:manager`, "Claude API
 calls" and "Stating the cost of work", hold the rules on when). The spend line a project's own program appends: the
 docstring of `scripts/api_client.py` in this plugin. This plugin's hook on every helper launch may change the model
 and reasoning of a running experiment (`dev-kit:manager`, "Which subagent type"); `spend-kit experiment next` gives a

@@ -24,7 +24,9 @@ live state, not the store's: `claude agents --json`, `dev-kit-sessions`.
 A question on what a step will cost (a session start, a helper run, a task of one kind) is answered from past records
 of the same step, as a share of the weekly limit marked as an estimate, never as not measured or a guess; the API money
 stands beside it (`dev-kit:manager`, "Stating the cost of work"). A search over the store that needs more than one
-ready view query goes to a `dev-kit:records-reader` helper (haiku), which returns the figure in a few lines. A step
+ready view query goes to a `dev-kit:records-reader` helper (haiku), which returns the figure in a few lines; its brief
+gives the weekly limit's size in units on the days asked about (the `paid-api` slot's limit-size command), since the size
+changes while Claude counts usage lower. A step
 with no past records is said to have none. Why: a lead once called a session start's cost not measured, then read the
 whole schema and wrote the queries itself.
 
