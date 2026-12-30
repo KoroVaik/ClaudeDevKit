@@ -27,3 +27,5 @@ The defect was the rule: a set of pictures needs no line of text over it.
   hooks `step-notes.py`, `lead-reply-form.py` (they only allow such a text: no change). No duplicate, no conflict.
 - Check on past replies: the 12 sets all fit the new wording. Not tested: separate items in one reply, none was sent in that time.
 - Seen beside it, not changed: replies with one picture often lack a text over it too (`4c1050c9`, `8fff4eb6`), which the rule still asks for.
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
