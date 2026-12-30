@@ -86,3 +86,10 @@ What: both rules exist ("Reply style": no step notes between tool calls; unrelat
 Why: on 2026-12-30 L: MyLife wrote English step notes in a Ukrainian talk, was reminded by the hook, and did it again within the hour; then it mixed a phone repair answer with a rule question about those notes, and the owner wrote that he did not understand what was about what.
 Cheapest test: replay that talk's messages with the new reminder and wording and see whether a second note or a reply with mixed topics appears.
 Owner said (2026-12-30, asked whether to record that sessions do not show him working notes and do not mix topics): «Так.»
+
+## Call a chat the owner's only when he types in it
+
+What: before a session names another session to the owner as a chat of his (to merge, close, open or write in), it checks where he types himself (`"origin": {"kind": "human"}` messages in the sessions' transcripts, or a ready command that prints it, for example a mark in `dev-kit-sessions others`). A session he never typed in is named as a system session with the words that he need not write there, or not named at all.
+Why: on 2026-12-25, in «Interaction: Розробка додавання точок» (project Prishch), he asked to merge his physics chat with his look chat. The session took the background session «M: Вигляд шкіри й прищів» from the list as the look chat and named his real one, «Discuss: Веб-гра про прищі», as a third chat. He answered: «Ні, стоп, подожди, веб-гру це там про графіку. [...] Який ще чат?».
+Cheapest test: replay that talk with the new wording; the reply names two chats of his and calls the rest system sessions.
+Owner said (2026-12-30, asked whether to record that only a chat he writes in is called his): «Друге Т.» (read as «Друге - так», a dictated message cut short).
