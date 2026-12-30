@@ -54,7 +54,7 @@ CREATE_NO_WINDOW = 0x08000000
 LARGE = ("Large work (code in several files, or code with new tests and docs) waits for one yes/no first: ask "
          "«**<Тема>:** <робота і її розмір>, інакше після скидання ліміту. Почати зараз?»; on a no put it in BACKLOG.md. No question only "
          "when his words say now or urgent: a plain «так» or «роби» does not (you ask when, not whether). ")
-ASK_HELPERS = ("Up to {helpers} helpers at once in this session need no question; before more, or a workflow, ask him (a session its Lead started asks the Lead), "
+ASK_HELPERS = ("Up to {helpers} helpers at once in this session need no question; before more, or a workflow, ask the owner (a session its Lead started: through the Lead, which passes the question on to him and never says yes itself), "
                "then run `dev-kit-autostart helpers <N>`. ")
 LEAD_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always, but start nothing by yourself except what a "
              "Watcher line or a session's letter asks of you (a critical retro item too): no next backlog item, routine retro, docs run or "
@@ -457,7 +457,7 @@ def helper_problem(call, now=None):
     if not refused:
         return None
     return (f"{'Super saving' if mode == autostart.SUPER else 'Saving'} mode: at most {limit} helpers at once with no question, and no workflow. Wait until one ends, or "
-            "ask the owner (a session its Lead started asks the Lead: how many, the model, why at once) and after his yes run `dev-kit-autostart helpers <N>`.")
+            "ask the owner (how many, the model, why at once; a session its Lead started: through the Lead, which passes it on to him and never says yes itself) and after his yes run `dev-kit-autostart helpers <N>`.")
 
 
 def do_helpers(count, out, now=None):

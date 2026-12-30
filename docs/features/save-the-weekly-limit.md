@@ -44,7 +44,8 @@ leads now; on your yes each restarts as soon as it is free. Any other version wa
 version is asked about anew. Why: owner, 2026-12-30: «інколи є такі правки, які варто внести, а деякі нетермінові, то можуть чекати».
 
 ### Helpers in the saving mode
-Every session is told of the mode and asks you before it runs more than five helpers at once, or a workflow; a session a lead started asks its lead. Why:
+Every session is told of the mode and asks you before it runs more than five helpers at once, or a workflow; a session a lead started asks through its lead, which
+passes the question on to you and never says yes itself. Why:
 owner, 2026-12-30: «в економії питати є сенс, якщо там більше 5, тобто реально багато роботи, нестандартно багато роботи».
 
 ### Sessions are closed after their compact
