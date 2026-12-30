@@ -26,7 +26,7 @@ It is a request to think, not an approved design.
 
 ## Status
 
-- Waits for the owner's yes to a talk «Discuss: Дизайнер для будь-якої сесії».
+- Approved 2026-12-30, being built in «Discuss: Дизайнер для будь-якої сесії». OpenUI is connected for all sessions on the PC (user scope, his sign-in).
 
 ## Found at the start of the talk (2026-12-30)
 
@@ -36,7 +36,7 @@ It is a request to think, not an approved design.
   the round after «Тобі це подобається?», which began from five questions of the person who opens the page and two different concepts.
 - web-kit enabled everywhere would also start its headless browser server and load its web checks in every session.
 
-## Proposal (not approved)
+## First proposal (replaced by «Owner's approval» below)
 
 - A designer that draws, not only judges: purpose and person first, real data, a few concepts of its own, its own choice, obvious flaws fixed before the show.
 - A remark that hits the page's idea leads to a new page, not a patch.
@@ -63,7 +63,11 @@ It is a request to think, not an approved design.
 - «запусти саба, хай теж подумає, як це все організувати краще. Флоу цього дизайну і спілкування зі мною, щоб мені не висиралось купу сміття в
   переписці і купу скріншотів, щоб поступово все розроблялось.»
 
-## The flow (the session's proposal after a second opinion, not approved)
+## Owner's approval: the flow (2026-12-30, «Так.»)
+
+Shown to him as five points: 2-3 variants first, each its own picture, with advice which to take; then one picture per answer with all remarks
+handled; one helper draws, another checks, none of it in the chat; his «так» twice, to the idea and to the finished page; on «накидай швидко» two
+variants at once with no search for examples. The question he answered: empty and alarm states reach him only when they need his decision.
 
 - **Who.** The session he talks with owns the page's idea and writes every message. One helper draws; another, fresh one judges and never judged its own
   drawing: first "does the page answer the person's questions?", then defects. The web-kit designer stays the judge; the drawer is a new role.
@@ -80,3 +84,11 @@ It is a request to think, not an approved design.
 - **Not taken:** one link that holds all variants (how it opens on his phone is not tested, and it puts his data online); an approval at each of four stages.
 - **To reconcile at the build:** designer.md (never suggests variants), design-screen SKILL.md (the session only recommends), the rule of 3 levels for a vague
   direction in docs/features/design-a-screen.md, the two messages per item of «Design:» sessions, low-fidelity mockups in stage1-mockup.md.
+
+## How it is built (the session's decisions)
+
+- A new small plugin `design-kit`, enabled for every session on the PC (user scope): a skill that starts on «намалюй / накидай макап / дизайн сторінки», a drawing
+  helper and a judging helper, the page-to-pictures script. No browser server and no session-start text, so an ordinary session pays only for the descriptions.
+- In a web project with web-kit, a new page starts by this flow; web-kit keeps the check of the built screen, its sandbox and its gallery and catalogue, which the
+  new plugin reads.
+- The backlog item on drawing from the page's purpose (2026-12-30) is closed by this work.
