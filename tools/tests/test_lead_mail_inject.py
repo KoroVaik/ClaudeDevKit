@@ -81,7 +81,10 @@ class LeadMailInjectTests(unittest.TestCase):
         self.assertIn("🚨", self.run_hook("ще не натиснув"))
         self.assertIn("🚨", self.run_hook('<cross-session-message from="x">натиснув</cross-session-message>'))
         self.assertFalse(pressed.exists())
-        text = self.run_hook("Так, вже натиснув. Що далі?")
+        for words in ("1. Так 2. Натиснув", "Натиснув. Не спрацювало.", "натиснув?"):
+            self.assertIn("Nothing is marked", self.run_hook(words))
+        self.assertFalse(pressed.exists())
+        text = self.run_hook("Так, вже натиснув.")
         self.assertIn("20261224-reset-1", json.loads(pressed.read_text(encoding="utf-8")))
         self.assertNotIn("🚨", text)
         self.assertIn("not-pressed", text)
@@ -99,6 +102,14 @@ class LeadMailInjectTests(unittest.TestCase):
         self.assertFalse(pressed.exists())
         self.title("M: Task")
         self.assertEqual("", self.run_hook("натиснув"))
+
+    # protects: Bug - his word written during a pause comes back only inside the load prompt
+    def test_after_a_pause_the_lead_is_told_to_look_for_the_word(self):
+        self.title("L: Proj")
+        self.benefit()
+        text = self.run_hook("/continue-work-in-another-context load h.md")
+        self.assertIn("pressed <key>", text)
+        self.assertIn("🚨", text)
 
     # protects: Rule
     def test_another_benefit_gets_no_alarm_line(self):

@@ -297,7 +297,7 @@ class LeadReplyFormTests(unittest.TestCase):
     # protects: Rule - the alarm line of an expiring limit reset stands above any reply and hides no miss
     def test_the_alarm_line_above_a_reply_is_left_out_of_the_check(self):
         alarm = "🚨 РЕЗЕТ ЗГОРИТЬ ЗАВТРА О 08:59. НАТИСНИ: САЙТ CLAUDE, НАЛАШТУВАННЯ, ВИКОРИСТАННЯ\n\n"
-        for text in ("**Без змін:**", f"**Статуси сесій:** на {self.now()}\n\n**Працює:** «M: X» - меню (~15 хв)"):
+        for text in ("**Без змін:**", "> Що там?\n\n**Працює:** шукаю відповідь (~2 хв)", f"**Статуси сесій:** на {self.now()}\n\n**Працює:** «M: X» - меню (~15 хв)"):
             with self.subTest(text=text[:20]):
                 self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
                 self.assertIsNone(self.run_hook("L: Zhratva", PEER, alarm + text))
@@ -357,6 +357,27 @@ class LeadReplyFormTests(unittest.TestCase):
                 self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
         out = self.run_hook("L: Zhratva", PEER, "**Готово:** копія\n\nЩе текст.\n\n" + blocks)
         self.assertEqual(out["decision"], "block")
+
+    # protects: Rule - a message on several topics: each under its heading, free text allowed there, `---` between them
+    def test_several_topics_under_headings(self):
+        dot = r"$\color{D9A05B}{\bullet}$ "
+        blocks = "**Статуси сесій:** на 14:05\n\n- **Працює:** «M: Нові іконки» - іконки (~10 хв)"
+        report = f"# Звіт ретро\n\nТри правила виправлено.\n\n> # Зразок\n\n{dot}**1. Звіт:** він готовий. Показувати щотижня?"
+        rule = f"# Нове правило\n\n**Як буде:** ось так.\n\n{dot}**2. Заголовки:** теми змішались. Записати правило, що вони окремо?"
+        good = "\n\n---\n\n".join((report, "# Сесії\n\n" + blocks, rule))
+        fenced = good.replace("> # Зразок", "```\n**Статуси сесій:** на 10:00\n```")
+        act = dot + '**Зроби:** вхід - Chrome\n(напиши "+", коли готово)'
+        for text in (good, "\n\n---\n\n".join((report, rule)), fenced, f"**Готово:** копія\n\n{good}", f"{act}\n\n{good}"):
+            self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
+        for text in ("# А\n\nЧекаю.\n\n---\n\n# Б\n\nНапишу пізніше.", good.replace("---", "", 1), "Ось звіт.\n\n" + good, good.replace(blocks, blocks + "\n\nЩе текст."),
+                     good.replace("Три правила виправлено.\n\n> # Зразок", "").replace(f"{dot}**1. Звіт:** він готовий. Показувати щотижня?", ""),
+                     good.replace(" на 14:05", ""), "# Звіт ретро\n\nТри правила виправлено.\n\n" + blocks):
+            with self.subTest(text=text[:60]):
+                self.assertEqual("block", self.run_hook("L: Zhratva", PEER, text)["decision"])
+        # The no-change line still finds the window and its time in such a message
+        shown = unchanged_line.old_line([OWNER, assistant(good, "m0"), PEER])
+        self.assertIn("(2)", shown)
+        self.assertIn("14:05", shown)
 
     # protects: Flow
     def test_request_to_act_above_blocks_passes(self):

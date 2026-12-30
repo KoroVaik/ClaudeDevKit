@@ -17,7 +17,7 @@ Beside the queue: `benefit-alarms.json`, the live benefits to press by hand, for
 `benefit-pressed.json`, what the owner pressed (both: dev-kit's `scripts/benefit_alarm.py`).
 
 State: `<retro folder>/news/benefits.json` = {"plan", "count", "unjudged": [{"name", "url", "text"}], "benefits":
-{key: {"kind", "given", "name", "press", "end", "timed", "day", "url", "page", "pressed" (only when true)}}, "rumours": {"seen": [links], "waiting":
+{key: {"kind", "given", "name", "press", "end", "timed", "day", "url", "page"}}, "rumours": {"seen": [links], "waiting":
 [titles], "last": "<the Sunday of the last digest>"}}. `plan` (set by `rules-kit benefits --plan`) only leaves out a
 benefit whose text plainly excludes it; with none set nothing is left out.
 With env RULES_KIT_DIR or RULES_KIT_NEWS set (a throwaway run) there is no model call, and with RULES_KIT_DIR but no DEV_KIT_STATE_DIR
@@ -252,14 +252,17 @@ def pushes_of(key, benefit, now):
 
 # --- What the leads' chats show ---
 
-def pressed_address(folder, benefit):
-    """Whether the owner had already pressed this reset before its article was judged (`benefit-pressed.json`)."""
+def mark_pressed_address(folder, key, benefit):
+    """When the owner had pressed this reset before its article was judged (its address is in `benefit-pressed.json`), mark
+    its key there too: the Watcher and the alarm line go by the key."""
     path = queue_dir(folder).parent / "benefit-pressed.json"
     try:
-        mark = json.loads(path.read_text(encoding="utf-8-sig")).get(benefit["url"])
-        return bool(mark and benefit["kind"] == "reset" and benefit["end"] and benefit["end"] <= mark["end"] + PRESSED_SLACK_S)
+        pressed = json.loads(path.read_text(encoding="utf-8-sig"))
+        mark = pressed.get(benefit["url"])
+        if mark and benefit["kind"] == "reset" and benefit["end"] and benefit["end"] <= mark["end"] + PRESSED_SLACK_S:
+            write_json(path, {**pressed, key: {"at": mark["at"], "end": benefit["end"]}})
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        return False
+        return
 
 
 def write_alarms(folder, state, now):
@@ -267,7 +270,7 @@ def write_alarms(folder, state, now):
     rows = {key: {**{name: benefit[name] for name in ("kind", "name", "press", "end", "timed", "url")},
                   "from": reminders(benefit["kind"], benefit["end"])[0]}
             for key, benefit in state["benefits"].items()
-            if benefit["press"] and benefit["end"] and benefit["end"] > now and not benefit.get("pressed")}
+            if benefit["press"] and benefit["end"] and benefit["end"] > now}
     path = queue_dir(folder).parent / "benefit-alarms.json"
     if rows or path.exists():
         write_json(path, rows)
@@ -359,8 +362,7 @@ def take_answer(folder, state, item, answer, day, now):
             own = old["url"] == item["url"]
             if benefit["end"] is not None and benefit["end"] != old["end"] and (own or old["end"] is None):
                 old.update(end=benefit["end"], timed=benefit["timed"])
-                if not old.get("pressed"):
-                    queue(folder, pushes_of(key, old, now), replaces=f"claude-{key}-")
+                queue(folder, pushes_of(key, old, now), replaces=f"claude-{key}-")
             if own:
                 old["page"] = page
             continue
@@ -369,10 +371,8 @@ def take_answer(folder, state, item, answer, day, now):
         state["count"] += 1
         key = f"{day.replace('-', '')}-{benefit['kind']}-{state['count']}"
         state["benefits"][key] = benefit
-        if pressed_address(folder, benefit):
-            benefit["pressed"] = True
-        else:
-            queue(folder, pushes_of(key, benefit, now))
+        mark_pressed_address(folder, key, benefit)  # before its pushes stand in the queue
+        queue(folder, pushes_of(key, benefit, now))
     for benefit in state["benefits"].values():  # also one the answer left out: the changed page is judged once
         if benefit["url"] == item["url"]:
             benefit["page"] = page

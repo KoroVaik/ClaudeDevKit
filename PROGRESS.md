@@ -21,9 +21,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## In flight
 
 - 2026-12-30, 16:48 · The two saving modes ([plans/economy-modes.md](plans/economy-modes.md)) are built, their last tests run in «M: Режими економії».
-- 2026-12-30, 16:47 · «M: Записані ідеї» (branch `c/ideas`): the entries of IDEAS.md with the owner's yes, a recommendation for the others. «M: Правки після ретро»
-  (branch `c/retro-fixes`): the tasks and small defects the retro of 2026-12-30 handed over. Next, once one of them ends: the reset reminders
-  ([plans/limit-reset.md](plans/limit-reset.md)).
+- 2026-12-30, 17:16 · «M: Нагадування про скидання» (branch `c/limit-reset`): the reset reminders ([Claude updates news](docs/features/claude-updates-news.md)). The Lead itself
+  makes three small rule edits from IDEAS.md with his yes: the neighbours of a problem, the two figures of cost, whose chat it is.
 - 2026-12-30, 16:37 · «Discuss: Режими економії» talks with the owner about what stays on in the saving modes (plans/economy-modes-talk.md on `c/economy-talk`). The build on
   `c/economy-modes` is merged only after that talk says his decisions on the list are in it.
 - 2026-12-30 · From the retro, not started: a Manager for `unity-kit/operator-background-waits` (a live Unity run, agreed with L: Prishch first; trailer
@@ -35,4 +34,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-None.
+- 2026-12-30 · Lead: Ранній компакт: з 27 кастомних компактів до 150 тисяч токенів окупились 5, а від 200 тисяч - майже всі. Не робити автоматичного компакту до 150 тисяч?
+  (IDEAS.md, "When a custom compact pays off"; [the measurement](docs/findings/custom-compact-payback.md))
+- 2026-12-30 · Lead: Картинка під текстом: ти хотів бачити картинку одразу під її текстом, але на телефоні текст перед нею може зникати. Надіслати сюди коротку пробу, щоб ти
+  глянув з телефона? (IDEAS.md, "A picture goes under the text it belongs to")

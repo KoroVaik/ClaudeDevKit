@@ -82,7 +82,7 @@ Why: owner, 2026-12-25: «щоб я на це 100% звернув увагу р�
 
 ### «натиснув» stops the reminders
 DevKit cannot see the button. Write «натиснув» in any Lead's chat: the reminders and the alarm line stop at once, and the Lead
-says so. When the word may be about something else (no reminder runs yet, several benefits wait, other words beside it),
+says so. When the word may be about something else (no reminder runs yet, the reminders of several benefits run, other words beside it),
 nothing stops by itself: the Lead reads what you mean.
 
 ### Rumours once a week

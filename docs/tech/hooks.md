@@ -83,7 +83,7 @@ from agent-kit the same way. The rule the user sees:
 
 `plugins/agent-kit/hooks/step-notes.py` reads the transcript since the user's previous message and, when the session wrote a
 step note there (a text of at most two lines with a tool call after it; lines with a bold label are not counted), adds one reminder to the
-user's new message; with no note it says nothing. It leaves out texts the host asked for (`silent_turn_reminder`), prompts the
+user's new message, then a shorter one with each later message until the context is compacted; with no note it says nothing. It leaves out texts the host asked for (`silent_turn_reminder`), prompts the
 user did not write (`NOT_USER` of `scripts/session_kind.py`) and sessions that ask the user nothing. No hook can stop the note
 itself: `MessageDisplay` changes the text in the terminal only, the desktop Claude app shows the original (tried 2026-12-29,
 Claude Code 2.1.358). The rule the user sees: [One look for service lines](../features/one-look-for-service-lines.md).
@@ -178,8 +178,8 @@ session](../features/catch-wasted-work.md).
 ## Lead reply form (dev-kit, Stop)
 
 `plugins/dev-kit/hooks/lead-reply-form.py` checks a lead session's turn that the owner did not start: no text before or
-between tool calls (launch lines and named one-liners aside), and a final text that is empty, a named short line or only the
-bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_line.py` gives. On a miss it asks once
+between tool calls (launch lines and named one-liners aside), and a final text that is empty, a named short line, only the
+bold blocks, or two or more `# ` topics with `---` between them (free text is fine there, the blocks keep their form); the forced line must be the one `plugins/dev-kit/scripts/unchanged_line.py` gives. On a miss it asks once
 (`stop_hook_active`) for a short step that sends no new text. In every turn of a lead, the owner's too, it also sends back a
 `claude.ai/code/session_...` address that no output in the transcript showed and no background job has. An error lets the reply pass. The rule the user sees:
 [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).

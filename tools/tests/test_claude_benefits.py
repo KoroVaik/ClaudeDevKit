@@ -132,7 +132,7 @@ class BenefitsTest(NewsFixture):
             self.assertEqual(1, len(due), hour)
 
     # protects: Contract
-    def test_the_alarm_list_holds_what_must_be_pressed_and_leaves_out_a_reset_pressed_before(self):
+    def test_the_alarm_list_holds_what_must_be_pressed_and_a_reset_pressed_before_is_marked(self):
         self.answers = [{"benefits": [DOUBLE, RESET]}]
         self.world("2098-12-21", ("2-holiday", "1-old"))
         alarms = self.tmp / "devkit" / "benefit-alarms.json"
@@ -141,11 +141,11 @@ class BenefitsTest(NewsFixture):
         url = "https://support.claude.com/en/articles/3-fable"
         (self.tmp / "devkit" / "benefit-pressed.json").write_text(
             json.dumps({url: {"at": 1, "end": at("2099-03-09 08:59")}}), encoding="utf-8")
-        before = self.queued()
         self.answers = [{"benefits": [{**RESET, "given": "Claude дає скидання Fable", "end_date": "2099-03-09"}]}]
         self.world("2098-12-22", ("3-fable", "2-holiday", "1-old"))
-        self.assertEqual(before, self.queued())
-        self.assertEqual(1, len(json.loads(alarms.read_text(encoding="utf-8"))))
+        fable, = [key for key, row in json.loads(alarms.read_text(encoding="utf-8")).items() if row["url"] == url]
+        self.assertIn(fable, json.loads((self.tmp / "devkit" / "benefit-pressed.json").read_text(encoding="utf-8")))
+        self.assertTrue([p for p in self.queued() if p["id"] == f"claude-{fable}"], "kept for a mark taken away")
 
     # protects: Bug
     def test_an_end_in_pacific_time_is_told_in_this_pcs_time(self):

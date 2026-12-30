@@ -86,9 +86,11 @@ def limit_text(cwd, session_id, now):
 def benefit_text(prompt):
     """The alarm line of an expiring reset and what became of the owner's «натиснув», or ""."""
     import benefit_alarm
+    import compact_pause
     import title_count
     words = title_count.owner_text(prompt)
-    return benefit_alarm.context(None if words is None else title_count.own_words(words))
+    return benefit_alarm.context(None if words is None else title_count.own_words(words),
+                                 after_pause=compact_pause.is_load(prompt))
 
 
 def part(read, *args):
@@ -112,13 +114,15 @@ def main():
         import session_titles
         if not session_titles.bare(session_title(transcript)).startswith(session_titles.LEAD_PREFIXES):
             return
-        benefits = part(benefit_text, call.get("prompt"))  # before the pause check: his «натиснув» counts at once
         # The gate hook holds this prompt for the pause: a limit line shown on it would be lost.
         if not autostart.stopped() and compact_pause.holds(session_id, call.get("prompt")):
             return
         letters = part(letters_text, cwd, session_id)
         # During the owner's full stop the gate hook may block this very prompt: a line shown on it would be lost.
         limits = "" if autostart.stopped() else part(limit_text, cwd, session_id, time.time())
+        # A prompt held for the pause comes back with the load prompt; marked now, its answer would be lost.
+        held = compact_pause.holds(session_id, call.get("prompt"))
+        benefits = "" if held else part(benefit_text, call.get("prompt"))
         text = "\n\n".join(t for t in (letters and letters + "\n" + HINT, limits, benefits) if t)
         if not text:
             return

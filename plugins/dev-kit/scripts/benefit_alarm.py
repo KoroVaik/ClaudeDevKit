@@ -4,8 +4,8 @@
 rules-kit (`claude_benefits.py`) writes `<dev-kit state root>/benefit-alarms.json` = {<key>: {"kind", "name", "press", "end"
 (epoch s), "timed", "from" (epoch s of the first reminder), "url"}}: the live benefits the owner must press by hand. This
 file writes `benefit-pressed.json` beside it = {<key or article address>: {"at", "end"}}. The Watcher sends no push of a key
-in it, and `claude_benefits.py` queues nothing for a reset of an address in it that ends no later than its "end". The
-push files stay, so taking a wrong mark away brings the reminders back.
+in it; `claude_benefits.py` copies the mark of an address to the key of its reset (ending no later than "end"). The
+push files stay, so taking a wrong mark of a key away brings the reminders back.
 
     python -X utf8 benefit_alarm.py list
     python -X utf8 benefit_alarm.py pressed <key>
@@ -24,7 +24,7 @@ from pathlib import Path
 MONTHS = ("СІЧНЯ", "ЛЮТОГО", "БЕРЕЗНЯ", "КВІТНЯ", "ТРАВНЯ", "ЧЕРВНЯ", "ЛИПНЯ", "СЕРПНЯ", "ВЕРЕСНЯ", "ЖОВТНЯ",
           "ЛИСТОПАДА", "ГРУДНЯ")
 LINE_START = "🚨 РЕЗЕТ ЗГОРИТЬ"  # unchanged_line.LAUNCH_RE leaves such a line out of a lead's reply before its checks
-# A sentence that says only that he pressed it: «натиснув», «так, вже натиснув резет». Anything else is the lead's to read.
+# A message that says only that he pressed it: «натиснув», «так, вже натиснув резет». Anything else is the lead's to read.
 PRESSED_RE = re.compile(r"(?:(?:так|вже|уже|все|я|ок|окей|готово) )*натиснув(?:ла)?(?: (?:вже|уже|його|кнопку|резет|ресет|reset|скидання|лімітів))*")
 COMMAND = f'python -X utf8 "{Path(__file__).resolve().as_posix()}"'
 
@@ -65,16 +65,20 @@ def write(pressed):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     temp.write_text(json.dumps(pressed, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(temp, path)
+    for attempt in range(5):
+        try:
+            return os.replace(temp, path)
+        except PermissionError:  # the Watcher reads the file right now
+            if attempt == 4:
+                raise
+            time.sleep(0.1)
 
 
 def says_pressed(text):
-    """True: a sentence of the message says only that he pressed it; None: the word stands among others; else False."""
+    """True: the message says only that he pressed it; None: the word stands among others or in a question; else False."""
     text = text.lower()
-    for sentence, stop in re.findall(r"([^.!?;\n]+)([.!?;\n]*)", text):
-        words = " ".join(re.findall(r"\w+", sentence))
-        if "?" not in stop and PRESSED_RE.fullmatch(words):
-            return True
+    if "?" not in text and PRESSED_RE.fullmatch(" ".join(re.findall(r"\w+", text))):
+        return True
     return None if re.search(r"\bнатис", text) else False
 
 
@@ -90,15 +94,16 @@ def alarm_line(item, now):
     return f"{LINE_START} {day}{clock}. НАТИСНИ: {place}{press}"
 
 
-def context(owner_words, now=None):
+def context(owner_words, now=None, after_pause=False):
     """What a lead's prompt gets: the alarm lines due now, and what became of the owner's «натиснув» (marked here when it
-    can only mean one benefit whose reminders run). `owner_words`: his message, None when the prompt is not his."""
+    can only mean one benefit whose reminders run). `owner_words`: his message, None when the prompt is not his. `after_pause`: the prompt
+    brings messages held during a pause, which the lead then reads for the word itself."""
     now = time.time() if now is None else now
     live = alarms(now)
     if not live:
         return ""
     running = {key: item for key, item in live.items() if item["from"] <= now}
-    parts, said = [], says_pressed(owner_words) if owner_words else False
+    parts, said = [], says_pressed(owner_words) if owner_words else None if after_pause and running else False
     if said and len(running) == 1:
         (key, item), = running.items()
         mark(key, item["end"], now)
@@ -107,7 +112,7 @@ def context(owner_words, now=None):
                      f"If his word was about something else, run `{COMMAND} not-pressed {key}` instead.")
     elif said is not False:
         rows = "; ".join(f"{key} = «{item['name']}»" for key, item in live.items())
-        parts.append(f"The owner's message speaks of pressing. If it says he pressed the button of a Claude benefit, run "
+        parts.append(f"If a message of the owner in this turn says he pressed the button of a Claude benefit, run "
                      f"`{COMMAND} pressed <key>` for that one ({rows}): it stops the reminders. Nothing is marked yet.")
     lines = [alarm_line(item, now) for item in running.values() if item["kind"] == "reset"]
     if lines:
