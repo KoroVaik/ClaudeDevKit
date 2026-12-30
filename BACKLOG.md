@@ -109,3 +109,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Why: a page confused him with a dark upper and a light lower half; the fix only swapped the halves: «Та блін, ти що знущаєшся? Поміняв шило на мило.» Likely place (picked through
   `rules-kit:edit-rules`): where the owner's remarks on a mockup are handled (`plugins/dev-kit/skills/project-lead/design.md`, `plugins/web-kit/skills/design-screen/stage2-sandbox.md`).
   [Design a screen](docs/features/design-a-screen.md)
+- [ ] Write into the rules for drawing a mockup (owner approved, 2026-12-30, «Давай.», «Discuss: Моніторинг Claude» in MyLife): a mockup starts from the page's purpose: before drawing, the
+  session writes down what the page must answer for the person who opens it, and in which situation, and judges the result against that; it does not grow a mockup by carrying out the owner's
+  remarks one by one. A mockup the session itself finds weak is not shown or advised; with the mockup it gives its own view: what the page answers and what is weak in it.
+  Why: «Тобі це подобається? Я хочу просто зрозуміти, якою логікою ти керуєшся, коли готуєш мені мокапи. Бо, втупу виконувати мої прохання, це, ти як модель, 3-річної давнини, тупа як пробка.»
+  Related: the same day he asked the ClaudeDevKit lead to think of a generic UI/UX designer usable in any session; this rule may land there. Likely place (picked through
+  `rules-kit:edit-rules`): `plugins/web-kit/skills/design-screen/SKILL.md`, `plugins/dev-kit/skills/project-lead/discuss.md` ("The talk"). [Design a screen](docs/features/design-a-screen.md)

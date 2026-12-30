@@ -18,12 +18,12 @@ before telling the owner. How session roles and a «кастомний комп�
 ## A task from the project lead
 
 A session the project lead started (its first prompt names `L: <project>`) hands its finished work to
-the Lead, which merges it and closes the session. Its turn after the "done" report ends with the line
+the Lead; the Lead, or in a plain case a script for it, merges it and closes the session. Its turn after the "done" report ends with the line
 «`$\color{5F6875}{\small\textsf{Done: Lead merges, closes (by HH:MM)}}$`», in a Ukrainian chat
 «`$\color{5F6875}{\small\textsf{Готово: Lead зіллє роботу (до HH:MM)}}$`» (HH:MM is the local time the
 `ГОТОВО` was sent plus 5 minutes, taken from the clock, never guessed: `dev-kit-sessions mail send` prints the ready
-line after a `ГОТОВО` in English and in Ukrainian: copy the one in the chat's language) and asks the owner nothing: the merge is the
-Lead's step, so the owner sees in this chat why the session closes and by when. After it the Manager answers, besides the owner's own messages (below), only a
+line after a `ГОТОВО` in English and in Ukrainian: copy the one in the chat's language) and asks the owner nothing: the merge is not the
+Manager's step, so the owner sees in this chat why the session closes and by when. After it the Manager answers, besides the owner's own messages (below), only a
 PC Service message on the merge delay and the Lead's `ВКАЗІВКА`, a `ВКАЗІВКА` «Не зливаю: <причина>» with exactly
 one line in its chat («**Не злито:** <причина>»; PC Service's message gives the line itself, in Ukrainian; in an English chat write «**Not merged:** <reason>»), and still asks the
 owner nothing; a send-back `ВКАЗІВКА` is worked as before. Why: the owner saw a finished Manager while the Lead did
@@ -54,6 +54,12 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   balance check before a paid run ("Claude API calls").
 - Within the approved acceptance criteria it decides alone. Before handing in, it checks the result
   against the feature's criteria (and its «Approved design», if any) and fixes the gaps.
+- A `ГОТОВО` whose branch is a plain case is merged and its session closed by a script, with no look of the Lead before it
+  (`dev-kit:project-lead`, "Acceptance and merge"). So everything is committed and nothing of the session's own still runs before the send, and its
+  last line begins «Потрібно: злити» (what is needed after the merge follows a «;»; a condition for the merge goes right after «злити»,
+  and the script then leaves it to the Lead). A `ГОТОВО`
+  for a part, after which the session goes on, says so in its first line: «ГОТОВО - частина: <що>, сесію не закривай»; the
+  script leaves it to the Lead, and the turn gets no «Done: Lead merges, closes» line.
 - An independent part found mid-work goes to the Lead as a new task, in one line. Dependent parts stay in
   this Manager: it fixes in the task file how the parts fit, then runs parallel subagents. A Manager never starts
   sessions of its own.

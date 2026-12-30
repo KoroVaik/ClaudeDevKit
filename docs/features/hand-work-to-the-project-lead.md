@@ -118,6 +118,17 @@ Why: owner, 2026-12-18: «Давай попросим ліда, щоб поду�
 Through a new chat, not in place: his «Добре» the same day; a change in place would return to the old folder after a
 restart.
 
+### A script merges the plain cases
+When a Manager reports its work done, a script merges its branch into main, closes its session and removes its working copy; the
+Lead gets one letter with the result and the changed documents, looks at them after the merge and tells you as before. The script never pushes and
+never decides: the Lead does the merge itself, as before, when the main copy holds unsaved changes or is not on main, the branch
+deletes or renames a file, main changed the same files meanwhile or conflicts, something in the working copy is not committed, the work is a docs task
+or part of a talk with you, you wrote in that session in the last 30 minutes, the letter sets a condition for the merge, the session began from another one's
+handoff or got something new after its letter, or files outside git that no build makes again would go with the working copy. It starts nothing while
+everything automatic is off or in the super saving mode.
+A step that fails after the merge is named in the letter.
+Why: Lead's decision, 2026-12-30 (`plans/cheaper-upkeep.md`), after your «Два, мабуть, окей»: the same steps cost the Lead a long turn for each finished task.
+
 ### A project edits its own kit plugin
 A session of a project that uses web-kit or unity-kit changes that plugin itself and releases the new version,
 so a change you need during a talk there lands at once, with that talk's context; it no longer goes through the
@@ -194,7 +205,8 @@ Remote Control row and shows both, so the chat's own row is taken away the same 
 ## Acceptance criteria
 - You give the Lead a task whose outcome is not agreed: the Lead asks up to 3 questions through the queue, or proposes a «Discuss:» session when there are more or a screen is involved.
 - A session needs a paid API call that would take the task past 1 USD, or the API credit left is under 10 USD: it asks the Lead, and the Lead asks you; otherwise nobody asks.
-- A task is finished: the Lead merges it into main and tells you the result; you need not start or watch the Manager.
+- A task is finished: the Lead (in a plain case a script for it) merges it into main and the Lead tells you the result; you need not start or watch the Manager.
+- A finished branch deletes a file, or the main copy holds your unsaved change: the script merges nothing and the Lead gets the reason.
 - You write in a Manager's chat: it follows your words and the Lead is told at once; it asks you nothing there.
 - A Manager admits a mistake in its chat: you see what happened, the cause and that the rule idea went to the Lead, and no question.
 - You ask PC Service for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give PC Service answers no Lead question.
@@ -212,6 +224,7 @@ Remote Control row and shows both, so the chat's own row is taken away the same 
 - `plugins/dev-kit/agents/overlap-checker.md`
 - `plugins/dev-kit/messages.md`
 - `plugins/dev-kit/scripts/sessions.py`
+- `plugins/dev-kit/scripts/acceptance.py` (a script merges the plain cases), `tools/tests/test_acceptance.py`
 - `plugins/dev-kit/bin/dev-kit-sessions`
 - `tools/tests/test_sessions.py`
 - `tools/tests/test_sessions_archive.py`

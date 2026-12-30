@@ -45,9 +45,12 @@ def session_title(path):
 
 def letters_text(cwd, session_id):
     """The full block of this session's waiting letters, or "" when none."""
+    import acceptance
     import dev_kit_state
+    import self_push
     import session_mailbox
     state_dir = dev_kit_state.project_state_dir(cwd, create=False)
+    acceptance.give_late(state_dir, time.time(), self_push.pid_alive)  # finished work the watcher did not start to accept in time
     letters = session_mailbox.folders(state_dir).get(session_id, [])
     return session_mailbox.full_block(letters) if letters else ""
 
