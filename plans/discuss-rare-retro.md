@@ -117,7 +117,8 @@ Not agreed yet: the split of the retro (below).
 
 ## State
 
-Talk open since 2026-12-30. Point 1 of the approval is checked against the talk and handed to the Lead for a Manager (this chat is near its size limit). The split of the retro (point 2) is settled and goes the same way.
+Talk closed 2026-12-30 on his «Okay» to «Це все, що хотів обговорити?». Point 1 is built by «M: Правила без питань» (plans/rules-no-ask.md); point 2 is handed to the Lead for a Manager
+after point 1 and c/less-upkeep are merged.
 
 ## Facts found for the talk
 
@@ -155,4 +156,4 @@ Talk open since 2026-12-30. Point 1 of the approval is checked against the talk 
   5. Open, technical: how the daily part recognises the same cause with no reviewer (match by the Haiku reader to the open items; a plain match of kind and place is true on
      14-15 of 23 days). Open, his: checks of other sessions' edits (his «абсолютно всі» of 12-13): a script first plus a random sample.
 
-Spend: not counted yet; API: 0 USD.
+Spend: ~0.6% of the weekly limit, estimate; API: 0 USD.
