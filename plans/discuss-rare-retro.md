@@ -34,6 +34,26 @@ He has not said yes or no to it.
      docs/features/fix-agent-problems-in-the-retro.md: keep out of these until it is merged. Free for this build: small-rule-edit.md, plugin-backlog.md, «Message templates».
      Also to change: the `внутрішнє` kind of the question reader and «The reader check» (new in main today) still say a rule change is shown to him.
 
+   How it is built (the session's choices, from a survey of every place; paths under `plugins/`):
+   - **agent-kit** (base, names no add-on): `rules.md` "Rule edits" becomes: the session writes the edit, an independent approver (the one its rule-edit procedure names, else a fresh
+     read-only helper, on another model where possible; short criteria in `docs/process-mistakes.md`) says approve or reject; then the line `templates.rule_changed`
+     («**Правило змінено:** <що тепер інакше>. Не подобається - напиши «поверни».»). A reject: the session mends the edit once, then drops it and says nothing but a note in the process
+     notes. Still asked by the old question: money, a loosened guard or hard ban (the approver's own file too), his hand work, a hard-to-undo step. Also `rules.md` lines on an idea in a
+     talk about a rule, on silent edits, "Process mistakes", the forms table; `README.md`.
+   - He does not wait for the approver: a reply that admits a mistake has the mistake line, the cause and the grey line of the running edit; the changed-rule line comes in the next reply
+     after it is committed. `hooks/mistake-form.py` takes any of: the changed-rule line, the passed-on line (`rule_passed`, now in every session: an edit that belongs to another project),
+     a grey running line, or the old question.
+   - **rules-kit**: `edit-rules` step 3 (the approver in place of his yes; step 6's reviewer and the approver are one run: `agents/approver.md`, widened to take a case, the idea line and
+     the diff in place of an item file, and to reject what is still asked). `--asked` stays for an edit his own remark caused (his words of 2026-12-25: such a change is not in the report);
+     an edit a session found itself is in the report.
+   - **«поверни»**: a new owner mode of `rules-kit revert`: restores only the rule files of that edit, final status, no second try, no «бо не спрацювала»; run by the session he says it in,
+     in its worktree; for a shared rule in another project it is passed to L: ClaudeDevKit. `rules-kit list` shows session edits too, so the key can be found.
+   - **dev-kit**: `small-rule-edit.md`, `plugin-backlog.md` (a rule entry is approved the same way, an idea for a feature still goes to him), "Message templates" and "The question window" of
+     `project-lead/SKILL.md`, `hooks/lead-reply-form.py` (accepts the changed-rule line), `documentation` "Agent rules", the question reader's `внутрішнє`; `manager/SKILL.md` and
+     `maintain-project-docs/SKILL.md` only after c/less-upkeep is merged.
+   - The repo's `CLAUDE.md` and `IDEAS.md` heads, the global `agent-kit.json` (Ukrainian template), product docs (`global-rules-plugin`, `one-look-for-service-lines`, `lead-messages-to-the-owner`,
+     `hand-work-to-the-project-lead`, `fix-agent-problems-in-the-retro` after the merge), tests, versions with release marks.
+
 Not agreed yet: the split of the retro (below).
 
 ## State
