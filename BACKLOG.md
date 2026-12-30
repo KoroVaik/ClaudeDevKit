@@ -122,3 +122,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   start conditions again. [What each part of the retro costs and gives](docs/findings/retro-parts-cost-and-yield.md)
 - [ ] Check live (dev-kit 0.1.386, pc-kit 0.1.127): the next real compact of a full talk: the notice is the last line of every reply, his answer is not cleared before he read it, and a
   message typed on the phone during the clear is answered in the new chat ([plans/compact-process.md](plans/compact-process.md)). [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Look at the first full rounds by `design-kit` («Discuss: Моніторинг Claude», «Discuss: Меню на кілька днів», 2026-12-30): what the owner said of the variants, how many pictures and
+  redraws a page took, whether he found an obvious flaw. Then ask him whether this way also replaces the mockups of web projects (`web-kit:design-screen`, stage 1); he was not asked it.
+  [Design a page in any session](docs/features/design-a-page-in-any-session.md)

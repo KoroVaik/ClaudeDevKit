@@ -22,10 +22,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## In flight
 
 - 2026-12-30, 22:50 · «M: Програма росте й забирає пам'ять» (branch `c/memory-growth`): Unity grew after its start and Claude closed 10 sessions; the owner asked to look into it ([plans/memory-growth-after-start.md](plans/memory-growth-after-start.md)).
-- 2026-12-30, 20:55 · «Discuss: Дизайнер для будь-якої сесії» (branch `c/designer-any`): how a UI/UX designer works in any session; owner: «Друге так» ([plans/designer-in-any-session.md](plans/designer-in-any-session.md)).
-- Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
-  by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
-  then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
