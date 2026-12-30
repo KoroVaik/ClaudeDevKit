@@ -106,8 +106,8 @@ then, to a script that merges and closes the chat with no lead: «Це тіки 
 
 Spend: ~1% of the weekly limit, estimate; API: 0 USD.
 
-Built, both reviews' findings fixed, on branch c/economy-modes. The rules as built: [Save the weekly limit](../docs/features/save-the-weekly-limit.md). Main is merged in. Left:
-his word on the list of what still starts in the saving mode («Discuss: Режими економії», plans/economy-modes-talk.md there) and the live check (needs the Lead's yes). This plan may be deleted at the merge: BACKLOG.md holds its «doubled limits» facts.
+Built, both reviews' findings fixed, on branch c/economy-modes. The rules as built: [Save the weekly limit](../docs/features/save-the-weekly-limit.md). His word on the list of what still starts: «Так» (2026-12-30, plans/economy-modes-talk.md). Left:
+the full test run on the final code and the live check (needs the Lead's yes).
 
 Settled by the builder, for the Lead to show the owner:
 - A Manager is not closed in the saving mode: at rest it waits for its lead's answer, which could not reach a closed one (the table says «sessions that work alone: closed once idle»).
