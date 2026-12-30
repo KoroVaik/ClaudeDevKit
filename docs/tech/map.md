@@ -21,6 +21,7 @@ What each script does in detail is in the docstring at its top.
 - `plugins/spend-kit/skills`, `plugins/spend-kit/agents` - the `spend` skill, the `run-reader` and `console-reader` agents.
 - `plugins/spend-kit/bin` - the commands `spend-kit`, `spend-kit-statusline`, `spend-kit-api`.
 - `plugins/web-kit` - browser checks and screen design: skills, agents, `browser-checks.md`, `.mcp.json` (the headless browser server); `scripts` behind `web-kit-mockups`, `web-kit-shot` and `web-kit-pair` in `bin`; `gallery` (looks the owner approved or rejected) and `catalogue` (free components), both as mockup JSON pieces.
+- `plugins/design-kit` - the designer for any session: the `design-page` skill, the agents `page-drawer` and `page-judge`; it uses the shot script, `gallery` and `catalogue` of `plugins/web-kit`. Its page folders and `lessons.md` are in design-kit under the user's .claude folder.
 - `plugins/unity-kit` - Unity: skills and agent; `scripts` behind `unity-kit-user-check`, `unity-kit-gif` and `unity-kit-wait` (the operator's wait for a long command) in `bin`.
 - `plugins/pc-kit/scripts`, `plugins/pc-kit/rules` - PowerShell and Python that start, stop, watch and restart the leads, the status page, the session list, `pc_memory.py` behind `pc-memory` in `bin` (who gets the PC's memory); the PC Service rules.
 - `plugins/*/hooks` - the hooks, each described in [hooks](hooks.md).

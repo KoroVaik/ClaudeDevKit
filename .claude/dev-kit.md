@@ -15,7 +15,7 @@
 - The plugins under `plugins/` are the product: their skills, agents, `slots.md` and `rules/` are edited through `rules-kit:edit-rules`.
 - Never kill the running PC Service server or project leads by hand; stop or restart them only with the pc-kit scripts (`plugins/pc-kit/rules/hub.md`, section "Servers").
 - Checks: the commands in `README.md`, section "Develop".
-- A commit that bumps a plugin's version (`dev-kit`, `pc-kit`, `web-kit`, `unity-kit`, `rules-kit`, `spend-kit`) adds its
+- A commit that bumps a plugin's version (`dev-kit`, `pc-kit`, `web-kit`, `design-kit`, `unity-kit`, `rules-kit`, `spend-kit`) adds its
   release mark to that plugin's own `plugins/<plugin>/releases.json` (create it when missing):
   `"<version>": {"kind": "critical" | "routine", "date": "<YYYY-MM-DD>", "reason": "<one line>"}`, optionally with `"clean": true` (below). Critical only
   when agents cannot cope without it: messages lost, sessions stuck or looping, a Lead or Manager cannot do its job,

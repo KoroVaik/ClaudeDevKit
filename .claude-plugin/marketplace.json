@@ -16,6 +16,11 @@
       "description": "Web extension: browser scenarios, layout checks and mockups"
     },
     {
+      "name": "design-kit",
+      "source": "./plugins/design-kit",
+      "description": "A UI/UX designer for any session: mockups and pages that start from the page's purpose, with or without a project"
+    },
+    {
       "name": "unity-kit",
       "source": "./plugins/unity-kit",
       "description": "Unity extension: working with the open editor through a bridge, a Unity operator agent, user checks (recipes of play run in one command) and scene sketches"
