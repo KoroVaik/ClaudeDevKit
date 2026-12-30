@@ -59,6 +59,8 @@ def sent_back(transcript):
         if entry.get("type") != "user":
             continue
         text = json.dumps(entry.get("message"), ensure_ascii=False)
+        if '"tool_result"' in text:
+            continue
         if MARK in text:
             count += 1
         elif "Stop hook feedback" not in text and not entry.get("isMeta"):

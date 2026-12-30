@@ -27,6 +27,9 @@ FILL_GO = b" --go"  # a Lead's own FILL line has none: it moves silently, once i
 SETTLED = re.compile(rb"handoff (?:save|refuse|clear)\b")
 SERVICE_LINE = re.compile(r"^\$\\color\{\w+\}\{(?:\\small)?\\textsf\{.*\}\}\$$")
 REPLY_CHARS = 4000  # of one carried reply
+CARRY_CHARS = 12_000  # of the whole text: it goes on a command line, which Windows cuts off at 32,767
+GO_S = 30 * 60  # a go older than this did not move its session: the notice would promise a compact that does not come
+SURE = 2  # `final` of a reply with a later turn after it; True: the last thing in the transcript, a stop may have cut it
 NOTE = "NOTE FROM THE WATCHER: "
 OPEN_HEAD = "=== OWNER MESSAGES SENT AFTER THE COMPACT WAS ASKED (the old session may not have answered them; answer them now) ==="
 OPEN_HOW = ("The chat was cleared and no longer shows them, so the first text you write after the load, even if it is only a status "
@@ -77,8 +80,10 @@ def asked(transcript):
 
 def due(session, transcript, folder=None):
     """The lines one of which ends this session's replies now (SOON or LATER), or None."""
-    if go_marker(session, folder):
-        return SOON if compact_pause.watcher_ready() else None  # with no Watcher no move comes
+    marker = go_marker(session, folder)
+    if marker:
+        late = time.time() - compact_pause.number(marker[1].get("go_at")) > GO_S
+        return SOON if compact_pause.watcher_ready() and not late else None  # with no Watcher no move comes
     return LATER if transcript and asked(transcript) else None
 
 
@@ -94,14 +99,16 @@ def said(rows):
         owner = mailbox._owner_text(entry)
         if entry.get("type") == "attachment" and not owner:
             continue
-        if owner:
+        if entry.get("type") == "user" and mailbox._content_text((entry.get("message") or {}).get("content")).startswith(mailbox.INTERRUPTED):
+            found.append((mailbox.epoch(entry.get("timestamp")) or 0.0, "reply", "", SURE))  # he stopped the turn: no answer comes
+        elif owner:
             found.append((mailbox.epoch(entry.get("timestamp")) or 0.0, "owner", owner, True))
         elif entry.get("type") == "assistant":
             text = mailbox._reply_text(entry)
             ends = later is None or (later.get("type") in ("user", "attachment") and not mailbox._has(later, "tool_result"))
             if text and text != "No response requested.":
                 found.append((mailbox.epoch(entry.get("timestamp")) or 0.0, "reply", text,
-                              ends and not mailbox._has(entry, "tool_use")))
+                              ends and not mailbox._has(entry, "tool_use") and (SURE if later is not None else True)))
         later = entry
     return found[::-1]
 
@@ -142,13 +149,13 @@ def carry(rows, since, cut=False):
         else:
             if not groups:
                 groups.append([[], [], ""])
-            if final and without_notice(text):
+            if (final == SURE or final and not cut) and without_notice(text):
                 groups[-1][1].append(without_notice(text))
             groups[-1][2] = without_notice(text)
     if not any(group[0] for group in groups) and not (cut and groups and groups[-1][2]):
         return ""
     last = groups[-1]
-    open_group = last if cut or not last[1] else None
+    open_group = last if not last[1] else None
     done = [group for group in groups if group[0] and group is not open_group]
     out = [NOTE + ("this move was forced while the old session was still working, so the handoff file may miss what follows. It is "
                    "given verbatim." if cut else

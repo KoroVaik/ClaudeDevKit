@@ -373,6 +373,7 @@ Exit code: 0 done (fill too, whatever the transcripts), 1 unknown or duplicate i
 request), 2 registry unreadable, 3 the session list could not be read.
 """
 import argparse
+import contextlib
 import importlib.util
 import itertools
 import json
@@ -2168,6 +2169,19 @@ def handoff_written(file):
     return max(found) if found else None
 
 
+def long_carry(target, session, text):
+    """A carry-over too long for a command line, put into a file beside the marker; the words that send the new chat to it.
+    Such files older than two weeks are removed."""
+    for old in target.parent.glob("carry-*.md"):
+        with contextlib.suppress(OSError):
+            if time.time() - old.stat().st_mtime > 14 * 86400:
+                old.unlink()
+    path = target.with_name(f"carry-{session}.md")
+    path.write_text(text, encoding="utf-8")
+    return (compact_talk.NOTE + "the talk went on after the handoff file was written, and what was said is long. Before your first text "
+            f"read this whole file and do what it says: {path.as_posix()}")
+
+
 def cmd_move_step(args, target, saved):
     """`handoff ready`, `stopping`, `unstop` and `carry`: the Watcher's steps of one move (see the module doc)."""
     at = time.time()
@@ -2180,6 +2194,8 @@ def cmd_move_step(args, target, saved):
         written = handoff_written(saved["file"]) if saved else None
         since = min(args.since, written) if written else args.since
         text = compact_talk.carry(itertools.islice(rows(), ANSWER_ENTRIES), since, args.cut)
+        if len(text) > compact_talk.CARRY_CHARS:
+            text = long_carry(target, args.id, text)
         if text:
             print(text)
         return 0

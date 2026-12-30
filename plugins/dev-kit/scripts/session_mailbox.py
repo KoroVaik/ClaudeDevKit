@@ -36,6 +36,7 @@ NOT_MERGING = re.compile(r"^\s*ВКАЗІВКА\b")  # the Lead's answer to a Г
 PREVIEW = 80  # characters of a letter in the list form
 LETTER_ID = re.compile(r"^\d{14}-[0-9a-f]{4}$")
 FOLDER_ID = re.compile(r"^[0-9A-Za-z-]+$")
+INTERRUPTED = "[Request interrupted by user"  # the app's own row for a turn he stopped, not his words
 PICTURE = "[a picture with no text]"
 READ_HINT = "Read them whole: dev-kit-sessions mail read"
 
@@ -263,6 +264,8 @@ def _owner_text(entry):
     if (entry.get("origin") or {}).get("kind") not in (None, "human"):
         return ""
     content = _content_text((entry.get("message") or {}).get("content"))
+    if content.startswith(INTERRUPTED):
+        return ""
     if content.startswith("<"):
         found = re.search(r"<command-args>(.*?)</command-args>", content, re.S)
         content = found.group(1).strip() if found else ""

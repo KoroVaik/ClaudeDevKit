@@ -3257,14 +3257,15 @@ function Test-WatcherAskedGo([string[]]$Keys, [double]$GoAt) {
 # ---- Pause (see the header, "Pause") ----
 
 # The fields of a handoff marker file that `handoff status` does not print ($Dir: the registry folder; $Id: '' for the
-# lead's own): @{ File; Paused; Woken (epoch of the wake of a paused marker, 0: none) }, $null when absent or unreadable.
+# lead's own): @{ File; Paused; Woken (epoch of the wake of a paused marker, 0: none); Began (woken by Start-MoveHold, not by a
+# message to a paused session: such a go still answers the ask it answered) }, $null when absent or unreadable.
 function Read-Marker([string]$Dir, [string]$Id) {
     if (-not $Dir) { return $null }
     $f = Join-Path $Dir $(if ($Id) { "handoff-$Id.json" } else { 'handoff.json' })
     if (-not (Test-Path -LiteralPath $f)) { return $null }
     try {
         $o = Get-Content -Raw -Encoding UTF8 -LiteralPath $f -ErrorAction Stop | ConvertFrom-Json
-        return @{ File = [string]$o.file; Paused = ($o.paused -eq $true -and $o.go -ne $true); Woken = [double]$o.woken }
+        return @{ File = [string]$o.file; Paused = ($o.paused -eq $true -and $o.go -ne $true); Woken = [double]$o.woken; Began = ($null -ne $o.before) }
     } catch { return $null }
 }
 
@@ -3490,7 +3491,7 @@ function Get-TaskMarker($X) {
             $mk = @{ Id = $id; Kind = $Matches[1]; File = $Matches[2]; Age = [int]$Matches[3]; Project = $project; GoAt = (Get-Now) - [int]$Matches[3] }
             $raw = Read-Marker $X.Dir $id
             # The ids an ask of the watcher is looked up under (Test-WatcherAskedGo): none for a woken go, which answers no ask.
-            $mk.AskKeys = @(if (-not $raw -or $raw.Woken -le 0) { [string]$X.Id; [string]$X.Entry.sessionId })
+            $mk.AskKeys = @(if (-not $raw -or $raw.Woken -le 0 -or $raw.Began) { [string]$X.Id; [string]$X.Entry.sessionId })
             return $mk
         }
     }
@@ -4037,7 +4038,7 @@ function Invoke-HandoffCheck($s, $m) {
     if ($handoffTried[$name] -ceq $key) { Write-Decision $name 'handoff' 'already_tried' $hsid -Extra @{ file = $file }; return }
     $sid = [string]$m.sessionId
     $raw = Read-Marker (Get-RegistryDir ([string]$s.Path)) ''
-    $woken = [bool]($raw -and $raw.Woken -gt 0)
+    $woken = [bool]($raw -and $raw.Woken -gt 0 -and -not $raw.Began)
     $why = Get-HandoffWhy $s $m $kind $age $woken
     if ($why) {
         # Not quiet for another reason than a running turn or a message just sent: the lead is asked once, as for a
@@ -4199,7 +4200,7 @@ function Test-MoveHoldGood([string]$Project, [string[]]$Marker, [string]$Session
 # (a timeout, an exit code, or a copy it started instead, which is stopped and removed: plugins/dev-kit/claude-facts.md,
 # "A just-stopped session keeps its processes for about 1 s").
 function Invoke-TaskResume([string]$Name, [string[]]$ResumeArgs, [string]$Exe = $ClaudeExe) {
-    $res = Invoke-Bounded $Exe $ResumeArgs $TaskResumeWaitSec
+    try { $res = Invoke-Bounded $Exe $ResumeArgs $TaskResumeWaitSec } catch { return "claude did not start: $_" }
     $copy = Get-ResumeCopyId $res.Out
     if ($copy) {
         $null = claude stop $copy 2>&1

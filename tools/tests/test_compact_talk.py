@@ -111,6 +111,18 @@ class SaidTests(unittest.TestCase):
         self.assertNotIn("старе", text)
         self.assertNotIn(SOON, text)
         self.assertEqual("", compact_talk.carry(newest_first(*rows[:3]), NOW - 110), "nothing said after the go")
+        cut = rows[:5] + [result(NOW - 70)]
+        self.assertIn("OWNER MESSAGES SENT AFTER", compact_talk.carry(newest_first(*rows[:5]), NOW - 110, cut=True), "the stop may have cut it")
+        letter = {"type": "user", "timestamp": stamp(NOW - 70), "origin": {"kind": "peer"}, "message": {"content": "лист"}}
+        self.assertNotIn("OWNER MESSAGES SENT AFTER", compact_talk.carry(newest_first(*cut[:5], letter), NOW - 110, cut=True))
+
+    # protects: Bug
+    def test_a_turn_he_stopped_is_no_message_and_holds_no_move(self):
+        stopped = {"type": "user", "timestamp": stamp(NOW - 5), "message": {"content": [
+            {"type": "text", "text": "[Request interrupted by user]"}]}}
+        rows = newest_first(owner(NOW - 60, "питання"), tool(NOW - 50), stopped)
+        self.assertEqual((0, ""), compact_talk.wait(rows, NOW))
+        self.assertNotIn("interrupted", compact_talk.carry(rows, NOW - 100))
 
 
 class StateTests(unittest.TestCase):
@@ -208,6 +220,19 @@ class StateTests(unittest.TestCase):
         with mock.patch.object(sessions, "find_transcript", return_value=self.transcript), contextlib.redirect_stdout(out):
             self.assertEqual(0, sessions.cmd_move_step(args, target, compact_pause.read(target)))
         return out.getvalue().strip()
+
+    # protects: Bug
+    def test_a_go_that_moved_nothing_for_half_an_hour_asks_no_notice(self):
+        self.go(go_at=time.time() - 1900)
+        self.assertIsNone(self.stop("Відповідь."))
+
+    # protects: Edge
+    def test_a_long_carry_over_goes_through_a_file(self):
+        self.go()
+        text = compact_talk.carry(newest_first(owner(NOW, "лог " * 9000)), NOW - 1)
+        words = sessions.long_carry(self.project / f"handoff-{SID}.json", SID, text)
+        self.assertLess(len(words), 1000)
+        self.assertEqual(text, (self.project / f"carry-{SID}.md").read_text(encoding="utf-8"))
 
     # protects: Bug
     def test_a_message_between_the_stop_and_the_load_reaches_the_new_chat(self):
