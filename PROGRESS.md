@@ -20,12 +20,12 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 16:02 · Three agreed builds run in Manager sessions: the new look of questions ([plans/question-context.md](plans/question-context.md)), the two saving modes
-  ([plans/economy-modes.md](plans/economy-modes.md)), the retro's search for repeats in rules ([plans/rule-repeats.md](plans/rule-repeats.md)). Next: a Manager for
+- 2026-12-30, 16:02 · Two agreed builds run in Manager sessions: the new look of questions ([plans/question-context.md](plans/question-context.md)), the two saving modes
+  ([plans/economy-modes.md](plans/economy-modes.md)). Next: a Manager for
   the new entries of IDEAS.md after the look of questions is merged (the same rule file), then the reset reminders ([plans/limit-reset.md](plans/limit-reset.md)).
 - 2026-12-30, 16:37 · «Discuss: Режими економії» talks with the owner about what stays on in the saving modes (plans/economy-modes-talk.md on `c/economy-talk`). The build on
   `c/economy-modes` is merged only after that talk says his decisions on the list are in it.
-- 2026-12-30, 16:35 · After the retro of 2026-12-30 (merged): one Manager «M: Правки після ретро» starts once the look of questions and the search for repeats are
+- 2026-12-30, 16:35 · After the retro of 2026-12-30 (merged): one Manager «M: Правки після ретро» starts once the look of questions is
   merged (the same files), each commit with its trailer `Retro-Item: <set>/<key>`: `ClaudeDevKit/foreground-slow-tests` (a long commands section in `.claude/dev-kit.md`),
   `agent-kit/asks-nobody-loads-question-rules` (`session-line.py`), `rules-kit/repeated-call-browser-noise`, `rules-kit/returns-count-generic-place`,
   `spend-kit/dup-launch-same-description`, and the three small rules-kit defects the retro added at the end of [the backlog](BACKLOG.md). Then a Manager for
