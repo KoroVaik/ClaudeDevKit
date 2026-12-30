@@ -409,7 +409,8 @@ A project's rules or skills may name an exception.
 <!-- to: all -->
 ## Machine hygiene
 
-- Never search from a filesystem or drive root (`find /`, `rg ... C:\`): search a specific folder.
+- Never search from a filesystem or drive root (`find /`, `rg ... C:\`) or over the whole Claude settings folder
+  (`~/.claude`): search a specific folder or file in it. Why: such a search holds the session up for minutes.
 - Stop any headless browser, dev server or background process you started when the work is done, at a handoff or at
   session end; across the turns of ongoing work keep servers running.
 - Before advising an action that stops or restarts more than your own work (a reboot, restarting a service, stopping
