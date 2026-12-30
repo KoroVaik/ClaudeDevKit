@@ -19,8 +19,8 @@ before telling the owner. How session roles and a «кастомний комп�
 
 A session the project lead started (its first prompt names `L: <project>`) hands its finished work to
 the Lead, which merges it and closes the session. Its turn after the "done" report ends with the line
-«`$\color{5F6875}{\small\textsf{Done: Lead - merges the work and closes the session (by HH:MM)}}$`», in a Ukrainian chat
-«`$\color{5F6875}{\small\textsf{Готово: Lead - зіллє роботу і закриє сесію (до HH:MM)}}$`» (HH:MM is the local time the
+«`$\color{5F6875}{\small\textsf{Done: Lead merges, closes (by HH:MM)}}$`», in a Ukrainian chat
+«`$\color{5F6875}{\small\textsf{Готово: Lead зіллє роботу (до HH:MM)}}$`» (HH:MM is the local time the
 `ГОТОВО` was sent plus 5 minutes, taken from the clock, never guessed: `dev-kit-sessions mail send` prints the ready
 line after a `ГОТОВО` in English and in Ukrainian: copy the one in the chat's language) and asks the owner nothing: the merge is the
 Lead's step, so the owner sees in this chat why the session closes and by when. After it the Manager answers, besides the owner's own messages (below), only a
@@ -251,7 +251,7 @@ The project's own types come from its `## manager` section.
 An extension plugin's hook on every helper launch may change a helper's model; launch it as usual
 (`docs/features/catch-wasted-work.md` in the plugin repo). For `dev-kit:coder`, `dev-kit:reviewer` and
 the rule reviewer of the edit-rules slot it may set the model and reasoning of a running experiment, unless you chose a
-model dearer than the one in the table (a cheaper one is overridden); the launch line, in its full form, names the model the helper runs on (agent-kit's "Launch line"). A choice of Opus or Fable for a helper whose work fills a large context but is not hard
+model dearer than the one in the table (a cheaper one is overridden); the launch line names no model save the costliest class (agent-kit's "Launch line"). A choice of Opus or Fable for a helper whose work fills a large context but is not hard
 (overlap checks, question reads, mechanical edits, part reads, replays) goes back to the helper's own model. Why:
 the owner does not pick models per helper by hand (`docs/features/catch-wasted-work.md` of the plugin repo).
 

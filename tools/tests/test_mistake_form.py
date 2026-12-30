@@ -82,6 +82,15 @@ class MistakeFormTests(unittest.TestCase):
             self.assertIn("no rule-edit question", mf.check(mistake + "**Причина:** x.\n\n" + dot + "**Виріши:** лишити?", MISTAKES, edits)[1])
             self.assertIsNone(mf.check(STANDARD, MISTAKES, edits))
 
+    def test_question_with_a_story_closes_the_form(self):
+        # Rule: the question «<story>. Записати правило, що <idea>?» is known by «записати» in its question, not in its story.
+        dot = r"$\color{D9A05B}{\bullet}$ "
+        self.assertEqual(mf.edit_label(dot + "**<Тема>:** <що сталося>. Записати правило, що <ідея>?"), "Записати")
+        start = "**Помилка:** не оновив час.\n\n**Причина:** правила не було.\n\n" + dot
+        self.assertIsNone(mf.check(start + "**2. Час:** я писав час напам'ять. Записати правило, що час беруть з годинника?", MISTAKES, ["Записати"]))
+        self.assertIn("no rule-edit question",
+                      mf.check(start + "**Час:** я забув записати час. Лишити так?", MISTAKES, ["Записати"])[1])
+
     def test_lead_first_line_then_mistake_passes(self):
         # Rule: a role's own first line may come before the mistake line.
         self.assertIsNone(mf.check("**Відповідь:** так.\n\n" + STANDARD, MISTAKES, EDITS))

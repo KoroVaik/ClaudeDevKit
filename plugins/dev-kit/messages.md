@@ -83,8 +83,8 @@ of kinds tells each session type what to send and the receiver what to expect.
 ## The chat of a session that works alone
 
 A session that works alone (`M:`, `Retro:`, `Docs:`) writes its own chat in English until the owner types there himself:
-status lines, results and notes, the fixed lines of agent-kit's "Message forms" with their English labels («Working», «Done», «Problem»,
-«No change», «Mistake», «Helper», «Launched»). A line a rule, script or hook gives in Ukrainian is
+status lines, results and notes, the fixed lines of agent-kit's "Message forms" with their English labels («Done», «Problem»,
+«No change», «Mistake», «Launched»). A line a rule, script or hook gives in Ukrainian is
 written in English with the same meaning. This wins over
 agent-kit's reply-language rule and the Ukrainian labels of its "Message forms". From his first own message there on, his chat rules set the language. The
 first prompt, words of his quoted in it or in a letter, and messages from sessions, hooks or the host are not his own

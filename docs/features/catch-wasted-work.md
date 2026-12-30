@@ -111,7 +111,7 @@ is there; the same after a forced move, for the messages it carried:
 
 > \> І як сесія вирішила проблему в тих випадках?
 >
-> $\color{5F6875}{\small\textsf{Працює: шукаю відповідь у записах помічників (8 хв)}}$
+> $\color{5F6875}{\small\textsf{Шукаю відповідь (8 хв)}}$
 
 Why: owner, 2026-12-24: «Сесія проігнорувала питання після автокомпакта»: its first text was only a status line. With no message and no new data there is
 no new start. A due reminder push still comes, and does not wake the paused session. A compact you ask for, and one of a session

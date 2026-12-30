@@ -181,11 +181,12 @@ class NeutralTest(unittest.TestCase):
         owner_values.use_neutral(self)
 
     def test_launch_line_labels_come_from_the_values(self):
-        # Rule: the hook is neutral: the English launch line is skipped by default, the user's labels only with values.
+        # Rule: a session's launch label comes from the values; the older bold lines of a helper are skipped for any user.
         long_tail = " - " + "word " * 30
         self.assertIsNone(caps.caps_problem("**Helper:** coder · opus" + long_tail))
         self.assertIsNone(caps.caps_problem("**Launched:** «M: X» · opus" + long_tail))
-        self.assertIsNotNone(caps.caps_problem("**Помічник:** coder · opus" + long_tail))
+        self.assertIsNone(caps.caps_problem("**Помічник:** coder · opus" + long_tail))
+        self.assertIsNotNone(caps.caps_problem("**Запущено:** «M: X» · opus" + long_tail))
 
     def test_neutral_caps_and_english_hint_without_overrides(self):
         # Rule: a user with no overrides gets the base caps and English texts, not the owner's 15 words and Ukrainian.
@@ -200,6 +201,14 @@ class HookTest(unittest.TestCase):
 
     def test_owner_turn_gets_one_hint_without_block(self):
         self.assertIn("16 слів", hint([title("M: Хук"), OWNER, reply(LONG_ITEM)]))
+
+    def test_story_and_question_have_a_cap_each(self):
+        # Rule: a question with a topic holds a story and a question of 15 words each; the topic is not counted.
+        dot, words = r"$\color{D9A05B}{\bullet}$ ", " ".join(["слово"] * 15)
+        self.assertIsNone(caps.caps_problem(f"{dot}**1. Тема на кілька слів:** {words}. {words}?"))
+        self.assertIn("16", caps.caps_problem(f"{dot}**Тема:** {words} ще. Так?"))
+        self.assertIn("16", caps.caps_problem(f"{dot}**Тема:** Так. {words} ще?"))
+        self.assertIsNone(caps.caps_problem(r"$\color{5F6875}{\small\textsf{" + words + " ще одне (5 хв)}}$"))
 
     def test_later_good_turn_clears_hint(self):
         with tempfile.TemporaryDirectory() as tmp:

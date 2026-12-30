@@ -27,7 +27,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
 3. The Lead not quiet for another reason than a running turn: the watcher sends the event line `handoff
    requested: <file>` once ("Wake-up"). The Lead does the handshake of "Restart for a plugin update" (no new step,
    the running one brought to a safe point, a new handoff saved if the state changed), then writes exactly
-   the line (without the backticks) «`$\color{5F6875}{\small\textsf{Перезапуск: кастомний компакт - через 30 сек}}$`» as its message, runs `dev-kit-sessions
+   the line (without the backticks) «`$\color{5F6875}{\small\textsf{Перезапуск: кастомний компакт (30 с)}}$`» as its message, runs `dev-kit-sessions
    handoff go` right after it and ends the turn with no more text; the watcher moves the Lead 30 seconds after
    `go`, once its turn is over and no helper runs. While the owner keeps writing, the Lead's turns keep running and the move waits. The
    owner's «перезапускай» at any time does the same (with no saved handoff, the Lead first does step 1 without
@@ -92,7 +92,7 @@ repo): a restart per bump cut into talks with the owner several times an hour.
   starts no new step (no new Manager, no merge, no new subagent). A step already running is brought
   to a point where a stop breaks nothing: a merge and its clean-up are finished, an edit the Lead began is
   committed, a running subagent is waited for. Manager sessions keep working on their own. Then the Lead writes
-  exactly the line (without the backticks) «`$\color{5F6875}{\small\textsf{Перезапуск: оновлення інструментів - через 30 сек}}$`» as its message, runs
+  exactly the line (without the backticks) «`$\color{5F6875}{\small\textsf{Перезапуск: оновлення (30 с)}}$`» as its message, runs
   `dev-kit-sessions restart ready --version <the new version>` right after it and ends the turn with no
   more text; the watcher restarts the Lead 30 seconds after `ready`. An owner message that arrives before the restart is answered after it (`plugins/dev-kit/claude-facts.md`, "The owner's message in a lead's chat during a restart is not lost"). The hold ends by itself 10 minutes after `ready` with no restart
   (the Watcher drops an older `ready` too); the Lead then works as usual and says nothing about it.

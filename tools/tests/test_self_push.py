@@ -75,6 +75,11 @@ class SelfPushTests(unittest.TestCase):
         self.assertIsNone(record["since"])
         self.assertEqual(record["question"], "лишити синій?")
         self.assertEqual(self.call("Stop", reply=ask), "armed+waiter")
+        # Rule: a question with a story goes into the push as its topic and question; a running line has no label
+        ask = r"$\color{D9A05B}{\bullet}$ **1!. Старі гілки:** 12 гілок уже в main. Видалити їх?"
+        works = "\n\n" + r"$\color{5F6875}{\small\textsf{Звірка питання (1 хв)}}$"
+        self.assertEqual(self.call("Stop", reply=ask + works), "armed")
+        self.assertEqual(self_push.load(self.folder, "abc-1")["question"], "Старі гілки: Видалити їх?")
 
     def test_a_waiting_process_does_not_keep_the_folder_it_was_started_in(self):
         # Bug: 2026-12-25, a waiter outlived its stopped session in the session's folder; Windows refused to rename it.

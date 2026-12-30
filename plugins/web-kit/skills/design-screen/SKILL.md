@@ -171,11 +171,10 @@ remarks outrank the mockup walk.
   that has a finding, its caption naming in plain words what is wrong on it; findings never go as text only. Send them
   before fixing, while the shots still match the screen. This does not apply to the loop before a show: there the
   defects are fixed first.
-- **The text** does not repeat the picture captions: it is, under a set of pictures, agent-kit's one conclusion line, then one question, with the advice line «(раджу так, бо
-  <reason>)» under it in the question form of the user's rules; never a recommendation line above the question.
+- **The text** does not repeat the picture captions: it is, under a set of pictures, agent-kit's one conclusion line, then one question in the question form of the user's rules
+  (its topic, a short story, the question); never a recommendation line above the question.
   A look choice of stage 2 is at most four pictures of one screen (browser-checks.md, "A look choice").
-  Weak spots of the recommendation go into that advice line; a note that the pick
-  changes a feature rule goes into the question's brackets. This is stricter than the global report list
+  Weak spots of the recommendation, and a note that the pick changes a feature rule, go into that story. This is stricter than the global report list
   and wins over it: no other items, notes or arguments, no process words (built, sent, committed).
   A show asks at most one question (none for a change the owner asked for and left nothing open in), with its own pictures, and opens with a counter «Питання N/M» (M may grow when
   a new question comes up). When several visual questions are open, ask the first; ask the next only after

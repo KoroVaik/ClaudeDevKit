@@ -126,7 +126,7 @@ context and turned his decisions into letters. The one exception is the next poi
 
 ## The end of the talk
 
-The session asks, with no advice line, «`$\color{D9A05B}{\bullet}$ **Виріши:** Це все, що хотів обговорити?`» only when every agreed point is built (or he chose not to build it), he saw what
+The session asks «`$\color{D9A05B}{\bullet}$ **Кінець розмови:** <що зроблено, кількома словами>. Це все, що хотів обговорити?`» only when every agreed point is built (or he chose not to build it), he saw what
 he judges himself, nothing waits ("The talk", waiting; a result he said he will look at first: «почекаєм», «потім подивимося»; new work agreed
 but not yet discussed) and the section check found nothing. The question is always alone in its message: a «так» to a batch
 or a «так всім» never closes the talk (a named exception to the owner's global "Batches of questions"). His own words that the talk is done do not skip this: the session finishes, then asks.
@@ -147,7 +147,7 @@ a `ВЛАСНИК ВІДПОВІВ` with his words and closes again on a new «�
 ## Merge and close a «Discuss:» session
 
 - On `ДО ВІДОМА` «Частина готова» the Lead merges the branch as in "Acceptance and merge", runs none of its closing steps
-  and writes only the line «`$\color{5F6875}{\small\textsf{Злито: «<session name>» - <що> в main}}$`». A merge it cannot do, or a
+  and writes only the line «`$\color{5F6875}{\small\textsf{Злито: <що> в main}}$`». A merge it cannot do, or a
   part with a new screen whose feature file has no «Approved design», goes back as a `ВКАЗІВКА` with the reason.
 - On `ЗАКРИТО`, before the merge and before `claude rm`, the Lead reads the transcript and finds the owner's «так» to
   «Це все, що хотів обговорити?». If an owner message follows it, the Lead does not

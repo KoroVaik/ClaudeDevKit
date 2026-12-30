@@ -31,12 +31,12 @@ Why: owner, 2026-12-18: «одиничка більш інформативна, 
 
 ### The dot lines of a reply
 A question to you is a line with an orange dot (`●` here; the forms: [One look for service lines](one-look-for-service-lines.md)).
-A reply that shows every open question needs no other line: its dot lines are counted, «● **Виріши:** ...» as one, «● **Виріши (3):**» as
-three, a request «● **Зроби:** ...» as one. When an open question is not shown, the last line before the grey ones counts
+A reply that shows every open question needs no other line: its dot lines are counted, each question «● **<Тема>:** ...» as
+one, a request «● **Зроби:** ...» as one. When an open question is not shown, the last line before the grey ones counts
 them all, the shown ones too: «● **Чекаю на тебе (3):** <що чекає>». A next step you take elsewhere, with nothing in the
 session waiting for it, is a plain line and is not counted. An urgent question adds `!`: «(3!)».
 A Lead counts its whole queue: «● **Чекаю на тебе (6!):** ще 4 питання в черзі» under the two it shows.
-While the session's own helper or background run still works, its grey line («Працює», «Помічник») under the dot says so.
+While the session's own helper or background run still works, its grey line with the time left, «Звірка питання (1 хв)», under the dot says so.
 Why: owner, 2026-12-25: «Але ж ти не чекаєш на мене, а робиш роботу. Нащо ти брешеш?».
 The count line always names what waits; a session that leaves it out is asked once to add it.
 No dot line: nothing waits on you. A session that asks with no dot line is asked once to add it.
@@ -59,7 +59,7 @@ words, a question back, a remark, also to a Lead. You need not answer in any spe
 number again: `(1)` when one question is still open; when none is, `(Z)`.
 
 If the session stops working and its reply said nothing of questions (only a status, a helper's news or a no-change line),
-or you interrupted it, the number comes back. A plain «так» or «ні» has then taken off the questions with advice, and
+or you interrupted it, the number comes back. A plain «так» or «ні» has then taken off the yes/no questions, and
 those to answer in words come back; to a Lead it takes off none, so its whole queue comes back. One such line does speak of questions: a Lead that only sends you to a
 talk («**Відкрий:** «Discuss: Меню» - ...») has no question open, or its questions would stand under that line, so the title shows `(Z)`. While a helper or
 background command of the session still runs, the title stays `(>)`. If the usage limit or an error of Claude stopped the
@@ -143,15 +143,15 @@ Built as a trial; the owner looks at it in use and then keeps, changes or drops 
 Why: owner, 2026-12-18: «це буде пілотна спроба».
 
 ## Acceptance criteria
-- A session asks two questions with advice: its reply shows them under «● **Виріши (2):**», with no count line, and its title
+- A session asks two questions: its reply shows them as two dot lines, with no count line, and its title
   starts with «(2)» ("The dot lines of a reply").
 - A reply ends with «● **Чекаю на тебе (1):**» and does not say what waits: the session is sent back once and writes
   «● **Чекаю на тебе (1):** кінець розмови» ("The dot lines of a reply").
-- A talk asks you to try a game while its helpers work: a grey «Працює» line stands under «● **Зроби:** ...» and its title
+- A talk asks you to try a game while its helpers work: a grey line with the time left stands under «● **Зроби:** ...» and its title
   starts with «(1>)»; when the helpers are done, with «(1)» ("The dot lines of a reply").
 - The owner answers a Lead's only question with «так»: the title starts with «(>)» while it works, then with «(Z)» ("What changes the number").
 - The owner writes «Поки не біля пк»: the reply ends with the grey «Чекаю на тебе (0): нічого», the title starts with «(Z)» ("What changes the number").
-- Five questions, three with advice, and a bare «так»: the title starts with «(>)» at once, then with «(2)» when the session
+- Five questions, three of them yes/no, and a bare «так»: the title starts with «(>)» at once, then with «(2)» when the session
   has replied ("What changes the number").
 - Two questions and «1 так»: the title starts with «(>)» at once, then with «(1)» when the reply still asks one ("What
   changes the number").

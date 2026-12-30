@@ -85,11 +85,11 @@ The first reply of every «Discuss:» session, and the first message of any talk
 weighing (his own words doubt whether to do it, e.g. «думаю над тим, щоб...», «не знаю, чи...»; no question of yours
 open), is a guess to confirm, not a round. In at most 4 plain sentences it says how things are now and states in one
 concrete sentence what he wants, read from his words, the task file and the backlog entry, then asks him to confirm
-it with one yes/no question («Правильно розумію, що ...?») after those sentences; it checks a guess, so it has no
-advice line (a named exception to the owner's global question format). The guess is never vague, since a wrong one may get a
+it with one yes/no question («Правильно розумію, що ...?») after those sentences; it is agent-kit's reading
+check. The guess is never vague, since a wrong one may get a
 quick «так». It never asks him to restate what his words already say (goal, reason, example). Only when those
 sources do not say what he wants does it ask one open question on what is still unknown instead; that question
-asks his view, not a decision, so it has no advice line either and takes agent-kit's form for a question to answer in words.
+asks his view, not a decision, so it takes agent-kit's form for a question to answer in words.
 When the guess is about how a screen looks or should change, it comes with a picture: a screenshot of the screen
 as it is now and, when the guess proposes a change of the look, that proposal drawn with the `show-idea` slot. With no
 clear proposal yet, the guess is only about what bothers him there.
@@ -132,7 +132,7 @@ solution) gets the session's own view in the same reply, as an ordinary user of 
 eyes go, where the hand clicks): one line on why it may be weak, if it is, and the session's better option worded or
 drawn beside the given one, with the recommendation resting on that user view. Silence or a bare swap is a miss. This
 applies agent-kit's "Check before you act or agree" to look and wording talks; in the first reply it stays one
-sentence beside the guess, with no advice line, save an opinion question of his, which gets its whole verdict.
+sentence beside the guess, save an opinion question of his, which gets its whole verdict.
 An idea about how a mechanism works (a script, a flow, a restart) gets the same: the session first reads how it
 works now in the code and scripts, then replies with the weak spots found there and its own better design; never
 the idea repeated as a list with a question to record it.
