@@ -118,7 +118,7 @@ What the retro does and its rules: [Fix agent problems in the retro](../features
 runs: rules-kit hooks scan, with no model, each ending session's transcript (and once a day all of them) and sort the
 findings into the project's local item folder. When a retro is due (`rules-kit due`, which the watcher runs and sends to
 the Lead), the project's Lead launches a background «Retro: <project>» session with `rules-kit start` and closes it on its
-`ГОТОВО`. `rules-kit list` shows what it did, `rules-kit report` the changes made. A dev-kit hook (`dev-kit-docs`,
+`ГОТОВО`. `rules-kit rule-files` gives each run the few rule files to search for repeats. `rules-kit list` shows what it did, `rules-kit report` the changes made. A dev-kit hook (`dev-kit-docs`,
 `docs_weekly.py`) launches the background «Docs: <project>» session (`dev-kit:maintain-project-docs`, "Weekly background run"),
 which hands rule-text findings to the retro with `rules-kit docs-finding`; when it runs and what it does:
 [Tidy the docs once a week](../features/tidy-the-docs-once-a-week.md). The

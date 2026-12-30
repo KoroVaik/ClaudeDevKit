@@ -11,7 +11,7 @@ critical items also reach your phone. The Lead's other rules: [Hand work to the 
 ### The Lead's messages: session states and the question window
 Every message from the Lead has up to two short blocks (a third when nothing works, below): «Статуси сесій» (each
 session's state and name) and, last, the question window: the 2 oldest open questions,
-written out in full under «● **Виріши (2):**» and numbered 1 and 2 (urgent ones first, marked ❗; one alone is «● **Виріши:** <питання>?»;
+written out in full, each its own line «● **1. <Тема>:** <що сталося>. <питання>?» (urgent ones first, `!` after the number; one alone has no number;
 `●` is the orange dot of [One look for service lines](one-look-for-service-lines.md)), each after a separate cheap check that it
 reads in your own words with no agent terms. Every other open question is only counted in the last line. The
 window changes only after you answer, or when the Lead finds a shown question settled or its reason changed: answered questions leave and the next oldest come in; a new question only raises
@@ -44,8 +44,8 @@ When no session works any more (for example after the last one is merged), the m
 «**Стан проєкту:**» between the statuses and the question: 2-4 plain sentences on what was just finished, what the project
 waits on and what is blocked. A next task the Lead may start alone
 ([Hand work to the project lead](hand-work-to-the-project-lead.md), «What the Lead decides alone») it starts itself, and you see it as `працює` in
-the next message. For any other next task the Lead's proposal («Запустити нову сесію «M: ...»?» with its
-«(раджу так, бо ...)» line) is an ordinary open question that takes its turn in the window; you usually start a discussion
+the next message. For any other next task the Lead's proposal («**Кошик:** <чому він наступний>. Запустити
+нову сесію «M: Кошик»?») is an ordinary open question that takes its turn in the window; you usually start a discussion
 yourself. The Lead writes the block again only when the state changed. While a session works, the message has neither.
 Why: owner, 2026-11-26: a later Lead message ended with a different
 question and his «так» went to the wrong one («Я написав так на попереднє повідомлення. Тут вже хаос якийсь»); a question
@@ -60,13 +60,13 @@ The next-task proposal is an ordinary queue item, not a closing line of its own:
 прощу почати обговорення».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
-one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the grey merge note «Злито: «<name>» - <що> в main» during your talk) or only the blocks.
+one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the grey merge note «Злито: <що> в main» during your talk) or only the blocks.
 The text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
 opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines; when you
 complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when work here stands until you act outside the
 chat (a sign-in), it opens with «● **Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
 (a long hand step gets only the «**Відкрий:**» line instead).
-A launch line (the grey «Помічник: ...» or «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures. On free
+A launch line (a grey line with its time or «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures. On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks; owner, 2026-11-25, after
@@ -99,10 +99,9 @@ one, move the project's docs to the standard, new plugin ideas, a new current go
 of the retro, such as a fix that failed twice: the retro itself asks nothing, fixes by itself and keeps a passive list you get from the Lead on ask
 ([Fix agent problems in the retro](fix-agent-problems-in-the-retro.md));
 the Lead never asks «Яку задачу запустити?»). A
-question stands alone: the questions stand under sub-sections named by the asking session in italics (the Lead's own under
-«*Lead*»; empty ones are not shown; numbers continue through the block), with no «питає:» prefix; it is in your words (what you
-see or do on your side, never the Lead's own mechanisms), with the consequence in brackets, worded so the advice is
-«так», then an indented `(раджу так, бо <reason>)` (the Lead adds one a session did not give). A question about
+question stands alone, with no line that names the asking session: its topic says what it is about, and the story names the session
+only when you need it. It is in your words (what you
+see or do on your side, never the Lead's own mechanisms), worded so the advice is «так». A question about
 how a screen looks carries its shots next to the mockup every time it is shown in the window. An answered
 question just leaves the window, with no confirmation line.
 
@@ -118,7 +117,7 @@ Why: owner, 2026-12-24, the app's yellow dot on «L: Job» with no question ther
 хибне спрацювання». Claude puts that dot by the words of the last message, so it can still be wrong at times.
 A finished session whose merge the Lead could not do because it waits on you (for example you must tidy the main
 checkout first) is not `готово`: it shows as `чекає на тебе` with the gist of that question, and the
-Lead's question about the merge is urgent (❗), so it comes first in the window. The question leaves the
+Lead's question about the merge is urgent (`!`), so it comes first in the window. The question leaves the
 queue and the window on your answer; the status stays `чекає на тебе` until then, and after your «так» the session
 shows as `працює` until the merge, then `готово`. Phone push: "Critical items reach your phone" below. Accepted
 product rule: owner «Так», 2026-12-02.

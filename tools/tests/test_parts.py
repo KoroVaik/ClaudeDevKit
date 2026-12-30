@@ -232,7 +232,9 @@ class TalkTestCase(unittest.TestCase):
                                          f"# Вхід\n\n{three}\n\n{grey}"), [])
         self.assertEqual(self.hits("ok", f"{three}\n\n{three}\n\n{grey}"), ["long reply"])
         self.assertEqual(self.hits("Тести зелені?", grey), [])  # a status line is no answer yet
+        self.assertEqual(self.hits("Тести зелені?", grey.replace("Працює: меню", "Прогін тестів")), [])
         self.assertEqual(self.hits("Чому впало?", f"Впало вчора.\n\n{dot}**Виріши:** лишити?"), ["why no cause"])
+        self.assertEqual(self.hits("Чому впало?", f"Впало вчора.\n\n{dot}**Збій:** він третій. Лишити?"), ["why no cause"])
 
     # protects: Edge
     def test_an_event_wake_ends_the_owner_turn_and_yakomu_asks(self):

@@ -77,3 +77,55 @@ At the first look at the result ask him the one idea of the closed talk he never
 ## Success criterion
 
 The owner understands what a question is about from the message that shows it alone, also when it is shown again hours later.
+
+## Built, for the first look
+
+Three real replies of 2026-12-30 in the new look, for the Lead to show him (shortened where the new form asks; the grey last lines are added to show their look):
+
+Lead у Zhratva, 30.12, 16:13 (дві різні справи)
+
+> **Статуси сесій:** на 16:13
+>
+> - **Працює:** «M: Алергени нових обідів» - дані для нових обідів уже злиті, тепер виправляє пропуски у старих продуктах
+> - **Ще працюють:** «Discuss: Назви рецептів» (~13 хв)
+>
+> $\color{D9A05B}{\bullet}$ **1. Нові обіди на проді:** страви готові, але без оновлення прод їх не прийме; підуть і всі накопичені зміни. Оновити прод 1 січня?
+>
+> $\color{D9A05B}{\bullet}$ **2. Тижневий звіт:** за тиждень у роботі сесій 4 зміни, звіт на одну сторінку. Показати?
+>
+> $\color{5F6875}{\small\textsf{Звірка назв рецептів (13 хв)}}$
+
+Lead у MyLife, 30.12, 14:58 (помилка і нове правило)
+
+> **Помилка:** я змішав в одній відповіді ремонт телефона і дивний англійський текст.
+>
+> **Причина:** нинішні правила мене не втримали.
+>
+> $\color{D9A05B}{\bullet}$ **Дивний текст у чаті:** ти побачив мої робочі нотатки англійською між відповідями. Записати правило, що сесії таких нотаток не показують?
+
+Розмова «Gemini і Claude», 30.12, 14:55 (вибір з мінусом)
+
+> **Так, згоден:** навіть із записаною вказівкою Gemini не впорався з «додай у список покупок».
+>
+> $\color{D9A05B}{\bullet}$ **1. Бічна кнопка:** з Claude фраз пам'ятати не треба, але розмови йтимуть у твій ліміт. Спробувати Claude на ній?
+>
+> $\color{D9A05B}{\bullet}$ **2. Вказівка в Gemini:** через неї покупки не пишуться навіть у Google Keep. Прибрати її?
+>
+> $\color{5F6875}{\small\textsf{Готово: перевірка фраз у Gemini}}$
+
+After the merge, in this order:
+
+1. `python -I -X utf8 plans/question-context-live.py` in the main checkout: puts his templates into `~/.claude/agent-kit.json` and two lines of
+   `~/.claude/CLAUDE.md`; then commit in `~/.claude`. Without it his sessions keep the old question line in the new rules.
+2. Show him the three replies; ask the open idea of «When it is built».
+3. The script goes with this plan when it is closed.
+
+Decided while building: the rule proposal lost its «Чому:» line, since the story now says it; «Як буде:» stays. The Lead's window has no line with the
+asking session above a question. Texts over 36 characters were shortened: «Злито: <що> в main», «Перезапуск: оновлення (30 с)», «Готово: Lead зіллє роботу
+(до 14:30)». A Lead's step note in the form of a running line is no longer caught, since it reads like a launch line.
+
+Checks: every test file passes (three Watcher ones only on a second run, the first ran out of time under load), except `test_no_addon`,
+a known failure of main (BACKLOG.md). The rule reviewer's findings are fixed; «Почати зараз?» in `autostart-gate.py` was passed to M: Режими економії.
+Not tried: the new look on his phone.
+
+Spend: ~0.5% of the weekly limit, estimate; API: 0 USD

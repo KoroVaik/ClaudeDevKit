@@ -222,6 +222,20 @@ class CountTests(unittest.TestCase):
                 (topics + grey("Працює: меню (5 хв)"), line(3, False, 2, True)),
                 (f"{dot}**Виріши:** лишити?" + grey("Помічник: coder, opus - меню (5 хв)"), line(1, False, 1, True)),
                 (f"{dot}**Виріши:** лишити?" + grey("Готово: reviewer - помилок нема"), line(1, False, 1)),
+                # Rule: a question with a topic and a story; a bare yes answers it; `!` after the number or alone is urgent
+                (f"{dot}**Пошук у папці:** Lead завис. Заборонити?", line(1, False, 1)),
+                (f"{dot}**1. Пошук:** Lead завис. Заборонити?\n\n{dot}**2. Чат:** їх два. Закрити?", line(2, False, 2)),
+                (f"{dot}**1!. Пошук:** Lead завис. Заборонити?\n\n{dot}**2. Розкажи:** який колір?", line(2, True, 1)),
+                (f"{dot}**! Пошук:** Lead завис. Заборонити?", line(1, True, 1)),
+                (f"{dot}**Звіт (3):** він третій. Лишити?", line(1, False, 1)),  # Edge: brackets of the topic are no number
+                # Rule: running work has no label, only its time; a line with a label tells of something finished
+                (f"{dot}**Чат:** їх два. Закрити?" + grey("Звірка питання (1 хв)"), line(1, False, 1, True)),
+                (f"{dot}**Чат:** їх два. Закрити?" + grey("Тести (5-10 хв)"), line(1, False, 1, True)),
+                (f"{dot}**Чат:** їх два. Закрити?" + grey("Тести (2 год: усі файли)"), line(1, False, 1, True)),
+                (f"{dot}**Чат:** їх два. Закрити?" + grey("Пошук причини збою (Fable, 9 хв)"), line(1, False, 1, True)),
+                (f"{dot}**Чат:** їх два. Закрити?" + grey("Готово: звірка питання"), line(1, False, 1)),
+                (f"{dot}**Чат:** їх два. Закрити?" + grey("Перезапуск: оновлення (30 с)"), line(1, False, 1)),
+                (grey("Звірка питання (1 хв)"), None), (grey("Готово: звірка питання"), None),
                 (f"{dot}**Чекаю на тебе (4!):** назви" + grey("Готово: reviewer - помилок нема"), line(4, True, 0)),
                 (f"{dot}**Виріши:** лишити?{advice}\n\n{dot}**Чекаю на тебе (4):** назви і меню", line(4, False, 1)),
                 (f"{dot}**Decide (2):**\n\n1. One?\n   (I advise yes, because x)\n2. Two?", line(2, False, 1)),

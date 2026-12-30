@@ -85,11 +85,11 @@ The first reply of every «Discuss:» session, and the first message of any talk
 weighing (his own words doubt whether to do it, e.g. «думаю над тим, щоб...», «не знаю, чи...»; no question of yours
 open), is a guess to confirm, not a round. In at most 4 plain sentences it says how things are now and states in one
 concrete sentence what he wants, read from his words, the task file and the backlog entry, then asks him to confirm
-it with one yes/no question («Правильно розумію, що ...?») after those sentences; it checks a guess, so it has no
-advice line (a named exception to the owner's global question format). The guess is never vague, since a wrong one may get a
+it with one yes/no question («Правильно розумію, що ...?») after those sentences; it is agent-kit's reading
+check. The guess is never vague, since a wrong one may get a
 quick «так». It never asks him to restate what his words already say (goal, reason, example). Only when those
 sources do not say what he wants does it ask one open question on what is still unknown instead; that question
-asks his view, not a decision, so it has no advice line either and takes agent-kit's form for a question to answer in words.
+asks his view, not a decision, so it takes agent-kit's form for a question to answer in words.
 When the guess is about how a screen looks or should change, it comes with a picture: a screenshot of the screen
 as it is now and, when the guess proposes a change of the look, that proposal drawn with the `show-idea` slot. With no
 clear proposal yet, the guess is only about what bothers him there.
@@ -105,12 +105,11 @@ is left open, since one answer often settles the next point. In a
 «Discuss:» session a change to the rules or to the owner's own work is asked, not settled so: `dev-kit:project-lead`,
 [discuss.md](../project-lead/discuss.md), "The talk". The
 question has the one-question form of agent-kit's rules ("Questions to the user"). Why: rounds of several
-questions confused the owner, and one answer often settles the next point. Each question is at most 30 words: the question, its example (one real example
-from the project, within the question form of the user's rules) and
-the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. A
+questions confused the owner, and one answer often settles the next point. Its story is one real example
+from the project, and yes is the recommendation. This skill's questions are its own exception to the owner's global reply cap. A
 question about how a screen looks or changes has its pictures (agent-kit's rules, "Answering") in place of the word example. A question about how a
 message or text format looks (a chat line, a report, a status line) shows full example lines of the proposed form
-above it as its picture, as many as the session finds best; the bracket keeps only the short form. Advice on an approach has its lines per quality above the question, outside its
+above it as its picture, as many as the session finds best; the story keeps only the short form. Advice on an approach has its lines per quality above the question, outside its
 word cap (agent-kit's rules, "Check before you act or agree"). For a screen: draw it first with the
 `show-idea` slot (the manager's slot tables name the skill) and send it with the question every time the question is
 shown, even if it was sent before; that skill's show rules decide the form of such a question. With no skill filling
@@ -118,7 +117,7 @@ shown, even if it was sent before; that skill's show rules decide the form of su
 explanations unless asked.
 
 A question is asked on one concrete example, never as a general case over several: when the answer holds for more cases,
-the question asks about one of them and its bracket says the same goes for the rest. A rule-edit question keeps its own
+the question asks about one of them and its story says the same goes for the rest. A rule-edit question keeps its own
 form, with its example line. Why: the owner could not picture a question about several cases at once.
 
 When the owner says in a «Discuss:» session that he does not understand a term, a question or an answer («не розумію»,
@@ -132,7 +131,7 @@ solution) gets the session's own view in the same reply, as an ordinary user of 
 eyes go, where the hand clicks): one line on why it may be weak, if it is, and the session's better option worded or
 drawn beside the given one, with the recommendation resting on that user view. Silence or a bare swap is a miss. This
 applies agent-kit's "Check before you act or agree" to look and wording talks; in the first reply it stays one
-sentence beside the guess, with no advice line, save an opinion question of his, which gets its whole verdict.
+sentence beside the guess, save an opinion question of his, which gets its whole verdict.
 An idea about how a mechanism works (a script, a flow, a restart) gets the same: the session first reads how it
 works now in the code and scripts, then replies with the weak spots found there and its own better design; never
 the idea repeated as a list with a question to record it.

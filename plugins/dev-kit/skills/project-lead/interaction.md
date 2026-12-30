@@ -22,7 +22,7 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions and, when only another session's result can move the test on, one `ЧЕКАЮ`
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of
   what did not work and why; then the label «**Критерії виконані:**» and a list; last the line
-  «`$\color{D9A05B}{\bullet}$ **Виріши:** Закриваємо?`», with no advice line. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
+  «`$\color{D9A05B}{\bullet}$ **Кінець перевірки:** <що вона показала, кількома словами>. Закриваємо?`». With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
   steps. When he starts to talk over an idea or wants something built or changed that is no finding about the work under test (that goes to its Manager), or names another kind of session, follow `${CLAUDE_PLUGIN_ROOT}/skills/project-lead/discuss.md`, "Change a session's kind". After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
 
   > **Критерії не виконані:**
@@ -34,7 +34,7 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
   > - пуш прийшов на телефон
   > - текст пуша починається з «Тест»
   >
-  > $\color{D9A05B}{\bullet}$ **Виріши:** Закриваємо?
+  > $\color{D9A05B}{\bullet}$ **Кінець перевірки:** пуші приходять, але не зливаються в один. Закриваємо?
 - With a task's Manager, the Lead also sends that Manager a `ВКАЗІВКА` «May message: <the Interaction session's name>»,
   the Manager follows its steps and replies to it (`dev-kit:manager`, "A task
   from the project lead"). The Lead answers the Manager's `ПИТАННЯ` with a `ВІДПОВІДЬ` that it opened that session, whose
@@ -45,9 +45,8 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
 - After the launch the Lead writes the line «**Відкрий:** «Interaction: <що робимо>» - там пройдемо <що>»;
   when a question is open, the window follows in the same message (as in "Start a
   «Discuss:» session"); with none open, the line stands alone. No push.
-- «Закриваємо?» with no advice line is a named exception to the owner's global question
-  form, like the «Discuss:» closing question, and so are the two labelled blocks of criteria that come before it in
-  the same message. Why: a test session asked to close with no reason; the criteria lists tell the owner why.
+- The two labelled blocks of criteria that come before «Закриваємо?» in the same message are a named exception to
+  the owner's global reply form. Why: a test session asked to close with no reason; the criteria lists tell the owner why.
 - On its `ГОТОВО` the Lead passes nothing on (the Manager already has the result) and closes it as in "Acceptance and
   merge"; with no commit on its branch it only removes the worktree and the session.
 

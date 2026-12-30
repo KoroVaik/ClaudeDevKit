@@ -7,7 +7,7 @@ under a questions title may add a bracket of at most `bracket_words`; an advice 
 label), and each prose paragraph (at most `paragraph_sentences` sentences, each at most `item_words`). The whole reply,
 or each topic of it (`# <Topic>`, the older `### ` block), has at most `list_items` list items and at most `reply_sentences` prose sentences outside
 the questions: a reply of many short lines keeps no cap otherwise (talk replies of 100-160 words passed). A word is any whitespace-separated piece with a letter or digit, so a name or path is one
-word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines, grey lines, the mark and label of a dot line (its question is a question item), the count line and the launch lines,
+word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines, grey lines, the mark and label of a dot line (its question is a question item, the story before it another one), the count line and the launch lines,
 and the turn's picture-captions list (a numbered item that repeats a caption of the turn's `SendUserFile` calls in the
 transcript). The topic title (`templates.topic` up to its "<") opens the questions like a questions title.
 Not checked at all: a session whose title starts with one of the setting `skip_title_prefixes` (agent-kit.json; a
@@ -44,9 +44,10 @@ BOLD_LABEL_RE = re.compile(r"^\s*(\*\*[^*]+:\*\*)")
 def launch_pattern(sources):
     """A launch line, from `templates.launch` and `templates.launch_session` of each values source (the user's and the
     plugin's defaults): `**<label>:** <type> · <model> - ...` with the template's bold label, or its short form beside a long reply,
-    `**<label>:** <what> (~N min)`, of at most 80 characters. Values still in the old
+    `**<label>:** <what> (~N min)`, of at most 80 characters. A grey template with no label adds nothing: a grey line is
+    never counted. The bold lines of older rules always count as launch lines. Values still in the old
     form (`<lead label>: ... · <model label>: ...` and `templates.launch_session_prefix`) give the old line."""
-    bold, leads, models = set(), set(), set()
+    bold, leads, models = {"**Помічник:**", "**Helper:**"}, set(), set()
     for values in sources:
         templates = values.get("templates") or {}
         for key in ("launch", "launch_session"):
@@ -56,7 +57,7 @@ def launch_pattern(sources):
             label = BOLD_LABEL_RE.match(question_count.old_form(launch))  # a grey template: its older bold line still counts
             if label:
                 bold.add(label.group(1))
-            elif key == "launch":
+            elif key == "launch" and "·" in launch:
                 parts = [part.strip() for part in launch.split("·")]
                 leads.add(parts[0].split(":")[0].strip())
                 models.add(parts[1].split(":")[0].strip())
@@ -284,7 +285,12 @@ def caps_problem(text, cwd=None, captions=()):
         elif dot:  # a question line: its text is a question item, a list may follow under it
             flush_paragraph()
             in_questions = True
-            item = ["" if dot.count is not None else " ".join(dot.texts), True, False]
+            asked = "" if dot.count is not None else " ".join(dot.texts)
+            if question_count.topic(dot):  # a story, then the question: each has the cap of an item
+                question = question_count.question_part(asked)
+                blocks.append(("item", [asked.partition(question)[0] if question else "", True, False], section))
+                asked = question
+            item = [asked, True, False]
             blocks.append(("item", item, section))
             continue
         elif QUESTIONS_RE.match(original):

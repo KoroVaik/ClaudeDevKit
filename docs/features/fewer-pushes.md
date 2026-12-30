@@ -29,7 +29,7 @@ Why: owner, 2026-12-18: «Z значить, що від мене нічого н
 A critical talk pushes after 40 minutes of your silence, then 5 hours after, then daily.
 
 ### A talk that works on
-A talk with a grey «Працює» or «Помічник» line under its question does not wait on you, so no push comes; the wait starts with its next
+A talk with a grey line and its time left, «Прогін тестів (5 хв)», under its question does not wait on you, so no push comes; the wait starts with its next
 reply without that line.
 Why: owner, 2026-12-25: «Але ж ти не чекаєш на мене, а робиш роботу.».
 

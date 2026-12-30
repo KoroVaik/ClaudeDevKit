@@ -7,7 +7,7 @@ Read on demand from agent-kit's rules ("Process mistakes") and from its puzzled-
   the other way included). It returns the cause and the exact edit. Fix your own work at once. When the user pointed the mistake out, show
   the cause and each rule edit in that same reply; for a mistake you noticed yourself, at the end of the task. Show each
   rule edit as one plain line on what will behave differently (the idea, never the wording), asked in the
-  rule-edit form of the rules ("Rule edits": where it will live, direct edit or backlog entry), and apply it after the
+  rule-edit form of the rules ("Rule edits"), and apply it after the
   user's yes. The user approves the idea only: the exact wording goes to a reviewer, which also checks that it matches
   the approved idea; the user gets the exact text only on request. A session that asks the user nothing sends its lead the
   cause and each rule edit instead, in the same turn for both kinds of mistake, and its reply takes the form the rules set for it ("Process mistakes"). A rule-edit procedure the session's rules name

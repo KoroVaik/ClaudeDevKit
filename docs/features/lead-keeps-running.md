@@ -41,7 +41,7 @@ and costs the Lead and every task session a turn. Your own message typed during 
 ### The Lead moves itself by a custom compact
 When the Lead's own context is a third full, the watcher tells it so (again after 10% of the window more) and the Lead saves its notes and the watcher moves it by a custom compact, the
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
-silently; when the Lead is in a talk with you, it writes «**Перезапуск:** кастомний компакт - через 30 сек» at a
+silently; when the Lead is in a talk with you, it writes «Перезапуск: кастомний компакт (30 с)» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
 any time ([what "quiet" means](start-leads-at-logon-and-heal-them.md), «A lead on an old version is restarted when the update allows»); you type nothing else. It stays the same session
 in the phone app. If a move breaks off halfway (it hangs or fails), the watcher stops the Lead once more and starts
@@ -55,8 +55,8 @@ Why: owner «так», 2026-11-23, to moving a long session at a third instead o
 resume with `/clear` in the same session, so no new session and no push ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 
 A plugin update that renames things (a session prefix, a role, a command, a message format) restarts the Lead the
-same way, with a clean context, so it forgets the old names: it writes «**Перезапуск:** оновлення
-інструментів - через 30 сек» and is moved 30 seconds later. Small fixes keep the Lead's conversation, as before. The
+same way, with a clean context, so it forgets the old names: it writes «Перезапуск: оновлення
+(30 с)» and is moved 30 seconds later. Small fixes keep the Lead's conversation, as before. The
 plugin itself tells which update needs it: the agent that releases it marks it. If the clean move fails, the Lead
 is restarted the old way.
 Why: owner, 2026-11-26: after an update renamed the session

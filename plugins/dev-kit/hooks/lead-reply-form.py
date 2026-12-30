@@ -16,7 +16,7 @@ docs/features/one-look-for-service-lines.md: «**Працює:** «M: X» - що
 «✅ Вирішено: ...» or a time left with «лишилось» is a miss; a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
 the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, or «**Зроби:** ...», a request for him to act with its
 «Чекаю на підтвердження "+"» line, or «**Помилка:** ...», an admitted mistake with its cause, may open the reply or be all of it, and so may the one-line «**Висновок:** ...» under a set of pictures, after it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
-rules demand («**Помічник:** ...», «**Запущено:** ...») are left out before the check: the Lead writes one between tool calls,
+rules demand (a grey line with its time, «**Запущено:** ...») are left out before the check: the Lead writes one between tool calls,
 and the transcript may not hold the turn's last message yet when the hook reads it, so that one comes with the call. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
 (`stop_hook_active`) and any error ends it with exit code 0 and no output.
@@ -49,7 +49,8 @@ def configure():
 
 # The one-line messages, in the one template of service lines (docs/features/one-look-for-service-lines.md).
 ONE_LINERS = (
-    "**Без змін:** нічого не працює і не чекає на тебе",  # forced output with nothing running
+    "**Без змін:** нічого не чекає на тебе",  # forced output with nothing running
+    "**Без змін:** нічого не працює і не чекає на тебе",  # the same in the older form
     "**Відкрий:** «",  # the one line after starting a discussion or an interaction
     "**Відкрий:** [«",  # the same with the session name as a link
     "**Пуш:** надіслано",  # a sent push (project-lead/pushes.md)
@@ -250,8 +251,11 @@ def form_problem(text, expected="", moment=None):
     near it (any time when None). Dot lines with their questions, the grey lines beside other text and the `# <Topic>`
     headings are left out before the blocks are read."""
     configure()
+    if unchanged_line.QUOTE_RE.match(text) and OWED_RE.match(  # first: its running line reads as a launch line too
+            question_count.old_form(unchanged_line.QUOTE_RE.sub("", text)).strip()):
+        return None
     text = LAUNCH_RE.sub("", text).strip()
-    quoted, text = bool(unchanged_line.QUOTE_RE.match(text)), unchanged_line.QUOTE_RE.sub("", text).strip()
+    text = unchanged_line.QUOTE_RE.sub("", text).strip()
     look, text = text, question_count.old_form(text)
     if unchanged_line.is_old_forced(text):
         shown = unchanged_line.new_look(expected or "**Без змін:** з HH:MM").replace("\n", " / ")
@@ -263,7 +267,7 @@ def form_problem(text, expected="", moment=None):
             shown = unchanged_line.new_look(expected).replace("\n", " / ")
             return f"рядок без змін не той: має бути «{shown}» з команди dev-kit-sessions unchanged"
         return None
-    if not text or text.startswith(ONE_LINERS) or PAUSE_END_RE.match(text) or quoted and OWED_RE.match(text):
+    if not text or text.startswith(ONE_LINERS) or PAUSE_END_RE.match(text):
         return None
     if look != text:  # the reply has dot or grey lines
         text = question_count.without_marks(look)

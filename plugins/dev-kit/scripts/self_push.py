@@ -14,7 +14,7 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
   question (a push line, a no-change line) keeps the earlier one, and the owner's message drops it.
 - A talk with no question open to the owner (`talk_state.py`, the check the title uses too) has no wait, so no push comes; its
   first Stop with a question arms a new one. A question he postponed («(0)») keeps its pushes while nothing else is awaited.
-- A talk whose reply says that the session works on (a grey «Працює» or «Помічник» line under its dot lines, or the older
+- A talk whose reply says that the session works on (a grey line with the time left under its dot lines, or the older
   count line «Працюю далі, коли зможеш (N)», agent-kit's rules) has no wait either, nor while a later reply has no count line and the Stop call still names its work (`works` in the
   record); its first other Stop arms one, with the question kept.
 - UserPromptSubmit of an owner message clears the wait (the marks stay). A message of another session and the
@@ -200,8 +200,12 @@ def _plain(line):
 
 
 def question_of(message):
-    """What a reply asks the owner, as one short line: the first item of its question block, else its last request to
-    act; '' when it has neither. The number of questions stands in the push's title (`title_count.py`)."""
+    """What a reply asks the owner, as one short line: the topic and the question of its first dot line, the first item
+    of its question block, else its last request to act; '' when it has none. The number of questions stands in the
+    push's title (`title_count.py`)."""
+    for item in title_count.question_count.dots(message):
+        if item.texts:
+            return _plain(title_count.question_count.brief(item) or item.texts[0])
     found, _more = title_count.asked(message)
     return _plain(found[0]) if found else ""
 

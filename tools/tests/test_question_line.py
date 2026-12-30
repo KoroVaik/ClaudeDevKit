@@ -77,7 +77,7 @@ class QuestionLineTests(unittest.TestCase):
             self.assertIsNone(self.stop(text), text)
         for text in (TWO + works.replace("(2)", "(1)"), "Зробив.\n\n**Працюю далі, коли зможеш (1):** так чи ні?"):
             self.assertEqual(self.stop(text)["decision"], "block", text)
-        self.assertIn("Працює: <хто>", self.stop(TWO)["reason"])  # the status line stands under the count line now
+        self.assertIn("<що> (N хв)", self.stop(TWO)["reason"])  # the status line stands under the count line now
 
     # protects: Rule - dot lines show their questions themselves, so they need no count line; what they hide does
     def test_dot_lines_need_no_count_line(self):
@@ -88,7 +88,10 @@ class QuestionLineTests(unittest.TestCase):
                      "Зробив.\n\n" + GREY.replace("Працює: меню (5 хв)", "Чекаю на тебе (0): нічого"),
                      DOT + "**Тест пушу:** напиши + і одразу закрий застосунок."):
             self.assertIsNone(self.stop(text), text)
-        for text in ("Зробив. Запустити тести?\n\n" + GREY, DOT + "**Чекаю на тебе (1):** так чи ні?",
+        story = DOT + "**1. Пошук:** Lead завис. Заборонити?\n\n" + DOT + "**2. Чат:** їх два. Закрити?"
+        for text in (story, story + "\n\n" + GREY.replace("Працює: меню", "Меню"), GREY.replace("Працює: меню", "Меню")):
+            self.assertIsNone(self.stop(text), text)
+        for text in (story + f"\n\n{DOT}**Чекаю на тебе (1):** назва", "Зробив. Запустити тести?\n\n" + GREY, DOT + "**Чекаю на тебе (1):** так чи ні?",
                      DOT + "**Чекаю на тебе (2):**", f"{ask}\n\n{DOT}**2. Виріши:** ще?\n\n{DOT}**Чекаю на тебе (1):** назва",
                      "> " + ask.splitlines()[0] + "\n\nЗапустити?"):
             self.assertEqual(self.stop(text)["decision"], "block", text)
