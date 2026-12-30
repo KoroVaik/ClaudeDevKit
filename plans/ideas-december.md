@@ -20,7 +20,8 @@ Success: each built entry passes its own cheapest test (or the smallest replay o
   reply; beside an answer to something else the rule part is the last topic under its own heading.
 - Limits chosen here: what he has not seen is not merged after «закрийся»; the Lead's question window keeps its own rules.
 - Replays on the new text (`claude -p`, the old talks retold): the rule question came alone twice of two, the waiting work question came in full after the «Так», «Закрийся» gave
-  `ЗАКРИТО` with no question. REPLAY1
+  `ЗАКРИТО` with no question. A session asked for the nearest Samsung service near a Berlin
+  postcode ran the site's finder in a clean headless Chrome and gave the address from it.
 - Verdicts: in IDEAS.md; the compact figures: [findings](../docs/findings/custom-compact-payback.md).
 
 Spend: ~0.5% of the weekly limit, estimate; API: 0 USD
