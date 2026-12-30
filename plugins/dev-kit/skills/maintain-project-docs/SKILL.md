@@ -122,7 +122,7 @@ Step 3 becomes:
 - **Rule text**, handed to the retro: a finding that would change rule wording (two homes, a clash, a stale rule, a
   rule that disagrees with the code, a "Do not say" term in a skill or agent) goes to the `retro` slot's skill,
   section «Findings from the docs run», which gives the command; with no `retro` slot, or when it says the file has
-  no rule set, it is an open item as below (its fix goes through the `edit-rules` slot). `claude-facts.md` is not rule text: a finding there is an open item the
+  no rule set, it is an open item as below (its fix goes through the `edit-rules` slot); one in `docs/standards/` stays an owner item. `claude-facts.md` is not rule text: a finding there is an open item the
   Manager hands to its single writer.
 - **Owner** item (`status: owner`): the change alters what the product description says (`docs/product.md`, an
   epic, a feature's rules). Only these reach the owner, so keep the bar high: a duplicate turned into a link or a fact

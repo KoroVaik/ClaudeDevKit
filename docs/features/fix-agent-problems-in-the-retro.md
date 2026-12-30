@@ -32,7 +32,7 @@ without a lead too: «Головне це максимальна автомат�
 
 ### Three layers: rules to the retro, docs to the cleanup, logic to the project
 Every change of rule text is a retro item, with no exception: the retro makes the change, or it tracks one made
-elsewhere (an edit a session makes after your remark or by itself is approved there by the same kind of independent helper, not by you
+elsewhere (an edit a session makes after your remark or by itself is approved there by an independent helper (the approver), not by you
 ([What the shared rules plugin gives](global-rules-plugin.md)), is in force at once and is checked by the retro; an edit a Lead or
 Manager made on its own is found by its sweep of the rule commits). Rule text is what the retro's rule sets cover:
 `CLAUDE.md` files, `.claude/` rules, skills, agents, plugin rule files and rule docs, `docs/standards/`, your global
