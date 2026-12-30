@@ -14,8 +14,8 @@ The audit measures the docs against the `dev-kit:documentation` skill and the pr
 `docs/standards/documentation.md` (if it exists); read both first, they are the only statement of the
 rules and this skill does not restate them. Apply the language and approval rules in the project's
 `CLAUDE.md`. Read the profile section `## maintain-project-docs` of `.claude/dev-kit.md` if it exists; it
-adds to these steps and overrides them. The audit may edit any docs, agent rules and skills, but only
-after the owner's yes on the proposed list (step 3; the background run replaces that step, see "Background run"); edits of agent rules and skills follow the `edit-rules` slot's skill. It never changes code or data, a problem found there
+adds to these steps and overrides them. The audit may edit any docs, agent rules and skills: docs only
+after the owner's yes on the proposed list (step 3; the background run replaces that step, see "Background run"), agent rules and skills by the `edit-rules` slot's skill, whose approver says yes in his place. It never changes code or data, a problem found there
 is reported.
 
 ## 1. Mechanical part
@@ -76,8 +76,8 @@ name before putting a finding in the list. Subagents do not edit.
 
 State a concrete change list: per item the file, the passage, the proposed change and why,
 plus the success criterion (the "Before finishing" rule of the standard). An edit of agent rules or
-skills is shown to the owner as one plain idea line, as step 3 of the `edit-rules` slot's skill says. Wait for the owner's
-explicit yes before editing; a directly specified edit needs no repeat approval. Deleting a whole file
+skills is not on the list: it goes the way of the `edit-rules` slot's skill, with no question. Wait for the owner's
+explicit yes before editing the docs; a directly specified edit needs no repeat approval. Deleting a whole file
 or discarding unique evidence needs its own explicit yes. Age alone does not prove a claim obsolete:
 check it against the code or the evidence.
 
@@ -122,7 +122,7 @@ Step 3 becomes:
 - **Rule text**, handed to the retro: a finding that would change rule wording (two homes, a clash, a stale rule, a
   rule that disagrees with the code, a "Do not say" term in a skill or agent) goes to the `retro` slot's skill,
   section «Findings from the docs run», which gives the command; with no `retro` slot, or when it says the file has
-  no rule set, it is an owner item as below. `claude-facts.md` is not rule text: a finding there is an open item the
+  no rule set, it is an open item as below (its fix goes through the `edit-rules` slot, never to the owner). `claude-facts.md` is not rule text: a finding there is an open item the
   Manager hands to its single writer.
 - **Owner** item (`status: owner`): the change alters what the product description says (`docs/product.md`, an
   epic, a feature's rules). Only these reach the owner, so keep the bar high: a duplicate turned into a link or a fact

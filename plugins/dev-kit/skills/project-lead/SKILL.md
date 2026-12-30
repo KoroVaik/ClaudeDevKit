@@ -767,6 +767,8 @@ Move ask: on `MOVE idle: ...`, `move failed: ...` or `move waits: ...`, read [re
 
 Push request: on an `[EVT-<id>]` message whose first line ends with `phone push request.` or `phone push request with a chat text.`, read [pushes.md](pushes.md), "Push request".
 
+In the plugin repo every wake-up also checks `IDEAS.md` for new entries ("Plugin backlog").
+
 Skill update check, on every wake-up and right after the Lead merges work that bumps the `dev-kit` version (before the Lead's next step, a new Manager included): read `version` from
 `.claude-plugin/plugin.json` two folders above this skill's base directory and compare it with the
 version the Lead noted when it last read this skill (note it in the first status turn's tool output). If it
@@ -838,7 +840,8 @@ is ([small-rule-edit.md](small-rule-edit.md)); never a Python or shell script ar
 
 Before acting on a Manager's `ГОТОВО` that an «Interaction:» session of the Lead names in «May message», read
 [interaction.md](interaction.md); after merging a Manager that builds a part of a talk, send that talk «Частина в main» ([discuss.md](discuss.md), "Build in the talk"). Before merging a part of a «Discuss:» session or closing it, read [discuss.md](discuss.md); before closing a «Design:» session,
-read [design.md](design.md).
+read [design.md](design.md). No session is closed while its rule edit runs: its commit is not on main yet, or its last line on it is the grey running one
+(agent-kit's "Rule edits").
 
 After a merge, without asking the owner, run in the Bash tool (in PowerShell these extensionless plugin files open the
 Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin` commands run only in the Bash tool")
@@ -895,7 +898,7 @@ names) and tell him what its output says; `start` ends either (`docs/features/sa
 
 ## Plugin backlog (plugin repo only)
 
-In the plugin repo the Lead checks `IDEAS.md` on start (a restart included) and at every message to the owner; a new
+In the plugin repo the Lead checks `IDEAS.md` on start (a restart included), at every wake-up and at every message to the owner; a new
 entry is one with no `Verdict:` line. On a new entry or a `ДО ВІДОМА` letter, read [plugin-backlog.md](plugin-backlog.md).
 
 ## Small rule edit

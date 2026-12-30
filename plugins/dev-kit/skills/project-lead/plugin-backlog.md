@@ -10,7 +10,7 @@ In the plugin repo (ClaudeDevKit) the Lead also handles `IDEAS.md`: agents in ot
 changes there and send no message (`dev-kit:manager`, "A change to the plugins themselves"); a change to an extension plugin
 a project enables lands without an entry and without this Lead (same section, "Exception: a project's own kit
 plugin"). The Lead has no
-timer. A new entry is one with no `Verdict:` line. The Lead checks the file on start (a restart included),
+timer. A new entry is one with no `Verdict:` line. The Lead checks the file on start (a restart included), at every wake-up
 and at every message to the owner. An entry that changes a rule is not asked: the approver of the edit-rules slot
 says yes, and the owner sees its changed-rule line in the Lead's next ordinary message. An entry that is an idea for a feature, or holds a part
 agent-kit's "Rule edits" lists under "Still asked", reaches him as the Lead's question after the review

@@ -32,7 +32,8 @@ without a lead too: «Головне це максимальна автомат�
 
 ### Three layers: rules to the retro, docs to the cleanup, logic to the project
 Every change of rule text is a retro item, with no exception: the retro makes the change, or it tracks one made
-elsewhere (an edit you asked for in a session is made there at once and checked by the retro; an edit a Lead or
+elsewhere (an edit a session makes after your remark or by itself is approved there by the same kind of independent helper, not by you
+([What the shared rules plugin gives](global-rules-plugin.md)), is in force at once and is checked by the retro; an edit a Lead or
 Manager made on its own is found by its sweep of the rule commits). Rule text is what the retro's rule sets cover:
 `CLAUDE.md` files, `.claude/` rules, skills, agents, plugin rule files and rule docs, `docs/standards/`, your global
 rules and agent-kit. One kind is made but not tracked: a repeat the retro found or was handed (below). The split: (1)
@@ -159,11 +160,12 @@ plain words), «Рішення» (what is different now) and, when it saves limi
 holds the real case, the change more fully, what was fixed (a skill, an agent, a command) and whether it helped. A change
 recorded with no such details shows without them; the retro fills the missing texts before the report. The list includes
 the edits other sessions made from the retro's findings or by themselves, once checked
-(a merged repeat at once). A change you raised yourself
-(your remark or request) and said yes to in a session is left out, of the count in the offer too. Interesting means it changes
+(a merged repeat at once). A change that came from
+your own remark or request is left out, of the count in the offer too: the session showed it to you as «**Правило змінено:** ...». Interesting means it changes
 what you see or do, or saves at least 3% of the weekly limit; the rest is one line at the end («Ще 10 дрібних змін,
 разом ~5% ліміту»), and the report ends with what the retro itself cost. On your ask the Lead shows what the retros
-did in the last 7 days (fixed, reverted, parked, expired) as a passive list. Your «поверни ...» to PC Service or a lead reverts that change at the next retro run. Each run stops at
+did in the last 7 days (fixed, reverted, parked, expired) as a passive list. Your «поверни ...» about a retro change, to PC Service or a lead, reverts it at the next retro run; about a rule a session
+changed, it works at once in any session. Each run stops at
 2% of the weekly limit and leaves the rest for the next one. Why: owner, 2026-11-24 («Мінімізуй мою участь, я всеодно буду бездумно апрувать»):
 this replaces the weekly «розібрати N пунктів?» question of 2026-11-22. Why the report of changes: owner, 2026-12-12/13:
 the report of problems meant nothing out of context, «не треба перечисляти весь смітник»; offered weekly, only with
@@ -231,7 +233,7 @@ his picks.
 - A code bug found in a session is handed to the project as a defect and gets no rule fix.
 - A cause in your global rules is handled only in ClaudeDevKit, not fixed twice.
 - A fix that did not stop the same problem is reverted, tried once more by other means, then parked.
-- Your «поверни» about a listed change reverts it at the next retro run.
+- Your «поверни» about a listed change of the retro reverts it at the next retro run; about a rule a session changed, that session or any other takes it back at once.
 - A session spends over 2% of the weekly limit in a day: `spend-kit critical` lists it.
 - You answer a session with a calm «ні, не так»: the next retro run has it as a record.
 - A conversation with 20 of your messages, 2 high and 1 medium: score 6; the lowest of its kind is read whole.
@@ -248,7 +250,7 @@ his picks.
 - A session sends another a bare «ок»: the send is refused.
 - A week with one fix that changes what you see: the Lead offers the report once, naming the change count and effect; a
   week with only wording tweaks: no offer.
-- A week whose only change is one you raised and approved yourself: no offer; one a session made by itself: the offer.
+- A week whose only change came from your own remark: no offer; one a session made by itself: the offer.
 - A session edits a rule through the rule-edit skill: the next retro run lists it as a check item and gives a verdict.
 - A rule edited in a session right after your correction: the next run reads that part whole.
 - The retro's second fix of its own files in one week, on its own finding: refused.

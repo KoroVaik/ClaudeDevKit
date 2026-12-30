@@ -247,7 +247,7 @@ Why: the Zhratva lead could not launch `dev-kit:overlap-checker` on 2026-11-15 a
 | `dev-kit:coder` | opus (reasoning low, from its file) | a step with a lot of code to read or write | the change, rationale, risks, checks to run |
 | `dev-kit:second-opinion` | opus (reasoning low, from its file) | the owner writes «Друга думка» (one run) or «Друга думка хN» (N runs in parallel): brief it with the current question and the files it touches, and the path of a scratch file holding the session's proposal, never the proposal itself; the session merges the ideas it takes into its answer and says in one line which | its own answer, then the ideas worth taking with evidence, or `nothing to add` |
 | `dev-kit:overlap-checker` | haiku | at task start, when `dev-kit-sessions others` lists sessions (see "Overlap check at task start") | "no overlap" or the overlapping sessions with the reason |
-| `dev-kit:question-reader` | haiku | the project lead or a «Discuss:» session, before it first writes new questions to the owner in full (`dev-kit:project-lead`, "The reader check") | per question `ok`, the flagged words and a plain rewrite, `вже вирішено` (settled or obvious), `внутрішнє` (how the sessions work inside, nothing changes for him), `загальне` (several cases at once), `без картинки` (the look now or the proposed one is missing), or `без міри` (an advice reason «не знайдено» with no word on how much was looked at) |
+| `dev-kit:question-reader` | haiku | the project lead or a «Discuss:» session, before it first writes new questions to the owner in full (`dev-kit:project-lead`, "The reader check") | per question `ok`, the flagged words and a plain rewrite, `вже вирішено` (settled or obvious), `внутрішнє` (how the sessions work inside or whether to change a rule for it, nothing changes for him), `загальне` (several cases at once), `без картинки` (the look now or the proposed one is missing), or `без міри` (an advice reason «не знайдено» with no word on how much was looked at) |
 | `dev-kit:records-reader` | haiku | a question about past spend or the cost of a proposed step needs more than one ready view query of the store (`records.md`, "The cost of a proposed step") | the figure with its past cases and query, in a few lines |
 | `dev-kit:mechanical-editor` | haiku | a fully specified edit across named files (rename, replace references, move a block) | files and edit counts, skipped places, a Grep proving nothing is left |
 | `dev-kit:core-engineer` | fable (in its file) | only in a project whose profile has a `## core-engineer` section, and only after the owner's yes for that launch (see "A core engineer and its helpers") | the change or an approach described without code, its rationale, risks, checks to run, helper questions |
@@ -388,9 +388,9 @@ project's own kit (below), a «Retro:» session's fix (the retro slot's skill) a
 an entry to the plugin repo's own `IDEAS.md` (not the project's), at
 `C:/Users/korov/MyRepositories/ClaudeDevKit/IDEAS.md`; the plugin repo's `BACKLOG.md` holds only work its owner
 already agreed. A session working in that repo decides and
-builds the entry, only after the owner's yes. A project's own files (`CLAUDE.md`, `.claude/`) are edited
+builds the entry: a rule change once the approver of the `edit-rules` slot says yes, an idea for a feature only after the owner's yes. A project's own files (`CLAUDE.md`, `.claude/`) are edited
 in the project as before, through the `edit-rules` slot. The agent still fixes its own work in the current task as before; the entry
-is only for the plugin rule, and the agent tells the owner (in a Lead-started session, tells the Lead) in one line that it added one.
+is only for the plugin rule, and the agent tells the owner (in a Lead-started session, tells the Lead) in one line that it added one (for a rule, agent-kit's passed-on line).
 
 Entry format, appended at the end of the file, 2-4 lines under a `##` title:
 
@@ -400,7 +400,7 @@ Entry format, appended at the end of the file, 2-4 lines under a `##` title:
 
 Commit only that file and its evidence copies (`git add IDEAS.md ideas-evidence/<topic>`; "Evidence" in `dev-kit:documentation`; the repo may hold other uncommitted work) and do not push.
 Send no message to `L: ClaudeDevKit`: it finds entries with no `Verdict:` line itself
-and names them to the owner (`dev-kit:project-lead`, "Plugin backlog").
+and builds a rule change or asks the owner about a feature idea (`dev-kit:project-lead`, "Plugin backlog").
 A git conflict in it is resolved by keeping both entries.
 
 Why: plugin changes are decided in one place, so a fix made in one project's session does not bend the process
@@ -429,8 +429,7 @@ subagent, no new session for this edit).
    script change goes to a `dev-kit:coder` (opus), its brief naming the worktree's path.
 3. Run the repo checks there: `python -I -X utf8 tools/lint.py` and `python -I -X utf8 tools/run-tests.py`
    (in the background, ~7 min; that repo's `README.md`, "Develop").
-4. The rule reviewer of the `edit-rules` slot's skill (sonnet) reviews the diff (its steps 5-6); its confident problems
-   are fixed before the merge.
+4. Steps 3, 5 and 6 of the `edit-rules` slot's skill: its approver, not the owner, says yes to the diff before the merge.
 5. Bump `plugins/<kit>/.claude-plugin/plugin.json` and add the release mark to `plugins/<kit>/releases.json`, as that
    repo's `.claude/dev-kit.md` says.
 6. Commit, run `python -I -X utf8 tools/release-number.py` and commit what it renumbers, rebase on a newer main if there is one, merge `--ff-only` into ClaudeDevKit's main, push (that repo pushes
@@ -447,7 +446,7 @@ relies on, a profile-section doc) lands as above only if the kit part works with
 Lead what its rules send there).
 
 Why: a project's discussion often needs the kit update at once, and handing it to another session loses the talk's
-context (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo); the review before the merge replaces L: ClaudeDevKit's check afterwards.
+context (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo); the approval before the merge replaces L: ClaudeDevKit's check afterwards.
 
 ## Claude API calls
 

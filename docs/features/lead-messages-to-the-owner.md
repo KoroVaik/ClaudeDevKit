@@ -15,8 +15,10 @@ written out in full, each its own line «● **1. <Тема>:** <що стало
 `●` is the orange dot of [One look for service lines](one-look-for-service-lines.md)), each after a separate cheap check that it
 reads in your own words with no agent terms. Every other open question is only counted in the last line. The
 window changes only after you answer, or when the Lead finds a shown question settled or its reason changed: answered questions leave and the next oldest come in; a new question only raises
-the counter, and an urgent one that arrives meanwhile takes the first place in the next window. When the Lead admits a mistake,
-its question about a new rule comes at once under its own heading, then stands first in the window until you answer. Every Lead message
+the counter, and an urgent one that arrives meanwhile takes the first place in the next window. A rule the Lead changed shows as one line above the blocks, with nothing to answer:
+«**Правило змінено:** <що тепер інакше>. Не подобається - напиши «поверни».» ([What the shared rules plugin gives](global-rules-plugin.md)).
+Only a rule part that still needs your word (money, a loosened guard, your hand work, a hard-to-undo step) is asked, after the Lead admits a mistake at once under its own heading, then
+first in the window until you answer. Every Lead message
 that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
 «так», sent at any moment, answers the same shown questions. When more wait, the window ends with «● **Чекаю на тебе (6!):** ще 4 питання в черзі»: the number is every question that waits, and the same number stands in
 the session's title ([Session titles show open questions](session-titles-show-state.md)). A bare «так» or «ні» answers the shown questions; «1 так»
