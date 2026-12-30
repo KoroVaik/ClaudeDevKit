@@ -155,7 +155,7 @@ def check(text, mistakes, edits, passed=None, closed=(), running=()):
         missing.append("no cause")
     asked = [text for item in question_count.dots(text) for text in item.texts] if passed is None else []
     settled = passed is None and (
-        any(re.sub(r"[*_`]", "", line).strip().casefold().startswith(f"{label}:".casefold()) for line in lines for label in closed)
+        any(re.sub(r"[*_`]", "", line).strip().removeprefix("- ").casefold().startswith(f"{label}:".casefold()) for line in lines for label in closed)
         or any(question_count.runs(line) and question_count.GREY_RE.match(line.strip()).group(1).strip().casefold().startswith(word.casefold())
                for line in lines for word in running))
     if not (settled or any(re.search(r"(?<!\w)" + re.escape(label) + r":", plain, re.IGNORECASE) for label in (edits if passed is None else passed))

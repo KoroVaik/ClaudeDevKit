@@ -139,7 +139,7 @@ class MistakeFormTests(unittest.TestCase):
             start = "**Помилка:** відповідь вийшла довга.\n\n**Причина:** правило не мало межі.\n\n"
             for last in ("**Правило змінено:** відповіді коротші. Не подобається - напиши «поверни».", "**Правило не змінено:** межа вже є.",
                          "**Передано:** L: ClaudeDevKit - коротші відповіді", grey % "Правка правила (5 хв)", grey % "Rule edit (5 min)",
-                         "**Rule changed:** shorter replies."):
+                         "**Rule changed:** shorter replies.", "- **Правило змінено:** відповіді коротші."):
                 self.assertIsNone(self.run_hook({"last_assistant_message": start + last}, home), last)
             for last in ("", grey % "Прогін тестів (5 хв)", "Далі правило змінено: буде коротше."):
                 out = self.run_hook({"last_assistant_message": start + last}, home)

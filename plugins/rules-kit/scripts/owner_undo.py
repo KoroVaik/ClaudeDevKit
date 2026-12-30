@@ -8,9 +8,10 @@ session; the version file and the release marks of a plugin (VERSION_FILES) are 
 
 - done: one commit `rule-undo: <set>/<key>` in the current worktree (the global set: in its folder). Each item gets a `revert:`
   line and the final status `rejected`: no second try, no question, no later check; its revert request is dropped.
-- conflict (a later edit changed the same lines): nothing is changed and nothing recorded, exit code CONFLICT. The session takes
+- conflict (a later edit changed the same lines, or moved the edit's text elsewhere): nothing is changed and nothing recorded, exit code CONFLICT. The session takes
   the change out by hand, has it approved, commits it as `rule-undo: ...` and records it with `--commit HASH`.
 - the lines are gone already: only the record is written.
+- the edit's commit is not in the current branch: refused, since an undo there would be lost when the edit lands.
 
 `edits` gives the rule edits of sessions for `rules-kit list`, so the key of an edit can be found."""
 import datetime
@@ -24,6 +25,7 @@ SUBJECT = "rule-undo: "  # `sweep` makes no check item from such a commit
 VERSION_FILES = (".claude-plugin/plugin.json", "releases.json")
 SESSION_SOURCES = ("session", "handed", fixes.OWNER)
 EDITS_DAYS = 14
+LINE_CHARS = 8  # a shorter line («---», «}») says nothing about where a text went
 
 
 def same_edit(sets_root, item):
@@ -33,11 +35,57 @@ def same_edit(sets_root, item):
     return [item] + [other for other in others if other.path != item.path and other.fixes() and other.fixes()[-1][2] == commit]
 
 
+def rule_paths(top, commit, items):
+    """`(paths, None)`: the paths in `top` of the items' files that `commit` changed, each looked up under its own set (two plugins may
+    hold a `slots.md`), with the old name of a file the commit renamed; `(None, error)` when a name fits several paths."""
+    code, out = fixes.git(top, "diff", "--name-status", "-M", f"{commit}^", commit)
+    if code != 0:
+        return None, out
+    names = {}  # path -> its name before the commit
+    for line in out.splitlines():
+        parts = line.split("\t")
+        names[parts[-1]] = parts[1]
+    found = []
+    for one in items:
+        for rel in (name.replace("\\", "/") for name in one.fixes()[-1][3]):
+            fits = [name for name in names if name == rel or name.endswith("/" + rel) or names[name] == rel or names[name].endswith("/" + rel)]
+            exact = [name for name in fits if f"/{name}".endswith(f"/{one.set}/{rel}")] or [name for name in fits if name == rel]
+            fits = exact or fits
+            if len(fits) > 1:
+                return None, f"{rel} of the set {one.set} may be {' or '.join(fits)}: undo it by hand"
+            found += [path for name in fits for path in (name, names[name])]
+    return [path for path in dict.fromkeys(found) if not path.endswith(VERSION_FILES)], None
+
+
+def left_elsewhere(top, commit, patch, paths):
+    """The files that hold a line the edit added though they did not hold it before the edit: a later commit moved the text. The commit's
+    own other files (not in `paths`) keep what it gave them."""
+    lines = patch.decode("utf-8", "replace").splitlines()
+    dropped = {line[1:].strip() for line in lines if line.startswith("-")}
+    added = {line[1:].rstrip("\r") for line in lines if line.startswith("+") and not line.startswith("+++ ")}
+    wanted = [line for line in added if len(line.strip()) >= LINE_CHARS and line.strip() not in dropped]
+
+    def places(*where):
+        found = set()
+        for start in range(0, len(wanted), 50):  # a command line has a limited length
+            code, out = fixes.git(top, "grep", "-I", "-F", "--null", *(part for line in wanted[start:start + 50] for part in ("-e", line)), *where)
+            if code not in (0, 1):  # 1: nothing found
+                raise OSError(out)
+            for row in out.splitlines() if code == 0 else []:
+                name, _, text = row.partition("\0")
+                if text.rstrip("\r") in wanted:
+                    found.add((name.removeprefix(f"{commit}^:").removeprefix(f"{commit}:"), text.rstrip("\r")))
+        return found
+
+    return sorted({name for name, _ in places("--cached") - places(f"{commit}^")
+                   - {place for place in places(commit) if place[0] not in paths}})
+
+
 def reverse_apply(top, commit, paths):
     """`(state, text)`: `done` with the undo staged, `gone` when nothing of the edit is left, `conflict` or `error` with the
     files as they were."""
     try:
-        patch = subprocess.run(["git", "-C", str(top), "diff", "--binary", "--full-index", f"{commit}^", commit, "--", *paths],
+        patch = subprocess.run(["git", "-C", str(top), "diff", "--no-renames", "--binary", "--full-index", f"{commit}^", commit, "--", *paths],
                                capture_output=True, timeout=fixes.GIT_TIMEOUT_S)
         if patch.returncode != 0:
             return "error", patch.stderr.decode("utf-8", "replace").strip()
@@ -49,6 +97,14 @@ def reverse_apply(top, commit, paths):
     if done.returncode != 0:
         restore(top, paths)
         return "conflict", done.stderr.decode("utf-8", "replace").strip()
+    try:
+        left = left_elsewhere(top, commit, patch.stdout, paths)
+    except OSError as exc:
+        restore(top, paths)
+        return "error", str(exc)
+    if left:
+        restore(top, paths)
+        return "conflict", f"text of the edit was moved and still stands in: {', '.join(left)}"
     code, _ = fixes.git(top, "diff", "--cached", "--quiet", "HEAD", "--", *paths)
     return ("gone" if code == 0 else "done"), ""
 
@@ -79,12 +135,13 @@ def undo(item, sets_root, data_dir, repo, by_hand=None, dry_run=False, today=Non
     if code != 0:
         return 1, f"no git repository in {repo}: {top}"
     items = same_edit(sets_root, item)
-    names = [name for one in items for name in one.fixes()[-1][3]]
-    paths = [path for path in fixes.edit_paths(top, commit, names) if not path.endswith(VERSION_FILES)]
+    paths, error = rule_paths(top, commit, items)
+    if error:
+        return 1, f"undo of {commit[:8]} not made: {error}"
     if not paths:
-        return 1, f"item {item.key}: none of its files ({', '.join(names)}) is in commit {commit[:8]} of {top}"
+        return 1, f"item {item.key}: none of its rule files is in commit {commit[:8]} of {top}"
     if dry_run:
-        code, out = fixes.git(top, "diff", commit, f"{commit}^", "--", *paths)
+        code, out = fixes.git(top, "diff", "--no-renames", commit, f"{commit}^", "--", *paths)
         return (0 if code == 0 else 1), out
     note = ""
     if by_hand:
@@ -93,12 +150,15 @@ def undo(item, sets_root, data_dir, repo, by_hand=None, dry_run=False, today=Non
             return 1, f"no commit {by_hand} in {top}"
         how = f"recorded the undo {head[:8]} made by hand"
     else:
+        if fixes.git(top, "merge-base", "--is-ancestor", commit, "HEAD")[0] != 0:
+            return 1, (f"the edit {commit[:8]} is not in the current branch of {top}: bring the branch up to date with main first; an edit "
+                       "that has not landed is dropped on its own branch")
         dirty = fixes.uncommitted(top, paths)
         if dirty is None or dirty:
             return 1, f"uncommitted changes in {top}, not touched: {', '.join(dirty or paths)}"
         state, text = reverse_apply(top, commit, paths)
         if state == "conflict":
-            return CONFLICT, (f"conflict: a later edit changed the same lines; nothing changed. Take the edit {commit[:8]} "
+            return CONFLICT, (f"conflict: a later edit changed the same lines or moved them; nothing changed. Take the edit {commit[:8]} "
                               f"out of {', '.join(paths)} by hand, then record it with --commit HASH.\n{text}")
         if state == "error":
             return 1, f"undo of {commit[:8]} failed in {top}: {text}"
