@@ -831,14 +831,23 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### `claude respawn <id>` brings back a session Claude Code closed
-- What happens: `claude respawn <id>` brings back a task session that Claude Code closed. `claude respawn <short id>` of a session stopped after a `/clear` ran no turn and kept the cleared context. A session stopped in mid-turn went on by itself after a respawn (one turn). Not checked by a controlled test: a Remote Control, pinned lead. A respawned lead may come back with a marked name (see "A woken session takes the app's title as its own name").
-- Workaround: none needed.
-- App: background sessions, Windows | Claude Code: 2.1.357
+- What happens: `claude respawn <id>` brings back a task session that Claude Code closed. `claude respawn <short id>` of a session stopped after a `/clear` ran no turn and kept the cleared context. Whether a session cut in mid-turn goes on after a respawn differs between two observations. A session stopped in mid-turn with `claude stop` went on by itself (one turn; 2.1.357). A session killed with `taskkill /T /F` in the middle of a tool call, or cut by a restart of the PC, stood idle and silent after the respawn (2.1.358); after the PC restart, where the results of two searches had come and got no reply, the respawn added only a synthetic "No response requested." line. Whether the way of stopping or the version makes the difference is not checked. A session that only waited for a background command also stays idle (see "A background command or helper cut off with the session's process is reported after a respawn, and no reply follows"). Not checked by a controlled test: a Remote Control, pinned lead. A respawned lead may come back with a marked name (see "A woken session takes the app's title as its own name").
+- Workaround: for a session that stands idle, send it a message; the watcher of pc-kit sends one (ClaudeDevKit `docs/features/start-leads-at-logon-and-heal-them.md`, "Work cut by a restart of the PC or a close goes on by itself").
+- App: background sessions, Windows | Claude Code: 2.1.358
 - Seen: date not stated | check not stated (used in practice) | the watcher's scripts
 - Seen: 2026-12-23 (2.1.357) | live test, a throwaway haiku background session (stopped with `claude stop`, not retired by Claude) | ClaudeDevKit, automatic-switch
+- Seen: 2026-12-30 (2.1.358) | live test, throwaway background sessions killed with `taskkill /T /F` and respawned; a real restart of the PC the same day | ClaudeDevKit, `plans/memory-growth-after-start.md`
 - Re-check: respawn a throwaway session that was retired | owner-only
-- Status: checked (2026-12-23)
-- History: until 2026-12-23 status doubtful (check not stated).
+- Status: checked (2026-12-30)
+- History: until 2026-12-23 status doubtful (check not stated). Until 2026-12-30 the entry said, with no condition, that a session stopped in mid-turn went on by itself, and that no workaround was needed.
+
+### A background command or helper cut off with the session's process is reported after a respawn, and no reply follows
+- What happens: A background session whose turn was over but that waited for a background command was killed (`taskkill /T /F`) and brought back with `claude respawn <id>`. Claude Code wrote a user entry in its transcript, a `<task-notification>` with "Background shell command didn't finish before the previous session ended" (the same words for helpers). No reply followed, and the session stood idle.
+- Workaround: send the session a message; the watcher of pc-kit sends one (ClaudeDevKit `docs/features/start-leads-at-logon-and-heal-them.md`, "Work cut by a restart of the PC or a close goes on by itself").
+- App: background sessions, Windows | Claude Code: 2.1.358
+- Seen: 2026-12-30 (2.1.358) | live test on a throwaway background session, transcript entry | ClaudeDevKit, `plans/memory-growth-after-start.md`
+- Re-check: kill a throwaway background session that waits for a background command with `taskkill /T /F`, respawn it, read the end of its transcript (starts a session) | owner-only
+- Status: checked (2026-12-30)
 
 ### A killed background session is not brought back: `failed` when mid-turn with its folder gone, `done` when idle
 - What happens: A background session whose process tree was killed in mid-turn and whose working folder is gone gets `state: failed` in its job file and is not brought back. A killed idle one (`state: done`) was not brought back within 30 s and keeps `state: done`.
