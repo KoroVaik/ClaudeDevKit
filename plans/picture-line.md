@@ -10,3 +10,19 @@ Rules: agent-kit's «Answering», «Order with pictures» (`plugins/agent-kit/`)
 3. A rule edit goes through the approver of the edit-rules slot. A change that removes what the owner himself asked for comes to the Lead first, with his words.
 
 Success: one verdict with its records, the rule and the feature say the same, and a check on past replies shows the new rule is met or can be checked. The backlog item is closed or replaced.
+
+## Verdict
+
+The defect was the rule: a set of pictures needs no line of text over it.
+
+- Case: the backlog defect; no complaint of the owner's. Records read: all 41 replies with pictures sent 2026-12-29 to 2026-12-30. In the sessions on agent-kit 0.2.76 or later 12 replies held two or more
+  pictures, 11 with no line over them. His next message after them is about the content of the pictures, never about a missing explanation (some have no next message of his, so silence is weak proof).
+- His words behind the order are about a lesson, where a picture explains a text: «малюнок [...] відноситься до кінця тексту, а не до початку» (2026-12-27), «малюнок після тексту краще надавати» (2026-12-27),
+  «це в рази зручніше читати». That part stays. The line over a set was added by the session that wrote the rule; he never asked for it. On text beside pictures: «я хочу, щоб ти писав менше тексту в описах до фото
+  [...] Це все дуже розмиває мій фокус» (2026-12-24).
+- Against: once (session `fbdbd111`, 2026-12-30, five food photos on older rules) he wrote «а в чому питання? Ти накидав мені якогось смітника. А що я тут маю робити?». The captions there did not name the
+  dish and the question was unclear; a caption must name the subject already. A line over the set could have helped there; not proved either way.
+- Idea: a picture with a text of its own stands under that text, as before; one picture, or a set compared together, that only shows what the last text says needs no text over it.
+- Same topic elsewhere: `plugins/web-kit/browser-checks.md`, "More than two items" (a line per separate item: agrees), `dev-kit:project-lead` SKILL.md and `design.md` (a text over a picture is allowed: agrees),
+  hooks `step-notes.py`, `lead-reply-form.py` (they only allow such a text: no change). No duplicate, no conflict.
+- Check on past replies: the 12 sets all fit the new wording. Not tested: separate items in one reply, none was sent in that time.

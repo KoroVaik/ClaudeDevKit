@@ -150,9 +150,10 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   captions. Before a mockup, a set of samples or a mockup-and-result pair goes to the user, a cheap read-only helper
   looks at each picture for cut, clipped or overlapping text; fix it before sending. To look at a picture before sending it, have a subagent open it, never your
   own `Read`: it shows the picture to the user as a duplicate.
-- Order with pictures: each picture stands right under the text it belongs to: text, its picture, the next text, its
-  picture, and last a short text with the answer, the question and the count line; never all pictures first and their
-  texts after them. Pictures compared as one set go together under one text, their conclusion in the last text. Only two
+- Order with pictures: a picture with a text of its own (a step of a lesson, one of several separate items) stands right
+  under that text: text, its picture, the next text, its picture, and last a short text with the answer, the question and
+  the count line; never all such pictures first and their texts after them. One picture, or a set compared together, that
+  only shows what the last text says needs no text over it: the captions name the subject, the conclusion stands in the last text. Only two
   kinds of text over a picture reach the user: the very first thing of the turn, with no tool call before it, and after
   any tool call (a sent picture is one) one line of at most 90 characters. A longer one there is dropped and no app shows
   it: keep one short line over the picture and put the rest in the last text. The last text makes sense alone: all the
