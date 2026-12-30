@@ -15,7 +15,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Seen 2026-12-24: the owner's text gets the line about the compact at once, then its answer in the new chat
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md), «Status»). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live: the start hook itself starts a docs run after a code change and starts none in an unchanged project, and the
-  next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
+  next scope names 5 other old docs. [Tidy the docs every two weeks](docs/features/tidy-the-docs-once-a-week.md)
 - [ ] Check the built-screen review at the next designed screen in Prishch (game shots, clips of moving states). It works on web screens: Zhratva,
   2026-12-17 and 2026-12-24. No Unity run only for this check (owner, 2026-12-24). [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested

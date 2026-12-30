@@ -12,7 +12,7 @@ DISCUSS = "Discuss:"  # a discussion session, `Discuss: <topic>`
 DESIGN = "Design:"  # a live design session the owner talks with, `Design: <topic>`
 INTERACTION = "Interaction:"  # a session the owner works through with the agent (a test, a walk-through), `Interaction: <what>`
 RETRO = "Retro:"  # the background retro session, `Retro: <project folder>`
-DOCS = "Docs:"  # the weekly docs session, `Docs: <project folder>`
+DOCS = "Docs:"  # the docs session, `Docs: <project folder>`
 
 LEGACY_LEAD = "P:"
 LEGACY_MANAGER = "C:"

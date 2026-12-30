@@ -157,6 +157,34 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.assertEqual([f"Scheduled wake {self.today}T00:00: {WAKE_TEXT}"], self.to_session(), log)
         self.assertIn(f"SCHEDULE-WAKE {SCHED} ({self.today}T00:00)", " ".join(log))
 
+    # protects: Flow
+    def test_a_script_line_wakes_the_session_only_with_something_to_say_and_tells_the_lead_of_a_failure(self):
+        # Lead's decision, 2026-12-30: the hourly check of a lead cost a turn each time and nearly always found nothing.
+        said = self.project / "said.txt"
+        (self.project / "look.py").write_text(
+            "import pathlib, sys\np = pathlib.Path('said.txt')\nt = p.read_text(encoding='utf-8') if p.exists() else ''\n"
+            "sys.exit(3) if t == 'fail' else print(t)\n", encoding="utf-8")
+        profile = self.project / ".claude" / "dev-kit.md"
+
+        def line(minutes):  # another period and command: a new line, due at once
+            profile.write_text(f"## schedule\n\n- {SCHED} | every 60 min | run python look.py {minutes} | Push this:\n",
+                               encoding="utf-8")
+
+        line(1)
+        self.run_watch(2)
+        self.assertEqual([], self.sent())
+        line(2)
+        said.write_text("Лист від Google", encoding="utf-8")
+        self.run_watch(3)
+        (text,) = self.to_session()
+        self.assertTrue(text.endswith(": Push this: Лист від Google"), text)
+        line(3)
+        said.write_text("fail", encoding="utf-8")
+        self.run_watch(3)
+        (told,) = self.to_lead()
+        self.assertRegex(told, rf"^schedule: скрипт для {SCHED} не спрацював \(\S+\): exit 3$")
+        self.assertEqual(1, len(self.to_session()))
+
     # protects: Rule
     def test_full_stop_and_hold_keep_the_wake_until_they_end(self):
         # 2026-12-21: the scheduled wake was the one Watcher start the pause file did not stop.

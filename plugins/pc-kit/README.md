@@ -137,7 +137,7 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
 What it does for you: [Share the PC's memory between projects](../../docs/features/share-pc-memory-between-projects.md).
 
 - The command `pc-memory` (`scripts/pc_memory.py`; its head lists every subcommand and exit code) fills dev-kit's slot `pc-memory`. Leads start sessions with
-  `pc-memory session`; `scripts/start-session.ps1`, the Watcher and dev-kit's weekly docs session ask it too. A project's own start
+  `pc-memory session`; `scripts/start-session.ps1`, the Watcher and dev-kit's docs session ask it too. A project's own start
   script calls `pc_memory.py program` right before it starts a heavy program and `use` on each command that uses it. A raw
   `claude --bg` is caught by the hook `hooks/raw-session-start.py`.
 - A project declares its programs in the section `## memory` of its profile ([format](../../docs/tech/project-profile.md)).

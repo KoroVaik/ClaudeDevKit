@@ -31,7 +31,7 @@ approved by the owner on 2026-11-19.
 | Log and reconcile API spend | Feature: every paid API call leaves one line in one local log, and a weekly check compares the log with the Console. | - |
 | Fix agent problems in the retro | Feature: each project's problems of agent work are collected and fixed by a background retro session by itself; the owner gets a passive list from the Lead on ask and may say «поверни». | - |
 | State cost as a share of the weekly limit | Feature: agents state the cost of subscription work as a share of the weekly limit, never in dollars. | - |
-| Tidy the docs once a week | Feature: a background session audits a project's docs weekly, fixes the trivial and leaves the rest as items. | - |
+| Tidy the docs every two weeks | Feature: a background session audits a project's docs every two weeks, fixes the trivial and leaves the rest as items. | - |
 | Ask one store of records | Feature: one store on the PC holds the records of all projects (sessions, wakes and moves, limits, spend, tool calls), so a question gets its answer from one place. | - |
 | Catch wasted work | Feature: signals catch wasted work (re-asks, a wrong model or reasoning level, duplicated reads), the retro fixes the costliest first and the Lead offers a report of changes at most weekly, only with an interesting change. | - |
 | Check the look by references | Feature: the helpers that judge a look judge it against references and the data a block shows, not by their own taste. | - |

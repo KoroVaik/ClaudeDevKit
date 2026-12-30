@@ -29,8 +29,10 @@ in it; the clock of the progress reports leaves that time out when the Manager's
 - A task past 10 minutes of work: the Manager sends the Lead a «ПРОГРЕС» report with what it does and its own time
   left, and again after 30% of that time left (at least 10 minutes), and whenever its plan changes the time. A report with
   no growth does not wake the Lead ([mailbox](session-mailbox.md), «When a letter is read»).
-- The Lead is never woken on a timer. When a report is due and does not come, the Watcher wakes the Lead to check that
-  Manager, night included.
+- The Lead is never woken on a timer. When a report is due and does not come, the Watcher looks at the Manager's records,
+  night included. No activity (no reply, tool call or tool result of its own or of a helper for 10 minutes, and no
+  background command of its own running): it wakes the Lead at once. Activity: it wakes the Lead only at the third miss in a row. What the Manager
+  says about itself does not count. Why: Lead's decision, 2026-12-30 (`plans/cheaper-upkeep.md`): 9 of 10 such wakes ended with nothing to do.
 
 ### What the owner sees
 - The `працює` status line shows only the time left: «- **Працює:** «M: Тести rules-kit» - прогін тестів (~15 хв)»; while the
@@ -45,8 +47,9 @@ in it; the clock of the progress reports leaves that time out when the Manager's
   Manager tasks (Estimates).
 - A Manager works past 10 minutes: a «ПРОГРЕС» with the time left waits for the Lead's next letter or turn with the owner, and the next one is due after 30% of
   that time, never sooner than 10 minutes of work (Progress reports).
-- A Manager stays silent past a due report, also at night: the Lead is woken once for that due time. A Manager idle
-  on the owner's answer wakes nobody (Estimates, Progress reports).
+- A Manager with no activity for 10 minutes is past a due report, also at night: the Lead is woken once for that due time. A
+  Manager idle on the owner's answer wakes nobody (Estimates, Progress reports).
+- A Manager goes on with its work but sends no report: the first two due times wake nobody, the third wakes the Lead (Progress reports).
 - The time left grows from 20 minutes to 2 hours: the owner gets a status line with the new time and the reason at once,
   also while he talks with the Lead (What the owner sees).
 - A task estimated at 10 minutes takes 20 minutes or more of active work, helpers and background runs included: the
@@ -54,7 +57,7 @@ in it; the clock of the progress reports leaves that time out when the Manager's
 
 ## Built in
 - `plugins/dev-kit/scripts/sessions.py`: `add --estimate`, `estimate-basis`, `mail send` of a «ПРОГРЕС», and `check`,
-  which prints the `missed` line and counts only working time.
+  which prints the `missed` line, counts only working time and tells activity from silence (`shows_activity`).
 - `plugins/dev-kit/scripts/report_clock.py`: when the next report is due, and what counts as a big growth.
 - `plugins/dev-kit/scripts/message_kinds.py`: the «ПРОГРЕС» kind, its time left and the reason of a growth.
 - `plugins/dev-kit/scripts/records/schema.sql` (table `task_estimates`), `plugins/dev-kit/scripts/records/views.sql`

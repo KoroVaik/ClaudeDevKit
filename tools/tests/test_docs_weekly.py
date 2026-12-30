@@ -125,18 +125,18 @@ class DocsWeeklyTestCase(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     # protects: Flow
-    def test_the_weekly_docs_session_starts_after_the_retro_or_on_its_own_once_a_week(self):
+    def test_the_weekly_docs_session_starts_after_the_retro_or_on_its_own_when_due(self):
         started = [(self.command(), str(self.repo))]
         self.assertEqual(self.start(), started)  # never ran, no run file: on its own, in main
         self.assertIsNotNone(docs_weekly.parse_time(self.read_stamps()["docs_started"]))
         self.assertEqual(self.start(), [])  # started a moment ago
         self.assertEqual(self.cli("done", "--project", str(self.repo))[0], 0)
-        self.assertEqual(self.start(), [])  # ran this week
+        self.assertEqual(self.start(), [])  # ran a moment ago
         week = docs_weekly.DOCS_DAYS * 24
         self.stamps(docs_done=hours(week - 1))
-        self.assertEqual(self.start(), [])  # a day short of a week
+        self.assertEqual(self.start(), [])  # an hour short
         self.stamps(docs_done=hours(week + 1))
-        self.assertEqual(self.start(), started)  # a week with no retro
+        self.assertEqual(self.start(), started)  # no retro ran
         self.stamps(docs_done=hours(week + 1))
         self.run_file(retro_started=hours(1), last_review=None, retro_branch=None, retro_due=False)
         self.assertEqual(self.start(), [])  # the retro session may still run
@@ -152,6 +152,14 @@ class DocsWeeklyTestCase(unittest.TestCase):
         self.assertEqual(self.start(), [])  # a run with no `done` is retried once a day, not sooner
         self.stamps(docs_started=hours(docs_weekly.DOCS_GUARD_HOURS + 1), docs_done=hours(week + 1))
         self.assertEqual(self.start(), started)
+
+    # protects: Rule
+    def test_a_project_checked_eight_days_ago_waits_for_the_second_week(self):
+        # Replays the real stamps: the docs check of a busy project ran about every 7 days until 2026-12-30 (1% a week).
+        self.stamps(docs_done=hours(8 * 24))
+        self.assertEqual([], self.start())
+        self.stamps(docs_done=hours(14 * 24 + 1))
+        self.assertEqual(1, len(self.start()))
 
     # protects: Contract
     def test_the_docs_session_goes_through_the_queue_for_the_pcs_memory(self):

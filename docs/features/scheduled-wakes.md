@@ -19,6 +19,21 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
 - The wake text must not spell the code word: the word then proves the session did the work, not that it read the wake.
 - The session is named, not started: the project's Lead starts and restarts it.
 
+### A script decides whether to wake
+- A duty that mostly finds nothing gets a line with a command in place of a time:
+  `- <session name> | every 60 min | run <command> | <wake text>`. The watcher runs the command in the project's main folder
+  every that many minutes (5 or more), with no model call. It printed nothing: nobody is woken. It printed something: the
+  session gets the wake text with the output after it. There is no code word and no check.
+- The output is kept until the session got it, and the command does not run again before that: a command may mark what it
+  printed as told, and a busy or closed session must not lose it.
+- The command fails (an error exit, over 20 seconds, no such program): the project's Lead gets one line,
+  `schedule: скрипт для <session> не спрацював (<slot>): <reason>`, for the whole row of failures.
+- While everything automatic is stopped, or a saving mode is on, no command runs.
+- The named session may be the Lead itself; its wake waits until it is back, with no line about it.
+
+Why: Lead's decision, 2026-12-30 (`plans/cheaper-upkeep.md`): the Lead of Job woke every hour to run one script, and 98 of
+100 such turns had nothing to tell.
+
 ### The wake
 - The watcher reads the section of every project of its server list, whether or not that project's Lead is live.
 - At the slot time an idle live session gets the wake text as a message. A busy one gets it as soon as it is idle; the
@@ -59,9 +74,12 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
 - The PC was off at 09:00 and starts at 14:00: one wake at 14:00.
 - The session did the work and wrote the word: nobody is told. It did not: the Lead gets «schedule missed» and pushes the owner.
 - The Lead is down at the check time: the line arrives when the Lead is live.
+- A line with a command that prints nothing all day: the session is not woken. The command prints a line while the session is
+  busy: the session gets it once, when it is idle.
+- The command starts to fail: the Lead gets one line, not one per run.
 
 ## Built in
-- `plugins/dev-kit/scripts/scheduled_wakes.py`, `plugins/dev-kit/scripts/sessions.py` (`schedule due`, `schedule word`)
+- `plugins/dev-kit/scripts/scheduled_wakes.py`, `plugins/dev-kit/scripts/scheduled_scripts.py` (the lines with a command), `plugins/dev-kit/scripts/sessions.py` (`schedule due`, `schedule word`)
 - `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-Schedule`), `tools/lint.py` (the section is checked)
 - `plugins/dev-kit/skills/project-lead/SKILL.md` ("Wake-up"), `plugins/dev-kit/skills/project-lead/background.md` ("Schedule lines")
-- Tests: `tools/tests/test_scheduled_wakes.py`, `test_watch_servers_schedule.py`
+- Tests: `tools/tests/test_scheduled_wakes.py`, `tools/tests/test_scheduled_scripts.py`, `test_watch_servers_schedule.py`

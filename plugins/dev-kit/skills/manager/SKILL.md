@@ -94,7 +94,7 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   whenever its plan changes the time. When the time left grew to 1.5 times the previous estimate or more, the report
   says why (`ПРОГРЕС - лишилось ~2 год; виросло: запустив усі тести репозиторію`). Before a background wait longer
   than the next due report it sends a `ПРОГРЕС` naming that wait with `--next <minutes>`. A missed report wakes the
-  Lead to check the Manager. Why: the owner sees the time left of each task, and the Lead learns when a Manager hangs
+  Lead to check the Manager (a Manager that shows activity: the third in a row). Why: the owner sees the time left of each task, and the Lead learns when a Manager hangs
   or does needless work (`docs/features/task-time-left.md` of the plugin repo).
 - A `MOVE idle: ...` line from the watcher (the session idle 50 minutes, its cache about to expire) is done as
   it says, at a safe point, with no message to the Lead: `continue-work-in-another-context save`, then `dev-kit-sessions
@@ -130,8 +130,8 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
 - A background session named «Retro: <project>» is started and closed by its Lead, and follows the retro slot's
   skill; it never talks with the owner and sends its Lead only one `ГОТОВО` (never a `ПИТАННЯ`), plus a
   message the owner asks for (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask").
-  The weekly «Docs: <project>» session, started by a dev-kit hook, follows `dev-kit:maintain-project-docs`,
-  "Weekly background run", and sends its Lead only one `ГОТОВО`, plus a message the owner asks for.
+  The «Docs: <project>» session, started by a dev-kit hook, follows `dev-kit:maintain-project-docs`,
+  "Background run", and sends its Lead only one `ГОТОВО`, plus a message the owner asks for.
 
 A session the owner started that the Lead took over (after the owner's yes) is not a Manager: it keeps talking with
 the owner, the Lead sends it nothing unless the owner asks (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"), and the Lead watches it by reading its state. A plugin hook tells it at each
@@ -203,7 +203,7 @@ A slot nobody fills is told to the owner; do not guess a command for it.
 | Writing, changing or checking project docs | `dev-kit:documentation` |
 | Shaping the product idea, answering numbered questions (accepted rules go to the feature, epic or standard) | `dev-kit:discovery-round` |
 | A new idea or a non-trivial solution to find, in any session (ideas one at a time, ends in a recorded pick) | `dev-kit:brainstorm` |
-| Periodic audit of the docs against the `dev-kit:documentation` skill, on the owner's request (the weekly background run starts by itself) | `dev-kit:maintain-project-docs` |
+| Periodic audit of the docs against the `dev-kit:documentation` skill, on the owner's request (the background run starts by itself) | `dev-kit:maintain-project-docs` |
 | Moving an existing project's docs onto the `dev-kit:documentation` standard (a dry run first) | `dev-kit:migrate-docs` |
 | A public showcase repo for a private project: create it or bring it up to date | `dev-kit:showcase` |
 | Prune a project's existing tests or mark old tests with what they protect | `dev-kit:prune-tests` |

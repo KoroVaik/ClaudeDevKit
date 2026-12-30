@@ -1,6 +1,6 @@
 ---
 name: maintain-project-docs
-description: Use when the owner asks for documentation maintenance or a docs audit, or when the weekly background session «Docs: <project>» starts (the dev-kit SessionStart hook starts it with "/dev-kit:maintain-project-docs weekly"); not for routine documentation updates within a feature or bug fix.
+description: Use when the owner asks for documentation maintenance or a docs audit, or when the background session «Docs: <project>» starts (the dev-kit SessionStart hook starts it with "/dev-kit:maintain-project-docs weekly"); not for routine documentation updates within a feature or bug fix.
 ---
 
 # Maintain project docs
@@ -88,11 +88,11 @@ After the edits run the check of "Before finishing" in the standard and read the
 or an unintended edit. Report which files changed, what was merged, moved or removed, what stays
 uncertain, and the checks actually run. Do not claim a check, status or acceptance that was not run.
 
-## Weekly background run
+## Background run
 
 Started with the argument `weekly`: a dev-kit hook starts the session «Docs: <project>» in the main
-checkout of a project with a lead once a week, after that week's retro («Retro: <project>») ended and its branch was
-merged, or on its own in a week with no retro, and only when the project's work changed since the last run (`dev-kit-docs`, the
+checkout of a project with a lead once in two weeks, after the retro («Retro: <project>») then due ended and its branch was
+merged, or on its own when no retro ran, and only when the project's work changed since the last run (`dev-kit-docs`, the
 docstring of `scripts/docs_weekly.py`). It never asks
 the owner and never uses `AskUserQuestion`; it sends its Lead, `L: <project>` (the repo folder name), only one `ГОТОВО`
 through the mailbox (`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»), plus any message the owner asks for if he writes in its chat
@@ -153,5 +153,5 @@ state, result (trivial fixes made, open and owner items written, rule findings h
 (merge branch `<branch>`, or nothing to merge, and the items `dev-kit-docs items` marks `old`, each with its
 `waiting:` reason, for the Lead to raise again). The session then waits; the Lead closes it.
 
-Why: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md` in the plugin repo): docs upkeep runs by itself once a week on the
+Why: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md` in the plugin repo): docs upkeep runs by itself on the
 rules the retro just fixed, ends instead of staying open, and brings the owner only the truly important items.

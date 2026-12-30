@@ -738,7 +738,8 @@ Event lines:
   owner and is not a «Discuss:», «Design:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
   No text. Each push is reported once.
 - `missed: <name> | <id> | <detail>`: a Manager's `ПРОГРЕС` is overdue by its work time (night included; each due
-  time is reported once). Read that Manager's transcript tail and task file: hung, or work the task does not need?
+  time is reported once), and it showed no activity or this is the third miss in a row (an active one's first two misses are not
+  reported). Read that Manager's transcript tail and task file: hung, or work the task does not need?
   Hung (no tool call or helper progress for the whole overdue time): a `ВКАЗІВКА` asking for its `ПРОГРЕС` at once;
   no answer by the next `missed` line: stop it and start a fresh Manager from its task file, as
   [restarts.md](restarts.md), "Refresh an overfull Manager", steps 2-3, say, and tell the owner at once in a status line. Needless work: a
@@ -907,7 +908,7 @@ part»: the Lead follows it at every start and on each such line. Spend statisti
 the paid-api slot's skill, section «The Lead's part». Advice to pay for work from the weekly limit or from the API follows
 `dev-kit:manager`, "Claude API calls". A slot nobody fills: the Lead skips that duty.
 
-On `ГОТОВО` from `Docs: <project>` (the weekly docs session), read [background.md](background.md).
+On `ГОТОВО` from `Docs: <project>` (the docs session), read [background.md](background.md).
 
 ## Not supported yet
 
