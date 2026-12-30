@@ -1,4 +1,5 @@
 {
+  "0.2.74": {"kind": "routine", "date": "2026-12-30", "reason": "a cause likely to repeat gets one look at what else came from it before the fix; a session is called the user's chat only when they typed there or it was opened for them"},
   "0.2.71": {"kind": "routine", "date": "2026-12-30", "reason": "the user's own request in any wording is done or recorded, never asked back; a question comes only with a better way, a cost or a real doubt"},
   "0.2.69": {"kind": "routine", "date": "2026-12-30", "reason": "no search over the whole Claude settings folder"},
   "0.2.67": {"kind": "routine", "date": "2026-12-29", "reason": "long work opens with one line on the whole task and then stays silent; a session that wrote step notes is reminded once with the next message"},

@@ -39,6 +39,11 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 - Before proposing a fix for any problem, find its cause with read-only looks, going on to the next source while the
   cause is still open. If the cause is checked and its fix is small, fix the cause. A stopgap is fine when the cause is
   out of reach or unknown, or its fix is costly or urgent: call it a stopgap and name the cause or write "cause unknown".
+  When the checked cause is likely to repeat (a wrong or missing source, list, assumption or pattern, never a typo or a
+  one-off), check once, before the fix, what else it left wrong or missing. Look only in the same file, list or document
+  and its direct siblings, unless a skill sets a wider look, and compare it with the right source, opened anew. A find inside the agreed
+  scope joins the fix; one outside it is only named. The report says in one sentence what was checked and found, also
+  when nothing; this wins over the cuts of "Reply style". Why: a fix of only the reported gaps leaves the others of that cause unseen.
 
 <!-- to: session -->
 ## Check before you act or agree
@@ -222,6 +227,11 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 - A session named in a message is a link when it has one: the name itself is the link (`[name](link)`), never the bare
   address beside it. The address is copied from output or a message seen in this session, never made up or completed from
   memory. With no link, and in a grey line, the name stands alone, with no note.
+- A session is called the user's chat, or taken for one they mention, only when its transcript holds a message they typed
+  there, or it was opened for them to talk in (a talk session, not one that works alone). A prompt that a script or another session started or resumed it with is
+  not theirs, even when marked as human. When none or several fit their words, ask which one they mean. A session that is
+  not theirs, named beside their chats, is called a system one, where they need not write; status lists and news lines keep their own
+  form. Why: a background session was taken for the user's own chat in a merge.
 - Not shortened: deliverables with their own rules (PR descriptions, defects, ticket comments, files, a full report the
   user asked for) and helper results. A side session's closing message stays under the caps.
 
