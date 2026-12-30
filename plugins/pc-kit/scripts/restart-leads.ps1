@@ -51,10 +51,10 @@ $Name = @($Name | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() 
 if ($Name) { $leads = @($leads | Where-Object { $l = $_; @($Name | Where-Object { Test-LeadEntryName $_ $l }).Count }) }  # an old "P: X" name selects the lead "L: X"
 if (-not $leads) { Write-Output 'No matching leads.'; exit 1 }
 
-# The owner's full stop (autostart-lib.ps1): the start below would bring no lead back, so none is stopped.
+# The owner's stop or a saving mode (autostart-lib.ps1): no lead is restarted, save in the saving mode after his yes.
 $AutostartRoot = $DevKitStateDir
 . (Join-Path $scripts 'autostart-lib.ps1')
-if (Test-AutostartStopped) { Write-Output 'Refused: everything automatic is stopped (dev-kit-autostart); the leads keep running as they are.'; exit 1 }
+if (Test-LeadRestartsStopped) { Write-Output 'Refused: everything automatic is stopped (dev-kit-autostart); the leads keep running as they are. In the saving mode, on the owner''s yes to the restart, run first: dev-kit-autostart leads'; exit 1 }
 
 # Hold the watcher (watch-servers.ps1) while the leads are down on purpose; start-servers.ps1 below
 # removes the hold. The hold names this process (pid): if the script dies before that, the watcher sees the

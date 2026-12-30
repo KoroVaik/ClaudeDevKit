@@ -107,6 +107,8 @@
 #   V, the installed dev-kit version (the lead's handshake only echoes the version of the `restart requested` line),
 #   whichever plugin changed; a busy lead also restarts when `restart status` says `ready V <seconds>` with
 #   less than 10 minutes (how: ready; a ready mark older or for another version is cleared: READY-EXPIRED).
+#   In the saving mode a routine release waits for its end, and a critical one is told once to the lead of the DevKit repo, which
+#   asks the owner (RESTART-ASK-OWNER <lead> (<release>)); after his yes the rules below go on (saving-lib.ps1, Test-SavingHoldsRestart).
 #   Stale in any plugin (owner's rules, docs/features/start-leads-at-logon-and-heal-them.md): each release is marked critical or routine in the
 #   plugin's own releases.json (<DevKitDir>\releases.json, plugins\<name>\releases.json; the agent that bumps the
 #   version adds it; missing counts as routine). Per lead, pid and installed versions the watcher asks, for each
@@ -556,7 +558,7 @@ $WakeMode = 'bypassPermissions' # the one permission mode of every session of th
 # message from a bypassPermissions sender; one from a default-mode sender it takes (seen 2026-11-23, plugins/dev-kit/claude-facts.md).
 $ServiceWakeMode = 'default'
 $WakeMaxTries = 3         # sends of one message before the phone fallback
-$TalkHoldKinds = @('finished', 'limited', 'fill', 'limitnote', 'retrodue', 'retrocritical')  # event kinds held while the owner talks with the lead
+$TalkHoldKinds = @('restartask', 'finished', 'limited', 'fill', 'limitnote', 'retrodue', 'retrocritical')  # event kinds held while the owner talks with the lead
 $WakeWaitSec = 60          # a one-shot sender still running after this is stopped
 $PhoneRetrySec = 600       # a failed phone push is tried again after this
 $WakeSendBudgetSec = 180   # the sends of one round stop after this; the rest wait for the next round
@@ -666,7 +668,8 @@ function Test-SendHeld($Item) {
     if ($mode -cin 'saving', 'super' -and ($Item.Saving -or $Item.Cause -ceq 'close')) { return $false }
     if ($mode -ceq 'saving') {
         if ($SavingOffCauses -ccontains $Item.Cause) { return $true }
-        return [bool]($Item.Cause -ceq 'event' -and @($Item.Kinds).Count -and -not @($Item.Kinds | Where-Object { $SavingOffKinds -cnotcontains $_ }).Count)
+        $off = @($SavingOffKinds | Where-Object { $_ -cne 'restart' -or (Test-LeadRestartsStopped) })  # `restart requested` goes after his yes
+        return [bool]($Item.Cause -ceq 'event' -and @($Item.Kinds).Count -and -not @($Item.Kinds | Where-Object { $off -cnotcontains $_ }).Count)
     }
     return [bool]((Test-AutostartStopped) -and -not ($Item.Cause -cin 'move', 'unmoved' -and (Test-KeptInStop $Item.Target)))
 }
@@ -1710,13 +1713,13 @@ function Invoke-LeadRestart([string]$LeadName, [switch]$IsReady) {
 # @{ Plugin; From; To; File } per changed plugin (dev-kit up to the installed version, an extension up to its own);
 # each is asked with `sessions.py release` against that plugin's own releases.json (see the header), and one critical
 # one makes the whole change critical, and one `clean` line (a release marked "clean": true) makes it clean. Returns
-# @{ Kind; Clean }. Asked once per lead, pid and $Key (the installed versions): RELEASE-KIND <name>
+# @{ Kind; Clean; Said (`critical <plugin> <version>: <reason>` or `routine`) }. Asked once per lead, pid and $Key (the installed versions): RELEASE-KIND <name>
 # (<changes>): <answer>[, clean]. A failed call counts as routine (WARN once) and is asked again next round.
 function Get-ReleaseKind([string]$Name, $St, [string]$Key, $Items) {
     $key = "$Name|$($St.Pid)|$Key"
     if ($releaseKinds.ContainsKey($key)) { return $releaseKinds[$key] }
     $label = (@($Items | ForEach-Object { "$($_.Plugin) $($_.From) -> $($_.To)" })) -join '; '
-    $verdict = 'routine'
+    $verdict = 'routine'; $said = 'routine'
     $failed = $false
     $clean = $false
     foreach ($item in @($Items)) {
@@ -1731,12 +1734,12 @@ function Get-ReleaseKind([string]$Name, $St, [string]$Key, $Items) {
             $failed = $true
             continue
         }
-        if ($one -clike 'critical *' -and $verdict -ceq 'routine') { $verdict = $one }
+        if ($one -clike 'critical *' -and $verdict -ceq 'routine') { $verdict = $one; $said = "critical $($item.Plugin) $($one.Substring(9))" }
         if ($lines -ccontains 'clean') { $clean = $true }
     }
     $kind = if ($verdict -clike 'critical *') { 'critical' } else { 'routine' }
-    if ($failed -and $kind -ceq 'routine') { return @{ Kind = 'routine'; Clean = $clean } }  # asked again next round
-    $info = @{ Kind = $kind; Clean = $clean }
+    if ($failed -and $kind -ceq 'routine') { return @{ Kind = 'routine'; Clean = $clean; Said = $said } }  # asked again next round
+    $info = @{ Kind = $kind; Clean = $clean; Said = $said }
     $releaseKinds[$key] = $info
     Write-Log "RELEASE-KIND $Name ($label): $verdict$(if ($clean) { ', clean' })"
     return $info
@@ -1932,7 +1935,7 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
         return
     }
     $msid = [string]$m.sessionId
-    if ($onHold -or $starting -or (Test-Held)) {
+    if ($starting -or (Test-Path -LiteralPath $hold) -or (Get-AutostartMode) -cin 'stop', 'super') {  # the saving mode: Test-SavingHoldsRestart
         Write-Decision $name 'restart' $(if ($starting) { 'starting' } else { 'hold' }) $msid -Extra @{ version = $V }
         return
     }
@@ -1954,6 +1957,7 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
     $items = @()
     if ($devStale) { $items += @{ Plugin = 'dev-kit'; From = [string]$st.Version; To = $V; File = (Join-Path $DevKitDir 'releases.json') } }
     foreach ($c in $extList) { $items += @{ Plugin = $c.Name; From = $c.From; To = $c.To; File = (Join-Path $ext[$c.Name].Dir 'releases.json') } }
+    if (Test-SavingHoldsRestart $name (Get-ReleaseKind $name $st $tryKey $items)) { return }
     $plan = Get-RestartPlan $s $m $st $V $busyTask $tryKey $items
     if ($plan.Stop) { return }  # a ready mark that expired (READY-EXPIRED)
     # A paused lead (see the header, "Pause") is neither asked nor restarted, for a plain change too: its move, at its next
@@ -2139,7 +2143,7 @@ function Save-WakeState {
 # wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (ServiceNote: "ServiceNote|PC Service").
 function Get-WakeFlat {
     $flat = @{ 'ServiceNote|PC Service' = (ConvertTo-Json -InputObject ([bool]$wakeState.ServiceNote) -Compress) }
-    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'FillTokens', 'PushSent', 'Schedule', 'ErrorStops') {
+    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'FillTokens', 'RestartTold', 'PushSent', 'Schedule', 'ErrorStops') {
         foreach ($k in @($wakeState[$map].Keys)) { $flat["$map|$k"] = (ConvertTo-Json -InputObject $wakeState[$map][$k] -Compress) }
     }
     return $flat
@@ -4587,9 +4591,10 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
 # FillAsked: lead session id -> epoch its last $FillLine was queued; a talk session's id -> epoch its fill ask was sent
 # FillTokens: lead session id -> its lowest size since that ask (Test-FillDue)
+# RestartTold: a critical release the owner is asked about in the saving mode -> epoch (Test-SavingHoldsRestart)
 # ErrorStops: session id -> its stop on a Claude error (Invoke-ErrorCheck), until a turn ended without one
 # PushSent: id of a queued push -> epoch it was sent (Invoke-PushQueue)
-$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; FillTokens = @{}; PushSent = @{}; Schedule = @{}; ErrorStops = @{}; LastStopped = 0.0 }
+$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; FillTokens = @{}; RestartTold = @{}; PushSent = @{}; Schedule = @{}; ErrorStops = @{}; LastStopped = 0.0 }
 $limitHeldText = @{}      # registry folder -> the limit-held.json text last written (Write-LimitHeld)
 $roundTalk = @{}          # lead or talk session -> the owner talks with it this round (Test-RoundTalk)
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
@@ -4612,7 +4617,7 @@ try {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
         $wakeState.ServiceNote = [bool]$saved.ServiceNote
         $wakeState.LastStopped = [double]$saved.LastStopped
-        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'FillTokens', 'PushSent') {
+        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'FillTokens', 'RestartTold', 'PushSent') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
         }
         if ($saved.Schedule) {

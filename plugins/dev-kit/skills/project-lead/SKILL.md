@@ -738,6 +738,7 @@ Event lines:
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
+- `critical release: ...` (saving mode, plugin repo only): ask the owner that one yes/no; on a yes run `dev-kit-autostart leads`, and the watcher restarts the leads.
 - `FILL self: ...`: the Lead's own context passed the fill limit; step 1 of "Restart the Lead" at once.
 - `MOVE idle: ...`, `move failed: <name> | <file>` and `move waits: <name> | <file> | <N> min, <why>`: "Move ask" below.
 - `retro due: <reason> - <detail>`: "Background sessions and add-on duties". PC Service marks a delivered `critical`, `report` or

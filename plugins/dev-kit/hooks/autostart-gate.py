@@ -13,7 +13,7 @@ so that its turn starts nothing he did not ask for, and a task or talk session S
 RemoteTrigger create, update or run) are refused.
 
 The two saving modes (docs/features/save-the-weekly-limit.md) use the same lock with their own answer to what may pass
-(`autostart.turn_allowed`) and their own notes (`saving_modes.note_of`). In the super mode this hook also counts the helpers
+(`autostart.turn_allowed`) and their own notes (`saving_modes.note_of`). In both this hook also counts the helpers
 a session starts (PreToolUse on Agent and Workflow, `saving_modes.helper_problem`).
 
 A timer's prompt carries no mark of its own; Claude Code writes a `scheduled_task_fire` line with the same text into the

@@ -83,7 +83,7 @@ newest version. A critical one restarts the Lead the same day. A paused Lead is 
 would lose that Manager's reports), its last message to the owner is not an open question and the owner has
 written nothing to it for 5 minutes; then the watcher restarts the Lead silently. A critical release when the Lead is not
 quiet gets the event line `restart requested: <version>` ("Wake-up"); so does every busy Lead when the owner
-has the leads updated (`restart-leads.ps1 -Ask`). Any restart takes every pending version with it. The restart resumes the
+has the leads updated (`restart-leads.ps1 -Ask`). In the saving mode no lead restarts before the owner's yes (`dev-kit-autostart leads`; SKILL.md, "Wake-up", `critical release:`). Any restart takes every pending version with it. The restart resumes the
 same conversation; only the session process is new, except for a clean release (below). Why: the owner chose on 2026-11-16 to restart a busy Lead
 only at a safe point; since the Lead keeps no watcher (2026-11-20, see "Wake-up"), the event message replaces the
 watcher's 2-hourly wake that found the version. Owner, 2026-11-23 (`docs/features/start-leads-at-logon-and-heal-them.md` of the plugin

@@ -189,3 +189,31 @@ function Invoke-SavingReturn {
         return
     }
 }
+
+# Whether the saving mode holds the restart of the lead $Name for the releases it lacks ($Info: Get-ReleaseKind's). A routine
+# release waits for the end of the mode. A critical one is told once to the lead of the DevKit repo (the server row whose
+# folder holds $DevKitDir), which asks the owner; his yes (`dev-kit-autostart leads`) covers the ones told before it
+# (wake-state.json RestartTold: "critical <plugin> <version>" -> epoch told).
+function Test-SavingHoldsRestart([string]$Name, $Info) {
+    $s = Get-AutostartStop
+    if (-not $s -or $s.Mode -cne 'saving') {
+        if ($wakeState.RestartTold.Count) { $wakeState.RestartTold = @{}; Save-WakeState }
+        return $false
+    }
+    if ($Info.Kind -cne 'critical') { Write-Decision $Name 'restart' 'saving_routine'; return $true }
+    $key = ([string]$Info.Said -split ':', 2)[0]
+    if (-not $wakeState.RestartTold.ContainsKey($key)) {
+        $repo = [IO.Path]::GetFullPath((Join-Path $DevKitDir '..\..')).TrimEnd('\')
+        $asker = $servers | Where-Object { $_.Lead -and $_.Path -and [IO.Path]::GetFullPath([string]$_.Path).TrimEnd('\') -ieq $repo } | Select-Object -First 1
+        if ($asker) {
+            Add-WakeLine $asker.Session 'lead' ("critical release: $($Info.Said) - the leads restart onto it only at the weekly reset (saving mode). Ask the owner " +
+                'one yes/no: restart them now? On a yes run `dev-kit-autostart leads` (Bash tool), on a no nothing.') 'restartask' "restartask|$key" $null
+            $wakeState.RestartTold[$key] = Get-Now
+            Save-WakeState
+            Write-Log "RESTART-ASK-OWNER $($asker.Session) ($key)"
+        }
+    }
+    if ($s.Restarts -gt 0 -and $wakeState.RestartTold.ContainsKey($key) -and [double]$wakeState.RestartTold[$key] -le $s.Restarts) { return $false }
+    Write-Decision $Name 'restart' 'saving_critical'
+    return $true
+}

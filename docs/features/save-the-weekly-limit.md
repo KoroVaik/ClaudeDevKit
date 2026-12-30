@@ -32,11 +32,20 @@ time; a mode you switched off does not come back by itself before the reset.
 - The return of a session Claude closed, with no turn, and the pushes of the mode itself.
 
 Off: the retro, the weekly docs, schedules, timers inside sessions, Claude news, reminders of unanswered questions, a lead's restart for a
-new plugin version. Why: owner, 2026-12-26: «щоб все працювало нормально, але не було автоматичних дорогих запусків, а були тільки ті, що
+new plugin version (below). Why: owner, 2026-12-26: «щоб все працювало нормально, але не було автоматичних дорогих запусків, а були тільки ті, що
 як критичні або дуже дешеві».
 
 ### Leads and large work in the saving mode
 A lead starts nothing you did not ask for. Before large work it, or the talk you are in, asks once whether to start now or after the reset.
+
+### A new plugin version in the saving mode
+Leads do not restart onto it by themselves. When the version is an urgent one (marked critical), the DevKit lead asks you once whether to restart the
+leads now; on your yes each restarts as soon as it is free. Any other version waits for the reset with no question. The next urgent
+version is asked about anew. Why: owner, 2026-12-30: «інколи є такі правки, які варто внести, а деякі нетермінові, то можуть чекати».
+
+### Helpers in the saving mode
+Every session is told of the mode and asks you before it runs more than five helpers at once, or a workflow; a session a lead started asks its lead. Why:
+owner, 2026-12-30: «в економії питати є сенс, якщо там більше 5, тобто реально багато роботи, нестандартно багато роботи».
 
 ### Sessions are closed after their compact
 - Saving mode: a retro, a docs or a scheduled session is closed once it rests for 10 minutes, never in the middle of its work. A Manager stays: at rest
@@ -69,14 +78,16 @@ Why: owner, 2026-12-29: «доведеться дуже детально пер�
 ### Known limits
 - A session started before the release that brought the modes treats either as the full stop until it restarts.
 - A session open in a window of the Claude desktop app may refuse to close; it still gets no automatic turn.
-- Helpers a workflow starts are not counted one by one: a workflow always needs your yes in the super mode.
+- Helpers a workflow starts are not counted one by one: a workflow always needs your yes in both modes.
 
 ## Commands
 `dev-kit-autostart save [--until "YYYY-MM-DD HH:MM"]`, `super [--keep "<session>"] [--drop "<session>"]`, `super --no`, `keep "<session>"`, `start`
-(both off), `helpers <N>`, `finish --text-file <file>`; `--dry-run` with `save` and `super` only shows what would change.
+(both off), `helpers <N>`, `leads` (your yes to restart the leads), `finish --text-file <file>`; `--dry-run` with `save` and `super` only shows what would change.
 
 ## Acceptance criteria
 - 10% is left 4 days before the reset: one push, the retro does not start, a Manager's finished work is still merged at once.
+- An urgent plugin version comes out in the saving mode: the DevKit lead asks you once; after «так» the leads restart. A usual one: nothing happens.
+- In the saving mode a session wants a sixth helper at once: it asks you first.
 - 3% is left 3 days before it: a push asks; you answer «так, без X»; within the hour only the rest of the list is open.
 - In the super mode a session wants a third helper or a new session: it asks you first.
 - In the super mode you end a talk with «так»: its work is in main or on its branch, and the chat is gone from the phone.

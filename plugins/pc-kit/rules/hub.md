@@ -87,7 +87,7 @@ when nothing came back, its fresh session is the new PC Service (log SERVICE-SES
 
 `{PLUGIN}/scripts/restart-leads.ps1` restarts leads so they load a new dev-kit version (stop, then
 `start-servers.ps1` resumes them with the first prompt `/dev-kit:project-lead restart: plugin update`); the Watcher runs it
-by itself (below), PC Service only after the owner's yes. `-Ask` leaves leads already on the new version alone, restarts idle
+by itself (below), PC Service only after the owner's yes (in the saving mode run `dev-kit-autostart leads` first, else it refuses). `-Ask` leaves leads already on the new version alone, restarts idle
 ones and asks busy ones to reach a safe point first. `-Ready <names>` restarts those leads even when they show busy; without it a busy lead is skipped unless
 `-Force` (a lead on dev-kit before 0.1.78 keeps a background watcher, so it always shows busy while it only waits).
 

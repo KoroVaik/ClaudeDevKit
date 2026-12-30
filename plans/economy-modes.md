@@ -52,7 +52,7 @@ the collected list, but the benefit check never judged it: the known defect of `
 | Sessions that work alone | closed once idle | closed |
 | Sessions he talks in | open | only those of the list he confirms: the script proposes it, he adds or removes |
 | A new session | as always | only with his yes: how many, the model, the reasoning, why not in the current one |
-| Helpers | as always | with no question, up to two at once; more: his yes |
+| Helpers | up to five at once; more: his yes (2026-12-30) | with no question, up to two at once; more: his yes |
 | Another session | a letter wakes it only when work stands on it | never touched or woken without his yes |
 | Before large work | the Lead asks: now or after the reset | the session he talks in asks the same |
 
@@ -104,10 +104,13 @@ then, to a script that merges and closes the chat with no lead: «Це тіки 
 
 ## State (2026-12-30, evening)
 
-Built, both reviews' findings fixed, on branch c/economy-modes. The rules as built: [Save the weekly limit](../docs/features/save-the-weekly-limit.md). Left: pull main,
-the full test run, the live check (needs the Lead's yes), hand in. This plan may be deleted at the merge: BACKLOG.md holds its «doubled limits» facts.
+Spend: ~1% of the weekly limit, estimate; API: 0 USD.
+
+Built, both reviews' findings fixed, on branch c/economy-modes. The rules as built: [Save the weekly limit](../docs/features/save-the-weekly-limit.md). Main is merged in. Left:
+his word on the list of what still starts in the saving mode («Discuss: Режими економії», plans/economy-modes-talk.md there) and the live check (needs the Lead's yes). This plan may be deleted at the merge: BACKLOG.md holds its «doubled limits» facts.
 
 Settled by the builder, for the Lead to show the owner:
 - A Manager is not closed in the saving mode: at rest it waits for its lead's answer, which could not reach a closed one (the table says «sessions that work alone: closed once idle»).
+- His two changes of 2026-12-30 (plans/economy-modes-talk.md): a critical release is asked about, `dev-kit-autostart leads` is his yes; five helpers at once.
 - A closed talk (`ЗАКРИТО`) wakes its lead in the full stop too.
 - The proof reads the sessions' own records, not the store: the store keeps no text to judge a turn by.

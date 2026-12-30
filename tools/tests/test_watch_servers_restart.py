@@ -479,6 +479,38 @@ class WatchServersRestartTest(WatcherEnv, unittest.TestCase):
         self.assertTrue(any(line.endswith(f"RESTART-LEAD {LEAD} (dev-kit 1.0.0 -> 1.1.0, critical, quiet)")
                             for line in log), log)
 
+    def saving(self, restarts=None):
+        (self.state / "autostart-stop.json").write_text(json.dumps(
+            {"since": 1, "until": None, "keep": [], "mode": "saving", **({"restarts": restarts} if restarts else {})}), encoding="utf-8")
+
+    # protects: Rule
+    def test_saving_mode_asks_the_owner_once_for_a_critical_release_and_restarts_after_his_yes(self):
+        # The lead of the DevKit repo is the one that asks: its folder holds the plugins.
+        self.project = self.tmp
+        (self.tmp / ".claude").mkdir()
+        self.enable("web-kit@korov-dev")
+        self.config.write_text("@{ Servers = @( @{ Session = '%s'; Lead = $true; Path = '%s' } ) }\n" % (LEAD, self.tmp), encoding="utf-8-sig")
+        self.set_version("dev-kit", "1.1.0", old=False)
+        self.releases({"1.1.0": "routine"})
+        self.lead_record("1.0.0", {"web-kit": "1.0.0"}, stale_since=day(-1))
+        self.lead_chat(owner_said("go", 60), lead_said("Done."))
+        self.saving()
+        self.assertEqual([], [line for line in self.run_watch(2) if "RESTART-" in line], "a routine release waits")
+        self.set_version("dev-kit", "1.2.0", old=False)
+        self.releases({"1.1.0": "routine", "1.2.0": "critical"})
+        self.run_watch(2)
+        log = self.run_watch(1)
+        self.assertEqual(1, len([line for line in log if line.endswith(f"RESTART-ASK-OWNER {LEAD} (critical dev-kit 1.2.0)")]), log)
+        self.assertEqual([], self.restart_calls())
+        self.saving(restarts=time.time())
+        self.set_version("dev-kit", "1.3.0", old=False)
+        self.releases({"1.2.0": "critical", "1.3.0": "critical"})
+        self.run_watch(1)
+        self.assertEqual([], self.restart_calls(), "his yes covers only the release he was asked about")
+        self.saving(restarts=time.time() + 1)
+        self.run_watch(1)
+        self.assertEqual(1, len(self.restart_calls()))
+
     # protects: Rule
     def test_critical_release_asks_an_idle_lead_with_an_open_question_instead_of_restarting(self):
         self.set_version("dev-kit", "1.1.0", old=False)
@@ -613,6 +645,19 @@ class RestartLeadsAskTest(WatcherEnv, unittest.TestCase):
         self.lead_record("1.0.0", {"web-kit": "1.0.0"})
         self.assertIn(f"Up to date: {LEAD}", self.run_ask())
         self.assertEqual(["Restarted="], self.starts())
+
+    # protects: Rule
+    def test_saving_mode_refuses_a_restart_until_the_owners_yes(self):
+        self.lead_record("0.9.0", {"web-kit": "1.0.0"})
+        stop = {"since": 1, "until": None, "keep": [], "mode": "saving"}
+        path = self.state / "autostart-stop.json"
+        path.write_text(json.dumps(stop), encoding="utf-8")
+        with self.assertRaises(subprocess.CalledProcessError) as refused:
+            self.run_ask()
+        self.assertIn("dev-kit-autostart leads", refused.exception.stdout)
+        path.write_text(json.dumps({**stop, "restarts": 5}), encoding="utf-8")
+        self.run_ask()
+        self.assertEqual([f"Restarted={LEAD}"], self.starts())
 
     # protects: Rule
     def test_old_entry_without_extensions_counts_as_up_to_date(self):

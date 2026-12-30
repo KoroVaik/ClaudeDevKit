@@ -283,7 +283,15 @@ class LockTests(ModeEnv):
             out = gate.handle({"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {}, "session_id": "s-lead",
                                "tool_use_id": f"toolu_{n}", "transcript_path": str(path)})
             return out is None
-        self.assertEqual([True] * 4, [launch(n) for n in range(4)])  # no mode
+        self.assertEqual([True] * 7, [launch(n) for n in range(7)])  # no mode
+        self.limit(10, 4)
+        self.run_cmd("save")
+        self.assertEqual([True] * 5 + [False, False], [launch(n) for n in range(30, 35)] + [launch(35), launch(36, "Workflow")])
+        for name in (LEAD, TALK, "M: Задача", "Моя сесія"):
+            self.assertIn("Up to 5 helpers at once", saving_modes.note_of(name, autostart.current()))
+        self.run_cmd("helpers", "6")
+        self.assertEqual([True, False], [launch(35), launch(37)])
+        (self.state / saving_modes.HELPERS_FILE).unlink()
         self.limit(3, 3)
         self.run_cmd("super")
         self.assertEqual([True, True, False, False], [launch(10), launch(11), launch(12), launch(13, "Workflow")])
@@ -296,6 +304,21 @@ class LockTests(ModeEnv):
         self.run_cmd("helpers", "4")
         self.assertEqual([True, True, False], [launch(17), launch(18), launch(19)])
         self.assertTrue(launch(20, "Workflow"))
+
+
+class RestartTests(ModeEnv):
+    # protects: Rule
+    def test_his_yes_to_restart_the_leads_counts_only_in_the_saving_mode(self):
+        ask = "[EVT-1] Watcher:\nrestart requested: 1.2.0\nThis turn: no text"
+        self.assertEqual(1, self.run_cmd("leads")[0])
+        self.limit(10, 4)
+        self.run_cmd("save")
+        self.assertFalse(autostart.turn_allowed("peer", LEAD, ask, autostart.current()))
+        self.assertEqual(0, self.run_cmd("leads")[0])
+        self.assertTrue(autostart.turn_allowed("peer", LEAD, ask, autostart.current()))
+        self.run_cmd("super", "--keep", LEAD)
+        self.assertNotIn("restarts", autostart.current())
+        self.assertEqual(1, self.run_cmd("leads")[0])
 
 
 class ProofTests(ModeEnv):

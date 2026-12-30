@@ -3,7 +3,8 @@
     dev-kit-autostart save [--until "YYYY-MM-DD HH:MM"] [--dry-run]       the saving mode, by the owner's word
     dev-kit-autostart super [--keep "<session>"]... [--drop "<session>"]... [--until ..] [--dry-run]
     dev-kit-autostart super --no                                          he said no to the request
-    dev-kit-autostart helpers <N>                                         his yes to more than HELPERS helpers at once
+    dev-kit-autostart helpers <N>                                         his yes to more helpers at once than HELPERS
+    dev-kit-autostart leads                                               his yes to restart the leads in the saving mode
     dev-kit-autostart finish (--text-file <file> | --text <letter>)       super mode: a talk ends with no lead
     dev-kit-autostart tick                                                the Watcher, every few minutes: no Claude turn
 
@@ -35,14 +36,14 @@ from pathlib import Path
 import autostart
 import session_titles
 
-COMMANDS = ("save", "super", "helpers", "finish", "tick")
+COMMANDS = ("save", "super", "helpers", "leads", "finish", "tick")
 SAVING_RATE, SUPER_RATE = 4.5, 1.5  # per cent of the weekly limit left per day to its reset (owner, 2026-12-29)
 READING_AGE_S = 3600  # a session reports the per cent of its own last call: the highest of the last hour counts
 ASK_AGAIN_S = 24 * 3600
 PUSH_LIVES_S = 20 * 3600
 PROOF_AFTER_S, PROOF_AGAIN_S = 900, 24 * 3600
 TALKED_S = 24 * 3600  # a session he wrote to this lately is proposed to stay
-HELPERS = 2  # at once, with no question, in the super mode
+HELPERS = {autostart.SAVING: 5, autostart.SUPER: 2}  # at once, with no question (owner, 2026-12-30 and 2026-12-29)
 HELPERS_YES_S = 2 * 3600
 HELPER_LIVES_S = 3 * 3600
 MEMO, HELPERS_FILE, FINISH_FILE = "saving-modes.json", "saving-helpers.json", "autostart-finish.json"
@@ -53,10 +54,13 @@ CREATE_NO_WINDOW = 0x08000000
 LARGE = ("Large work (code in several files, or code with new tests and docs) waits for one yes/no first: ask "
          "«**<Тема>:** <робота і її розмір>, інакше після скидання ліміту. Почати зараз?»; on a no put it in BACKLOG.md. No question only "
          "when his words say now or urgent: a plain «так» or «роби» does not (you ask when, not whether). ")
+ASK_HELPERS = ("Up to {helpers} helpers at once in this session need no question; before more, or a workflow, ask him (a session its Lead started asks the Lead), "
+               "then run `dev-kit-autostart helpers <N>`. ")
 LEAD_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always, but start nothing by yourself except what a "
              "Watcher line or a session's letter asks of you (a critical retro item too): no next backlog item, routine retro, docs run or "
-             "extra check. " + LARGE + "Write to another session only what its work stands on; any other letter wakes nobody.")
-WORK_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always, and letters that work stands on go as always "
+             "extra check. " + LARGE + ASK_HELPERS + "Write to another session only what its work stands on; any other letter wakes nobody.")
+OTHER_NOTE = "Saving mode{until}: the weekly limit runs low. " + ASK_HELPERS.strip()
+WORK_NOTE = ("Saving mode{until}: the weekly limit runs low. " + ASK_HELPERS + "Work goes on as always, and letters that work stands on go as always "
              "(ГОТОВО, ЗАКРИТО, a question, «ДО ВІДОМА - Частина готова»). Send no progress, waiting or other ДО ВІДОМА letters: they wake "
              "nobody. His own ask to write to a session goes as «ДОРУЧЕННЯ - На прохання власника: ...» and wakes it at once: never refuse it.")
 TALK_NOTE = " " + LARGE.strip()
@@ -65,8 +69,7 @@ SUPER_NOTE = ("Super saving mode{until}: almost nothing is left of the weekly li
               "with «ДОРУЧЕННЯ - На прохання власника:»). A new session only after his yes to one question that names how many, the "
               "model, the reasoning and why not in this chat; then add `--approved \"<his words>\"` to your usual `pc-memory session` command "
               "(PC Service: a session he asks you for has his yes already, start it as your rules say). "
-              "Up to {helpers} helpers at once need no question; before more ask him, then run `dev-kit-autostart helpers <N>`. "
-              "On his «увімкни» run `dev-kit-autostart start`.")
+              + ASK_HELPERS + "On his «увімкни» run `dev-kit-autostart start`.")
 CLOSE_TALK = ("Super saving mode: a script ends this talk, not the lead. Commit your work, write this same letter to a file and "
               "run `dev-kit-autostart finish --text-file <file>` (Bash tool) in place of this message. Then end the turn with "
               "«**Обговорення закрито:** усе вже в main» when it says MERGED, or «**Обговорення закрито:** гілка чекає кінця режиму» on NOT MERGED.")
@@ -376,14 +379,15 @@ def note_of(name, stop, now=None):
     own = session_titles.bare(name)
     until = f" until {autostart.clock(stop['until'])}" if stop["until"] else ""
     if stop["mode"] == autostart.SUPER:
-        return SUPER_NOTE.format(until=until, helpers=HELPERS)
+        return SUPER_NOTE.format(until=until, helpers=HELPERS[autostart.SUPER])
+    given = {"until": until, "helpers": HELPERS[autostart.SAVING]}
     if own.startswith(session_titles.LEAD_PREFIXES):
-        return "\n\n".join(t for t in (LEAD_NOTE.format(until=until), request_note(now)) if t)
+        return "\n\n".join(t for t in (LEAD_NOTE.format(**given), request_note(now)) if t)
     if own.startswith(session_titles.TALK_PREFIXES):
-        return WORK_NOTE.format(until=until) + TALK_NOTE
+        return WORK_NOTE.format(**given) + TALK_NOTE
     if own.startswith(session_titles.MANAGER_PREFIXES):
-        return WORK_NOTE.format(until=until)
-    return request_note(now)  # PC Service, whose session has a system name, or one he started himself
+        return WORK_NOTE.format(**given)
+    return "\n\n".join(t for t in (OTHER_NOTE.format(**given), request_note(now)) if t)  # PC Service, whose session has a system name, or one he started himself
 
 
 def request_note(now=None):
@@ -427,28 +431,30 @@ def over(ids, transcript):
 
 
 def helper_problem(call, now=None):
-    """In the super mode, why this launch of a helper is refused, else None; a launch that goes is counted."""
+    """In a saving mode, why this launch of a helper is refused, else None; a launch that goes is counted."""
     now = time.time() if now is None else now
-    if autostart.mode(now) != autostart.SUPER:
+    mode = autostart.mode(now)
+    if mode not in HELPERS:
         return None
+    free = HELPERS[mode]
     session, own_id = str(call.get("session_id") or ""), str(call.get("tool_use_id") or now)
     with autostart.held_lock(autostart.root()):
         rows = read_json(HELPERS_FILE, {})
         row = rows.get(session) or {}
-        limit = int(row.get("limit") or HELPERS) if float(row.get("until") or 0) > now else HELPERS
+        limit = max(free, int(row.get("limit") or 0)) if float(row.get("until") or 0) > now else free
         ids = {i: at for i, at in (row.get("ids") or {}).items() if now - at < HELPER_LIVES_S}
         ended = over(set(ids), str(call.get("transcript_path") or ""))
         ids = {i: at for i, at in ids.items() if i not in ended}
         many = call.get("tool_name") == "Workflow"  # it starts helpers of its own, how many is not known
-        refused = limit <= HELPERS if many else len(ids) >= limit
+        refused = limit <= free if many else len(ids) >= limit
         if not refused and not many:
             ids[own_id] = now
         rows[session] = {**row, "ids": ids}
         write_json(HELPERS_FILE, {s: r for s, r in rows.items() if r.get("ids") or float(r.get("until") or 0) > now})
     if not refused:
         return None
-    return (f"Super saving mode: at most {limit} helpers at once with no question. Wait until one ends, or ask the owner (how many, "
-            "the model, why at once) and after his yes run `dev-kit-autostart helpers <N>`.")
+    return (f"{'Super saving' if mode == autostart.SUPER else 'Saving'} mode: at most {limit} helpers at once with no question, and no workflow. Wait until one ends, or "
+            "ask the owner (a session its Lead started asks the Lead: how many, the model, why at once) and after his yes run `dev-kit-autostart helpers <N>`.")
 
 
 def do_helpers(count, out, now=None):
@@ -462,6 +468,19 @@ def do_helpers(count, out, now=None):
         rows[session] = {**(rows.get(session) or {}), "limit": count, "until": now + HELPERS_YES_S}
         write_json(HELPERS_FILE, rows)
     print(f"Up to {count} helpers at once in this session until {autostart.clock(now + HELPERS_YES_S)}", file=out)
+    return 0
+
+
+def do_leads(out, now=None):
+    """His yes: the Watcher restarts the leads for the critical releases it asked about, and `restart-leads.ps1` works."""
+    now = time.time() if now is None else now
+    stop = autostart.current(now)
+    if not stop or stop["mode"] != autostart.SAVING:
+        print("Режиму економії немає: дозвіл на перезапуск не потрібен." if not stop else
+              "Дозвіл діє лише в режимі економії: зараз керівники закриті або зупинені.", file=out)
+        return 1
+    autostart.write({**stop, "restarts": now}, autostart.root())
+    print("Дозвіл записано: Watcher перезапустить керівників за кілька хвилин, кожного, щойно він вільний.", file=out)
     return 0
 
 
@@ -580,7 +599,8 @@ def add_commands(sub):
     large.add_argument("--keep", action="append", default=[], help="one more session that stays open")
     large.add_argument("--drop", action="append", default=[], help="a proposed session that is closed")
     large.add_argument("--no", action="store_true", help="the owner said no to the request")
-    sub.add_parser("helpers", help="super mode: the owner's yes to this many helpers at once").add_argument("count", type=int)
+    sub.add_parser("helpers", help="a saving mode: the owner's yes to this many helpers at once").add_argument("count", type=int)
+    sub.add_parser("leads", help="saving mode: the owner's yes to restart the leads for a critical release")
     text = sub.add_parser("finish", help="super mode: merge this talk's branch and close its chat").add_mutually_exclusive_group(required=True)
     text.add_argument("--text")
     text.add_argument("--text-file")
@@ -594,6 +614,8 @@ def run(args, out):
         return do_no(out) if args.no else do_super(args.keep, args.drop, args.until, args.dry_run, out)
     if args.command == "helpers":
         return do_helpers(args.count, out)
+    if args.command == "leads":
+        return do_leads(out)
     if args.command == "finish":
         return do_finish(Path(args.text_file).read_text(encoding="utf-8-sig") if args.text_file else args.text, out)
     said = io.StringIO()

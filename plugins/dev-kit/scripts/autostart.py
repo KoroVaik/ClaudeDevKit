@@ -6,10 +6,10 @@
     dev-kit-autostart list
     dev-kit-autostart check
     dev-kit-autostart expire       (the Watcher, each round while a stop whose end has passed is still on disk)
-    dev-kit-autostart save | super | helpers | finish | tick       (the two saving modes: saving_modes.py)
+    dev-kit-autostart save | super | helpers | leads | finish | tick       (the two saving modes: saving_modes.py)
 
 `stop` writes one file, `<root>/autostart-stop.json` = {"since": <epoch s>, "until": <epoch s or null>, "keep": [names],
-"mode": "stop" | "saving" | "super"}; no or an unknown mode is the full stop, so a reader that knows no modes only stops more.
+"mode": "stop" | "saving" | "super", "restarts": <epoch s of his yes to restart the leads in the saving mode>}; no or an unknown mode is the full stop, so a reader that knows no modes only stops more.
 The modes (docs/features/save-the-weekly-limit.md): `saving` stops the costly automatic starts, and work goes on; `super`
 leaves only the sessions of `keep`.
 `start` removes it. `<root>` is env DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`. The file is the whole switch: every
@@ -80,6 +80,7 @@ OFF_LINE = re.compile(r"(?:retro due: (?!critical)|schedule|restart requested:)"
 ASIDE = re.compile(r"Act on these lines |This turn: |</?cross-session-message")  # no event (watch-servers.ps1, Get-WakeText)
 LIMIT_BACK = "I hit my usage limit while you were working, but it has reset now."  # the Claude app goes on by itself
 LOAD_PROMPT = re.compile(r"^(/dev-kit:project-lead\s+handoff:|/continue-work-in-another-context load )")
+RESTART_PROMPT = re.compile(r"^/dev-kit:project-lead\s+restart:")
 LOG_TURN = re.compile(r"^\S+ (WAKE-SENT|SCHEDULE-WAKE|LIMIT-RESUME|ERROR-RESUME|MOVE|RESTART-LEAD|STARTED|RESUMED) (.*)$")
 FOREIGN = re.compile(r"\bclaude(\.exe|\.cmd)?\b|pc-kit|dev-kit", re.I)
 KNOWN_TASK, KNOWN_LINK = "pc-kit watcher guard", "pc-kit - project servers.lnk"
@@ -109,6 +110,8 @@ def current(now=None, folder=None):
         until = None if until is None else float(until)
         stop = {"since": float(data.get("since") or 0), "until": until, "keep": [str(n) for n in data.get("keep") or []],
                 "mode": data.get("mode") if data.get("mode") in (SAVING, SUPER) else FULL}
+        if data.get("restarts"):
+            stop["restarts"] = float(data["restarts"])
     except (ValueError, TypeError, AttributeError):
         return {"since": 0.0, "until": None, "keep": [], "mode": FULL}
     return None if until is not None and until <= (time.time() if now is None else now) else stop
@@ -184,7 +187,8 @@ def turn_allowed(kind, name, text, stop):
             if CLOSE_ASK.match(body) or PUSH_ASK.match(body):
                 return stop["mode"] != FULL
             lines = [line for line in EVENT.sub("", body, count=1).splitlines() if line.strip() and not ASIDE.match(line)]
-            return stop["mode"] == SAVING and not (lines and all(OFF_LINE.match(line) for line in lines))
+            return stop["mode"] == SAVING and not (lines and all(
+                OFF_LINE.match(line) and not (stop.get("restarts") and line.startswith("restart requested:")) for line in lines))
         if body.startswith("[SELF-PUSH]") or re.match(r"Scheduled wake \d{4}-", body):
             return False
         return peer_allowed(name, text, stop)
@@ -526,6 +530,8 @@ def turns_since(since, stop):
         for at, kind, text in found:
             source = {KINDS["peer"]: "peer", KINDS["host_synthetic"]: "app"}.get(kind, "timer")
             if turn_allowed(source, name, text, stop):
+                allowed += 1
+            elif stop.get("restarts") and RESTART_PROMPT.match(text):
                 allowed += 1
             elif LOAD_PROMPT.match(text) and kept(name, stop):
                 compacts += 1
