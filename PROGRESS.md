@@ -20,8 +20,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 16:48 · The new look of questions is merged and live ([plans/question-context.md](plans/question-context.md)); the plan and its script go once the owner
-  has judged the look. The two saving modes ([plans/economy-modes.md](plans/economy-modes.md)) are built, their last tests run in «M: Режими економії».
+- 2026-12-30, 16:48 · The two saving modes ([plans/economy-modes.md](plans/economy-modes.md)) are built, their last tests run in «M: Режими економії».
 - 2026-12-30, 16:47 · «M: Записані ідеї» (branch `c/ideas`): the entries of IDEAS.md with the owner's yes, a recommendation for the others. «M: Правки після ретро»
   (branch `c/retro-fixes`): the tasks and small defects the retro of 2026-12-30 handed over. Next, once one of them ends: the reset reminders
   ([plans/limit-reset.md](plans/limit-reset.md)).
@@ -36,8 +35,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-30 · Lead: Новий вигляд питань: він уже працює, приклади з твоїх чатів стоять вище. Так добре? (show with the three replies of plans/question-context.md)
-- 2026-12-30 · Lead: Твої знімки екрана: чат показав тобі новий вигляд рядків, не глянувши на знімки з твого телефона, і рядки не влізли. Записати правило, що спершу
-  дивимось твої знімки? (place: dev-kit, `discuss.md`)
-- 2026-12-30 · Lead: Теми в одному повідомленні: я змішав звіт, сесії та приклади, і ти не зрозумів, що до чого. Записати правило, що кожна тема в повідомленні Lead має
-  свій заголовок? (place: dev-kit, `project-lead`, "Message templates")
+None.
