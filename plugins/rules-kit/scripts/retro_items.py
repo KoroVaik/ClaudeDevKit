@@ -687,9 +687,18 @@ def kebab(text):
     return re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-")
 
 
+RULE_FILES = 5  # `rule-files` gives this many, as many old docs as the weekly docs run takes
+RULES_CHECKED = "rules_checked"  # project state: rule file -> when its last search for repeats was
+
+
 def rule_files_command(directory=None, checked=(), out=None):
-    """`rules-kit rule-files` (module doc, "Rule files"): print the rule files unchecked for the longest, or with
-    `checked` stamp those files."""
+    """Rule files (docs/features/fix-agent-problems-in-the-retro.md, "The retro looks for repeats in old rules"): `rules-kit
+    rule-files` prints the RULE_FILES `.md` files of the sets the project reviews that no run has checked for the longest
+    (never checked first), `<path> | never checked` or `<path> | checked <date>`, then `rule files: <shown> of <all>`. Left
+    out: a file of type `technical` and one the set's `special editor` names. `--checked PATH ...` stamps files as checked
+    now, a worktree's path counting as the main checkout's; the stamps are `rules_checked` in the project's `state.json`,
+    `<set>/<path in the set>` -> ISO time, and a file that is gone is dropped.
+    """
     out = out or sys.stdout
     project = project_for(directory)
     if not project:
@@ -735,7 +744,7 @@ def rule_files_command(directory=None, checked=(), out=None):
 
 
 def docs_key(file, passage, prefix="docs"):
-    """The default key of a docs-run item (module doc, "Docs finding"); `prefix`: `repeat` for a repeat,
+    """The default key of a docs-run item (`docs_finding_command`); `prefix`: `repeat` for a repeat,
     whose key has the whole path: the same words stand in several files, and many are named `SKILL.md`."""
     words = kebab(passage).split("-")[:DOCS_KEY_WORDS]
     return "-".join(part for part in [prefix, kebab(Path(file).with_suffix("") if prefix == "repeat" else Path(file).stem)] + words if part)
@@ -748,7 +757,7 @@ def docs_owner(registry, project, name):
 
 
 def read_docs_item(path):
-    """`(title, status, seen text, {body label: text})` of a docs item of the weekly run (module doc, "Docs finding")."""
+    """`(title, status, seen text, {body label: text})` of a docs item of the weekly run (`docs_finding_command`)."""
     title, status, seen, body = "", "", "", {}
     try:
         lines = Path(path).read_text(encoding="utf-8-sig", errors="replace").splitlines()
@@ -771,7 +780,20 @@ def read_docs_item(path):
 
 def docs_finding_command(directory, file=None, passage="", change="", key=None, from_item=None, out=None,
                          repeat=False):
-    """`rules-kit docs-finding` (module doc, "Docs finding")."""
+    """Docs finding (docs/features/fix-agent-problems-in-the-retro.md, "The docs cleanup's rule findings are fixed at once"): the weekly docs run (`Docs: <project>`) hands a
+    finding that would change rule text to the retro. `rules-kit docs-finding --file F --passage TEXT --change TEXT` finds
+    the set owning F (`file_owner`; a relative F is taken from the project's main checkout) and writes item KEY there
+    (default `docs-<file stem>-<first DOCS_KEY_WORDS words of the passage>`, kebab-case) with `fixes.docs_finding`
+    (`scripts/fixes.py`, "Docs-run items": kind `docs run`, `from: <repo folder>`, the `seen:` line `<date> | docs run |
+    <file> | <passage>`). Printed `docs item: <set>/<key>`, `known: <set>/<key>` for a closed item whose passage did not
+    change, or `no set: <file>` (exit 0: the docs run keeps its own item). `--from-item PATH` reads a docs item of the
+    weekly run (`# <title>`, `- status:`, `- seen: <date> | <file and passage>`, body lines `Було:`, `Це проблема, бо:`,
+    `Виправлення:`, `Стане:`): status `owner` or `open` and a path in its `seen:` text owned by a set (the first such
+    path) make the item KEY = the docs item's file name, passage `Було:` (else the `seen:` text), change `Виправлення:`
+    plus `Стане:`; printed `moved: <path> -> <set>/<key>`, else `kept: <path> (<why>)`. The docs item is not changed: the
+    caller closes it. `--repeat`: the finding is a rule written twice or two rules that disagree (kind `repeat`, default key
+    `repeat-...`, `scripts/fixes.py`, "Repeats"); the docs run and the retro's own search both write it so.
+    """
     out = out or sys.stdout
     project = project_for(directory)
     if not project:

@@ -95,10 +95,10 @@ default one when it has no file, is reviewed by that project).
                                                   report; a file of no set: `no set: <file>` (see "Sweep")
     rules-kit rule-files [--project DIR] [--checked PATH ...]
                                                   the rule files the retro searches for repeats this run, or stamp them
-                                                  as checked (see "Rule files")
+                                                  as checked (`retro_items.rule_files_command`)
     rules-kit docs-finding [--project DIR] --file F --passage TEXT --change TEXT [--key KEY] [--repeat]
                                                   the weekly docs run's rule-text finding as a retro item of the set
-                                                  owning F (see "Docs finding"); `docs item: <set>/<key>`, `known:
+                                                  owning F (`retro_items.docs_finding_command`); `docs item: <set>/<key>`, `known:
                                                   <set>/<key>`, or `no set: <file>` (exit 0)
     rules-kit docs-finding [--project DIR] --from-item PATH [--repeat]
                                                   move an open docs item (`docs-items/<key>.md`) to the retro:
@@ -332,7 +332,7 @@ file of a recent fix ends `| possible breakage: <key>`, `fixes.breakage`); the r
 (`## Revert requests`, `<set> | <key>`); for each set under `### <set> (<its items folder>)` one line per `items/*.md`
 file `<cause-key> | <status> | <kind> | sightings <N> | cost <X.Y>%` (N = the lines starting `- seen:`; cost = the sum of
 the numbers `<X>% of the weekly limit` in those lines, which the spend plugin's findings carry, `cost 0%` for none), the
-docs-run items first (kind `docs run`, see "Docs finding") and the repeats last (kind `repeat`: a real problem goes
+docs-run items first (kind `docs run`, `retro_items.docs_finding_command`) and the repeats last (kind `repeat`: a real problem goes
 before them under the spend cap), in each group the costliest, then the most seen, then by key (the
 retro fixes in that order); and per set `landed fixes in the last 7 days (<set>): <N> of FIXES_PER_WEEK`
 (`fixes.landed`, docs-run and repeat fixes left out). It records the `new/` file names it
@@ -547,27 +547,6 @@ repository: one date-only item per listed file changed after the last review, `c
 same for one edit, at once (`fixes.edit_item`). These items are checked like any fixed item (`check`; a plugin or
 global set's item in every project's sessions) and never count to the weekly cap.
 
-Docs finding (docs/features/fix-agent-problems-in-the-retro.md, "The docs cleanup's rule findings are fixed at once"): the weekly docs run (`Docs: <project>`) hands a
-finding that would change rule text to the retro. `rules-kit docs-finding --file F --passage TEXT --change TEXT` finds
-the set owning F (`file_owner`; a relative F is taken from the project's main checkout) and writes item KEY there
-(default `docs-<file stem>-<first DOCS_KEY_WORDS words of the passage>`, kebab-case) with `fixes.docs_finding`
-(`scripts/fixes.py`, "Docs-run items": kind `docs run`, `from: <repo folder>`, the `seen:` line `<date> | docs run |
-<file> | <passage>`). Printed `docs item: <set>/<key>`, `known: <set>/<key>` for a closed item whose passage did not
-change, or `no set: <file>` (exit 0: the docs run keeps its own item). `--from-item PATH` reads a docs item of the
-weekly run (`# <title>`, `- status:`, `- seen: <date> | <file and passage>`, body lines `Було:`, `Це проблема, бо:`,
-`Виправлення:`, `Стане:`): status `owner` or `open` and a path in its `seen:` text owned by a set (the first such
-path) make the item KEY = the docs item's file name, passage `Було:` (else the `seen:` text), change `Виправлення:`
-plus `Стане:`; printed `moved: <path> -> <set>/<key>`, else `kept: <path> (<why>)`. The docs item is not changed: the
-caller closes it. `--repeat`: the finding is a rule written twice or two rules that disagree (kind `repeat`, default key
-`repeat-...`, `scripts/fixes.py`, "Repeats"); the docs run and the retro's own search both write it so.
-
-Rule files (docs/features/fix-agent-problems-in-the-retro.md, "The retro looks for repeats in old rules"): `rules-kit
-rule-files` prints the RULE_FILES `.md` files of the sets the project reviews that no run has checked for the longest
-(never checked first), `<path> | never checked` or `<path> | checked <date>`, then `rule files: <shown> of <all>`. Left
-out: a file of type `technical` and one the set's `special editor` names. `--checked PATH ...` stamps files as checked
-now, a worktree's path counting as the main checkout's; the stamps are `rules_checked` in the project's `state.json`,
-`<set>/<path in the set>` -> ISO time, and a file that is gone is dropped.
-
 Pick (docs/features/fix-agent-problems-in-the-retro.md, "Whole sessions are read for what could be better"):
 `rules-kit pick` picks the sessions a `rules-kit:talk-reader` reads whole, by counts with no model. Window: the one of
 `messages` (`message_since`). Candidates: the project's main transcripts changed in it with PICK_MIN_OWNER or more owner messages (as `messages`
@@ -687,8 +666,6 @@ PROFILE_LINE = "## project-lead"  # the line of `.claude/dev-kit.md` that makes 
 FIXES_PER_WEEK = fixes.FIXES_PER_WEEK  # the cap of landed fixes per set per week, shown by `items`
 DOCS_KEY_WORDS = 4  # words of the passage in a docs-run item's default key
 KIND_ORDER = {fixes.DOCS_KIND: 0, fixes.REPEAT_KIND: 2}  # the order of `items`; any other kind: 1
-RULE_FILES = 5  # `rule-files` gives this many, as many old docs as the weekly docs run takes
-RULES_CHECKED = "rules_checked"  # project state: rule file -> when its last search for repeats was
 DOCS_OPEN = ("owner", "open")  # the docs items `docs-finding --from-item` moves
 DOCS_PATH = re.compile(r"[\w./-]+\.[A-Za-z]\w*")  # a file path in a docs item's `seen:` text
 REVIEW_HOURS = 20  # no retro is due while the last review is younger
