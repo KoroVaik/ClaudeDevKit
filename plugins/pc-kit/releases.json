@@ -1,4 +1,5 @@
 {
+  "0.1.123": {"kind": "routine", "date": "2026-12-30", "reason": "no idle session is asked for a custom compact while its context holds under 150k tokens"},
   "0.1.121": {"kind": "routine", "date": "2026-12-30", "reason": "no reminder push of a benefit the owner already pressed"},
   "0.1.119": {"kind": "routine", "date": "2026-12-29", "reason": "the sessions the owner talks with stay open and come back also during the full stop; the memory push comes at 5 waiting sessions and counts the open ones"},
   "0.1.118": {"kind": "routine", "date": "2026-12-28", "reason": "a message held by the full stop no longer restarts the idle clock, so a session is asked to move before its cache expires"},

@@ -128,8 +128,8 @@ repo): a restart per bump cut into talks with the owner several times an hour.
 ## Move ask
 
 Move ask: when the Lead has been idle 50 minutes, also while one of its Manager sessions works, and its conversation
-grew since its last move, the watcher sends the line `MOVE idle: ...` before the Lead's cache expires (a Lead that did not
-grow is left to go cold: its context is small; why: `docs/features/lead-keeps-running.md` and
+grew since its last move and holds at least 150k tokens, the watcher sends the line `MOVE idle: ...` before the Lead's cache expires (a Lead that did not
+grow or holds less is left to go cold, with no ask and no pause: under 150k a move mostly costs more than it saves; why: `docs/features/lead-keeps-running.md` and
 `docs/features/catch-wasted-work.md` of the plugin repo). The Lead moves as in "Restart the Lead" step 1 at once (no
 OVER needed), with `handoff save --file <file> --pause`, and ends its turn with the text the command prints last; it is then paused
 until the owner's message, a letter or an event, which starts the move and is handled right after it (`dev-kit:manager`, "A task from the

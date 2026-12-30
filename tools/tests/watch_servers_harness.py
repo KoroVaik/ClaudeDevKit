@@ -185,7 +185,7 @@ class WatchServersWakeHarness(unittest.TestCase):
         self.pult = self.tmp / "pult"
         (self.pult / "logs").mkdir(parents=True)
         self.wake_state()
-        self.sizes(LEAD_SID, 1000)
+        self.sizes(LEAD_SID, 200000)
         self.lead_transcript = self.projects / f"{LEAD_SID}.jsonl"
         self.pult_transcript = self.projects / f"{PULT_SID}.jsonl"
         for f in (self.lead_transcript, self.pult_transcript):
@@ -238,8 +238,8 @@ class WatchServersWakeHarness(unittest.TestCase):
             {LEAD: {"pid": os.getpid(), "started": self.started, "version": version, "ext": {}}}), encoding="utf-8")
 
     def sizes(self, sid, tokens):
-        """What the fake `sessions.py size` prints: the lead and the task session at 1000 tokens, `sid` at `tokens`."""
-        rows = {LEAD_SID: 1000, TASK: 1000, sid: tokens}
+        """What the fake `sessions.py size` prints: the lead and the task session at 200000 tokens (over the floor of the move ask), `sid` at `tokens`."""
+        rows = {LEAD_SID: 200000, TASK: 200000, sid: tokens}
         (self.bin / "size.txt").write_text("".join(f"{k} | {v} | 1000000 | m\n" for k, v in rows.items()), encoding="utf-8")
 
     def wake_state(self, **state):

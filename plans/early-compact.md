@@ -21,4 +21,12 @@ The measurement: [custom-compact-payback.md](../docs/findings/custom-compact-pay
 
 ## State
 
-Spend: none yet.
+Built: `$MoveMinTokens` = 150000 in `plugins/pc-kit/scripts/watch-servers.ps1`, checked by `Get-MoveSizeWhy` for both idle asks (a lead; a task or scheduled
+session). The records name the skip `under_floor`. The saving mode closes a resting session under the floor without waiting for an ask that will not come.
+
+- Fill limit: left at 0.33 of the window. All models that ran sessions in December have a 1M window by the table in `sessions.py`, so it means 330k. Only on a 200k
+  window would it ask at 66k; no such session is in the records.
+- Compacts at the switch to the super saving mode: left as they are. With the floor each session under 150k would save about one turn that writes its notes,
+  roughly 0.01% of the weekly limit (reckoned from token weights, not measured: no such compact is in the records yet).
+
+Spend: <0.1% of the weekly limit, estimate; API: 0 USD.

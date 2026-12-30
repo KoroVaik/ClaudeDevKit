@@ -28,7 +28,7 @@ time; a mode you switched off does not come back by itself before the reset.
 - A crash PC Service must tell you about, and a question to a session whose program holds memory others wait for.
 - The news to a lead that its session is gone, hangs, stopped or ended with no report; a critical item of the retro.
 - Going on after the 5-hour limit or a Claude error cut a session.
-- The compact of a silent or overfull session, the warning that a limit is close, a session you or a lead asked for that waits for memory.
+- The compact of a silent session (from [150 thousand tokens](catch-wasted-work.md) on) or an overfull one, the warning that a limit is close, a session you or a lead asked for that waits for memory.
 - The question to the DevKit lead about an urgent plugin version (below).
 - The return of a session Claude closed, with no turn, and the pushes of the mode itself.
 

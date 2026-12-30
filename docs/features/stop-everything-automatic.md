@@ -35,7 +35,7 @@ A new talk you asked for that waits for memory starts too. Why: owner, 2026-12-2
 
 ### Sessions you keep reachable
 You may name more sessions that must stay reachable, such as a lead. When Claude closes one, the Watcher brings it back with no turn. Its timers and the Watcher's messages stay off, save one:
-the idle ask, which a talk with you gets too, also one opened during the stop. Such a session that grew in your talk writes its notes after 50 minutes of silence, while its cache is warm, and your
+the idle ask, which a talk with you gets too, also one opened during the stop. Such a session that grew in your talk and holds at least 150 thousand tokens writes its notes after 50 minutes of silence, while its cache is warm, and your
 next message starts the compact ([a paused session](catch-wasted-work.md)). One that is already cold is never asked: the notes would cost a
 whole reread. Why: owner, 2026-12-26: a return to a cold, grown session costs more than the one turn.
 A custom compact that such a session asks for in a turn you started runs as always: one turn that loads its notes. Why: owner,
