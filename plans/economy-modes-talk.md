@@ -24,4 +24,15 @@ Success: he agrees what stays on and what is off in both modes, his decisions st
 
 ## Owner's approval
 
-Nothing agreed in this talk yet.
+- **A lead's restart for a new plugin version** stays off in the saving mode, but the DevKit lead asks him whether to restart the leads. His words: «перезапуск лід
+  заблочений, це правильно, але треба, щоб DevKit лід спитав, чи перезапустити, чи не треба, бо інколи є такі правки, які варто внести, а деякі нетермінові, то
+  можуть чекати», then «я ж сам тобі сказав це зробити». So: it asks for a release marked `critical` in `releases.json`; a routine one waits for the reset with no
+  question. On his yes the restart must work: today `restart-leads.ps1` refuses in every mode (`Test-AutostartStopped`), also by hand. Facts: December had 6
+  critical releases among nearly 500.
+- **Helpers in the saving mode:** every session knows the mode, and asks him before more than 5 helpers at once. His words: «всі розуміли, що вони в режимі економії
+  і вони не можуть без дозволу створити там купу сабагентів [...] Це краще відкласти вже на потім або після апрува», then «в економії питати є сенс, якщо там більше 5,
+  тобто реально багато роботи, нестандартно багато роботи». The super mode keeps its limit of 2. Why not 2 here too: he turned that down. This changes the
+  row «Helpers: as always» of [economy-modes.md](economy-modes.md). The code is there for the super mode only: `helper_problem` of `saving_modes.py`; the notes say
+  nothing of helpers in the saving mode.
+
+Still open: the rest of the list above, as shown to him.
