@@ -17,6 +17,7 @@ One folder per page, `<home>/.claude/design-kit/<page>/`, in or outside a projec
 - `brief.md`: the purpose (step 1), what is agreed, what he rejected and why. Update it before each drawing.
 - `v1/`, `v2/`, ...: one folder per round, never overwritten, so «поверни як було» is one step.
 - `<home>/.claude/design-kit/lessons.md`: what his choices taught, for every page (step 5).
+- `<home>/.claude/design-kit/references.md`: good pages of known products found before, by id, with no pictures; the drawer reads it before a search and adds to it.
 
 ## 1. The purpose, before any drawing
 
@@ -33,7 +34,8 @@ For a redesign, also list what the present page tells and lets him do: a part yo
 
 ## 2. The first show: variants
 
-1. Think of 2-3 ideas that differ in what the page puts first and how it is built, not in colours. Write each into the brief in two lines.
+1. Think of 2-3 ideas that differ in how the page answers its first question and how it is built, not in colours. In every one the first question leads: an idea that
+   leads with another question means the order in the brief is wrong, so settle that first. Write each into the brief in two lines.
 2. `page-drawer` gets the folder, the ideas and the paths under "References". It draws every variant on the same data and takes the shots.
 3. A fresh `page-judge` gets the shots, the brief and the data. Act on its report: a variant that does not answer the main question, or fails, goes
    back to the drawer with the cause. At most two redraws; then drop that variant while two are left, else show it with its weak spot in the caption.

@@ -27,7 +27,8 @@ twice: to the idea and to the finished page. Why: owner, 2026-12-30: «щоб м
 
 ### Known products as examples
 Before new variants the designer looks at similar pages of known products in OpenUI (free account, 100 calls a day, your sign-in) and draws its own. It copies
-and keeps none of them: their terms allow study and forbid collecting screens for training. Without OpenUI it goes on. Why: owner, 2026-12-30: «хай воно так і працює».
+and keeps none of them: their terms allow study and forbid collecting screens for training. Without OpenUI it goes on.
+What it found is kept as a list (number, product, kind of page, what is good) with no pictures, and is looked at before a new search, so fewer calls are spent. Why: owner, 2026-12-30: «хай воно так і працює».
 
 ### It learns from your choices
 What you prefer or refuse is kept in one private file for all pages, in the designer's own words.
