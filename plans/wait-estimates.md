@@ -58,3 +58,9 @@ the hint. So the hint is good and the sessions did not use it. 96 of the 141 lin
 yet (agent-kit's "Launch line" allowed it); after the call the time told was still a median 3.2 times the hint.
 
 Fixed: the launch line always comes after the call (agent-kit 0.2.49), and the hint ends with the time to write (dev-kit 0.1.329).
+
+## Check of 2026-12-31
+
+Zhratva, helper runs over a minute in sessions started from 2026-12-24, 04:00 to 2026-12-30 (UTC): 56 with a time told in the launch line. Within 2 times of the real one: 32;
+told longer: 19 (up to 33 times); shorter: 5. Before the fix it was 19, 31 and 3 of 53, so it is better but not enough. The lines were matched to runs by order, so a pair launched
+together may be swapped. The cause of what is left was not looked for.
