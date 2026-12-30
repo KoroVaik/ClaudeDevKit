@@ -16,10 +16,31 @@ and, to the Lead's offer of a backlog item: «запусти дискас, хо�
 - A repeat of rule text the docs run does meet goes to the retro (`plugins/rules-kit/skills/retro/SKILL.md`, "Findings from the docs run").
 - So nobody looks regularly for repeats in old rules. Not measured: how many there are.
 
-## Proposed, not agreed
+## Owner's approval
 
-- A regular check of old rule text for repeats, in a dev-kit or rules-kit run.
+Owner, 2026-12-30: «звісно, це робота ретро, але [...] якщо знаходиться от така дублікація, там, наприклад, або невідповідність, то це просто
+фікситься, там не треба саппортити цю зміну і перевіряти, чи добре вона вплинула». Asked «Хай ретро саме шукає повтори й невідповідності та виправляє їх
+без подальшого стеження? (з однією перевіркою до правки)», he said: «Ну давай спробуємо.»
+
+1. The retro itself looks for repeats and mismatches in old rule text. The docs cleanup keeps the project's documents; a repeat in rules it meets goes to
+   the retro, as now.
+2. A found one is fixed in the same run: one home stays, the other places get a link with a short description of what is there.
+3. One check before the fix lands: no detail of either text is lost, and every reader of the removed copy still reaches the home.
+4. No later check of the fix's effect. This is an exception to "Every rule edit is checked" in the retro skill and to «Three layers» in
+   `docs/features/fix-agent-problems-in-the-retro.md`; it holds also for the repeats the docs cleanup hands over. Other rule edits are checked as before.
+
+Builder decides: how many files a run takes (he was told "a few old files"; the docs cleanup takes the 5 not checked for the longest), where the record of checked files is kept,
+how the existing approver does the check of point 3. A mismatch where the text does not show which side is right is not guessed: it is a
+`question:` line of the retro's closing report.
+
+Dropped: the search in the docs cleanup (rule text is the retro's); tracking the effect of such a fix.
 
 ## Success criterion
 
-To be agreed in the talk.
+- On a rule set with one planted repeat that differs in a detail, a retro run leaves one home that holds the detail and a link in the other place.
+- That fix never comes up in a later run's check of effects; an ordinary rule edit still does.
+- The next run takes other files.
+
+## Next step
+
+Build after the token-saving stop ends (2026-12-30 16:00): the section check, then the retro skill, `rules-kit` scripts with tests, both feature files.
