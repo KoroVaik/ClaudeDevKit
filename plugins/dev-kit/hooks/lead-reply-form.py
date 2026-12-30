@@ -1,5 +1,6 @@
 """Stop hook: a project lead's reply to an event keeps the message form; a «Design:» session's reply that names an item
-carries its screenshot (`scripts/design_shots.py`, the whole check). The rest of this text is about the lead.
+carries its screenshot (`scripts/design_shots.py`, the whole check). The rest of this text is about the lead. A reply with two or more `# ` topics
+has its own check, `topics_problem`.
 
 Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », see `scripts/session_titles.py`), only a
 turn not woken by the owner (a session's message, a PC Service event, a subagent notice, a timer). Any text block before
@@ -258,12 +259,23 @@ def topics(text):
     return found[0 if found[0][1] else 1:] if len(found) > 2 else []
 
 
+def has_blocks(text):
+    """Whether a block title stands in the text, code fences and quotes left out."""
+    return any((unchanged_line.parse_title(row) or ("",))[0] in TITLES for row in question_count.visible_lines(text))
+
+
 def topics_problem(parts, expected, moment):
     """The same as `form_problem` for a reply with several topics (project-lead, "Message templates", "Several topics"): free text is
     fine under a heading, a line `---` parts two topics, and the topic with the blocks keeps their form."""
-    for number, (name, body) in enumerate(parts):
-        if not name:
+    if not parts[0][0]:  # above the first heading: only the first lines the form allows
+        rows = [row.strip() for row in question_count.old_form(parts[0][1]).splitlines() if row.strip()]
+        if not all(row.startswith((*RESULT_LINES, "(напиши \"+\"")) or unchanged_line.CONCLUSION_RE.match(row)
+                   or unchanged_line.CONFIRM_RE.match(row) for row in rows):
             return "текст перед першим заголовком теми"
+        parts = parts[1:]
+    if not any(question_count.dots(body) or has_blocks(body) for _, body in parts):
+        return "теми без жодного питання і без блоків"
+    for number, (name, body) in enumerate(parts):
         rows = body.splitlines()
         if number < len(parts) - 1:
             if not rows or not re.match(r"-{3,}\s*$", rows[-1]):
@@ -271,7 +283,7 @@ def topics_problem(parts, expected, moment):
             body = "\n".join(rows[:-1]).strip()
         if not body:
             return f"порожня тема «{name}»"
-        if any((unchanged_line.parse_title(row) or ("",))[0] in TITLES for row in body.splitlines()):
+        if has_blocks(body):
             problem = form_problem(body, expected, moment)
             if problem:
                 return problem

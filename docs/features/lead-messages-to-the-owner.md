@@ -16,7 +16,7 @@ written out in full, each its own line «● **1. <Тема>:** <що стало
 reads in your own words with no agent terms. Every other open question is only counted in the last line. The
 window changes only after you answer, or when the Lead finds a shown question settled or its reason changed: answered questions leave and the next oldest come in; a new question only raises
 the counter, and an urgent one that arrives meanwhile takes the first place in the next window. When the Lead admits a mistake,
-its question about a new rule joins the window at once, as a third one if two stand there, and stays until you answer. Every Lead message
+its question about a new rule comes at once under its own heading, then stands first in the window until you answer. Every Lead message
 that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
 «так», sent at any moment, answers the same shown questions. When more wait, the window ends with «● **Чекаю на тебе (6!):** ще 4 питання в черзі»: the number is every question that waits, and the same number stands in
 the session's title ([Session titles show open questions](session-titles-show-state.md)). A bare «так» or «ні» answers the shown questions; «1 так»
@@ -60,7 +60,7 @@ The next-task proposal is an ordinary queue item, not a closing line of its own:
 прощу почати обговорення».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
-one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the grey merge note «Злито: <що> в main» during your talk) or only the blocks.
+one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the grey merge note «Злито: <що> в main» during your talk), only the blocks, or topics under their headings ("Several topics in one message").
 The text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
 opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines; when you
 complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when work here stands until you act outside the

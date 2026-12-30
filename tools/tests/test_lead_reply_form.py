@@ -356,9 +356,11 @@ class LeadReplyFormTests(unittest.TestCase):
         report = f"# Звіт ретро\n\nТри правила виправлено.\n\n> # Зразок\n\n{dot}**1. Звіт:** він готовий. Показувати щотижня?"
         rule = f"# Нове правило\n\n**Як буде:** ось так.\n\n{dot}**2. Заголовки:** теми змішались. Записати правило, що вони окремо?"
         good = "\n\n---\n\n".join((report, "# Сесії\n\n" + blocks, rule))
-        for text in (good, "\n\n---\n\n".join((report, rule))):
+        fenced = good.replace("> # Зразок", "```\n**Статуси сесій:** на 10:00\n```")
+        act = dot + '**Зроби:** вхід - Chrome\n(напиши "+", коли готово)'
+        for text in (good, "\n\n---\n\n".join((report, rule)), fenced, f"**Готово:** копія\n\n{good}", f"{act}\n\n{good}"):
             self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
-        for text in (good.replace("---", "", 1), "Ось звіт.\n\n" + good, good.replace(blocks, blocks + "\n\nЩе текст."),
+        for text in ("# А\n\nЧекаю.\n\n---\n\n# Б\n\nНапишу пізніше.", good.replace("---", "", 1), "Ось звіт.\n\n" + good, good.replace(blocks, blocks + "\n\nЩе текст."),
                      good.replace("Три правила виправлено.\n\n> # Зразок", "").replace(f"{dot}**1. Звіт:** він готовий. Показувати щотижня?", ""),
                      good.replace(" на 14:05", ""), "# Звіт ретро\n\nТри правила виправлено.\n\n" + blocks):
             with self.subTest(text=text[:60]):

@@ -63,8 +63,8 @@ setup, registration) with these differences:
 - Self-push: a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]` message with the
   push text; only then send that one push (PushNotification) and do what the message says; set no timer yourself. When he
   says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name "<your session name>"`.
-- Before a new look of chat text is shown to him, a helper looks at his phone screenshots of the chat (none at hand: ask him for
-  one) and says whether each line of it fits that screen. Why: a look chosen without them did not fit. It is shown on a recent real reply (the Lead's or another session's), short, as a pair «Було» / «Стало».
+- Before a new look of chat text is shown to him, the session looks, through a helper, at his phone screenshots of the chat (none at hand: ask him for
+  one) and checks that each line of it fits that screen. Why: a look chosen without them did not fit. The new look is shown on a recent real reply (the Lead's or another session's), short, as a pair «Було» / «Стало».
   Why: on a made-up sample he cannot see whether it got better.
 - When you stand waiting on him, a question to him is open: at a step in the middle «**<Тема>:** <що готове і де подивитися>. Так добре?»,
   at the end the one of "The end of the talk". A reply that asks nothing says that nothing waits on him, and no push comes. So a talk

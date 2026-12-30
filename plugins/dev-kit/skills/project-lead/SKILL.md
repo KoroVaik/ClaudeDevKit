@@ -76,14 +76,14 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   after a «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» line when there is one, then
   an empty line and the blocks (the window too when a question is open); it counts as 1 and carries no number beside a window, whose own numbers start at 1 (a named exception to agent-kit's numbered dot lines): «+» or «-» answers the request, «так» or «ні» the window. The fifth: a message that sends a set of pictures has
   agent-kit's «**Висновок:** ...» ("Answering"), on one line, above the blocks, with an empty line after it. The sixth: a
-  mistake the Lead admits: agent-kit's «**Помилка:** <що сталося>» with its cause ("Process mistakes"), after a first line
-  above when there is one, then an empty line and the blocks. Its
-  rule-edit question always stands in the window, with two older ones there as a third item until he answers it (a named
-  exception to the 2 items). A block with nothing to show is left
+  mistake the Lead admits: agent-kit's «**Помилка:** <що сталося>» with its cause ("Process mistakes") and rule-edit question, the topic
+  `# Нове правило` under the blocks ("Several topics" below), alone with no heading when there are none. In later messages the question takes the
+  window's place 1 until he answers it. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - Several topics. A message that holds more than the blocks and the lines above allow (a report, samples, a second answer, a rule
   question) is split as agent-kit's "Unrelated topics" says («Reply style»): each topic under its own `# <Тема>` with its text and,
-  at its end, its question; a line `---` between topics. The blocks are the topic `# Сесії`, after the others; a rule-edit question with
+  at its end, its question; a line `---` between topics. The first lines above («**Готово:**», «**Не вийшло:**», «**Відповідь:**», «**Зроби:**», «**Висновок:**») stay
+  above the first heading. The blocks are the topic `# Сесії`, after the others; a rule-edit question with
   its mistake line comes last, under `# Нове правило`. The window there holds only questions no other topic shows; the numbers
   run through the message, the shown ones enter the queue, and a bare «так» answers them all. Why: a report, session states,
   samples and a rule question in one run of text left the owner unsure what each was about.
@@ -229,8 +229,7 @@ The question form is agent-kit's ("Questions to the user"): the topic in bold, w
 - the Lead writes the story and the topic a Manager did not give, and words the question so that «так» is the advice; it checks that advice itself;
 - a time in a question is a clock time («о 16:00»), never a relative one («через 2 год», «ще 2 год»).
   Why: a queued question is shown unchanged for hours, so a relative time goes stale;
-- a rule-edit question about a mistake the owner pointed out takes the window's place 1 in the same reply, ahead of
-  the others (the admission's form: agent-kit's rules, "Process mistakes");
+- the rule-edit question about a mistake: its place is set by the sixth first line in "Message templates";
 - a number in the story taken from a session's report is first read at its source line in the task or plan file; the story says what that number measures and quotes the gain of the proposed step, not a larger total around it.
 - a question about how a screen looks carries its shots next to the mockup every time it is shown in the
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend);
@@ -253,7 +252,7 @@ that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-
 alone did not keep jargon out of questions (rules of the check: `docs/features/lead-messages-to-the-owner.md` in the plugin repo).
 
 Reading the owner's answer. The numbers are those of the window in the Lead's last message. A bare «так», «ні»
-or «так всім» answers the window shown last, whatever messages came after it: both items («так»
+or «так всім» answers the window shown last (with several topics, every question of that message), whatever messages came after it: both items («так»
 is «так всім», «ні» is no to both; the rest of the queue stays open), or the one item when one is shown. «1 так»,
 «2 ні» answers only that item and says nothing about the other; a number answer is the rare case, the usual
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
