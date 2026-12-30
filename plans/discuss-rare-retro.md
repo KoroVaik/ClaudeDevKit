@@ -87,6 +87,30 @@ Not agreed yet: the split of the retro (below).
      problem returned, plus a small random sample. An edit with 10 later sessions and no return is closed as worked. The list of waiting ones (over 500 in ClaudeDevKit) shrinks by this rule.
    - **Claude news** keep their promise of a day: the facts keeper gets its own small daily start, only when there is a new line.
    - The skill's step order, `rules-kit due`, `deep-cost`, the Lead's part and the feature file change with it; the file is held by c/less-upkeep until its merge.
+   Settled after the check against the talk and the code (these win over the lines above where they differ):
+   - **A find** is a new line of any source, script signs included, that no fixing run has looked at. `low` and `hint` never start a run; an item already looked at and left `waiting` counts only
+     when seen again. The weekly deep reading starts in every retro project with new sessions, also with no finds; it is then a reading run and fixes only what meets the conditions.
+   - **Letters between sessions**: all of them are still read, none picked, in every fixing run and at least weekly (his words of 2026-12-04; they cost little). Picking by signs is only for
+     whole sessions. Per weekly run: talks with helpers 40 returned and 20 random, random actions 4 of each kind, whole sessions 3 of each of the four kinds, one of them calm.
+   - **Whose rule**: the daily matching reader also names the owning set. It gets the open items of the project's own set, `global` and the plugin sets, and the find is recorded there, so the
+     same cause from two projects meets. The part reader for packets of `message-finds` runs daily; only that of `rules-kit parts` is weekly.
+   - **Urgent**: the matching reader marks lost or blocked work, and one cause twice in a day; such a line is recorded with `--critical` and goes to the Lead at once.
+   - **«поверни»** never waits for a run: point 1 does it at once; `revert-request` stays as a fallback with no gap. «A revert» in the conditions means a retro fix that did not work.
+   - **State**: `owner_read_at` with its own cursor (daily), `last_review` (fixing run), `deep_read_at` with the cursor of letters, helper talks, `auto-picks` and `spend-table`. The daily job never
+     calls `done` (it would move every cursor and stamp the review). It keeps the levels per message; `talk-scores` runs weekly over the kept levels. `retro_due`, which holds the docs session
+     (`docs_weekly.py`), is true only when a run may really start.
+   - **How Haiku is started**: detached after the daily scan, outside its lock, as `claude_benefits.ask_model` does it (`claude -p --no-session-persistence --model haiku --safe-mode --tools ""`,
+     the API key removed): the batch goes in as text, the model is passed (the agent file says opus), `autostart_stopped()` is kept. One run per project a day; its tokens go into the store
+     as retro spend. A failed or malformed batch does not move the cursor and is read again the next day.
+   - **Edit checks**: an edit of another session has no problem place today (635 wait, none has one), so silence proves nothing. `edit-rules` records the kind and place from now on; the script
+     closes an edit as worked only with a place, 10 later sessions of its set, no return and no `not better` figure. An edit with no place gets the honest status `closed-unchecked`, except a random
+     10 per weekly run, which the reviewer reads, also for `needless` and for clashes. He was told that this check of everything is the weak spot, and called a check of every item too dear.
+     What the script closes, and the backlog at the first run, is not in his report and makes no `report` due. The retro's own fixes are checked as now.
+   - **Every fixing run** also does: the store's repeat query, `sweep`, `link` with `unbuilt:`, items of kind `docs run` and `repeat`, experiment results, `spend sign` and `weak code spot`,
+     process notes, titles and report texts. Daily by script: `expire` and the script part of `check`. `deep-cost` counts weekly runs.
+   - **Claude news**: `rules-kit due` gives a reason `news`; the Lead of ClaudeDevKit starts one Sonnet session that does the facts part of today's step 4 whole and hands in a branch; `facts
+     changed` finds go to the next fixing run.
+   - Order: after point 1 lands, since both change `revert`, `edit-rules` and the approver; and after c/less-upkeep. Recount the expected units once the numbers above are in.
    - Expected: about 28M units a week in place of 60M (2.5% of the present limit, 3.8% of the one from 2027-01-04); late fixes 2 days at the median, 6 at worst.
    - Check two weeks after it lands, from the store: units a week, the delay of fixes, finds of deep reading in calm sessions. Over 35M a week, or a find he had to repeat himself because the
      run had not come yet: the starting conditions are looked at again.
