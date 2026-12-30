@@ -66,7 +66,7 @@ ONE_LINERS = (
 )
 # First line: an owner request's result, the answer to his complaint or question, or a request for him to act.
 RESULT_LINES = ("**Готово:**", "**Не вийшло:**", "**Відповідь:**", "**Зроби:**")
-PICTURE = (".png", ".jpg", ".jpeg")
+PICTURE = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 LATE_MINUTES = 3  # the title's time may be this many minutes before the message's own timestamp (writing takes time)
 # A block line: a bold-label line («**Працює:** «M: X» - що (~15 хв)», «**Чекає на тебе:** ...», «**Вирішено:** ...»),
 # an indented or list line, a numbered item, the counter line, a sub-section line.

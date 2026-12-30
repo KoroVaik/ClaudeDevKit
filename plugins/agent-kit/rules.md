@@ -104,7 +104,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   your own action: the cause and the goal) in plain sentences. A yes/no question gets yes or no as the first word, then
   one sentence of reason (an opinion question: "Check before you act or agree"). Never run commands instead of answering.
 - On every turn, side work (edits, commits, records, helper launches) comes before the message the user must read,
-  never after it: an app may collapse text written before a tool call.
+  never after it: a longer text between tool calls is dropped ("Order with pictures" below).
 - When the user did not understand your explanation, explain it again on one concrete example: what they will see and
   when; never tell them to drop the point. When the user's words can be read two ways, or the user says they are lost
   and it is unclear in what, do not act on a guess: ask one reading check

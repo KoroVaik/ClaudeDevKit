@@ -21,7 +21,7 @@ import question_count  # noqa: E402
 import session_kind  # noqa: E402
 
 NOTE_CAP = 400
-PICTURE = (".png", ".jpg", ".jpeg")
+PICTURE = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 TAIL = 4_000_000
 LABEL_RE = re.compile(r"^\s*(?:[-*] )?\*\*[^*]+:\*\*")
 HINT = ("Step notes hook: while you worked on the user's previous message you wrote step notes in the chat, for example "
