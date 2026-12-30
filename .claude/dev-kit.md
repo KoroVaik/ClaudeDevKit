@@ -39,6 +39,13 @@
   it again before the merge (`plugins/dev-kit/skills/project-lead/merge-checks.md`, "Deleted or renamed files"). Why: the merge that moved `plugins/pult` to `plugins/pc-kit` blocked every Bash, PowerShell and Write
   call in every session.
 
+## long commands
+
+| Pattern | Why |
+|---|---|
+| `python[^\n;&]*run-tests\.py` | the full run takes minutes; for one quick test file use `python -m unittest` |
+| `python[^\n;&]*test_watch_servers` | the watcher tests start real PowerShell processes and take minutes |
+
 ## documentation
 
 | Setting | Value |
