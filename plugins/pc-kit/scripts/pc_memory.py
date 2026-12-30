@@ -12,7 +12,7 @@ script decides, whoever calls it; the Watcher only runs `serve` each round. No m
   pc-memory critical --program Unity --until HH:MM --why "..." | --off     nobody lowers or closes it until then
   pc-memory answer yes|no [--program Unity] [--until HH:MM]                the answer to an ask of this script
   pc-memory cancel --name "M: x" | status
-  internal: `return` (the Watcher, before it brings a session back), `script-session` (start-session.ps1), `raw` (the hook
+  internal: `return` (the Watcher, before it brings a session back), `fits` (does one that waits fit now), `script-session` (start-session.ps1), `raw` (the hook
   raw-session-start.py), `serve` (one round), all with --min-free from the Watcher when it differs; `guard`, kept running by
   `serve`: looks at the free memory every second and, when it runs out, takes back memory nobody touches (no close).
 
@@ -81,6 +81,7 @@ ROUND_SEC = 1200  # a longer `serve` is logged as hung
 LOG_GAP_SEC = 300
 STARTS_PER_ROUND = 3
 START_TRIES = 3
+BACK_IDLE_SEC = 20  # a session that came back and is idle this long after it holds what it will hold: its promise ends
 LOW_MB = 2048  # Claude looks once a minute and closes idle sessions below about 1024; a growing program takes 1 GB in 8 s
 GUARD_STEP_SEC = 1
 GUARD_SETTLE_SEC = 3  # Windows gives the trimmed memory back within this time
@@ -562,6 +563,11 @@ def hold_sec(item):
 def reserved(state, at):
     """MB promised to starts that have not grown yet; ended promises, and those of a session that is gone or idle, are dropped."""
     total, kept = 0, []
+    if any(r.get("name") and not r.get("pids") for r in state["reservations"]):
+        by_name = {s["name"]: s["pid"] for s in sessions() or []}
+        for item in state["reservations"]:
+            if item.get("name") in by_name and not item.get("pids"):
+                item["pids"] = [by_name[item["name"]]]
     settled = [r for r in state["reservations"] if r.get("pids") and r.get("idle_from", at + 1) <= at < r["until"]]
     idle = {s["pid"] for s in sessions() or [] if s["status"] == "idle"} if settled else set()
     for item in state["reservations"]:
@@ -632,6 +638,8 @@ def ask_for(state, item, floor, at):
     if item["state"] == "granted" or (item["state"] == "waiting" and item["id"] in fitting(state, floor, at, item["id"])):
         state["queue"].remove(item)
         reserve(state, item["key"], item["mb"], at, hold_sec(item))
+        if item["kind"] == "return":
+            state["reservations"][-1].update(name=bare(item["name"]), idle_from=at + BACK_IDLE_SEC)
         return True, item
     return False, item
 
@@ -876,11 +884,28 @@ def cmd_return(args):
             else:
                 state["queue"].append(item)
             return WAIT
+        drop_returned(state, sessions())
         go, item = ask_for(state, item, args.min_free, at)
         if go:
             return 0
         print(short_line(state, item, args.min_free))
         return WAIT
+
+
+def cmd_fits(args):
+    """Asked by the Watcher between its rounds: 0 when a session that waits to come back may start now, else 75."""
+    with file_lock("lock", 10):
+        state = load()
+    drop_returned(state, sessions())
+    fit = fitting(state, args.min_free, time.time())
+    return 0 if any(q["id"] in fit and q["kind"] == "return" for q in state["queue"]) else WAIT
+
+
+def drop_returned(state, live):
+    """A session somebody else brought back waits no more: it must hold no place before the others."""
+    up = {name for s in live or [] for name in (s["name"], s["short"]) if name}
+    state["queue"] = [q for q in state["queue"] if q["kind"] != "return" or not (
+        {bare(q["name"]), q["key"].split("|", 1)[1][:8]} & up)]
 
 
 def cmd_raw(args):
@@ -1187,6 +1212,7 @@ def session_sizes(state, live, procs, at):
 def tidy_queue(state, live, at):
     """Drop what nobody waits for any more; the letters to send about it: [(project, text)]."""
     letters, kept = [], []
+    drop_returned(state, live)
     ids = None if live is None else {session["id"] for session in live}
     for item in state["queue"]:
         if item["state"] == "starting" and at - item.get("since", 0) >= STARTING_SEC:
@@ -1702,6 +1728,7 @@ def main(argv=None):
     back.add_argument("--owner", action="store_true")
     back.add_argument("--wait-only", action="store_true", help="only keep its place in the queue")
     add("raw", cmd_raw, "--name")
+    add("fits", cmd_fits)
     for name, call in (("program", cmd_program), ("use", cmd_use)):
         program = add(name, call)
         program.add_argument("--program", required=True)
@@ -1725,7 +1752,7 @@ def main(argv=None):
         return 2
     except Exception as exc:  # fail open: a broken script blocks no start
         log(f"WARN {args.action} failed: {type(exc).__name__}: {exc}")
-        if args.action in ("answer", "critical", "cancel", "status", "serve"):
+        if args.action in ("answer", "critical", "cancel", "status", "serve", "fits"):
             print(f"pc-memory: {args.action} failed: {exc}", file=sys.stderr)
             return 1
         return 0

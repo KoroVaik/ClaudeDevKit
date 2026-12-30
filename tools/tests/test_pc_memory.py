@@ -246,6 +246,23 @@ class PcMemoryTest(unittest.TestCase):
                                   {"key": "b", "mb": 1000, "until": time.time() + 600, "pids": []}]}
         self.assertEqual(1000, pm.reserved(state, time.time()))
 
+    # protects: Bug
+    def test_return_somebody_else_made_holds_no_place_and_one_that_came_back_gives_its_promise_up(self):
+        # 2026-12-30: eight sessions brought back by hand still stood in the queue before the others.
+        self.free(1000)
+        for name, key in (("Discuss: A", "aaaa1111"), ("Discuss: B", "bbbb2222")):
+            self.assertEqual(75, self.call("return", "--name", name, "--id", key)[0])
+        self.assertEqual(75, self.call("fits")[0])
+        self.free(1500 + 400)
+        self.assertEqual(0, self.call("fits")[0])
+        self.session("x", "Discuss: A", self.site, "idle")
+        self.assertEqual(0, self.call("return", "--name", "Discuss: B", "--id", "bbbb2222")[0], self.log())
+        self.assertEqual([], self.state()["queue"])
+        self.assertEqual(75, self.call("return", "--name", "Discuss: C", "--id", "cccc3333")[0], "B's size is promised")
+        self.session("y", "Discuss: B", self.site, "idle")
+        self.shift(21)
+        self.assertEqual(0, self.call("fits")[0])
+
     # protects: Contract
     def test_queued_session_starts_later_with_its_prompt_model_folder_and_registry_record(self):
         self.free(1600)

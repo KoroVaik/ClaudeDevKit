@@ -39,7 +39,7 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   closed by Claude Code (no process, not stopped on purpose), comes back with `claude respawn` (`plugins/dev-kit/claude-facts.md`, "`claude respawn <id>` brings back a session Claude Code closed"; log HEAL-TASK; HEAL-TASK-TIMEOUT when it hangs past the same bound).
   So does a session started with `scripts/start-session.ps1`, listed as a file `~/.claude/pc-kit/started/<short id>` (`-KeepId` adds a running
   one, `-DropId` takes one off), and a session of a project's `## schedule` section. All of these and the leads ask `pc-memory` first (below) and
-  come back one per round (log HEAL-WAIT with the largest memory users; HEAL-WAIT-LONG for a lead after 30 minutes only when that script fails). A live lead or task session that stopped on the
+  come back in one round, as many as fit (one per round only when `pc-memory` gives no answer; log HEAL-WAIT with the largest memory users; HEAL-WAIT-LONG for a lead after 30 minutes only when that script fails). A live lead or task session that stopped on the
   usage limit is logged once per stop (LIMIT, with the reset time; LIMIT-END when it goes on). After the reset the
   watcher sends it a «go on» message by the one-shot sender of the wakes (LIMIT-RESUME; then LIMIT-RESUME-TAKEN or
   LIMIT-END; a send the account refuses: LIMIT-RESUME-FAILED; the give-up: LIMIT-RESUME-GIVEUP, and only then the

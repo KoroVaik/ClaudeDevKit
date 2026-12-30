@@ -14,9 +14,9 @@ At Windows logon each project's lead and the Remote Control server are started; 
 ### A dead lead comes back
 A lead that runs counts as running whatever mark stands before its name ([Session titles show open questions](session-titles-show-state.md)),
 so no second one is started beside it.
-A lead or server that is down for two checks of the watcher is brought back, at most 3 tries an hour, then
+A lead or server that is down is brought back within seconds of the check that sees it, at most 3 tries an hour, then
 the watcher gives up until that lead or server is seen up again (not after a close on low memory: «A session Claude closed comes back once memory allows»). A task session a project lead registered,
-closed by Claude Code and not stopped on purpose, comes back too, after two checks and with the same
+closed by Claude Code and not stopped on purpose, comes back too, as fast and with the same
 limit of 3 tries an hour. A lead whose project has no hard-ban lines on main is not brought back: it is
 blocked, not broken. A try that hangs is cut after 5 minutes and counts as a failed try; then the watcher goes
 on with its other checks.
@@ -103,9 +103,12 @@ by its lead with no record.
 ### A session Claude closed comes back once memory allows
 Claude closes idle sessions, pinned ones too, when the PC runs low on memory. The watcher brings back leads, the active task
 sessions of a lead, the sessions of a project's schedule (between their slots too) and the sessions PC Service started, each with the same conversation and
-its line on the phone. It brings back one session per check, in the order and with the free memory of the one queue
+its line on the phone. All that fit come back in one go, in the order and with the free memory of the one queue
 ([Share the PC's memory between projects](share-pc-memory-between-projects.md)), so that a return does not make Claude close the others. A session that low memory closes again is tried up to 3 times an hour and never
 given up. The log names the programs that hold the most memory; sessions that wait long get one phone push from that queue.
+Only missing memory holds a session back: once enough is free, it comes back within seconds. After a PC restart the leads start first, then all
+the others at once. One that ended under 20 seconds ago may be moving to a fresh context, so it is looked at again about 10 seconds later.
+Why: owner, 2026-12-30: «Або взагалі прибрати ці очікування, бо я сенсу просто ніякого не бачу»: eight sessions waited, one a minute, with 15 GB free.
 
 A session stopped on purpose or removed stays closed (a scheduled one until its next slot); so does a session you talk with that you archived in the
 Claude app. One you do not talk with, closed during your full stop, stays closed until the stop ends. One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add
@@ -147,14 +150,15 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 
 ## Acceptance criteria
 - Windows starts: each project's lead and the PC Service server are running without you starting them.
-- A lead is killed: after about two checks it is back.
+- A lead is killed: within about a minute and a half it is back.
+- The PC restarts with 15 GB free and twelve sessions were open: all are back within about a minute of the leads' start.
 - The watcher gave up on a lead: PC Service starts it and tells you it was down and is up, with no question.
 - dev-kit gets a routine update: the leads keep running on the old version that day and restart once on a later day.
 - dev-kit gets a critical update: a quiet lead restarts the same day; a lead in a talk writes the 30-second warning first.
 - You ask PC Service for a session and write in it the next day: it answers.
 - Claude closes that session or a scheduled one on low memory: once memory is free it is back by itself, with the same conversation.
 - That session is stopped on purpose or archived in the app: it stays closed.
-- Claude closes several sessions at once: they come back one per check, leads first.
+- Claude closes several sessions at once: all that fit come back in one check, leads first.
 - You stop the servers on purpose: nothing is brought back until the next full start.
 - You restart the leads on purpose: they come back through the restart itself, and the watcher goes on as usual.
 - A lead's start hangs: after 5 minutes it is cut, logged, and the watcher goes on; the next try follows as usual.

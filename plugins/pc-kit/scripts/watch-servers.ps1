@@ -1,7 +1,7 @@
 ﻿# Watches the servers from servers.psd1 and writes every change to ~\.claude\pc-kit\logs\servers.log
 # (the health log PC Service reads): STATE (first look), DOWN (with what is known about why), UP.
 # It fixes four mechanical problems itself:
-# - A lead or server of the list that is down for two rounds in a row is brought back by
+# - A lead or server of the list that is down (Test-SureClosed, else two rounds in a row) is brought back by
 #   start-servers.ps1 -Only <name> (the same resume as at logon): HEAL. At most $MaxHeals tries per
 #   hour per entry, then GIVEUP until it is seen up again. A lead that is down with a handoff marker (`handoff status`
 #   saved or go, a bare .md name; a cut move) is started with -Handoff <file> instead: a fresh lead with the handoff
@@ -52,8 +52,8 @@
 # - Every bring-back of a lead, a task, started or scheduled session waits until $MinFreeMB MB of memory stay free after it (Claude
 #   closes idle sessions below about 1024), so a respawn does not make Claude close the others: HEAL-WAIT <name> [<id>]
 #   (<why>, the largest memory users), once per wait. All that fit come back in one round: pc_memory.py promises each its
-#   size. One per round only when that script gave no answer. A session closed on low memory needs no second round down
-#   (once an hour), and a round comes early when 500 MB more got free than when one was refused (Test-MemoryWake). Order: leads, sessions the owner talks in, the
+#   size. One per round only when that script gave no answer. A session down for $SureSec s by the daemon log
+#   (Test-SureClosed) needs no second round, and a round comes within seconds when one is needed (Wait-NextRound). Order: leads, sessions the owner talks in, the
 #   other tasks. PC Service's server does not wait. A session closed on low memory is never given up: after $MaxHeals tries
 #   in an hour the next one waits for the hour to pass. A lead that waits $RetiredTellMin minutes gets HEAL-WAIT-LONG (once,
 #   a PC Service event), a session RETIRED-IDLE, but not while pc_memory.py keeps it waiting, whose push names it; a waiting task's `gone` line is not sent to its lead, who would end it for good.
@@ -1122,7 +1122,7 @@ function Test-RespawnWait([string]$Key, [string]$Label, [string]$Name, [switch]$
         $r = Invoke-Memory $ask
         if ($r.Code -eq 0) { $script:memoryCounted = $true; return $false }
         if ($r.Code -eq 75) {
-            if ($null -eq $script:refusedFree) { $script:refusedFree = Get-FreeMB }
+            $script:refused = $true
             $memoryAsked[$Key] = $true
             if ($taskWaits[$Key] -cne 'memory') {
                 Write-HealWait $Key $Label 'memory' "$(Get-FreeMB) MB of memory free, $(([string]$r.Out).Trim()); most used by $(Get-MemoryUsers)"
@@ -1188,12 +1188,13 @@ function Get-StartedRecords($Known) {
 # and whether that retire was for low memory.
 function Get-DaemonRetires {
     if ($script:roundDaemon) { return $script:roundDaemon }
-    $d = @{ Retired = @{}; Spawned = @{}; LowMemory = @{} }
+    $d = @{ Retired = @{}; Spawned = @{}; LowMemory = @{}; Last = @{} }
     if (Test-Path -LiteralPath $DaemonLog) {
         $n = 0
         try {
             foreach ($line in (Get-Content -LiteralPath $DaemonLog -Tail 2000 -Encoding UTF8)) {
                 $n++
+                if ($line -match '^\[?([^\s\]]+)\]? \[bg\] bg (?:retire|spawned|settled) ([0-9a-f]{8})\b') { $d.Last[$Matches[2]] = $Matches[1] }
                 if ($line -match '\[bg\] bg (retire|spawned) ([0-9a-f]{8})\b') {
                     if ($Matches[1] -eq 'retire') { $d.Retired[$Matches[2]] = $n; $d.LowMemory[$Matches[2]] = $line.Contains('[low memory') } else { $d.Spawned[$Matches[2]] = $n }
                 }
@@ -1208,6 +1209,20 @@ function Get-DaemonRetires {
 function Test-LowMemoryClose([string]$ShortId) {
     $d = Get-DaemonRetires
     return [bool]($ShortId -and $d.LowMemory[$ShortId] -and $d.Retired[$ShortId] -gt [int]$d.Spawned[$ShortId])
+}
+
+# True when the daemon log said nothing new of the job $ShortId for $SureSec s: closed, with no restart or move in progress (these
+# take under 10 s), as every session is after a PC reboot. A job the log does not name needs a second round.
+function Test-SureClosed([string]$ShortId) {
+    $at = [DateTimeOffset]::MinValue
+    if (-not $ShortId -or -not [DateTimeOffset]::TryParse([string](Get-DaemonRetires).Last[$ShortId], [ref]$at)) { return $false }
+    return ([DateTimeOffset]::Now - $at).TotalSeconds -ge $SureSec
+}
+
+# True when the last of the tries $Times is under 2 minutes old: the next one keeps its two full rounds, so a short trouble (the
+# network at a PC's start) does not use up all the tries at once.
+function Test-JustTried($Times) {
+    return [bool]@($Times | Where-Object { $_ -and ((Get-Date) - $_).TotalSeconds -lt 120 }).Count
 }
 
 # Respawns the task sessions (see the header) that Claude Code closed. Uses $agents of the round
@@ -1272,9 +1287,9 @@ function Invoke-TaskHeal {
         if ((Test-TaskHeld $r) -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; continue }
         $taskClosed[$wid] = [int]$taskClosed[$wid] + 1
         if (-not $taskGaveUp[$wid] -and -not $taskWaits[$wid]) { $taskWaits[$wid] = 'round' }
-        # A close the daemon log shows is no restart in progress: the first try needs no second round.
-        $sure = (Test-LowMemoryClose $shortId) -and -not @($taskHeals[$wid] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 }).Count
-        if (($taskClosed[$wid] -lt 2 -and -not $sure) -or $taskGaveUp[$wid]) {
+        $justTried = Test-JustTried $taskHeals[$wid]
+        if (($taskClosed[$wid] -lt 2 -and ($justTried -or -not (Test-SureClosed $shortId))) -or $taskGaveUp[$wid]) {
+            if (-not $taskGaveUp[$wid] -and -not $justTried) { $script:lookAgain = $true }
             Write-Decision $r.name 'heal_task' $(if ($taskGaveUp[$wid]) { 'gave_up' } else { 'waiting_second_round' }) $wid -MemoKey $hk -Extra @{ rounds = $taskClosed[$wid] }
             continue
         }
@@ -4453,16 +4468,13 @@ function Test-MailWake {
     return ''
 }
 
-# Whether memory got free that a session refused this round waits for (see the header): the next round need not wait its minute.
-function Test-MemoryWake {
-    if ($null -eq $refusedFree -or $refusedFree -lt 0) { return $false }
-    $free = Get-FreeMB
-    return $free -ge $MinFreeMB + 500 -and $free -ge $refusedFree + 500
-}
+# Whether a session kept waiting this round fits by now: the next round need not wait its minute.
+function Test-MemoryWake { return $refused -and (Invoke-Memory @('fits')).Code -eq 0 }
 
 # The wait between two rounds: $IntervalSec s, but $GoPollSec s while a go marker exists, and cut short when one appears
 # or the mailbox needs a round (Test-MailWake; both checked every $GoPollSec s), so an owner-asked compact or a letter
-# is seen within seconds, not up to a minute later. From 15 s on also when memory got free (Test-MemoryWake).
+# is seen within seconds, not up to a minute later. Also when a waiting session fits
+# (Test-MemoryWake), and after $LookAgainSec s when something down needs a second look.
 function Wait-NextRound {
     $from = Get-Date
     $until = $from.AddSeconds($IntervalSec)
@@ -4472,7 +4484,8 @@ function Wait-NextRound {
         if (Test-GoMarkerPending) { return }
         $why = Test-MailWake
         if ($why) { Write-Decision 'watcher' 'round' "mail_$why" -Gap $DecisionGapSec; return }
-        if (((Get-Date) - $from).TotalSeconds -ge 15 -and (Test-MemoryWake)) { Write-Decision 'watcher' 'round' 'memory_free' -Gap $DecisionGapSec; return }
+        if ($lookAgain -and ((Get-Date) - $from).TotalSeconds -ge $LookAgainSec) { return }
+        if (Test-MemoryWake) { Write-Decision 'watcher' 'round' 'memory_free' -Gap $DecisionGapSec; return }
     } while ((Get-Date) -lt $until)
 }
 
@@ -4631,7 +4644,10 @@ $memoryAsked = @{}   # session id or lead name -> $true while pc_memory.py keeps
 $leadWaits = @{}     # lead name -> @{ Since; Told } while it waits for memory (HEAL-WAIT-LONG)
 $roundHealed = $false  # a session was brought back this round uncounted by pc_memory.py: the next one waits for the next round
 $memoryCounted = $false  # pc_memory.py let the last asked session go and promised it its size
-$refusedFree = $null  # MB free when pc_memory.py first refused a session this round
+$refused = $false  # pc_memory.py kept a session waiting this round
+$lookAgain = $false  # something down needs a second look: the next round comes after $LookAgainSec s
+$SureSec = 20
+$LookAgainSec = 10
 $roundFree = $null     # free memory in MB as read this round (Test-RespawnWait)
 $roundDaemon = $null   # what the daemon log said this round (Get-DaemonRetires)
 $taskArchived = @{}  # started session id -> when it was last seen archived in the Claude app
@@ -4753,7 +4769,7 @@ while ($true) {
     $holdLogged = $fileHold
     $devKitVersion = Get-DevKitVersion
     $liveSessions = @{}  # session id -> name of each live lead and task session this round (for Invoke-LimitCheck)
-    $roundHealed = $false; $refusedFree = $null; $roundFree = $null; $roundDaemon = $null
+    $roundHealed = $false; $refused = $false; $lookAgain = $starting -or $round -eq 1; $roundFree = $null; $roundDaemon = $null
     if ($devKitVersion -and $devKitVersion -cne $lastVersion) { $leadTried.Clear(); $lastVersion = $devKitVersion }
 
     foreach ($s in $servers) {
@@ -4816,14 +4832,15 @@ while ($true) {
             $lastJob = [string](@($agents | Where-Object { $_.kind -eq 'background' -and $_.id -and (Test-LeadEntryName ([string]$_.name) $name) }) |
                 Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1).id
         }
-        $lowClosed = Test-LowMemoryClose $lastJob
-        if ($Once -or ($downRounds[$name] -lt 2 -and -not ($lowClosed -and -not $tries.Count)) -or $gaveUp[$name]) {
+        $justTried = Test-JustTried $tries
+        if ($Once -or ($downRounds[$name] -lt 2 -and ($justTried -or -not (Test-SureClosed $lastJob))) -or $gaveUp[$name]) {
+            if (-not $gaveUp[$name] -and -not $justTried) { $lookAgain = $true }
             if (-not $Once) { Write-Decision $name 'heal' $(if ($gaveUp[$name]) { 'gave_up' } else { 'waiting_second_round' }) -Extra @{ rounds = $downRounds[$name] } }
             continue
         }
         if (Test-HeldFor $name (-not $s.Lead)) { Write-Decision $name 'heal' 'hold_file'; continue }  # a stop began during this round
         if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { Write-Decision $name 'heal' 'no_bans'; $downRounds[$name] = 0; continue }  # blocked, not broken
-        $lowTries = $lowClosed -and $tries.Count -ge $MaxHeals  # never given up: the next try waits for the hour to pass
+        $lowTries = $tries.Count -ge $MaxHeals -and (Test-LowMemoryClose $lastJob)  # never given up: the next try waits for the hour to pass
         if ($tries.Count -ge $MaxHeals -and -not $lowTries) {
             Write-Critical "GIVEUP $name ($MaxHeals restarts in the last hour did not keep it up; restart it by hand)"
             $gaveUp[$name] = $true
@@ -4884,7 +4901,7 @@ while ($true) {
     }
 
     try { Invoke-TaskMoveCheck } catch { Write-Log "WARN task move check failed: $_" }
-    try { Invoke-TaskHeal } catch { Write-Log "WARN task session check failed: $_" }
+    if (-not $starting) { try { Invoke-TaskHeal } catch { Write-Log "WARN task session check failed: $_" } }  # the leads that run starts get the memory first
     if ($null -ne $agents) {
         try { Invoke-LimitCheck } catch { Write-Log "WARN usage-limit check failed: $_" }
         if (-not $Once) { try { Invoke-ErrorCheck } catch { Write-Log "WARN error-stop check failed: $_" } }

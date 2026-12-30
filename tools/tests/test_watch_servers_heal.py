@@ -12,7 +12,7 @@ import sys
 import threading
 import time
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from test_watch_servers_restart import LEAD, PLUGINS, POWERSHELL, WatcherEnv, lead_said, owner_said, plugin_json
@@ -339,6 +339,19 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         back = [l.split(" HEAL-TASK ")[1].split(" (")[0] for l in log if " HEAL-TASK " in l]
         self.assertEqual(["Discuss: Three 33333333", "M: Four 44444444"], back, log)
         self.assertEqual(1, len([l for l in log if " HEAL-WAIT M: Two 22222222 (" in l]), log)
+
+    # protects: Rule
+    def test_session_down_since_a_pc_reboot_comes_back_in_the_first_round_and_one_just_ended_after_a_second_look(self):
+        # Owner, 2026-12-30: 15 GB were free after the reboot, and eight sessions waited, one a minute.
+        self.started_closed(reason=None)  # its last line: spawned, days ago
+        self.assertEqual(1, len([l for l in self.watch_started(1) if " HEAL-TASK " in l]))
+        now = datetime.now(timezone.utc)
+        (self.tmp / "daemon.log").write_text(f"[{now:%Y-%m-%dT%H:%M:%S}.000Z] [bg] bg settled 29ca2aad (killed)\n", encoding="utf-8")
+        self.assertEqual([], [l for l in self.watch_started(1) if " HEAL-TASK " in l], "it may be moving")
+        begun = time.monotonic()
+        said = self.run_watch(2, "-GoPollSec", "1", interval=100)
+        self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
+        self.assertLess(time.monotonic() - begun, 90)
 
     # protects: Rule
     def test_next_round_comes_early_when_memory_got_free(self):

@@ -123,7 +123,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   crashed before that run) the Watcher removes itself, log HOLD-STALE.
 - A task session a project lead registered as active (dev-kit `sessions.json`; not a taken-over owner session) that Claude Code
   closed (no process, and not stopped on purpose: a `stopped` one counts only after a `bg retire` line
-  in `~/.claude/daemon.log`) for two checks in a row: `claude respawn <id>`, log HEAL-TASK
+  in `~/.claude/daemon.log`), at once when its last line there is over 20 s old, else at the next look about 10 s later: `claude respawn <id>`, log HEAL-TASK
   (HEAL-TASK-FAILED when respawn fails, HEAL-TASK-TIMEOUT when it hung past the same 5 minutes); GIVEUP-TASK when it gives up; held by the hold file too. Why: Claude Code
   closes idle background sessions on low memory (`{DEVKIT}/claude-facts.md`, "A low-memory spell closes idle background sessions").
   A hold keeps the count of closed checks. Each check also pins every live such session in `~/.claude/jobs/pins.json`
@@ -132,7 +132,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   show such a session). Why: a «Discuss:» session retired during a hold stayed closed and nobody knew (2026-12-15).
 - A session listed by `start-session.ps1` (`~/.claude/pc-kit/started/<short id>`) and a session of a project's `## schedule` section come back the
   same way. A listed one that is stopped (`-DropId` when Claude had already closed it), removed or archived in the Claude app stays closed.
-- Every one of these and a lead comes back only once 1.5 GB of memory stays free after it, one per check, in the order of the one queue for the PC's memory ([Share the PC's
+- Every one of these and a lead comes back only once 1.5 GB of memory stays free after it, all that fit in one check, in the order of the one queue for the PC's memory ([Share the PC's
   memory](../../../docs/features/share-pc-memory-between-projects.md)); until then log HEAL-WAIT with the reason and the
   largest memory users. One closed on low memory again is not given up (no GIVEUP-TASK). The push on waiting sessions comes from that queue. HEAL-WAIT-LONG (its script does not work, a lead waits 30 minutes) is a problem: tell the
   owner which programs hold the memory, and do not start the lead before memory is free. Why: Claude closes idle sessions, pinned too, on low memory, and several returns at once closed the others.
