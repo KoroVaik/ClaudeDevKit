@@ -76,7 +76,7 @@ after Unity closed at 22:44 over 8 GB were free, yet the sessions took over 5 mi
 - Left: the whole `test_pc_memory.py` and the other watcher tests; lint; docs (the feature, `start-leads-at-logon-and-heal-them.md` «one session per check», `plugins/pc-kit/README.md`,
   `docs/tech/map.md` if needed); `BACKLOG.md`: the live check of the guard with real Unity and sessions; a pc-kit version bump with its release mark; an independent review; merge main; `ГОТОВО` to the Lead.
 
-Spend: ~0.3% of the weekly limit for the second chat (the first one not measured), estimate; API: 0 USD
+Spend: ~0.7% of the weekly limit for the second and the last chat (the others not measured), estimate; API: 0 USD
 
 ## Part 2, more words of the owner (2026-12-30, passed by the Lead)
 
