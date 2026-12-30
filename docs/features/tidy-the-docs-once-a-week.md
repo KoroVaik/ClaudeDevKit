@@ -1,19 +1,20 @@
-# Tidy the docs once a week
+# Tidy the docs every two weeks
 
 Epic: [Keep docs and tests in order](../epics/keep-docs-and-tests-in-order.md)
 
 ## Purpose
-The docs of every project with a lead are audited against the documentation standard once a week by a background
+The docs of every project with a lead are audited against the documentation standard once in two weeks by a background
 session that fixes the trivial problems itself, leaves the rest as items and ends, so you answer only what is
 really yours.
 
 ## Rules
-### One run a week, on the freshly fixed rules
-Once a week, when the project changed (next rule), after the project's retro session has ended and its branch is merged (or 48 hours after it), a
-background session «Docs: <project>» runs `dev-kit:maintain-project-docs` in its weekly mode. With no retro
-that week it starts on its own after 7 days. A SessionStart hook of dev-kit starts it (it reads the retro's run
+### One run in two weeks, on the freshly fixed rules
+Once in two weeks, when the project changed (next rule), after the project's retro session has ended and its branch is merged (or 48 hours after it), a
+background session «Docs: <project>» runs `dev-kit:maintain-project-docs` in its background mode. With no retro
+in that time it starts on its own after 14 days. A SessionStart hook of dev-kit starts it (it reads the retro's run
 file in the rules-kit folder to wait for the retro and its merge); there is no PC Service task and no scheduled task. It runs for every project that has a lead.
-Why: owner, 2026-11-22: run the docs upkeep after the retro, so it uses the updated rules, and by itself, not by hand.
+Why: owner, 2026-11-22: run the docs upkeep after the retro, so it uses the updated rules, and by itself, not by hand. Lead's decision, 2026-12-30: every two weeks, not every week: the runs and their follow-up tasks cost about
+2.7% of the weekly limit a week; a stale doc may stand a week longer (`plans/cheaper-upkeep.md`).
 
 ### Only when the project changed
 No run starts while nothing in the project changed since the last run. Changes only in the docs, plans, status, backlog,
@@ -57,7 +58,7 @@ Why: owner, 2026-11-22: only truly important items are brought up.
 
 ## Acceptance criteria
 - A project with a lead has had a retro that is merged, and its code changed: within a day a «Docs:» session starts, fixes a wrong link and ends.
-- A week passes with no retro and the project's code changed: the docs session starts on its own.
+- Two weeks pass with no retro and the project's code changed: the docs session starts on its own.
 - A project stands untouched, or only its docs changed: no docs session starts, however long it is.
 - One code file changed: the run checks the docs that name it and 5 old ones, and the next run takes other old ones.
 - The run's findings led to a code fix: that fix alone starts no new run.

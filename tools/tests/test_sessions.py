@@ -1967,7 +1967,7 @@ class SessionsTestCase(unittest.TestCase):
         self.back_date("m1-session", 300)
         (line,) = self.missed_lines()
         key = self.clock()["m1-session"]["due_key"]
-        self.assertEqual(f"missed | M: task | m1-session | no report for 10 min of work (last estimate ~20 min) | {key}", line)
+        self.assertEqual(f"missed | M: task | m1-session | no report for 10 min of work (last estimate ~20 min), no activity | {key}", line)
         self.assertTrue(key.startswith("start:"))
         self.assertEqual([line], self.missed_lines(), "not marked: shown again")
         self.assertEqual(0, self.run_main("mark", "--kind", "missed", "--id", "m1-session", "--key", key)[0])
@@ -1976,8 +1976,51 @@ class SessionsTestCase(unittest.TestCase):
         for _ in range(2):
             self.back_date("m1-session", 300)
             found = self.missed_lines()
-        self.assertEqual([f"missed | M: task | m1-session | no report for 20 min of work (last estimate ~20 min) | {key}#m2"],
+        self.assertEqual([f"missed | M: task | m1-session | no report for 20 min of work (last estimate ~20 min), no activity | {key}#m2"],
                          found)
+
+    def tool_use(self, minutes_ago):
+        return {"type": "assistant", "timestamp": self.ago(minutes_ago), "message": {"role": "assistant", "content": [
+            {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "x"}}]}}
+
+    def due_again(self, *entries):
+        """The clock ran out on a busy session whose transcript is `entries`: the `missed` lines of the next check."""
+        self.transcript("m1-session", list(entries))
+        data = self.clock()
+        data["m1-session"]["left_s"] = 0
+        self.clock_file().write_text(json.dumps(data), encoding="utf-8")
+        return self.missed_lines()
+
+    # protects: Rule
+    def test_an_overdue_report_of_an_active_manager_wakes_the_lead_at_the_third_miss_in_a_row(self):
+        # Replays «M: Звичайні кількості в рецептах», 2026-12-16 15:18, 15:32, 15:45 UTC: overdue at 48, 62 and 74 min of
+        # work with fresh tool calls each time; the lead was woken three times and only the last wake was of use.
+        self.add("m1-session", name="M: task", estimate="20")
+        self.listing([{"sessionId": "m1-session", "pid": 5, "status": "busy"}])
+        self.assertEqual([], self.due_again(self.tool_use(3)))
+        self.assertEqual([], self.due_again(self.tool_use(1)))
+        (line,) = self.due_again(self.tool_use(2))
+        key = line.split(" | ")[-1]
+        self.assertTrue(key.endswith("#m3"), key)
+        self.assertIn("), active, miss 3 in a row | ", line)
+        self.assertEqual([line], self.missed_lines(), "not marked: shown again")
+        self.run_main("mark", "--kind", "missed", "--id", "m1-session", "--key", key)
+        self.assertEqual([], self.missed_lines())
+        self.assertEqual([], self.due_again(self.tool_use(1)), "delivered: the count starts anew")
+
+    # protects: Rule
+    def test_an_overdue_report_of_a_silent_manager_wakes_the_lead_at_once(self):
+        # Replays «M: Старі «Невідомо» в рецептах», 2026-12-15 15:06 UTC: no transcript entry for 12.9 min; the lead asked
+        # it for a report. Its words, a queued message and a helper that writes nothing are no activity.
+        self.add("m1-session", name="M: task", estimate="20")
+        self.listing([{"sessionId": "m1-session", "pid": 5, "status": "busy"}])
+        incoming = {"type": "user", "timestamp": self.ago(1), "message": {"role": "user", "content": "[EVT-1] x"}}
+        helper = self.projects / "p1" / "m1-session" / "subagents" / "agent-a1.jsonl"
+        helper.parent.mkdir(parents=True)
+        helper.write_text(json.dumps(self.tool_use(12)) + "\n", encoding="utf-8")
+        self.assertEqual(1, len(self.due_again(self.tool_use(12.9), incoming)))
+        helper.write_text(json.dumps(self.tool_use(2)) + "\n", encoding="utf-8")
+        self.assertEqual([], self.due_again(self.tool_use(12.9), incoming), "its helper works")
 
     # protects: Bug
     def test_a_report_stored_while_check_runs_is_not_overwritten(self):

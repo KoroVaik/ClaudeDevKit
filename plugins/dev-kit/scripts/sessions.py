@@ -30,7 +30,7 @@ full their context is.
     dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--next <min>] [--self <id>]
     dev-kit-sessions mail read [--self <id>] | due | ids | done --ids <id,id> | talk --id <session id>
     dev-kit-sessions mail late [--wake-failed <epoch>] [--now <ISO time>] | late-mark --id <sender id> --key <key>
-    dev-kit-sessions schedule due [--now <ISO time>] [--state <json file>] | word --file <transcript> --word <text> --after <ISO time>
+    dev-kit-sessions schedule due [--now <ISO time>] [--state <json file>] [--no-run] | word --file <transcript> --word <text> --after <ISO time>
 
 The registry is `sessions.json` in the project state folder (see dev_kit_state.py; the same folder for all worktrees
 of one repository). Ids (`--id`, `--parent`, `--predecessor`, `--self`) and the registry's ids are trimmed of spaces and
@@ -157,9 +157,10 @@ window; detail like `65% of 1000000`; key `fill`; again once it grew by FILL_GRO
 taken, or passed the limit anew after a compaction, see fill_due); `restart` (an open, not ready, not notified
 request of `restart.json`: `restart | - | - | <version> | <version>`; the detail reads `<version> clean` for a clean request); `handoff` (a saved handoff that was asked for
 with `handoff request`, is not `go` and not notified: `handoff | - | - | <file> | <file>`); `missed` (an active
-non-owner record whose report clock ran out: `missed | <name> | <id> | no report for N min of work (last estimate ~M min)
+non-owner record whose report clock ran out: `missed | <name> | <id> | no report for N min of work (last estimate ~M min), no activity
 | <due key>`; key = `start:<add time>` or the id of the last ПРОГРЕС letter, `#m<n>` added for the n-th miss of the same
-silence; delivered when `delivered.json` holds it). For `missed`, `check` runs each clock down by the time its session
+silence; delivered when `delivered.json` holds it; a session that shows activity, see shows_activity, is reported only at
+the third miss in a row). For `missed`, `check` runs each clock down by the time its session
 worked since the last call (session_works: a busy turn, or idle on its own background run or helper with no ПИТАННЯ,
 ЗАСТРЯГ or ЧЕКАЮ sent last; not while gone, finished, limited or with a saved handoff marker), arms a marked clock again
 and drops the clocks of records no longer active: so it writes `report-clock.json`. `check` never writes LIMITS,
@@ -355,7 +356,9 @@ text>` (the newest slot never woken, also one missed while the PC was off) and `
 time>` (a woken slot whose check delay passed) and `unwoken | <session> | <slot>` (a slot of the state never woken whose
 check delay passed from the slot time or its `created`), then one `move | <session> | yes|no` per session (yes: the
 watcher may send it the idle move; no while a slot of it is not woken or checked yet, or starts within 30 min). `--state` is the json file {"<session>|<slot>": {"woke": ISO,
-"checked": bool, "created": ISO}} the caller keeps; `--now` is for tests. A bad line is reported on stderr and skipped. `word` prints `found` (exit 0) or
+"checked": bool, "created": ISO}} the caller keeps; `--now` is for tests. An `every` line runs its script here
+(scheduled_scripts.py): a `wake` line when it printed something, `failed | <session> | <slot> | <reason>` while it fails;
+`--no-run` runs none. A bad line is reported on stderr and skipped. `word` prints `found` (exit 0) or
 `missing` (exit 1): the assistant wrote the word in the transcript at or after the wake time (no model call).
 
 Exit code: 0 done (fill too, whatever the transcripts), 1 unknown or duplicate id (restart: `ready` with no
@@ -382,6 +385,7 @@ import autostart  # noqa: E402  the owner's full stop
 import compact_pause  # noqa: E402  the pause after an idle handoff (`handoff save --pause`)
 import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and watcher slots
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
+import scheduled_scripts  # noqa: E402  the script lines of the schedule
 import push_schedule  # noqa: E402  when a waiting session is pushed
 import report_clock  # noqa: E402  the due time of a Manager's next progress report
 from release_marks import RELEASES, local_day, read_releases, version_key  # noqa: E402
@@ -409,7 +413,7 @@ DEFAULT_WINDOW = 200000
 NATIVE_1M_WINDOW = 1000000
 AGENTS_ENV = "DEV_KIT_AGENTS_JSON"
 # Sessions no owner started, so `others` leaves them out: the lead, the background retro session the retro slot's
-# plugin starts from its SessionStart hook and the weekly docs session the dev-kit SessionStart hook starts
+# plugin starts from its SessionStart hook and the docs session the dev-kit SessionStart hook starts
 # (dev-kit:maintain-project-docs); each with its old prefix too.
 SKIPPED_PREFIXES = session_titles.LEAD_PREFIXES + session_titles.RETRO_PREFIXES + session_titles.DOCS_PREFIXES
 TASK_MESSAGES = 2
@@ -428,6 +432,7 @@ FILL_GROW = 0.10  # a session told of its fill is told again after this much mor
 MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed")
 NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ", "ГОТОВО")  # the last message sent was one of these: an idle wait is
 # not work (after ГОТОВО the Manager waits on the merge or a review, IDEAS.md «no `missed` line for a done Manager»)
+ACTIVE_S = 600  # a session with an own or a helper's transcript entry younger than this shows activity (`missed`)
 NEW_GRACE = 120  # seconds a just-registered session missing from the list stays unreported: the list may predate it
 CLOSED_GRACE = 300  # seconds a session with no pid stays unreported: the watcher may bring it back meanwhile
 # A reply line (trimmed, emphasis marks and trailing punctuation removed, case ignored) that says the session is done.
@@ -2292,10 +2297,39 @@ def session_works(agents, wanted, name, state_dir):
     return bool(runs) and last_sent_kind(transcript, message_kinds.kinds()) not in NOT_WORKING_KINDS
 
 
+def shows_activity(transcript, at):
+    """Whether a working session does something by its records, never by its words: its last own entry (a reply, a tool
+    call or a tool result) or the last entry of one of its helpers is younger than ACTIVE_S, or a background shell run
+    of its own goes on. A helper with no fresh entry is no activity: it may hang."""
+    if not transcript:
+        return False
+
+    def fresh(stamp):
+        moment = parse_time(stamp) if stamp else None
+        return moment is not None and at - moment < ACTIVE_S
+
+    try:
+        for entry in tail_entries(transcript):
+            content = (entry.get("message") or {}).get("content")
+            if entry.get("type") == "assistant" or (isinstance(content, list) and any(
+                    isinstance(part, dict) and part.get("type") == "tool_result" for part in content)):
+                if fresh(entry.get("timestamp")):
+                    return True
+                break
+        for path in transcript.with_suffix("").glob("subagents/**/*.jsonl"):
+            if at - path.stat().st_mtime < ACTIVE_S and fresh(last_timestamp(path)):
+                return True
+        with open(transcript, encoding="utf-8", errors="replace") as handle:
+            return bool(message_kinds.own_runs(handle, "shell"))
+    except OSError:
+        return False
+
+
 def missed_reports(records, agents, path, watched_ids, only_ids, ended, at):
     """(name, id, detail, key) of each active non-owner record whose report clock ran out (report_clock.py). Runs every
     clock down by the time the session worked since the last call, arms again a clock whose `missed` was marked
-    delivered, drops the clocks of records no longer active, and writes the clock file when anything changed."""
+    delivered, passes over the first misses of a session that shows activity (report_clock.pass_quietly), drops the
+    clocks of records no longer active, and writes the clock file when anything changed."""
     target = path.with_name(report_clock.FILE)
     clock = report_clock.read(target)
     if not clock:
@@ -2320,7 +2354,10 @@ def missed_reports(records, agents, path, watched_ids, only_ids, ended, at):
         if isinstance(marks, dict) and marks.get("missed") == entry.get("due_key"):
             report_clock.rearm(entry)
             continue
-        found.append((name, wanted, report_clock.missed_detail(entry), str(entry.get("due_key"))))
+        acts = shows_activity(transcript_of(agents, wanted), at)
+        if acts and report_clock.pass_quietly(entry):
+            continue
+        found.append((name, wanted, report_clock.missed_detail(entry, acts), str(entry.get("due_key"))))
     if json.dumps(clock, sort_keys=True) != before:
         merged = report_clock.merge(read_before, clock, report_clock.read(target))  # a report sent meanwhile wins
         found = [item for item in found if merged.get(item[1]) is clock.get(item[1])]
@@ -3036,6 +3073,16 @@ def cmd_estimate_basis(args):
     return 0
 
 
+def wake_taken(name, slot):
+    """Whether the scheduled wake of `slot` shows in the transcript of the live session `name`; True when it cannot be told."""
+    try:
+        entry = next((agent for agent in live_entries(agents_list()) if session_titles.bare(agent.get("name")) == name), None)
+        transcript = find_transcript(str(entry["sessionId"])) if entry else None
+        return transcript is None or f"Scheduled wake {slot}" in transcript.read_text(encoding="utf-8", errors="replace")
+    except (RuntimeError, OSError):
+        return True
+
+
 def cmd_schedule(args, path, records):
     if args.schedule_action == "word":
         try:
@@ -3056,7 +3103,13 @@ def cmd_schedule(args, path, records):
         print(f"dev-kit-sessions: schedule: bad line skipped: {line}", file=sys.stderr)
     for item in scheduled_wakes.due(entries, state, now):
         print(" | ".join(item))
-    for item in scheduled_wakes.movable(entries, state, now):
+    try:  # after the lines above: a script must not hold up a wake by time
+        for item in scheduled_scripts.due(args.project, state, now, not args.no_run, wake_taken):
+            print(" | ".join(item))
+    except OSError as exc:
+        print(f"dev-kit-sessions: schedule: the scripts' state could not be written: {exc}", file=sys.stderr)
+    for item in scheduled_wakes.movable(entries, state, now) + scheduled_scripts.movable(
+            args.project, {entry.session for entry in entries}):
         print(" | ".join(("move",) + item))
     return 0
 
@@ -3305,6 +3358,7 @@ def main(argv=None):
     schedule_due = schedule_sub.add_parser("due")
     schedule_due.add_argument("--now", default="", help="the time to use (ISO; default: now), for tests")
     schedule_due.add_argument("--state", default="", help="a json file {\"<session>|<slot>\": {\"woke\": ISO, \"checked\": bool}}")
+    schedule_due.add_argument("--no-run", action="store_true", help="run no script of an `every` line")
     schedule_word = schedule_sub.add_parser("word")
     schedule_word.add_argument("--file", required=True, help="the session transcript (jsonl)")
     schedule_word.add_argument("--word", required=True)

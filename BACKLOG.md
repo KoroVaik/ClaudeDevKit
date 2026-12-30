@@ -15,7 +15,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Seen 2026-12-24: the owner's text gets the line about the compact at once, then its answer in the new chat
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md), «Status»). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live: the start hook itself starts a docs run after a code change and starts none in an unchanged project, and the
-  next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
+  next scope names 5 other old docs. [Tidy the docs every two weeks](docs/features/tidy-the-docs-once-a-week.md)
 - [ ] Check the built-screen review at the next designed screen in Prishch (game shots, clips of moving states). It works on web screens: Zhratva,
   2026-12-17 and 2026-12-24. No Unity run only for this check (owner, 2026-12-24). [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
@@ -104,3 +104,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   At the same look: whether the italic caption stands apart from the picture or only in the white strip on it. [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Check live at the next weekly reset (pc-kit 0.1.124 or later): new sessions start a few at a time, `memory.log` shows the others waiting, and `daemon.log` has no
   `bg retire ... [low memory, pinned]` line in that hour. [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)
+- [ ] Write into dev-kit's rules for fixing a look or any other result after the owner's remark (owner approved, 2026-12-30, «Правило так.», «Discuss: Моніторинг Claude» in MyLife): a fix
+  removes the defect he named, it does not move it elsewhere; before the new version is shown, check it for that defect in every part of the result, not only where he saw it.
+  Why: a page confused him with a dark upper and a light lower half; the fix only swapped the halves: «Та блін, ти що знущаєшся? Поміняв шило на мило.» Likely place (picked through
+  `rules-kit:edit-rules`): where the owner's remarks on a mockup are handled (`plugins/dev-kit/skills/project-lead/design.md`, `plugins/web-kit/skills/design-screen/stage2-sandbox.md`).
+  [Design a screen](docs/features/design-a-screen.md)

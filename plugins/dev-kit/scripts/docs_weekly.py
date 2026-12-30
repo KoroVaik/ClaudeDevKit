@@ -1,8 +1,8 @@
-"""Start the weekly «Docs:» session of a project and keep its state (the session itself is the skill
-`dev-kit:maintain-project-docs`, "Weekly background run").
+"""Start the «Docs:» session of a project and keep its state (the session itself is the skill
+`dev-kit:maintain-project-docs`, "Background run").
 
-    dev-kit-docs scope [--project DIR]    print what the weekly docs run checks, see below
-    dev-kit-docs done [--project DIR] [--checked PATH ...]   stamp the end of the weekly docs run, see below
+    dev-kit-docs scope [--project DIR]    print what the docs run checks, see below
+    dev-kit-docs done [--project DIR] [--checked PATH ...]   stamp the end of the docs run, see below
     dev-kit-docs items [--project DIR]    print the project's docs folder and its docs items, see below
     dev-kit-docs items --task FILE [--project DIR]   the Lead's merge check of an `M: Docs <date>` Manager, see below
     dev-kit-docs hook-start               SessionStart hook of the plugin (JSON on stdin); never fails, exit 0
@@ -14,7 +14,7 @@ stays silent).
 Docs folder: `<state root>/<repo-folder-name>-<10 hex>/` of `dev_kit_state.py` (env DEV_KIT_STATE_DIR, else
 `~/.claude/dev-kit`; local, outside any repository). It holds `docs.json`, written atomically while the lock file
 `docs.lock` exists (stale after LOCK_STALE_S, wait up to LOCK_WAIT_S; a hook that cannot get it starts nothing), and
-`docs-items/<key>.md`, one file per docs item written by the weekly docs session. The keys of `docs.json`:
+`docs-items/<key>.md`, one file per docs item written by the docs session. The keys of `docs.json`:
 - `docs_started`, `docs_done`: ISO times of the last start and the last end.
 - `docs_commit`: the main checkout's HEAD when the last finished run started; the changes are counted from it. `""`: no
   such commit is known (see "Base").
@@ -29,7 +29,7 @@ PROGRESS.md, an outside event, another plan>`, set by whoever parks the item and
 `items` prints the docs folder path, then one line per item file:
 `<key> | <status>[ | waiting: <date> | <what>][ | old: first seen <date>][ | problem: status must be one of ...]`.
 `old` marks an item not `fixed` or `rejected` whose earliest `seen:` date is over OLD_ITEM_DAYS days ago; a last line
-`Old items (...): <keys>` lists them for the weekly run's `ГОТОВО`. A status outside the four (a free-text one, or none:
+`Old items (...): <keys>` lists them for the run's `ГОТОВО`. A status outside the four (a free-text one, or none:
 `?`) is a problem. Exit 0.
 
 `items --task FILE`: FILE is the task file of an `M: Docs <date>` Manager; it names each item on its own line by its file,
@@ -78,7 +78,7 @@ the retro's run file (below) shows no retro session that may still run (`retro_s
 START_GUARD_HOURS and newer than `last_review`) and no retro due (`retro_due`: the retro session starts first);
 the retro's `retro_branch` is merged into the main checkout's HEAD (or gone) or `last_review` is older than
 DOCS_MERGE_WAIT_HOURS; and a file that counts changed since the base ("Changes" above), or there is no base. So the docs
-session runs on the rules the week's retro just fixed, or on its own in a week with no retro, and never in a project
+session runs on the rules the last retro just fixed, or on its own when no retro ran, and never in a project
 where only documents changed. A start stamps `docs_started`, `docs_start_commit` and the base as `docs_commit`, so a
 run that crashed is retried with the same changes. Nothing that counts, or a git call for the changes that failed or
 took over GIT_TIMEOUT_S: nothing is stamped, and the next session start looks again.
@@ -109,7 +109,7 @@ NO_START_ENV = "DEV_KIT_DOCS_NO_START"  # 1: the SessionStart hook does not star
 PROFILE_LINE = "## project-lead"  # the line of `.claude/dev-kit.md` that makes a project a project with a lead
 DOCS_TITLE = session_titles.DOCS  # the title this script gives the docs session it starts
 SKIP_TITLES = session_titles.RETRO_PREFIXES + session_titles.DOCS_PREFIXES  # sessions that never start one
-DOCS_DAYS = 7  # the weekly docs session runs once in this many days
+DOCS_DAYS = 14  # the docs session runs once in this many days
 DOCS_MERGE_WAIT_HOURS = 48  # the docs session waits this long for the retro's branch to be merged
 DOCS_GUARD_HOURS = 24  # no new docs session while the last start is younger (one that ended with no `done` too)
 START_GUARD_HOURS = 6  # a retro session started less than this long ago may still run (the retro's own guard)
@@ -354,7 +354,7 @@ def counts(path):
 
 
 def docs_start_command(root, folder, state, run):
-    """The command that starts the weekly docs session when it is due (module doc, `hook-start`); it stamps the start
+    """The command that starts the docs session when it is due (module doc, `hook-start`); it stamps the start
     (the caller holds the lock). None otherwise, and with env DEV_KIT_DOCS_NO_START=1."""
     import autostart
     if autostart.stopped():  # the owner's full stop: not stamped, so it starts once the stop ends
@@ -411,7 +411,7 @@ def spawn(argv, cwd=None):
 
 
 def hook_start(payload):
-    """SessionStart in a project with a lead: start the weekly docs session when it is due (module doc)."""
+    """SessionStart in a project with a lead: start the docs session when it is due (module doc)."""
     title = session_titles.bare(payload.get("session_title"))
     if title.startswith(SKIP_TITLES):
         return
@@ -570,7 +570,7 @@ def hand_start_commit(root, directory):
 
 
 def done(directory=None, out=None, checked=()):
-    """Stamp the end of the weekly docs session and the check dates of the docs `checked` (module doc, `done`)."""
+    """Stamp the end of the docs session and the check dates of the docs `checked` (module doc, `done`)."""
     out = out or sys.stdout
     project = project_of(directory)
     if not project:

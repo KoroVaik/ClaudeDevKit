@@ -5,7 +5,7 @@ file.
 File `report-clock.json` next to the registry: {registry session id: {"left_s": work seconds left to the due report,
 "at": epoch of the last update, "estimate_min": the latest estimate of the time left (the Lead's at `add --estimate`,
 then each report's), "next_s": the interval the due counts from, "worked_s": work seconds since the last report,
-"due_key": the key of the current due, "set": epoch when `add` or a report last set it}}. `check` re-reads the file
+"due_key": the key of the current due, "quiet": misses in a row passed over (below), "set": epoch when `add` or a report last set it}}. `check` re-reads the file
 before it writes and keeps an entry set again meanwhile (merge), so a report sent during its run is not lost.
 
 - `add --estimate <min>` starts it: the first report is due after FIRST_S of work (point 3: minute 10), key `start:<add
@@ -13,8 +13,10 @@ before it writes and keeps an entry set again meanwhile (merge), so a report sen
 - Each `ПРОГРЕС` sent by `mail send` sets the next due to max(MIN_S, SHARE of the time left, `--next`) of work, key the
   letter id. A time left of GROWTH times the previous estimate or more is a growth (the letter comes at once).
 - `check` runs `left_s` down only while the session works (see sessions.session_works); a step longer than MAX_STEP_S
-  (the watcher was down) counts as MAX_STEP_S. At 0 it prints `missed`; once that is marked delivered the clock is armed
-  again for `next_s` with the key `<due_key>#m<n>`, so a Manager that stays silent is reported once per interval."""
+  (the watcher was down) counts as MAX_STEP_S. At 0 the due is missed. While the session shows activity
+  (sessions.shows_activity) the first QUIET_MISSES misses in a row wake nobody: the clock is armed again and the entry
+  counts them in `quiet`. With no activity, or at the next miss, it prints `missed`; once that is marked delivered the
+  count starts anew. Arming again: `next_s` more work, the key `<due_key>#m<n>`."""
 import json
 import os
 import time
@@ -25,6 +27,7 @@ MIN_S = 600         # reports no more often than once in 10 minutes of work (poi
 SHARE = 0.3         # the next report after 30% of the time left (point 4)
 GROWTH = 1.5        # an estimate that grew to this many times the previous one goes to the owner at once (point 8)
 MIN_NEXT = 10       # minutes: the least `--next` a Manager may give
+QUIET_MISSES = 2    # misses in a row of a session that shows activity which wake nobody; the next one wakes the Lead
 MAX_STEP_S = 300    # one run-down step counts at most this much work
 
 
@@ -112,17 +115,32 @@ def overdue(entry):
     return float(entry.get("left_s") or 0) <= 0
 
 
+def pass_quietly(entry):
+    """Pass over a miss of a session that shows activity: True, with the clock armed again, for the first QUIET_MISSES
+    misses in a row; False when this one is to be reported."""
+    quiet = int(entry.get("quiet") or 0)
+    if quiet >= QUIET_MISSES:
+        return False
+    rearm(entry)
+    entry["quiet"] = quiet + 1
+    return True
+
+
 def rearm(entry):
-    """Arm the clock again after a delivered `missed`: another `next_s` of work, key `<base>#m<n>`."""
+    """Arm the clock again after a miss: another `next_s` of work, key `<base>#m<n>`; the count of quiet misses starts
+    anew."""
+    entry.pop("quiet", None)
     key = str(entry.get("due_key") or "")
     base, _, number = key.partition("#m")
     entry["due_key"] = f"{base}#m{int(number) + 1 if number.isdigit() else 2}"
     entry["left_s"] = float(entry.get("next_s") or MIN_S)
 
 
-def missed_detail(entry):
-    """The detail of a `missed` line: `no report for N min of work (last estimate ~M min)`."""
+def missed_detail(entry, acts):
+    """The detail of a `missed` line: `no report for N min of work (last estimate ~M min), no activity` or `..., active, miss 3 in a
+    row` (`acts`: the session shows activity)."""
     worked = int(float(entry.get("worked_s") or 0) // 60)
     estimate = entry.get("estimate_min")
     shown = f"~{estimate:g} min" if isinstance(estimate, (int, float)) else "none"
-    return f"no report for {worked} min of work (last estimate {shown})"
+    state = f"active, miss {QUIET_MISSES + 1} in a row" if acts else "no activity"
+    return f"no report for {worked} min of work (last estimate {shown}), {state}"

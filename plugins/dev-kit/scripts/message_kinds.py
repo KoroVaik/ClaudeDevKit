@@ -135,10 +135,11 @@ def _texts(content):
                 yield from _texts(block.get('content'))
 
 
-def own_runs(lines):
+def own_runs(lines, only=None):
     """Ids of the session's own background runs (shell or async helper) with no finish notice yet. A command that only
     serves something or waits for the owner is no run of its work (standing_runs.py). A run stopped with
-    TaskStop is finished too: a stopped shell run gives no notice, only the TaskStop result."""
+    TaskStop is finished too: a stopped shell run gives no notice, only the TaskStop result. `only`: 'shell' or
+    'agent' leaves the runs of that kind."""
     started, results, done, stops, stopped = {}, {}, set(), set(), set()
     for raw in lines:
         if 'tool-use-id' in raw:
@@ -172,7 +173,7 @@ def own_runs(lines):
                 if not block.get('is_error'):
                     results[block.get('tool_use_id')] = ' '.join(_texts(block.get('content')))[:300].lower()
     marks = {'shell': 'running in background', 'agent': 'async agent launched'}
-    return [i for i, kind in started.items() if i not in done and marks[kind] in results.get(i, '')
+    return [i for i, kind in started.items() if only in (None, kind) and i not in done and marks[kind] in results.get(i, '')
             and stopped.isdisjoint(RUN_ID.findall(results[i]))]
 
 

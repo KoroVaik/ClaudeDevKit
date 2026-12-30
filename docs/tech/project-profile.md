@@ -26,7 +26,9 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
 - `## schedule` - optional, one line per duty: `- <session name> | daily HH:MM | word <text, {date} = YYYY-MM-DD> |
   check after <N> min | <wake text>`. The watcher wakes the named session every day at that local time, checks its
   transcript for the code word after the delay, and tells the project's Lead when the session is not running or the word
-  is missing ([feature](../features/scheduled-wakes.md)). The wake text must not spell the code word. A bad line is
+  is missing ([feature](../features/scheduled-wakes.md)). The wake text must not spell the code word. A second form,
+  `- <session name> | every <N> min | run <command> | <wake text>` (N from 5, no `|` in the command, no shell), runs the command in the main folder and
+  wakes the session only when it printed something, with the output after the wake text. A bad line is
   skipped by the watcher and reported by `tools/lint.py`.
 - `## memory` - optional, read by pc-kit: the heavy programs agents of the project start, one row each: `| Program | Size MB | Processes | In use | Lower |
   Close |` ([feature](../features/share-pc-memory-between-projects.md)). Processes: names, comma separated; a process counts when its command line or

@@ -15,7 +15,7 @@ tables, never skill descriptions, to find who does a step.
 | check-docs | Check the project's docs against the documentation standard |
 | show-idea | Show an idea or a screen's design visually: a sketch while brainstorming, a feature's mockup the owner approves, the polish of a built screen |
 | edit-rules | Edit rule text (a `CLAUDE.md`, `.claude/` rules, the profile, a skill, an agent file, `slots.md`, a rule doc, the user's global rules) with one home per rule, no clash, and its review |
-| retro | Review the problems logged from a project's sessions and fix the rules behind them; take reports of Claude app quirks and the rule-text findings of the weekly docs run (its section «Findings from the docs run») |
+| retro | Review the problems logged from a project's sessions and fix the rules behind them; take reports of Claude app quirks and the rule-text findings of the docs run (its section «Findings from the docs run») |
 | paid-api | Make every paid Claude API call through one logged command, tell the credit left, say whether to advise paying for work from the weekly limit or from the API, state a session's share of the weekly limit, and tell the limit's size in units on a given day |
 | sandbox-start | Start the project's fixed design sandbox copy (its app on a copy of the owner's data) for a «Design:» session |
 | sandbox-stop | Stop what sandbox-start started, at the end of a «Design:» session or before its handoff |

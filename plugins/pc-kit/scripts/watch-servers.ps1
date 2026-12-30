@@ -3030,7 +3030,9 @@ function Get-ScheduleRecord([string]$Key) {
 # Lead lines are kept in the record (Out) and queued with Add-WakeLine (kind schedule, key per line) only while the
 # lead of that project is live (Get-NoticeLeads), every round, so a lead that is down gets them when it is back. Records
 # older than 3 days are dropped. `move` line: kept in $scheduleMove for the idle move of that session (Get-ScheduleSessions).
-# -MoveOnly: only the `move` lines are read; nothing is woken or told (a full stop: a kept scheduled session still comes back).
+# An `every N min | run <command>` line: `schedule due` runs the script itself and prints a `wake` line only when it printed
+# something; `failed` line (it fails) -> once per row of failures the lead line `schedule: скрипт для <session> не спрацював (<slot>): <reason>`.
+# -MoveOnly: no script runs, only the `move` lines are read; nothing is woken or told (a full stop: a kept scheduled session still comes back).
 function Invoke-Schedule($Targets, [switch]$MoveOnly) {
     $leadsLive = @(Get-NoticeLeads $Targets)
     $done = @{}
@@ -3062,7 +3064,7 @@ function Invoke-Schedule($Targets, [switch]$MoveOnly) {
         New-Item -ItemType Directory -Force (Join-Path $StateDir 'wake') | Out-Null
         $stateFile = Join-Path $StateDir 'wake\schedule-state.json'
         [IO.File]::WriteAllText($stateFile, (ConvertTo-Json -InputObject $state -Depth 4), (New-Object System.Text.UTF8Encoding $false))
-        $r = Invoke-Sessions @('--project', [string]$s.Path, 'schedule', 'due', '--state', $stateFile)
+        $r = Invoke-Sessions (@('--project', [string]$s.Path, 'schedule', 'due', '--state', $stateFile) + $(if ($MoveOnly) { @('--no-run') } else { @() }))
         if ($r.Code -ne 0) { Write-WarnOnce "schedule $pk" ("schedule due of {0} failed (exit {1}): {2}" -f $s.Path, $r.Code, ($r.Out -replace '\s+', ' ')); continue }
         $warnedOnce.Remove("schedule $pk")
         foreach ($line in ($r.Out -split "`r?`n")) {
@@ -3074,6 +3076,7 @@ function Invoke-Schedule($Targets, [switch]$MoveOnly) {
                 $key = "$pk|$session|$slot"
                 $rec = Get-ScheduleRecord $key
                 $e = Find-LiveEntry $session
+                if (-not $e -and $session -ceq $lead) { continue }  # a lead has its own restart; the wake waits for it
                 if (-not $e) {
                     # Closed by Claude (no pid: a respawn left it unlisted-alive, or the 8 h idle retire): respawned once per
                     # slot, the wake goes in a later round once it is live (SCHEDULE-RESPAWN, -FAILED on an error).
@@ -3142,6 +3145,12 @@ function Invoke-Schedule($Targets, [switch]$MoveOnly) {
                 $rec.Checked = Get-Now; $changed = $true
                 $rec.Out = @($rec.Out) + @("schedule missed: $session $($slot.Substring(0, 10)) - не розбуджено")
                 Write-Log "SCHEDULE-MISSED-UNWOKEN $session ($slot)"
+            } elseif ($p[0] -ceq 'failed' -and $p.Count -ge 4) {
+                $rec = Get-ScheduleRecord "$pk|$($p[1])|$($p[2])"
+                if ($rec.Told) { continue }
+                $rec.Told = $true; $changed = $true
+                $rec.Out = @($rec.Out) + @("schedule: скрипт для $($p[1]) не спрацював ($($p[2])): $($p[3])")
+                Write-Log "SCHEDULE-SCRIPT-FAILED $($p[1]) ($($p[2])) $($p[3])"
             } elseif ($p[0] -ceq 'move' -and $p.Count -ge 3) {
                 $scheduleMove[$p[1]] = @{ Project = [string]$s.Path; Ok = ($p[2] -ceq 'yes'); At = Get-Now }
             }

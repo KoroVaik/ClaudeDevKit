@@ -9,7 +9,7 @@ back. One list shows every such start, so nobody has to search for them.
 ## Rules
 ### One stop for every automatic start
 You tell a Lead or PC Service «вимкни все»; it runs one command. From then on no lead or session is started, moved,
-restarted or woken by a script, no reminder, retro, weekly docs run or schedule begins, and a timer set inside a session
+restarted or woken by a script, no reminder, retro, docs run or schedule begins, and a timer set inside a session
 or a message of another session starts no turn. The one exception by kind is a session you talk with ("Sessions you talk with come back"). The stop also holds after a PC restart.
 Why: owner, 2026-12-21: «заборонити абсолютно любу автоматику, типу як красна кнопка стоп на такі випадки»: a pause of the
 retro and the docs alone still let the Watcher wake the leads at night, each time for a paid turn with nothing to do.

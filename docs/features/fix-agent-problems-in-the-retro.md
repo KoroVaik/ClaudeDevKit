@@ -20,7 +20,7 @@ plugin's rules (dev-kit, agent-kit, web-kit, unity-kit, pc-kit, rules-kit, spend
 fix the same thing. Projects with no lead (PC Service, KnowledgeBase, a design sandbox) have no retro of their own, but
 their sessions are still read for the plugin and global sets: the talk, part and spend findings of every
 transcript go to those sets, and their Claude app errors go to ClaudeDevKit ([Keep Claude app
-facts](keep-claude-app-facts.md)). The retro's own «Retro:» sessions and the weekly «Docs:» sessions are read too, by
+facts](keep-claude-app-facts.md)). The retro's own «Retro:» sessions and the «Docs:» sessions are read too, by
 the next ClaudeDevKit run (never by their own run), for the rules-kit and dev-kit rules.
 Why: owner, 2026-11-21 and 2026-11-22: the retro fixes the problems of the projects, not only of the plugin, and
 stayed in dev-kit (no separate plugin); it did not run on sessions with no dev-kit, since they would give little (the
@@ -36,7 +36,7 @@ elsewhere (an edit you asked for in a session is made there at once and checked 
 Manager made on its own is found by its sweep of the rule commits). Rule text is what the retro's rule sets cover:
 `CLAUDE.md` files, `.claude/` rules, skills, agents, plugin rule files and rule docs, `docs/standards/`, your global
 rules and agent-kit. One kind is made but not tracked: a repeat the retro found or was handed (below). The split: (1)
-the retro keeps the quality of the rules, agents and skills; (2) the weekly docs cleanup keeps each project's own
+the retro keeps the quality of the rules, agents and skills; (2) the docs cleanup keeps each project's own
 docs, their facts and everything that points somewhere (links, paths, placeholders), a broken link or path inside a
 rule file included; (3) the project's logic (code, files, data, comments in code) belongs to the project's own
 sessions: the cleanup never edits code, and a docs-vs-code mismatch becomes an item for a task session. In a project
@@ -46,7 +46,7 @@ Why: owner, 2026-12-13 («Discuss: Ретро і прибирання докум
 правила - це ретро-айтеми, без виключень».
 
 ### The docs cleanup's rule findings are fixed at once
-A finding of the weekly docs cleanup that would change rule text comes to the retro as an item of the rule set that
+A finding of the docs cleanup that would change rule text comes to the retro as an item of the rule set that
 owns the file. The retro fixes it in its next run with no wait for a repeat, ahead of the weekly cap: the problem is
 plain in the text. The approver and the commit still gate it, and its replay checks only that no good part
 breaks (a repeat or a clash has no replay: below).
@@ -253,7 +253,7 @@ his picks.
 - A rule edited in a session right after your correction: the next run reads that part whole.
 - The retro's second fix of its own files in one week, on its own finding: refused.
 - A retro run ends: its last message is its report to the Lead, never a question in its own chat.
-- The weekly docs cleanup finds a rule written in two homes: the next retro run fixes it, with no second sighting.
+- The docs cleanup finds a rule written in two homes: the next retro run fixes it, with no second sighting.
 - Two rule files repeat one rule, one with a detail more: a retro run that searches one of them leaves one home with
   that detail and a link in the other file; no later run lists that fix for a check, while it still lists an ordinary one.
 - Two retro runs in a row, with rule files left that no run has searched: the second searches others.

@@ -16,7 +16,7 @@ The docs check runs before a task's commit as a skill step, not as a git hook (s
 ## Features
 
 - [Check that a test says what it protects](../features/check-that-a-test-says-what-it-protects.md)
-- [Tidy the docs once a week](../features/tidy-the-docs-once-a-week.md)
+- [Tidy the docs every two weeks](../features/tidy-the-docs-once-a-week.md)
 
 ## Not written yet
 

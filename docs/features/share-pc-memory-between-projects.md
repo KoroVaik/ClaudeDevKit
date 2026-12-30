@@ -13,7 +13,7 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
 пам'яті можна виділяти».
 
 ### Every heavy start by an agent asks first
-- A new session of any lead (its retro and the weekly docs session too), a session the watcher brings back, and a program a project declared (Unity, a local app) start only
+- A new session of any lead (its retro and the docs session too), a session the watcher brings back, and a program a project declared (Unity, a local app) start only
   when 1.5 GB stays free after the start. A restart or a custom compact of a running session never asks: it carries its own memory over. A fresh session
   that takes over from an old one asks as any new one.
 - A start counts with its usual size (a session you talk in or one that comes back 0.4 GB, a program what its project says) until it has
@@ -75,7 +75,7 @@ Why: owner, 2026-12-24: «в тупу тушити процес також по�
 - `plugins/pc-kit/scripts/pc_memory.py`, `plugins/pc-kit/bin/pc-memory`, `plugins/pc-kit/slots.md` (the slot `pc-memory`)
 - `plugins/pc-kit/hooks/raw-session-start.py`: holds a session started past the queue
 - `plugins/pc-kit/scripts/watch-servers.ps1`, `plugins/pc-kit/scripts/start-session.ps1`
-- `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/rules-kit/scripts/retro_items.py`: the weekly docs and the retro start through it
+- `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/rules-kit/scripts/retro_items.py`: the docs session and the retro start through it
 - `plugins/dev-kit/scripts/session_mailbox.py`, `plugins/dev-kit/scripts/sessions.py`: letters that wake nobody
 - Rules: `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/project-lead/pushes.md`, `plugins/dev-kit/messages.md`,
   `plugins/pc-kit/rules/hub.md`; a project's own table: [Project profile](../tech/project-profile.md), `## memory`

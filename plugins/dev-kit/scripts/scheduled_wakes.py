@@ -5,7 +5,8 @@ No model call and no state of its own: the caller (the watcher, the watcher slot
 A line of the section: `- <session name> | daily HH:MM | word <text, {date} = YYYY-MM-DD> | check after <N> min | <wake text>`.
 The slot of a day is its HH:MM in local time; its key is `YYYY-MM-DDTHH:MM`. State (a json file): {"<session>|<slot>":
 {"woke": "<ISO time of the wake>", "checked": true|false, "created": "<ISO time the slot was first due>"}}; a slot
-with no `woke` was not woken yet.
+with no `woke` was not woken yet. The section's other kind of line, `every N min | run <command>`, is read by
+scheduled_scripts.py.
 """
 import json
 import re
@@ -51,6 +52,11 @@ def parse(text):
         daily = DAILY.match(fields[1]) if len(fields) == 5 else None
         word = WORD.match(fields[2]) if daily else None
         check = CHECK.match(fields[3]) if word else None
+        if len(fields) > 1 and fields[1].startswith("every"):
+            import scheduled_scripts  # late: it imports this module
+            if scheduled_scripts.parse_line(line) is None:
+                bad.append(line.strip())
+            continue
         if not check or not fields[0] or not fields[4] or int(daily.group(1)) > 23 or int(daily.group(2)) > 59:
             bad.append(line.strip())
             continue
@@ -112,7 +118,7 @@ def due(entries, state, now):
         record = state[state_key] or {}
         session, _, key = state_key.rpartition("|")
         entry = by_slot.get((session, key[11:16]))
-        if not entry or record.get("checked"):
+        if not entry or record.get("checked") or "#" in key:  # "#": a slot of a script line, it has no code word
             continue
         if not record.get("woke"):
             # Never woken (the session was down or busy): a miss once the check delay passed from the slot time, or from

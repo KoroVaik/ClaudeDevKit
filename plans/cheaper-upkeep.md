@@ -122,9 +122,32 @@ After 2027-01-04 the limit is back at the smaller size, so the same work takes a
 
 ## State
 
-Done 2026-12-30: counted and proposed, nothing built or switched off. The build of steps 2-5 has not started.
+Done 2026-12-30: counted and proposed, nothing built or switched off then.
 Recount by two independent helpers from the store: the leads in all 21.2 / 16.5% (here 21.2 / 16.5), their event, move and timer turns 3.5 / 2.6% (here 3.4 / 2.9:
 a helper's result counts to its turn here), the retros 6.8 / 4.5% (the same), 9 of 32 runs left with 3 days between them (the same).
 The split of the leads' letters and restarts was not recounted.
 
-Spend: ~0.1% of the weekly limit, estimate; API: 0 USD.
+## Build (steps 2-5)
+
+- Step 3, built: `DOCS_DAYS` is 14 (`plugins/dev-kit/scripts/docs_weekly.py`). The files of rules-kit still say «weekly docs run»: another
+  session edits them now; the word is only a name there.
+- Step 4, built: `sessions.shows_activity`, `report_clock.pass_quietly`. Replayed over the 219 `missed` lines the leads got since 2026-12-13 (each
+  Manager's transcript cut at the time of the line): 146 (67%) would have woken nobody, every one with no activity still wakes the lead. Of the
+  17 where the lead then did something with that Manager, 6 still come at once or at the third miss; the other 11 were answers to
+  other letters or a wait not reported. So the saving is about 0.4% a week, not 0.5%.
+- Step 5, built: a line `every <N> min | run <command>` in `## schedule` (`plugins/dev-kit/scripts/scheduled_scripts.py`, run by the watcher). In the store 109 hourly checks of
+  L: Job since 2026-12-16 printed no push line.
+  For L: Job (its lead does it): add to `## schedule` of its `.claude/dev-kit.md` the line
+  `- L: Job | every 60 min | run .venv/Scripts/python scripts/reviews.py alert-push | Interview invite push: кожен рядок після двокрапки надішли як PushNotification і покажи в чаті:`
+  (several printed lines come joined by « / »), and delete the hourly CronCreate job and its rule in «Interview invite push».
+
+After a week (from 2027-01-06), the saving:
+
+- Step 3: `SELECT substr(started,1,10) AS day, name FROM registry WHERE name LIKE 'Docs:%' OR name LIKE 'M: Docs%'`, and the units of those sessions with
+  `SELECT name, SUM(units) FROM message_cost JOIN sessions USING (session_id) WHERE ts >= '<from>' AND (name LIKE 'Docs:%' OR name LIKE 'M: Docs%') GROUP BY name`
+  (was 2.3-3.2% a week; count over two weeks).
+- Step 4: the turns of the leads whose text holds `missed: ` and `no report for` (`turns` with `is_result = 0`, read at `files.path` + `pos`): was
+  67-68 a week.
+- Step 5: `SELECT COUNT(*) FROM turns WHERE project = 'Job' AND wakeup_source = 'schedule_wakeup' AND dup = 0 AND ts >= '<from>'`: was about 50 a week.
+
+Spend: ~0.1% of the weekly limit, estimate (the count); the build so far: ~0.3%; API: 0 USD.
