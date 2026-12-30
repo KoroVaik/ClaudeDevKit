@@ -13,9 +13,29 @@ settings folder) stood only in the first one. The question as shown:
     **Виріши:** Записати: у папці налаштувань Claude шукати лише в названій підпапці? (плагін agent-kit, пряма правка)
     (раджу так, бо повний пошук там триває надто довго)
 
-## Proposed, not agreed
+## Owner's approval
 
-- A line «Про що: <the event the question comes from>» above each question. The Lead showed it once in its chat; he did not answer it and asked for this talk.
+Talked over in «Discuss: Вигляд тексту в чаті», 2026-12-30; built there.
+
+- Rejected: a line «Про що: <the event>» above the question («Погано, подумай ще, як це покращити.»).
+- «виглядає ок.» to this look of a real Lead's reply (`●` is the orange dot):
+
+      ● **1. Пошук у папці Claude:** Lead шукав файл по всій папці й завис на дві хвилини. Заборонити такий пошук усім сесіям?
+      ● **2. Зайвий чат:** Lead відкрив другий чат на ту саму тему. Далі давати посилання на вже відкритий?
+
+  So a question is a small story: the topic in bold in place of «Виріши:», what happened, then the question. One question has no number; several are
+  each its own dot line, numbered through, never a list under one dot. The same full text stands each time the question is shown again.
+- Gone with it (he was told): the advice line and the place where a rule will be written. A question is still worded so that «так» is the advice.
+- No question mark beside the dot: he raised it and saw himself that the dot is enough; a request to act keeps its word «Зроби:».
+
+## Open
+
+- Grey service lines on the phone: a line longer than the screen does not wrap and gets a scroll bar (his screenshot, 2026-12-30: 56 characters,
+  about 43 seen). Proposed: at most 40 characters, a helper's line without its type and model: `Помічник: звірка питання (1 хв)`. Asked.
+
+## When it is built
+
+The weekly limit was 96% on 2026-12-30 13:10, reset at 16:00: the build waits for it, unless he says «запускай».
 
 ## Where things are
 
