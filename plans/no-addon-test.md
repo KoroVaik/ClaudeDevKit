@@ -18,4 +18,13 @@ BACKLOG.md item: «Defect: `tools/tests/test_no_addon.py` fails on main» (remov
 
 ## State
 
-Spend: none yet.
+Done 2026-12-30, dev-kit 0.1.378. Task closed: this file can be deleted at the merge.
+
+- Cause 1: `install_check.py` counted every path of dev-kit's own files as required, also one into an add-on that is not installed. Now such a plugin is passed over in
+  dev-kit's files; the user's own rules naming it are still reported. A mistyped plugin name in dev-kit's files is caught by a new test in the repo.
+- Cause 2: `~/.claude.json.lock` exists only for moments. Any `*.lock` path is now passed over, in the user's rules too.
+- Wrong paths into an installed plugin or the user's folder are still reported (new tests). `test_no_addon.py` was not changed.
+- Checks: `test_no_addon.py` passes, the full run passes (120 files), lint has 0 errors, the docs check has 0 errors; the check prints nothing on this PC.
+- Not done: no independent review (small change).
+
+Spend: <0.1% of the weekly limit, estimate; API: 0 USD.

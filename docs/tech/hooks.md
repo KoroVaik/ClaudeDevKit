@@ -319,6 +319,8 @@ session writes its process notes and which the retro reads. Any error gives no l
 `plugins/dev-kit/scripts/install_check.py --hook` adds the pointer to `plugins/dev-kit/claude-facts.md` in every session, and
 a line only when needed: agent-kit is not enabled, a skill, agent or path cited in the user's global rules or dev-kit's files
 does not resolve, or a check by the `dev-kit:rules-checker` agent is due (dev-kit's version, the global rules or agent-kit's rules and values changed).
+Two things are no fault: a `*.lock` path, and in dev-kit's own files anything of a plugin that is not installed (the user's rules naming one are still
+reported). A mistyped plugin name in dev-kit's files is caught by `tools/tests/test_install_check.py`.
 Any error gives no output. Run by hand: `dev-kit-install-check`.
 
 ## Weekly docs session (dev-kit, SessionStart)

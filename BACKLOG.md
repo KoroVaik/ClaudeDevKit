@@ -94,8 +94,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   payload was seen only with `claude -p --name`). [Global rules plugin](docs/features/global-rules-plugin.md)
 - [ ] Check live (rules-kit 0.1.77 or later): the next whole retro run searches old rule files for repeats and merges one with no detail lost (tried only step by
   step on a test project). [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: `tools/tests/test_no_addon.py` fails on main (4 failures, 2026-12-30): with an add-on plugin missing, `dev-kit-install-check` reports paths into that plugin (such as
-  `plugins/pc-kit/scripts/resume-lib.ps1`, named in `claude-facts.md`) as not found, so its answer differs from the whole copy. [Tech: hooks](docs/tech/hooks.md)
 - [ ] Later, not now (owner, 2026-12-25): a proposal to him on how to spend less on upkeep that is not work on his projects, with the saving of each step;
   nothing is built or switched off without his yes. His words: «треба сказати DevKit ліду, щоб подумав, як зменшити витрати на цих ретро і
   перевірку документів. Бо виглядає це як величезні витрати по 10% на день тільки на не бізнес роботу».
