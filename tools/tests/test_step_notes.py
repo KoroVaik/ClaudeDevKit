@@ -64,6 +64,17 @@ class StepNotesTests(unittest.TestCase):
             with self.subTest(turn=turn):
                 self.assertEqual(self.run_hook(*turn), "")
 
+    # Protects: the rules' order (text, picture, text, picture, last text) is no step note; Input: such a turn, then a note before other calls
+    def test_a_text_over_its_picture_is_no_note(self):
+        def sent(name):
+            return {"type": "tool_use", "name": "SendUserFile", "input": {"files": [name], "caption": "*[Головна]*"}}
+        ask, last = user("покажи екрани"), says("Лишити так?")
+        turn = [ask, says("Кнопка тепер зелена."), says(sent("a.png")), RESULT, says("Кошик став ширшим.", sent("C:/x/b.PNG")), RESULT]
+        self.assertEqual(self.run_hook(*turn, last), "")
+        self.assertIn(NOTE, self.run_hook(*turn, says(NOTE, TOOL), RESULT, last))
+        self.assertIn(NOTE, self.run_hook(ask, says(NOTE, sent("report.html")), RESULT, last))
+        self.assertIn(NOTE, self.run_hook(ask, says(NOTE, TOOL), RESULT, says(sent("a.png")), RESULT, last))
+
     # Protects: after a slip every later message of the user carries the short reminder, until a compaction; Input: two clean turns after a note
     def test_a_slip_is_reminded_later(self):
         turn = [user("виправ кнопку"), says(NOTE, TOOL), RESULT, says("Готово."), user("ще"), says("Так.")]

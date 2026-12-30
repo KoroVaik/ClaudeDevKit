@@ -108,5 +108,6 @@
   "0.4.32": {"kind": "routine", "date": "2026-12-18", "reason": "the designer gets the shot from before a change and judges each part that vanished"},
   "0.4.40": {"kind": "routine", "date": "2026-12-29", "reason": "the design session writes its lines in the new look of chat text"},
   "0.4.41": {"kind": "routine", "date": "2026-12-30", "reason": "the design question follows the new look of questions"},
-  "0.4.42": {"kind": "routine", "date": "2026-12-30", "reason": "picture captions follow the new form: square brackets and italic, a number only in a set the owner chooses from"}
+  "0.4.42": {"kind": "routine", "date": "2026-12-30", "reason": "picture captions follow the new form: square brackets and italic, a number only in a set the owner chooses from"},
+  "0.4.43": {"kind": "routine", "date": "2026-12-30", "reason": "several items with pictures: a short line over the pictures, the rest in the last text"}
 }

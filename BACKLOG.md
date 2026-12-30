@@ -100,3 +100,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live (unity-kit 0.2.14 or later): at the next usual operator run of over 3 minutes in Prishch, its record holds `unity-kit-wait` calls until `ENDED` and the session that
   started it got one notice, none «is waiting on its own background work». L: Prishch was asked on 2026-12-30 and reports.
   [Check and show Unity play](docs/epics/check-and-show-unity-play.md)
+- [ ] Check live (agent-kit 0.2.76 or later), at the next reply with two or more pictures: on the owner's phone each stands right under its line, and the question is last.
+  At the same look: whether the italic caption stands apart from the picture or only in the white strip on it. [One look for service lines](docs/features/one-look-for-service-lines.md)

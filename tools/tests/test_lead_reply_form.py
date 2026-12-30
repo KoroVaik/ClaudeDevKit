@@ -417,6 +417,26 @@ class LeadReplyFormTests(unittest.TestCase):
         self.assertIsNone(run("**Перезапуск:** оновлення інструментів - через 30 сек"))
         self.assertIsNone(run("**Помічник:** investigator · haiku - шукає причину (~5 хв)"))
 
+    # protects: Flow
+    def test_a_text_over_its_picture_passes(self):
+        def run(files, tool="SendUserFile"):
+            path = self.tmp / "picture.jsonl"
+            result = {"type": "user", "message": {"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}}
+            entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}, OWNER, assistant("old", "m0"), PEER]
+            for number, name in enumerate(files):  # the host writes each block of a message as its own row
+                call = {"type": "tool_use", "id": "t1", "name": tool, "input": {"files": [name]}}
+                entries += [assistant("Кнопка тепер зелена.", f"p{number}"),
+                            {"type": "assistant", "message": {"id": f"p{number}", "role": "assistant", "content": [call]}}, result]
+            entries.append(assistant("**Без змін:**"))
+            path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
+            done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], capture_output=True, timeout=30, input=json.dumps(
+                {"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"}).encode("utf-8"))
+            return done.stdout.decode("utf-8").strip()
+        self.assertEqual("", run(["a.png", "b.jpg"]))
+        self.assertIn("block", run(["a.png", "report.html"]))
+        self.assertIn("block", run(["a.png"], tool="Bash"))
+
     def test_owner_turn_is_not_checked(self):
         self.assertIsNone(self.run_hook("L: Zhratva", OWNER, BAD[0]))
 

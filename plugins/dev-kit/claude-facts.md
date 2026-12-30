@@ -178,33 +178,37 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked (2026-12-16)
 - History: 2026-11-20, owner's report, not re-seen (Zhratva): the main session's `Read` of a PNG shows in the phone chat; status `doubtful`. The subagent part is new.
 
-### Text written between tool calls does not show in the phone app chat of a Remote Control session
-- What happens: In the phone app chat of a background session over Remote Control, the text a session writes before or between tool calls does not reach the owner. Only file cards (`SendUserFile`) and the turn's final text show; the captions of the cards do not show (see "A `SendUserFile` caption never shows in the phone app"). A picture sent with `SendUserFile` also replaces the text the session wrote right before it in the same turn: the owner saw the text appear, then vanish when the picture came. Blank lines or a line with a non-breaking space between the text and the picture did not help. Only the turn's final text (after the last tool call) stays. Related, other app: the desktop app folds a turn's tool calls into one line (see "The desktop app folds a turn's tool calls into one line").
-- Workaround: put what the owner must read into the turn's final text, after the last tool call (a file caption is not safe).
-- App: phone app, Android, Remote Control, background sessions | Claude Code: unknown
-- Seen: 2026-12-16 | controlled live test, the owner answered after each step | ClaudeDevKit, «Discuss: Підписи до картинок»
-- Seen: 2026-12-13/14 | owner's report from his phone, not a controlled test | Zhratva, «Discuss: Відгуки 2026-12-13-2»
-- Re-check: in a Remote Control session the owner watches on the phone, write a line, make a tool call, write a second line, end the turn; ask which lines showed | owner-only
-- Status: checked (2026-12-16)
-- History: until 2026-12-16 the entry said file cards show with their captions, and its status was `doubtful` (owner's report only).
+### A longer text between two tool calls of a turn is not stored and reaches no app
+- What happens: A longer text the model writes after a tool call and before the next tool call of the same turn is not stored as a text block: the session record holds a `thinking` block whose `signature` (base64) names the type "narration", with an empty text or a short summary. So the text reaches no app. The turn's very first text (no tool call before it) is stored whole, and so is the turn's last text. Short texts between calls are stored: with Opus 5.6 all 8 Ukrainian texts of 56-106 characters were kept and all 16 of 125-244 characters lost, so the border lies between 106 and 125 characters for Ukrainian. English: not measured (records hold English mid-turn texts of up to 188 characters). Sonnet and Haiku: the border is not measured; older records hold narration blocks from Sonnet 5.5 sessions too. In the phone app the summary of such a block may be what shows as one short auto-generated line in place of the text (inferred, see History).
+- Workaround: a text that must stand above a picture is the turn's very first thing (any length), or one line of at most 90 characters; everything the owner must read stands in the last text.
+- App: all apps (the text is missing from the session record); seen in the phone app over Remote Control | Claude Code: 2.1.358
+- Seen: 2026-12-30 | controlled test, 3 headless `claude -p --model opus --effort medium` runs, 3 of 3: a first text of 270 characters kept, a 43-character text after a call kept, a 290-character one replaced by a narration block, the last text kept | ClaudeDevKit
+- Seen: 2026-12-30 | controlled test, 4 more runs, Ukrainian texts of 56-244 characters, each after a tool call | ClaudeDevKit
+- Seen: 2026-12-27 | session records (read again 2026-12-30): 12 pictures had a narration block right before them, their explanations never reached the owner; texts with no call before them did | Job, session 31dad3d8 («Discuss: Технічна співбесіда Google»)
+- Seen: 2026-12-27 | owner's screenshot, Android, background session over Remote Control: the full text above a picture showed, then the picture and the last text | Job
+- Seen: 2026-12-30 | owner's general remark that text before a picture now seems to show fine on the phone; not a controlled test | ClaudeDevKit
+- Re-check: in the record of a session with a longer text between two calls (`~/.claude/projects/<project>/<id>.jsonl`), base64-decode the `signature` of its `thinking` blocks and look for `narration` | safe
+- Status: checked (2026-12-30)
+- History: until 2026-12-30 two entries, both laid to the phone app. (1) "Text written between tool calls does not show in the phone app chat of a Remote Control session" (controlled test 2026-12-16, «Discuss: Підписи до картинок», the owner answering after each step; owner's report 2026-12-13/14, Zhratva, «Discuss: Відгуки 2026-12-13-2»): no text before or between calls reached the owner, only file cards and the turn's final text. In the 2026-12-16 test a text also appeared and then vanished when the picture came; blank lines or a line with a non-breaking space did not help. The narration blocks do not explain that vanishing (a guess: streamed first, replaced later). (2) "Text before a tool call may show on the phone as one short auto-generated summary line" (owner's screenshot 2026-12-14, one sighting, Job, «Discuss: Технічна співбесіда Google»): that session's record of 2026-12-14 (a12ce66f, 2.1.346) holds a narration block with a summary; the screenshot was not compared with it.
 
-### A `SendUserFile` caption never shows in the phone app
-- What happens: In the phone app the caption of a `SendUserFile` card does not show at all. Tested on 2026-12-16, one PNG each time: a plain caption with no `display`; `display: render`; `display: attach`; `status: proactive`; two sent in parallel; a caption with `<u>` markup. None showed a caption. So the cause is not parallel calls, `display: render` or `<u>`. Earlier sighting the same day (Zhratva): five PNGs sent in parallel, each with `display: "render"`, `status: "normal"` and a two-line caption, showed as large thumbnails with no caption text.
-- Workaround: put the meaning of each image into the turn's final text (see "Text written between tool calls does not show in the phone app chat of a Remote Control session"), or print the caption into the picture itself (a white strip on top): it shows in every app. The second is done by `plugins/agent-kit/hooks/picture-caption.py` (a PreToolUse hook on `SendUserFile` that swaps `files` for a stamped temp copy and refuses a picture with no caption; see "A PreToolUse hook's `updatedInput` also swaps the `files` of a `SendUserFile` call"). How the stamped picture looks on the phone: untested (the owner was not asked).
-- App: phone app, Android, Remote Control, background sessions | Claude Code: unknown
+### A `SendUserFile` caption may not show in the phone app
+- What happens: On 2026-12-27 (2.1.358) the owner's screenshot showed, in order, a grey line «Передано 09.png», the caption in italic and the picture; whether the italic line was the app's own caption or the strip `picture-caption.py` prints on the picture was not checked. Before that, the caption of a `SendUserFile` card did not show at all in the phone app. Tested on 2026-12-16, one PNG each time: a plain caption with no `display`; `display: render`; `display: attach`; `status: proactive`; two sent in parallel; a caption with `<u>` markup. None showed a caption. So the cause is not parallel calls, `display: render` or `<u>`. Earlier sighting the same day (Zhratva): five PNGs sent in parallel, each with `display: "render"`, `status: "normal"` and a two-line caption, showed as large thumbnails with no caption text.
+- Workaround: put the meaning of each image into the turn's final text (see "A longer text between two tool calls of a turn is not stored and reaches no app"), or print the caption into the picture itself (a white strip on top): it shows in every app. The second is done by `plugins/agent-kit/hooks/picture-caption.py` (a PreToolUse hook on `SendUserFile` that swaps `files` for a stamped temp copy and refuses a picture with no caption; see "A PreToolUse hook's `updatedInput` also swaps the `files` of a `SendUserFile` call"). How the stamped picture looks on the phone: untested (the owner was not asked).
+- App: phone app, Android, Remote Control, background sessions | Claude Code: 2.1.358 (the screenshot); earlier unknown
+- Seen: 2026-12-27 | owner's screenshot, one sighting, the source of the italic line not checked | Job, a background session over Remote Control
 - Seen: 2026-12-16 | controlled live test, the owner answered after each step | ClaudeDevKit, «Discuss: Підписи до картинок»
 - Seen: 2026-12-16 | owner's screenshot and report, not a controlled test | Zhratva, «Discuss: Картка нового типу страви»
 - Re-check: send one PNG with a plain caption with `SendUserFile` to a session the owner watches on the phone; ask whether the caption showed | owner-only
-- Status: checked (2026-12-16)
-- History: the Zhratva sighting first read "Captions of several images sent in parallel with `SendUserFile` did not show on the phone" with cause unknown (`display: render`, parallel calls or `<u>`), status `doubtful`; the controlled test settled it: captions do not show at all.
+- Status: doubtful (2026-12-30)
+- History: the Zhratva sighting first read "Captions of several images sent in parallel with `SendUserFile` did not show on the phone" with cause unknown (`display: render`, parallel calls or `<u>`), status `doubtful`; the controlled test settled it: captions do not show at all. Status `checked` from 2026-12-16 until the 2026-12-27 screenshot.
 
-### Text before a tool call may show on the phone as one short auto-generated summary line
-- What happens: In the phone app the text a session writes before a tool call in a turn may show collapsed into a short auto-generated summary line; only the turn's last text shows in full. Seen once. Related: the entry above says such text did not show at all in a Remote Control background session; whether it is the same behaviour seen differently is not known.
-- Workaround: put what the owner must read into the turn's last text.
-- App: phone app | Claude Code: unknown
-- Seen: 2026-12-14 | owner's screenshot, one sighting | Job, «Discuss: Технічна співбесіда Google»
-- Re-check: in a turn write a text, make a tool call, then write a short line; the owner looks at it on the phone | owner-only
-- Status: doubtful
+### The phone app previews a sent picture as a square cut from its middle
+- What happens: In the phone app chat the preview of a picture sent with `SendUserFile` is a square cut from the middle of the picture, so the left and right edges of a wide picture are cut off until it is opened.
+- Workaround: none checked; open the picture to see all of it.
+- App: phone app, Android, Remote Control, background sessions | Claude Code: 2.1.358
+- Seen: 2026-12-27 | owner's screenshot | Job, a background session over Remote Control
+- Re-check: send a wide picture to a session the owner watches on the phone and look at the preview | owner-only
+- Status: checked (2026-12-30)
 
 ### A push from a fresh session is refused
 - What happens: A `PushNotification` from a fresh session (a `-p` one-shot, a background session, one with Remote Control) was refused with "Not sent - this terminal is active" on 2026-11-20. A push from a session the owner is attached to (PC Service, a live lead) goes through. One observation, 2026-11-24 (2.1.330): a push from the discussion session the owner was talking in (a background `cli` session with Remote Control) arrived; whether it counts as fresh is not known.

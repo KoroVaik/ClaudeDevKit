@@ -95,12 +95,12 @@ Why: an idea put off was lost at a compact.
   change on it, or a «так» that answers another question (a rule edit, for one), does not close it. So when only items on other screens are left, the session asks whether
   this screen stays as it is, and stays on it until that «так». Why: a second screen came while he was still busy with the first.
 
-  Each line stands once. It is its shot's caption (without the bold marks and the link), since an app may collapse text
-  before a tool call; only the turn's last line is text instead, right after its shot, whose caption then just names the
+  Each line stands once. It is its shot's caption (without the bold marks and the link), since a longer text
+  between tool calls does not reach him (agent-kit's "Answering", "Order with pictures"); only the turn's last line is text instead, right after its shot, whose caption then just names the
   screen. Nothing else: no report
   list, no checks, no next-step question, no count line, save one question line when the turn stops for him: «`$\color{D9A05B}{\bullet}$ **<Тема>:** <що змінилось>. Так добре?`» (or the one that closes a screen, above); the title counts only a question. Apart from the
   exceptions of "Small steps", helpers are launched together, once, after the fix; none gets a launch, status or news line; they are mentioned only when something
-  broke («**Проблема:** <що>»). A named exception to agent-kit's caption form and conclusion ("Answering"), "Launch line", "Waits", "News from helpers and
+  broke («**Проблема:** <що>»). A named exception to agent-kit's caption form, conclusion and "Order with pictures" ("Answering"), "Launch line", "Waits", "News from helpers and
   sessions" and its report list and next-step question. A question to him follows the last paragraph of this section.
   Why: report lists and helper lines buried the fix he was looking at.
 - **A new screen.** It is built at once as a real page on the owner's data, its layouts switched in the project's tweak

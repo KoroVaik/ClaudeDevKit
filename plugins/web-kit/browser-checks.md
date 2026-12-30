@@ -150,10 +150,10 @@ uses the board only to say where each fix belongs.
     extent, never cropped to one block (a lone block reads as an empty screen). Pairs go one `SendUserFile`
     call per picture. Never write a one-off image
     script for this.
-  - **More than two items: one message per item.** When a result has more than two separate items with
-    screenshots (branches of a board, defects, scenarios; the variants of one look choice are one item), each item is its own message: a
-    short heading and its own lines, then its own `SendUserFile` calls, one per picture, then the next item. No text or
-    image of one item sits in another item's message; a closing question comes after the last item.
+  - **More than two items: each item by itself.** When a result has more than two separate items with
+    screenshots (branches of a board, defects, scenarios; the variants of one look choice are one item), each item stands by itself: its
+    line over its pictures, as short as agent-kit's rules ("Answering", "Order with pictures") say, then its own `SendUserFile` calls, one per picture, then the next item. No text or
+    image of one item stands among another item's; what does not fit in the line, and a closing question, comes in the last text, after the last item.
     Why: with all images at once the owner cannot tell which text belongs to which picture (owner,
     2026-11-13). The rule holds from the next delivery. When the owner gives it (or a "fix yourself" /
     "виправся" after it) about a delivery already sent, write the rule down and send nothing again; a
@@ -167,7 +167,7 @@ uses the board only to say where each fix belongs.
   - **One set per answer.** Every image has a caption. All images of one answer are sent in that
     answer's turn, after every one of them is ready (and reviewed, where the designer applies), never one now
     and another later. Captions have a number only in a set the owner chooses from (agent-kit's form), in
-    the order the reply names them, except when items go one message per item: then the item's number sits only in its heading and never in the captions or titles inside, so one item never reads as two (the pictures of a choice inside an item keep the numbers he answers by) (owner,
+    the order the reply names them, except with more than two items: then the item's number sits only in its line over the pictures and never in the captions or titles inside, so one item never reads as two (the pictures of a choice inside an item keep the numbers he answers by) (owner,
     2026-11-13). Within
     one answer the reply never points to an image from an earlier message: it sends that image again in
     the new set. This is about one answer, not about a later turn: the images of a finished result that the
