@@ -893,6 +893,8 @@ On the owner's «вимкни все» run `dev-kit-autostart stop` (Bash tool; 
 `--keep "<session>"` per session he wants reachable), then in one background command
 `sleep 180; dev-kit-autostart check` (a timer is refused during the stop), and tell him what still got through; on «увімкни» run `dev-kit-autostart start`. His words are the yes
 (`docs/features/stop-everything-automatic.md` of the plugin repo).
+On «режим економії» run `dev-kit-autostart save`, on «суперекономія» `dev-kit-autostart super` (`--keep` or `--drop "<session>"` per session he
+names) and tell him what its output says; `start` ends either (`docs/features/save-the-weekly-limit.md` there).
 
 ## Plugin backlog (plugin repo only)
 

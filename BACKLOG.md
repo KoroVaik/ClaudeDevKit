@@ -84,23 +84,12 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Build after 2026-12-30 16:00, agreed with the owner: reminders of an expiring limit reset that come more often as its end gets near, the alarm
   line in the Leads' chats, the stop word «натиснув», and the defect that offers listed before the first check are never judged. All points:
   [plans/limit-reset.md](plans/limit-reset.md), "Owner's approval". [Claude updates news](docs/features/claude-updates-news.md)
-- [ ] Defect: a talk opened during the owner's full stop gets no idle compact. The keep list is fixed when the stop starts, so `Test-AutostartBlocks` (`plugins/pc-kit/scripts/watch-servers.ps1`, `Test-SendHeld`, `Test-MoveHeld`, `Test-KeptInStop`) holds the move ask of a «Discuss:», «Design:» or «Interaction:» session that is not on it, while `Test-TaskHeld` already lets every talk come back (`$TalkNamePattern`). Seen 2026-12-29: «Discuss: Вигляд тексту в чаті», started at 15:58, silent from 17:38, no MOVE line in `servers.log`; the owner's «Ну і?» the next day wrote about 254k tokens to a cold cache. Fix: a talk counts as kept, in the watcher and in the hook `autostart-gate.py`. Check: a test with a stop and an unlisted talk idle 50 min gets the ask.
 - [ ] Build after 2026-12-30 16:00: the new look of questions to the owner and short grey lines, by a Manager «M: Вигляд питань», agreed («виглядає ок.», «Давай.»), no new «так».
   When built, show him the section «Settled by the session, not shown to him» on real replies: [plans/question-context.md](plans/question-context.md).
   [One look for service lines](docs/features/one-look-for-service-lines.md)
-- [ ] Defect: a talk the owner closed during the full stop stays open, and he cannot get rid of it. Owner, 2026-12-30: «треба з цим розібратися, бо це бісить, що лишаються сесії висіть».
-  Case: «Discuss: Аналіз рецептів через API» (Zhratva), closed with his «Так» on 2026-12-27, still open on 2026-12-30. Checked in the code:
-  1. `ЗАКРИТО` wakes no lead during the stop (`STANDS` and `cannot_wait` in `plugins/dev-kit/scripts/autostart.py`; the rule of 2026-12-26 in
-     [Stop everything automatic](docs/features/stop-everything-automatic.md), "Sessions write to each other without waking anyone"). Settled: [plans/economy-modes.md](plans/economy-modes.md), "Closing a
-     finished talk".
-  2. On his «Напиши Ліду, нехай закриє.» the session refused three times: `SAVING_WORK` in `plugins/dev-kit/hooks/autostart-gate.py` does not say that his
-     own ask goes as `ДОРУЧЕННЯ` and does wake the lead. Add it.
-  Build with the saving modes ([plans/economy-modes.md](plans/economy-modes.md)), whose letter rules replace these.
-- [ ] Build after 2026-12-30 16:00: two saving modes for the weekly limit, a saving and a super saving one, by a Manager «M: Режими економії» that works from the plan alone (the
-  talk is over). His words, the costs and what is agreed:
-  [plans/economy-modes.md](plans/economy-modes.md). [Stop everything automatic](docs/features/stop-everything-automatic.md)
 - [ ] Defect: a task's or session's share of the weekly limit is told about 1.5-2 times too high while Claude counts usage at half (2026-12-21 to 2027-01-04): spend-kit
-  keeps one size of the limit. [plans/economy-modes.md](plans/economy-modes.md), «The doubled limits».
+  keeps one size of the limit. Claude's own per cent already holds the halving; `weekly_limit()` of `plugins/spend-kit/scripts/spend.py` does not. Rough check in the store: about 6.8M units
+  per 1% before, 10-12M after.
 - [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job):
   one line in square brackets and italic, `*[Два комутатори з'єднані кабелем через port 49]*`, with no number and no word such as «Рисунок». A number
   stands in it only when the owner has to choose between several pictures of one set.

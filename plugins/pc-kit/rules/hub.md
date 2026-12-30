@@ -53,7 +53,7 @@ a server in its process chain), since its start would then never run; such a ses
 `~/.claude/pc-kit/logs/restart.log`). A Lead may run `-Restart` itself on the rule of `dev-kit:project-lead`, "Restart
 the servers"; any other session than PC Service and the Lead never runs these scripts and asks the owner.
 
-On the owner's «вимкни все» (everything automatic off) and «увімкни» follow only the section "Switch everything automatic off or on" of
+On the owner's «вимкни все» (everything automatic off), «режим економії», «суперекономія» and «увімкни» follow only the section "Switch everything automatic off or on" of
 `{DEVKIT}/skills/project-lead/SKILL.md` (the command: `python -X utf8 {DEVKIT}/bin/dev-kit-autostart`); his words are the yes. During such a stop no start script brings a lead up; to start one he
 needs, first run `dev-kit-autostart keep "<its name>"`.
 

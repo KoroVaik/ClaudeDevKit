@@ -25,6 +25,7 @@ approved by the owner on 2026-11-19.
 | Start leads at logon and heal them | Feature: PC Service starts the leads at Windows logon and brings a dead one back. | - |
 | Share the PC's memory between projects | Feature: one script decides who starts and who waits when memory is short, and frees memory nobody uses. | - |
 | Stop everything automatic | Feature: one word from the owner switches off every automatic start on the PC that spends the Claude limit, and one word switches it back. | - |
+| Save the weekly limit | Feature: two modes for a week with little of the limit left, the saving mode and the super saving mode (режим економії, режим суперекономії). | - |
 | Stop the known Windows shell traps | Feature: a shell command with a known Windows trap is stopped before it runs, with the working form named. | - |
 | Run long commands in the background | Feature: a known long command run in the foreground is refused, so the owner can still talk to the session. | - |
 | Log and reconcile API spend | Feature: every paid API call leaves one line in one local log, and a weekly check compares the log with the Console. | - |

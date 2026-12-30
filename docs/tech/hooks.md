@@ -153,7 +153,7 @@ with the reply's question and starts a detached waiter when none is alive (`plug
 message clears the wait. A talk with no question open to the owner (`talk_state.py`) gets no wait, nor does one whose count line says it works on. It prints nothing and never blocks. The rule the user sees:
 [Push fewer times](../features/fewer-pushes.md).
 
-## Autostart gate (dev-kit, UserPromptSubmit; PreToolUse on `CronCreate`, `ScheduleWakeup` and `RemoteTrigger`)
+## Autostart gate (dev-kit, UserPromptSubmit; PreToolUse on `CronCreate`, `ScheduleWakeup`, `RemoteTrigger`, `Agent` and `Workflow`)
 
 `plugins/dev-kit/hooks/autostart-gate.py` acts while the session is paused before its automatic compact (below) or the owner's full stop stands (`plugins/dev-kit/scripts/autostart.py`).
 During the stop it blocks a prompt that is a timer's, the Watcher's, a self-push wake, another session's or the Claude app's own, before any
@@ -162,6 +162,11 @@ refuses new timers and cloud tasks. A kept session's messages, the owner's passe
 through. The blocked text is kept in `autostart-held.jsonl` (not the Watcher's move ask) and shown at the
 session's next prompt after the stop. Any error lets the prompt through. The rule the user sees:
 [Stop everything automatic](../features/stop-everything-automatic.md).
+
+In a saving mode for the weekly limit (the `mode` field of the same file) one function decides what passes, for the hook and for the later proof
+alike: `turn_allowed` of `autostart.py`. The notes come from `saving_modes.py`, `note_of`. In the super mode the hook counts the helpers a session runs: it
+keeps the ids of the launches it let through in `saving-helpers.json` and drops those whose end stands in the transcript.
+[Save the weekly limit](../features/save-the-weekly-limit.md).
 
 For a paused session (`plugins/dev-kit/scripts/compact_pause.py`; the marker is its `handoff*.json` with `paused`) the hook keeps
 the prompt's text and the paths of files sent since the pause in the same `autostart-held.jsonl`, turns the marker into a go
