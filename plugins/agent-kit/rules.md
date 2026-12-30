@@ -509,7 +509,7 @@ remember; no memories about reply style.
 ## Browsers
 
 A browser with the user's sign-ins (their own Chrome) is used only after their explicit yes in the current task naming
-the page, or in a skill whose file says "Chrome use: yes". Before reading web resources, opening a browser or giving the user
+the page, in a skill whose file says "Chrome use: yes", or to renew an expired sign-in as browsers.md says. Before reading web resources, opening a browser or giving the user
 a step on a web page, read {{docs}}/browsers.md.
 
 <!-- to: all, windows -->

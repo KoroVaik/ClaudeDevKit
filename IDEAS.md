@@ -31,9 +31,3 @@ What: an experiment with the fill limit at 0.25 of the window in place of 0.33, 
 Why: the measurement of 2026-12-30 ([findings](docs/findings/custom-compact-payback.md)), asked for by the owner. Its other result, no automatic compact under 150k, he agreed on 2026-12-30.
 Cheapest test: the limit at 0.25 for one kind of session for a week, then the same query. Not measured so far: what was lost or read again after a compact.
 Verdict (2026-12-30): keep as an idea until the 150k floor has run for a week; then ask the owner.
-
-## Renew an expired sign-in without asking the owner
-
-What: in `plugins/agent-kit/docs/browsers.md` (after the "A form or a list on an open site" paragraph) and the Chrome line of `rules.md`: when work needs an expired sign-in to a service the owner already uses, the session renews it itself in his Chrome with an account that is already signed in there ("Continue with Google"), with no question, and says it in one line after. Still the owner's: typing a password or a code, a service he has no account in, a page that asks for more access than name and email, a choice between accounts that the records do not settle.
-Why: Prishch, 2026-12-30: the Unity licence ran out; L: Prishch opened the sign-in page in his signed-in Chrome, passed over "Continue with Google" and three times gave him a hand step, a password at the end. Owner: «Да, давай зроби так, щоб воно менше зайобувало мене цими запитами. Аккаунт уже залогінений, то в відомі ресурси можна заходити сміло, там де просто треба поновити сесії.» So the idea has his yes. Open point: the host's own safety rules ask for the user's yes to a Google sign-in grant; check that a standing yes in the rules is enough for them.
-Cheapest test: the next expired sign-in to a known service: no question before it, one line after it.
