@@ -158,4 +158,4 @@ After a week (from 2027-01-06), the saving:
   67-68 a week.
 - Step 5: `SELECT COUNT(*) FROM turns WHERE project = 'Job' AND wakeup_source = 'schedule_wakeup' AND dup = 0 AND ts >= '<from>'`: was about 50 a week.
 
-Spend: ~0.1% of the weekly limit, estimate (the count); the build: ~0.5%; API: 0 USD.
+Spend: ~0.1% of the weekly limit, estimate (the count); the build: ~0.6%; API: 0 USD.
