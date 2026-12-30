@@ -1102,3 +1102,42 @@ def retro_command(claude, project, memory=None):
                 f"--arg={NO_REMOTE_CONTROL}", "--model", "sonnet", "--effort", "medium", "--prompt", "/rules-kit:retro"]
     return [claude, "--bg", "--name", name, "--settings", str(NO_REMOTE_CONTROL),
             "--model", "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]
+
+
+def migrate_items(registry, out):
+    """Take over the item and new-finding files of the old per-project folders once, into the set folders: an item goes
+    to the set of the files its `fix:` lines name, else of the files its text names, else the project's own set; a
+    finding file goes to the project's own set. Copies, never over a file (a file that differs keeps both under
+    another name); the old folders stay as they are. A folder with no recorded root waits for a later run. What moved is
+    printed, once; `sets/migrated.json` lists the folders done."""
+    sets = retro_dir() / SETS_FOLDER
+    marker = sets / MIGRATED_FILE
+    try:
+        done_folders = json.loads(marker.read_text(encoding="utf-8")).get("folders", {})
+    except (OSError, ValueError, AttributeError):
+        done_folders = {}
+    if not isinstance(done_folders, dict):
+        done_folders = {}
+    changed = False
+    for state in sorted(retro_dir().glob("*/state.json")):
+        old = state.parent
+        root = load_project(old).get("root")
+        if old.name == SETS_FOLDER or old.name in done_folders or not isinstance(root, str) or not root:
+            continue
+        own = set_name_of_root(registry, root)
+        moved = []
+        for path in sorted((old / "items").glob("*.md")) if (old / "items").is_dir() else []:
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+            fix_lines = "\n".join(line for line in text.splitlines() if line.startswith("- fix:"))
+            named = sets_of_text(fix_lines, registry, text_roots(root)) or sets_of_text(text, registry, text_roots(root))
+            target = named[0] if named else own
+            moved += copy_file(path, set_dir(target) / "items", f"{path.stem}-{Path(root).name.lower()}{path.suffix}",
+                               f"{old.name}/items/{path.name} -> {SETS_FOLDER}/{target}/items/", normalize_item)
+        for path in sorted((old / "new").glob("*.md")) if (old / "new").is_dir() else []:
+            moved += copy_file(path, set_dir(own) / "new", None, f"{old.name}/new/{path.name} -> {SETS_FOLDER}/{own}/new/")
+        done_folders[old.name] = {"set": own, "moved": len(moved)}
+        changed = True
+        for line in moved:
+            print("moved " + line, file=out)
+    if changed:
+        write_json(marker, {"folders": done_folders})
