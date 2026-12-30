@@ -264,5 +264,6 @@
   "0.1.124": {"kind": "routine", "date": "2026-12-30", "reason": "the memory queue counts a new session with its work, 1 GB for 10 minutes, so a mass start no longer takes the memory at once"},
   "0.1.125": {"kind": "routine", "date": "2026-12-30", "reason": "the watcher wakes a scheduled session on what a script printed and tells the Lead once when the script fails"},
   "0.1.126": {"kind": "routine", "date": "2026-12-30", "reason": "the watcher passes the retro's news line to the Lead"},
-  "0.1.127": {"kind": "routine", "date": "2026-12-30", "reason": "the Watcher clears a chat only after the owner's last message is answered and read, and brings what was said after the notice into the new chat"}
+  "0.1.127": {"kind": "routine", "date": "2026-12-30", "reason": "the Watcher clears a chat only after the owner's last message is answered and read, and brings what was said after the notice into the new chat"},
+  "0.1.128": {"kind": "routine", "date": "2026-12-30", "reason": "PC Service's rule for a message on the owner's ask puts the kind word first, as its send script demands"}
 }
