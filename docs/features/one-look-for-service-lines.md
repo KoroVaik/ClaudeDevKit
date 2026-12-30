@@ -84,9 +84,9 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 read as the number of a new task, and italic alone was hard to notice.
 
 ### Pictures and text
-A picture with a text of its own (a step of a lesson, one of several separate items) stands right under that text: text, its picture, the next
-text, its picture, then one short last text with the answer, the question and the count line. One picture, or a set you compare, that only shows
-what the last text says has no line over it: the captions name the subject, the conclusion stands below. A text over a picture is
+Each picture stands right under the text it belongs to: text, its picture, the next text, its picture, then one short last text with
+the answer, the question and the count line. Only pictures you compare as one set go together and need no line over them: their captions name the
+subject, their conclusion stands below. A text over a picture is
 the first thing of the turn or one line of at most 90 characters; the rest stands in the last text, which makes sense alone.
 Why: owner, 2026-12-27, on a lesson in this order: «це в рази зручніше читати». No line over a set: of 12 sets sent on 2026-12-30 under a rule that
 asked for one, 11 had none, and he never remarked on it, while he asks for less text around pictures. The limit: a longer text written after a tool call reaches no app
@@ -191,7 +191,7 @@ desktop app and the phone, and on the desktop its font has serifs. Sessions on o
   helper line has at most 36 characters ("Side lines shrink beside a long reply", "A picture's caption").
 - One picture that asks for no choice: its caption has no number, and no asterisk is printed on it ("A picture's caption").
 - Two separate defects fixed in one reply: a line, its picture, a line, its picture, then the last text with the question ("Pictures and text").
-- Two variants of one page: the two pictures with their captions, then the conclusion and the question, with no line over the pictures ("Pictures and text").
+- Two variants of one page: the two pictures with their captions, then the conclusion and the question; a line over the pictures is not needed ("Pictures and text").
 - A helper on Fable shows «(Fable, 9 хв)»; on any other model no model is named ("Helper and session launch").
 - No service line uses an emoji or ALL CAPS, except the 🚨 of an alert and the pause line; a phone push has no bold, dot or grey ("The three kinds", "Phone push").
 - Only an alert the owner must not miss starts with one 🚨 ("The three kinds").

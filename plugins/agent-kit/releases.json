@@ -85,5 +85,5 @@
   "0.2.81": {"kind": "routine", "date": "2026-12-30", "reason": "a session renews an expired sign-in to a known service itself, with an account already signed in"},
   "0.2.82": {"kind": "routine", "date": "2026-12-30", "reason": "the notice of a coming compact may stand as the last line, under the count line"},
   "0.2.83": {"kind": "routine", "date": "2026-12-31", "reason": "a fix after the user's remark removes the named defect in every part of the result, never moves it"},
-  "0.2.84": {"kind": "routine", "date": "2026-12-31", "reason": "a picture or a set of pictures that only shows what the last text says needs no line of text over it"}
+  "0.2.84": {"kind": "routine", "date": "2026-12-31", "reason": "pictures compared as one set need no line of text over them"}
 }
