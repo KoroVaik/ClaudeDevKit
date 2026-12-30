@@ -90,6 +90,10 @@
 #   are the same stop (no message, no push) until a turn ended without one (not stopped and idle in two rounds in a row):
 #   ERROR-END <name> <session id>. Kept in wake-state.json ErrorStops, so a new watcher run sends nothing twice. Waits for
 #   a hold, a full start and a lead marked ready as the resume above; the usage limit keeps its own path.
+# - The same check finds a session that came back in a new process and left work undone (text `cut: <what>`): cut in the middle of a
+#   turn, its background command or helper died with the process (Claude Code's own notice of it), or asked to stop for a PC restart
+#   (<state>/restart-asked/<session id>, written by send-to-lead.ps1 -ForRestart). It gets a «go on» message $CutGraceSec s after its
+#   start, on the same path as above. None for one that ran a turn since, waits for the owner or was interrupted by him.
 # - A dev-kit lock file whose owner is gone is removed: UNLOCK (see Clear-StaleLocks).
 # - A lead that runs on an older dev-kit version than the one installed (<DevKitDir>\.claude-plugin\plugin.json)
 #   is restarted so it loads the new skills. The same for the other plugins the lead loads (plugin-versions.ps1: the
@@ -569,6 +573,7 @@ $WakeWaitSec = 60          # a one-shot sender still running after this is stopp
 $PhoneRetrySec = 600       # a failed phone push is tried again after this
 $WakeSendBudgetSec = 180   # the sends of one round stop after this; the rest wait for the next round
 $LimitFailHours = 12       # a usage-limit resume whose sender made no send this long after the reset gives up
+$CutGraceSec = 20          # a session back in a new process gets its «go on» message this long after its start
 $ErrorMaxAgeHours = 1      # a stop on a Claude error older than this when first seen is only marked as handled
 $HandoffWakeQuietSec = 120 # a lead that saved a handoff (not go) is moved only when it was last sent a message at least this long ago (a just-sent one is not handled yet)
 $LimitHoldWorkAt = 90      # from this weekly notice on a lead may hold long work or a retro run: its reset line goes at once (docs/features/wind-down-at-weekly-limit.md)
@@ -1502,7 +1507,7 @@ function Get-ErrorSessions {
         $id = [string]$a.sessionId
         $name = if ($id -ceq $serviceId) { 'PC Service' } elseif ($liveSessions[$id]) { $liveSessions[$id] } elseif ($a.name) { Get-BareName $a.name }
             else { "Сесія $($id.Substring(0, [Math]::Min(8, $id.Length)))" }
-        $found[$id] = @{ Name = $name; Send = [string]$a.name; Idle = ($a.status -eq 'idle') }
+        $found[$id] = @{ Name = $name; Send = [string]$a.name; Idle = ($a.status -eq 'idle'); Started = [Math]::Floor([double]$a.startedAt / 1000) }
     }
     return $found
 }
@@ -1521,7 +1526,8 @@ function Set-ErrorPushText($Item) {
     $max = if (@($Item.EventKeys).Count -gt 1) { 40 } else { 80 }  # several stops share the 200 characters
     $Item.Text = Get-PhoneText '' @($Item.EventKeys | ForEach-Object {
             $st = $wakeState.ErrorStops[$_]
-            "$($st.Name) зупинилась з помилкою: $(Get-CleanLine $st.Text $max)" })
+            if ($st.Text -clike 'cut: *') { "$($st.Name) не продовжила роботу після закриття" }
+            else { "$($st.Name) зупинилась з помилкою: $(Get-CleanLine $st.Text $max)" } })
     $script:wakeDirty = $true
 }
 
@@ -1565,11 +1571,22 @@ function Set-NoPush([string]$Id) {
 # was queued (also in wait: the message cannot be sent yet). Tries: the sends that failed.
 function Invoke-ErrorCheck {
     $script:wakeDirty = $false
+    $asked = @{}
     $sessions = Get-ErrorSessions
     $stops = $wakeState.ErrorStops
     $now = @{}
     if ($sessions.Count) {
-        $r = Invoke-Sessions (@('stopped') + @($sessions.Keys | ForEach-Object { '--id', $_ }))
+        $words = @('stopped') + @($sessions.Keys | ForEach-Object { '--id', $_ }) +
+            @($sessions.Keys | Where-Object { $sessions[$_].Started -gt 0 } | ForEach-Object { '--started', "$_=$($sessions[$_].Started)" })
+        $asked = @{}  # the sessions asked to stop for a restart of the PC (send-to-lead.ps1 -ForRestart)
+        foreach ($f in Get-ChildItem -LiteralPath (Join-Path $StateDir 'restart-asked') -File -ErrorAction SilentlyContinue) {
+            $askedAt = ([DateTimeOffset]$f.LastWriteTimeUtc).ToUnixTimeMilliseconds() / 1000.0
+            if ((Get-Age $askedAt) -ge 86400) { Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue; continue }
+            if (-not $sessions.ContainsKey($f.Name)) { continue }
+            $asked[$f.Name] = @{ File = $f.FullName; At = $askedAt }
+            $words += @('--asked', "$($f.Name)=$([int64]$askedAt)")
+        }
+        $r = Invoke-Sessions $words
         if ($r.Code -ne 0) { Write-WarnOnce 'error stops' ("error-stop check failed (exit {0}): {1}" -f $r.Code, ($r.Out -replace '\s+', ' ')); return }
         $warnedOnce.Remove('error stops')
         foreach ($line in ($r.Out -split "`r?`n")) {
@@ -1578,6 +1595,10 @@ function Invoke-ErrorCheck {
             $at = [double]($p[2].Trim() -as [double])
             $now[$p[0].Trim()] = @{ Key = $p[1].Trim(); At = $(if ($at -gt 0) { $at } else { Get-Now }); Text = (Get-CleanLine $p[3] 80) }
         }
+    }
+    # The ask is used up once the session runs in a new process and is not cut by it: it works again, or waits for the owner.
+    foreach ($id in @($asked.Keys)) {
+        if ($sessions[$id].Started -gt $asked[$id].At -and -not $now.ContainsKey($id)) { Remove-Item -LiteralPath $asked[$id].File -Force -ErrorAction SilentlyContinue }
     }
     $before = ConvertTo-Json -InputObject $stops -Depth 4 -Compress
     foreach ($id in $now.Keys) {
@@ -1648,7 +1669,9 @@ function Invoke-ErrorResume($Sessions, $Now) {
         $st = $wakeState.ErrorStops[$id]; $s = $Sessions[$id]
         if ($st.Phase -cne 'wait' -or -not $s -or -not $Now.ContainsKey($id) -or $limitSeen.ContainsKey($id)) { continue }
         $t = Get-Now
-        if ($t -lt $st.At + $ErrorGraceSec -or $t -lt $st.NextTry) { Write-Decision $st.Name 'error_resume' 'not_due' $id; continue }
+        $cut = $st.Text -clike 'cut: *'  # the end of its process, not an error: nothing goes on by itself, so no long wait
+        if ($cut -and $t -lt $st.At + $CutGraceSec) { $script:lookAgain = $true }
+        if ($t -lt $st.At + $(if ($cut) { $CutGraceSec } else { $ErrorGraceSec }) -or $t -lt $st.NextTry) { Write-Decision $st.Name 'error_resume' 'not_due' $id; continue }
         # A send reported as failed (a sender stopped on its time) may still have arrived.
         if ($st.Evt -and (Test-TranscriptHas $id "[EVT-$($st.Evt)]")) { $st.Phase = 'sent'; $st.Sent = $t; continue }
         # It may go on by itself; a background shell shows as busy too, so not longer than $PhoneRetrySec.
@@ -1667,6 +1690,16 @@ function Invoke-ErrorResume($Sessions, $Now) {
         if (-not $st.Evt) { $st.Evt = New-WakeId }
         $text = "[EVT-$($st.Evt)] Watcher: your last turn was cut by a Claude error: $($st.Text). Finish what was cut. " +
             "If nothing was left to do, answer with your usual status only."
+        if ($cut) {
+            $what = switch -CaseSensitive ($st.Text) {
+                'cut: turn' { 'in the middle of your turn' }
+                'cut: background' { 'and the background command or helper you waited for died with it' }
+                default { 'after you were asked to stop for that restart' }
+            }
+            $text = "[EVT-$($st.Evt)] Watcher: this session is back; its process had ended (a PC restart, or a close) $what. Go on with the work by yourself: " +
+                'check what is already done, start again what died. What you were told not to start or to wait for stays so. ' +
+                'If nothing was left to do, answer with your usual status only.'
+        }
         $asked = @($wakePending | Where-Object { $_.Kind -eq 'phone' -and $_.Tries -and $_.SessionId -ceq $id -and $_.Sent -le $st.At + 1 }).Count
         if ($st.NoPush -or $asked) { $text += $NoPushLine }
         # Saved before the send: a watcher stopped in the middle of it does not send the message again.

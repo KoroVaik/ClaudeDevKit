@@ -185,7 +185,10 @@ watcher calls it once per round with the live leads and task sessions). Exit 0.
 
 `stopped` prints `<id> | <key> | <epoch seconds of the notice> | <error text>` for each `--id` (a full session id) whose
 transcript ends with an error notice other than the usage limit (an API error, a compact that keeps refilling), nothing
-for the others; the text is one line of at most STOP_TEXT_CHARS, the time is 0 when the notice has none. `turn` prints
+for the others; the text is one line of at most STOP_TEXT_CHARS, the time is 0 when the notice has none. With `--started
+<id>=<epoch seconds its process began>` it also prints `<id> | cut-<epoch> | <that epoch> | cut: <turn|background|restart>`
+for a session whose earlier process ended and left work undone (`cut_by_exit`); `--asked <id>=<epoch>`: it was asked then
+to stop for a restart of the PC. `turn` prints
 one line for the message with `[EVT-<event id>]` in the session `--id`: `<taken> | <pushed> | <error key or ->`. taken:
 `yes` when the message is in the transcript (a queued message not yet given to the session is not); pushed: `yes` when
 after it the session called PushNotification and that call has a result (with `--push-text` only a call made before the
@@ -401,7 +404,7 @@ import scheduled_scripts  # noqa: E402  the script lines of the schedule
 import push_schedule  # noqa: E402  when a waiting session is pushed
 import report_clock  # noqa: E402  the due time of a Manager's next progress report
 from release_marks import RELEASES, local_day, read_releases, version_key  # noqa: E402
-from session_transcripts import (CHUNK, assistant_text, complete_end, counts_as_end, delivers,  # noqa: E402,F401
+from session_transcripts import (CHUNK, assistant_text, complete_end, counts_as_end, cut_by_exit, delivers,  # noqa: E402,F401
                                  is_error_notice, is_limit_notice, is_task_notification, last_counted, last_reply,
                                  last_reply_timestamp, last_timestamp, last_usage, message_text, notice_key,
                                  read_new_lines, tail_entries, turn_kind)
@@ -1767,11 +1770,17 @@ def one_line(text):
 
 def cmd_stopped(args, path, records):
     """One line per --id session whose transcript ends with an error notice that is not the usage limit:
-    `<id> | <key> | <epoch seconds> | <error text>`. Reads transcripts only."""
+    `<id> | <key> | <epoch seconds> | <error text>`, and with --started one per session cut by the end of its process.
+    Reads transcripts only."""
+    started, asked = (dict(pair.rsplit("=", 1) for pair in pairs) for pairs in (args.started, args.asked))
     for wanted in args.id:
         transcript = find_transcript(wanted)
         entry = last_counted(transcript) if transcript else None
         if entry is None or not is_error_notice(entry):
+            began = float(started.get(wanted) or 0)
+            cut = cut_by_exit(transcript, began, float(asked.get(wanted) or 0)) if transcript and began else ""
+            if cut:
+                print(f"{wanted} | cut-{int(began)} | {int(began)} | cut: {cut}")
             continue
         text = one_line(" ".join(str(part.get("text") or "") for part in content_parts(entry, "text")))
         text = text.replace(" | ", " / ")[:STOP_TEXT_CHARS].rstrip()
@@ -3415,6 +3424,8 @@ def main(argv=None):
     limited.add_argument("--id", action="append", default=[], help="a full session id (repeatable)")
     stopped = sub.add_parser("stopped", help="which sessions stopped on an error other than the usage limit (transcripts only)")
     stopped.add_argument("--id", action="append", default=[], help="a full session id (repeatable)")
+    stopped.add_argument("--started", action="append", default=[], help="<id>=<epoch seconds its process began> (repeatable)")
+    stopped.add_argument("--asked", action="append", default=[], help="<id>=<epoch it was asked to stop for a PC restart>")
     turn = sub.add_parser("turn", help="whether a session got an event message and pushed after it (transcript only)")
     turn.add_argument("--id", required=True, help="a full session id")
     turn.add_argument("--evt", required=True, help="the event id, without `[EVT-` and `]`")

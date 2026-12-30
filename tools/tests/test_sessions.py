@@ -904,6 +904,40 @@ class SessionsTestCase(unittest.TestCase):
                 self.transcript("s1", entries)
                 self.assertEqual((0, expected), self.run_main("stopped", "--id", "s1", "--id", "missing"))
 
+    # protects: Rule
+    def test_stopped_names_the_work_the_end_of_a_process_cut(self):
+        # 2026-12-30: after a PC restart sessions stood silent in the middle of their work until the owner asked.
+        def at(minute, entry, **message):
+            entry = json.loads(json.dumps(dict(entry, timestamp=f"2026-12-30T22:{minute:02}:00.000Z")))
+            entry["message"].update(message)
+            return entry
+        start = 1798669800  # 2026-12-30 22:30 UTC
+        call = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t", "name": "Bash", "input": {}}], "stop_reason": "tool_use"}}
+        result = {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t", "content": "x"}]}}
+        lost = {"type": "user", "origin": {"kind": "task-notification"}, "message": {"content":
+                "<task-notification><summary>Background shell command didn't finish before the previous session ended</summary></task-notification>"}}
+        peer = {"type": "user", "isMeta": True, "origin": {"kind": "peer", "body": "go"}, "message": {"content": "go"}}
+        none = at(31, self.reply("No response requested."), model="<synthetic>")
+        ended = at(10, self.reply("Tests run (5 min)"), stop_reason="end_turn")
+        for name, entries, cut in (
+                ("in a tool call", [at(10, call)], "turn"),
+                ("a result with no reply, then the synthetic line", [at(10, call), at(11, result), none], "turn"),
+                ("a message with no reply", [ended, at(11, peer)], "turn"),
+                ("a lost background command", [ended, at(30, lost)], "background"),
+                ("its turn was over", [ended, none], "restart"),
+                ("a turn since", [at(10, call), at(31, peer), at(32, self.reply("on it"))], ""),
+                ("a message since", [at(10, call), at(31, peer)], ""),
+                ("it waits for the owner", [at(10, self.reply("$\\color{D9A05B}{\\bullet}$ **X:** ok?"), stop_reason="end_turn"), at(30, lost)], ""),
+                ("it is paused", [at(10, self.reply("**Пауза:** ..."), stop_reason="end_turn"), at(30, lost)], ""),
+                ("he interrupted it", [at(10, call), at(11, self.human("[Request interrupted by user for tool use]"))], ""),
+                ("cleared", [at(11, self.human("<command-name>/clear</command-name>"))], "")):
+            with self.subTest(name):
+                self.transcript("s1", entries)
+                expected = f"s1 | cut-{start} | {start} | cut: {cut}\n" if cut else ""
+                self.assertEqual((0, expected), self.run_main("stopped", "--id", "s1", "--started", f"s1={start}", "--asked", f"s1={start - 600}"))
+        self.transcript("s1", [ended, none])
+        self.assertEqual((0, ""), self.run_main("stopped", "--id", "s1", "--started", f"s1={start}"), "nobody asked it to stop")
+
     @staticmethod
     def push(message, call="t1"):
         return {"type": "assistant", "message": {"role": "assistant", "content": [

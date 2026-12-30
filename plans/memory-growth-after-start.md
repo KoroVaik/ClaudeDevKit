@@ -119,3 +119,24 @@ The owner, 2026-12-30, passed by the Lead with a shot of the phone's list: «Ч�
 - The guard is not in force: `cmd_serve` of `pc_memory.py` does not call `keep_guard()`. Its step puts the call back (inside `serve.lock`, only when `args.min_free > 0`,
   `OSError` suppressed); without it `free_some` after a low spell never runs either.
 - Left for later: two full starts right after each other give the second one no 30 s of its own (`$startSeen`); harmless, the queue still counts the memory.
+
+## State of part 3 (2026-12-30, 23:50)
+
+Records (22:38 and 22:57): the close on low memory hit only sessions whose turn was over, none lost work. After the restart these stood:
+- cut in the middle: «Discuss: Фільми» (two search results came at 22:57:04, no reply; after the respawn only the synthetic «No response requested.», until he asked «Ти робиш щось?»);
+- asked to stop: PC Service's letter at 22:53-22:54 («Після перезапуску ПК сесію повернуть, тоді продовжиш»); «M: Вигляд шкіри й прищів» and this Manager went on only when their leads wrote.
+Throwaway sessions, killed with `taskkill /T /F` and respawned: one cut in a tool call stands idle and says nothing; one that waited for a background command gets Claude Code's notice
+«Background shell command didn't finish before the previous session ended» (the same words for helpers) and stands idle too. The list's `startedAt` of a live session is the start of its process.
+
+Built, on the same path as the message after a Claude error (`Invoke-ErrorCheck`):
+- `cut_by_exit` in dev-kit's `session_transcripts.py`; `dev-kit-sessions stopped --started <id>=<epoch> --asked <id>=<epoch>` prints `cut: turn | background | restart`;
+- the Watcher sends one «go on» message 20 s after the start; none for a session that ran a turn since, waits for the owner (orange dot), is paused or was interrupted by him; the full stop and a hold keep it back;
+- `send-to-lead.ps1 -ForRestart` notes a session at work in `~/.claude/pc-kit/restart-asked/<session id>`.
+
+Left:
+- the run of `test_watch_servers_error.py` (its 2 new tests) read and mended; a test of `-ForRestart` beside the one of `send-to-lead.ps1` in `test_lead_rename.py` (its fake `claude` must list a `sessionId` and `status`; give `-AskedDir`);
+- `hub.md`, «A message on the owner's ask»: PC Service adds `-ForRestart` when he asks to stop everything for a restart of the PC (`rules-kit:edit-rules`, then `rules-kit:approver`);
+- the feature doc `start-leads-at-logon-and-heal-them.md` (a section and criteria), `plugins/pc-kit/README.md`; two facts through `dev-kit:facts-keeper` (the two throwaway results above; the entry «`claude respawn <id>` brings back
+  a session Claude Code closed» says a cut turn went on by itself: here it did not);
+- an open corner: a finished session whose forgotten dev server died gets one short turn; accepted, since telling it from a waiting one is a guess;
+- a dev-kit and a pc-kit version with their marks, an independent review, all watcher tests, merge main, partial `ГОТОВО`.

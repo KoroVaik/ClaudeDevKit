@@ -3,6 +3,7 @@ message, and tells the owner on the phone when that did not help. Uses the harne
 `claude`, fake sender; `sessions.py stopped` and `turn` are the real ones)."""
 import datetime
 import json
+import os
 import sys
 import time
 import unittest
@@ -61,6 +62,53 @@ class WatchServersErrorTest(WatchServersWakeHarness):
         log = self.run_watch(1)
         self.assertEqual(1, len(self.to_task()), log)
         self.assertIn("your last turn was cut by a Claude error: API Error: 500. Finish what was cut.", self.to_task()[0])
+
+    def cut(self, stop_reason, began_sec, asked=False):
+        """The task session ended 2 hours ago with a `stop_reason` entry; its process of now began `began_sec` seconds ago."""
+        when = datetime.datetime.fromtimestamp(time.time() - 7200, datetime.timezone.utc)
+        self.task_transcript.write_text(json.dumps({"type": "assistant", "timestamp": when.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "message": {
+            "role": "assistant", "stop_reason": stop_reason, "content": [{"type": "text", "text": "Tests"}]}}) + "\n", encoding="utf-8")
+        f = self.bin / "agents.json"
+        items = json.loads(f.read_text(encoding="utf-8"))
+        items[1]["startedAt"] = int((time.time() - began_sec) * 1000)
+        f.write_text(json.dumps(items), encoding="utf-8")
+        mark = self.pult / "restart-asked" / TASK
+        if asked:
+            mark.parent.mkdir(parents=True, exist_ok=True)
+            mark.write_text(NAME, encoding="utf-8")
+            os.utime(mark, (time.time() - 3600,) * 2)
+        self.plan(reply=[NAME])
+        return mark
+
+    # protects: Rule
+    def test_session_cut_by_a_pc_restart_is_told_to_go_on_once_and_a_finished_one_is_left_alone(self):
+        # Owner, 2026-12-30: «вони не відновлюють самі свою роботу».
+        self.cut("end_turn", 60)
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        self.cut("tool_use", 5)
+        log = self.run_watch(1)
+        self.assertEqual([], self.wakes(), "its first seconds")
+        (self.pult / "wake-state.json").unlink()
+        self.wake_state(ServiceNote=True)
+        self.cut("tool_use", 60)
+        log = self.run_watch(4, "-WakeConfirmSec", "0")
+        self.assertEqual(1, len(self.to_task()), log)
+        self.assertIn("in the middle of your turn. Go on with the work by yourself", self.to_task()[0])
+        self.assertEqual([], self.pushes(), log)
+
+    # protects: Rule
+    def test_session_asked_to_stop_for_a_restart_goes_on_after_it_and_not_during_a_full_stop(self):
+        mark = self.cut("end_turn", 60, asked=True)
+        stop = self.state / "autostart-stop.json"
+        stop.write_text(json.dumps({"since": 1, "until": None, "keep": []}), encoding="utf-8")
+        log = self.run_watch(2)
+        self.assertEqual([], self.to_task(), log)
+        stop.unlink()
+        log = self.run_watch(3, "-WakeConfirmSec", "0")
+        self.assertEqual(1, len(self.to_task()), log)
+        self.assertIn("after you were asked to stop for that restart", self.to_task()[0])
+        self.assertFalse(mark.exists())
 
     # protects: Flow
     def test_session_the_message_helped_gets_no_push_and_a_later_stop_gets_a_new_message(self):

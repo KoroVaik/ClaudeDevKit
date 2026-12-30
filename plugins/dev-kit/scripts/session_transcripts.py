@@ -2,6 +2,7 @@
 `sessions.py` imports every name here, so its callers keep using `sessions.<name>`; a test that changes CHUNK patches it here."""
 import json
 import re
+from datetime import datetime
 
 USAGE_FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 CHUNK = 256 * 1024  # bytes read at once from the end of a transcript
@@ -172,6 +173,62 @@ def last_counted(path):
         return next((entry for entry in tail_entries(path) if counts_as_end(entry)), None)
     except OSError:
         return None
+
+
+LOST_TASKS = "didn't finish before the previous session ended"  # Claude Code's notice at a resume about background work that died
+WAITS_FOR_OWNER = ("\\bullet}", "**Пауза:**", "**Pause:**", "Lead зіллє", "Lead merges")  # a last text after which no turn of its own is due
+
+
+def entry_epoch(entry):
+    """The time of a transcript entry in epoch seconds, 0 when it has none."""
+    try:
+        return datetime.fromisoformat(str(entry.get("timestamp")).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return 0
+
+
+def cut_by_exit(path, started, asked=0.0):
+    """What work the end of a session's earlier process left undone, for a session whose process began at the epoch
+    `started` and ran no turn since: `turn` (it was in the middle of one), `background` (its turn was over, but the command
+    or helper it waited for died with it), `restart` (it was asked at the epoch `asked` to stop for a restart of the PC);
+    `` when nothing was, or it waits for the owner."""
+    lost = False
+    try:
+        for entry in tail_entries(path):
+            if entry.get("isSidechain"):
+                continue
+            message = entry.get("message") or {}
+            content = message.get("content")
+            text = content if isinstance(content, str) else "\n".join(
+                str(part.get("text") or "") for part in content or [] if isinstance(part, dict) and part.get("type") == "text")
+            kind = turn_kind(entry)
+            if entry_epoch(entry) >= started:
+                if entry["type"] == "user" and LOST_TASKS in text and "<task-notification>" in text:
+                    lost = True
+                elif kind in ("owner", "peer") or entry["type"] == "assistant" and message.get("model") != "<synthetic>":
+                    return ""  # it works again
+                continue
+            if entry["type"] == "assistant":
+                if message.get("model") == "<synthetic>":
+                    if entry.get("isApiErrorMessage"):
+                        return ""  # its own path (`limited`, `stopped`)
+                    continue
+                if message.get("stop_reason") == "tool_use":
+                    return "turn"
+                if not text.strip():
+                    continue  # the thinking of a reply
+                if any(mark in text for mark in WAITS_FOR_OWNER):
+                    return ""
+                return "background" if lost else "restart" if 0 < asked < started else ""
+            if kind is None:
+                return "turn"  # a tool result with no reply
+            if entry.get("isCompactSummary") or text.lstrip().startswith(("<command-name>", "<local-command", "[Request interrupted")):
+                return ""
+            if kind in ("owner", "peer") or is_task_notification(entry):
+                return "turn"
+    except OSError:
+        pass
+    return ""
 
 
 def notice_key(entry):
