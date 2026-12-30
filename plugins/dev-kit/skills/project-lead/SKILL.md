@@ -125,7 +125,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   heard from you in a while - say in a few words what you're doing, then continue» is not such a demand: the Lead
   keeps working and writes nothing; it never writes step notes between tool calls (a launch line is not one).
   The rule covers the whole turn, not only its end: on a turn not woken by the owner no line goes before or between
-  tool calls, in any language, save a launch line and the restart line («Restart the Lead») (owner, 2026-12-13: «той текст мені не цікавий, щоб він мене не відволікав»); the
+  tool calls, in any language, save a launch line, a line over its picture (agent-kit's "Answering", "Order with pictures") and the restart line («Restart the Lead») (owner, 2026-12-13: «той текст мені не цікавий, щоб він мене не відволікав»); the
   Watcher's event and mail messages carry a reminder of it, and `hooks/lead-reply-form.py` nudges on such a line.
   When nothing changed since the Lead's previous message (an owner's answer that emptied or changed the window, or any
   other queue change, is a change: send the current state below, not the no-change line), the forced-output state is,

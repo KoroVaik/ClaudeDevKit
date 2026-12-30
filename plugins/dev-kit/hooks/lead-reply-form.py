@@ -4,7 +4,7 @@ has its own check, `topics_problem`.
 
 Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », see `scripts/session_titles.py`), only a
 turn not woken by the owner (a session's message, a PC Service event, a subagent notice, a timer). Any text block before
-the turn's last message (a step note before or between tool calls; launch lines and the named one-liners, such as the restart line, left
+the turn's last message (a step note before or between tool calls; launch lines, the named one-liners, such as the restart line, and a text right over its picture left
 out) is a miss, in any language.
 The turn's final text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
 «**Без змін:** з HH:MM», or the window's count line «**Чекаю на тебе (N):** ... (з HH:MM)» while a question window waits, must be the
@@ -66,6 +66,7 @@ ONE_LINERS = (
 )
 # First line: an owner request's result, the answer to his complaint or question, or a request for him to act.
 RESULT_LINES = ("**Готово:**", "**Не вийшло:**", "**Відповідь:**", "**Зроби:**")
+PICTURE = (".png", ".jpg", ".jpeg")
 LATE_MINUTES = 3  # the title's time may be this many minutes before the message's own timestamp (writing takes time)
 # A block line: a bold-label line («**Працює:** «M: X» - що (~15 хв)», «**Чекає на тебе:** ...», «**Вирішено:** ...»),
 # an indented or list line, a numbered item, the counter line, a sub-section line.
@@ -201,22 +202,33 @@ def forced_after_own_line(entries, start):
     return unchanged_line.old_line(entries, end)
 
 
-def early_texts(entries, start):
+def sends_picture(part):
+    files = (part.get("input") or {}).get("files") or []
+    return str(part.get("name") or "").endswith("SendUserFile") and any(str(name).lower().endswith(PICTURE) for name in files)
+
+
+def early_texts(entries, start, over_pictures=True):
     """Non-empty text blocks of the turn's assistant messages before its last one, launch lines left out: on an
-    event turn each is a step note the owner sees (project-lead "Forced output"), with no exception."""
+    event turn each is a step note the owner sees (project-lead "Forced output"), save, with `over_pictures` False,
+    the text right over a picture it sends (agent-kit's "Order with pictures")."""
     last_id = None
     for entry in entries[start + 1:]:
         if entry.get("type") == "assistant":
             last_id = (entry.get("message") or {}).get("id")
-    texts = []
+    texts, last = [], None  # last: the text with no tool call after it yet
     for entry in entries[start + 1:]:
         message = entry.get("message") or {}
         if entry.get("type") != "assistant" or message.get("id") == last_id:
             continue
         for part in message.get("content") or []:
+            if isinstance(part, dict) and part.get("type") == "tool_use":
+                if last is not None and not over_pictures and sends_picture(part):
+                    texts.pop(last)
+                last = None
             if isinstance(part, dict) and part.get("type") == "text":
                 text = LAUNCH_RE.sub("", part.get("text") or "").strip()
                 if text and not question_count.old_form(text).startswith(ONE_LINERS):  # a named one-liner, the restart line most of all
+                    last = len(texts)
                     texts.append(text)
     return texts
 
@@ -438,7 +450,7 @@ def check(call):
     if woken_by_owner(entries[start]) or owner_still_waits(entries, start):
         return None
     problem = None
-    if early_texts(entries, start):
+    if early_texts(entries, start, over_pictures=False):
         problem = "текст перед викликом інструмента або між викликами: на такому кроці пиши лише кінцеве повідомлення"
     if problem is None:
         problem = form_problem(final_text(entries, start), unchanged_line.old_line(entries, start + 1),

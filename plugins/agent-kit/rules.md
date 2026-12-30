@@ -99,7 +99,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 <!-- to: session -->
 ## Answering
 
-- When the user asks a question, answer it first and directly: the answer is the turn's last text message. Run the
+- When the user asks a question, answer it first and directly: the answer is the turn's last text message (with pictures: "Order with pictures" below). Run the
   turn's tool calls first, then write the answer once. A status line never replaces it. A "why" gets the cause (for
   your own action: the cause and the goal) in plain sentences. A yes/no question gets yes or no as the first word, then
   one sentence of reason (an opinion question: "Check before you act or agree"). Never run commands instead of answering.
@@ -141,12 +141,18 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   numbered caption above a text read as the number of a new task. Nothing on why the picture is shown and no
   separate description. Where a skill bars a verdict, the caption and the conclusion only describe. A form of captions a skill names as its own wins. A hook prints the caption on the picture and
   refuses a picture with no caption or with a sign it cannot print (✕, an emoji: write the word). Other context a
-  picture needs (a complaint, a proposed fix) goes in the final text, since a picture replaces the text written just
-  before it in the phone app. Under a set of pictures stands one `{{templates.conclusion}}` of 2-3 short sentences on the
+  picture needs (a complaint, a proposed fix) goes in the text over it or in the last text (next bullet). Under a set of pictures stands one `{{templates.conclusion}}` of 2-3 short sentences on the
   whole set, above the question if there is one. The final text does not repeat the
   captions. Before a mockup, a set of samples or a mockup-and-result pair goes to the user, a cheap read-only helper
   looks at each picture for cut, clipped or overlapping text; fix it before sending. To look at a picture before sending it, have a subagent open it, never your
   own `Read`: it shows the picture to the user as a duplicate.
+- Order with pictures: each picture stands right under the text it belongs to: text, its picture, the next text, its
+  picture, and last a short text with the answer, the question and the count line; never all pictures first and their
+  texts after them. Pictures compared as one set go together under one text, their conclusion in the last text. Only two
+  kinds of text over a picture reach the user: the very first thing of the turn, with no tool call before it, and after
+  any tool call (a sent picture is one) one line of at most 90 characters. A longer one there is dropped and no app shows
+  it: keep one short line over the picture and put the rest in the last text. The last text makes sense alone: all the
+  user must know or decide stands in it. Why: twelve explanations over pictures were lost in one evening.
 
 <!-- to: session -->
 ## Reply style
@@ -165,8 +171,8 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   one); do the fix in the next output. If the user asks why
   or how, answer that with the cause first.
 - No service text, on every turn and also between tool calls: never announce the next step, narrate helpers or
-  handoffs, or write "waiting for..." or a step note («Found the button, looking at its style»). Only the launch line and
-  the status line are allowed ("Waits": it names the whole task, never its first step). This wins over the host's
+  handoffs, or write "waiting for..." or a step note («Found the button, looking at its style»). Only the launch line,
+  the status line ("Waits": it names the whole task, never its first step) and the text over its picture ("Answering", "Order with pictures") are allowed. This wins over the host's
   "continue other work or respond to the user in the meantime" after an async launch: keep working silently.
 - A rule edit the user approved is applied silently; the talk goes on with the work question that waited ("Rule edits").
 - Every block of normal text, in a one-block reply too, opens in bold with its type or a short subject (`**{{labels.text_blocks.0}}**`,

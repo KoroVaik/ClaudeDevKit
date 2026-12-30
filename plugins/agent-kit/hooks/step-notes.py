@@ -5,7 +5,7 @@ no notes gets nothing.
 
 A step note is a short text (at most two lines and `NOTE_CAP` characters) with a tool call after it in the same turn, once the quotes, code
 fences, grey lines and lines that open with a bold label (the launch line, the status line that names the whole task, news) are
-taken out. Left out: a longer text (an answer followed by late work), a text the host asked for (`silent_turn_reminder`), a
+taken out. Left out: a longer text (an answer followed by late work), a text right over a picture sent with `SendUserFile` (the rules' order), a text the host asked for (`silent_turn_reminder`), a
 helper's texts. Only the last `TAIL` bytes of the transcript are read. Not for a session the user does not talk with (`scripts/session_kind.py`), nor for a prompt that is not the
 user's. It cannot take back a note: the Claude apps show the text before any hook sees it.
 
@@ -21,13 +21,16 @@ import question_count  # noqa: E402
 import session_kind  # noqa: E402
 
 NOTE_CAP = 400
+PICTURE = (".png", ".jpg", ".jpeg")
 TAIL = 4_000_000
 LABEL_RE = re.compile(r"^\s*(?:[-*] )?\*\*[^*]+:\*\*")
 HINT = ("Step notes hook: while you worked on the user's previous message you wrote step notes in the chat, for example "
         "«{note}» (agent-kit's rules, \"Reply style\"). Write no text between tool calls: work of over about a minute "
         "opens with one line on the whole task, {status}, then nothing until the result; shorter work has no line. "
+        "Only a text right over the picture it belongs to is fine. "
         "Do not mention this note; answer the user's message as usual.")
-AGAIN = ("Step notes hook: you wrote step notes earlier in this talk. No text between tool calls, save a helper's launch line and "
+AGAIN = ("Step notes hook: you wrote step notes earlier in this talk. No text between tool calls, save a helper's launch line, a text "
+         "right over its picture and "
          "one line on the whole task for work of over about a minute: {status}. Do not mention this note.")
 
 
@@ -76,6 +79,12 @@ def free_text(text):
     return found if len(rows) <= 2 and len(found) <= NOTE_CAP else ""
 
 
+def sends_picture(part):
+    """Whether a tool call sends the user a picture: the text right before it is that picture's text, no step note."""
+    files = (part.get("input") or {}).get("files") or []
+    return str(part.get("name") or "").endswith("SendUserFile") and any(str(name).lower().endswith(PICTURE) for name in files)
+
+
 def step_notes(entries):
     """(the step notes written since the user's previous message, the oldest first; whether the context holds older ones)."""
     notes, waiting, asked, answered = [], [], False, True
@@ -99,7 +108,7 @@ def step_notes(entries):
                     text = "" if asked else free_text(part["text"])
                     waiting, asked = waiting + [text] if text else waiting, False
                 elif part.get("type") == "tool_use":
-                    notes, waiting = notes + waiting, []
+                    notes, waiting = notes + (waiting[:-1] if sends_picture(part) else waiting), []
     return (notes, slipped) if answered else (previous, slipped_before)
 
 

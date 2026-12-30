@@ -24,6 +24,17 @@ before a picture shows. His own request of 2026-12-27 above is the yes to build.
 - The rules hold no sentence that still sends all pictures first.
 - After the release the owner sees it at the next real pictures: a «Check live» item in BACKLOG.md.
 
+## Finding, 2026-12-30
+
+The loss is in Claude Code's record, not in the phone app: a longer text written after a tool call and before the next one is replaced by a hidden block and reaches no app.
+Tests, headless Opus 5.6: the turn's first text (270 characters) kept 3 of 3; after a tool call 8 of 8 kept up to 106 characters, 16 of 16 lost from 125 (Ukrainian).
+In the lesson of 2026-12-27 twelve explanations over pictures were lost this way. So the order is built with a limit: a text over a picture is the first thing of the turn or one line
+of at most 90 characters; the rest stands in the last text, which makes sense alone (this keeps the answer from being lost).
+
+Left to the Lead: `$LeadQuietLine` in `plugins/pc-kit/scripts/watch-servers.ps1` (the other Manager's file) allows a Lead only a launch or restart line between calls;
+it does not name the line over a picture. The Job project's lesson rule (one picture a turn) is stricter and still holds.
+
 ## State
 
-Spend: none yet.
+Built: rules, both hooks, facts, docs, tests. 
+Spend: SPEND
