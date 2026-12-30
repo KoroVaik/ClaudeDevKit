@@ -64,10 +64,10 @@ def passed_labels():
 
 def edit_label(template):
     """The words that open the rule-edit question: the label («Записати: <idea>?»), or, in a dot line
-    («● **<Тема>:** <що сталося>. Записати правило, що <idea>?»), the first word of its question; '' when the template has neither."""
+    («● **<Тема>:** <що сталося>. Записати правило, що <idea>?»), the words before «правило» or the idea; '' when the template has neither."""
     found = question_count.dots(template)
     if found:
-        return question_count.question_part(" ".join(found[0].texts)).split("<")[0].strip(" :").split(" ")[0]
+        return question_count.question_part(" ".join(found[0].texts)).split("<")[0].split(" правило")[0].split(" a rule")[0].strip(" :")
     return template.split(":")[0].strip(" *") if ":" in template else ""
 
 

@@ -86,6 +86,7 @@ class MistakeFormTests(unittest.TestCase):
         # Rule: the question «<story>. Записати правило, що <idea>?» is known by «записати» in its question, not in its story.
         dot = r"$\color{D9A05B}{\bullet}$ "
         self.assertEqual(mf.edit_label(dot + "**<Тема>:** <що сталося>. Записати правило, що <ідея>?"), "Записати")
+        self.assertEqual(mf.edit_label(dot + "**<Topic>:** <what>. Write down a rule that <idea>?"), "Write down")
         start = "**Помилка:** не оновив час.\n\n**Причина:** правила не було.\n\n" + dot
         self.assertIsNone(mf.check(start + "**2. Час:** я писав час напам'ять. Записати правило, що час беруть з годинника?", MISTAKES, ["Записати"]))
         self.assertIn("no rule-edit question",

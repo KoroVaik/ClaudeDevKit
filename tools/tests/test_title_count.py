@@ -230,6 +230,7 @@ class CountTests(unittest.TestCase):
                 (f"{dot}**Звіт (3):** він третій. Лишити?", line(1, False, 1)),  # Edge: brackets of the topic are no number
                 # Rule: running work has no label, only its time; a line with a label tells of something finished
                 (f"{dot}**Чат:** їх два. Закрити?" + grey("Звірка питання (1 хв)"), line(1, False, 1, True)),
+                (f"{dot}**Чат:** їх два. Закрити?" + grey("Тести (5-10 хв)"), line(1, False, 1, True)),
                 (f"{dot}**Чат:** їх два. Закрити?" + grey("Тести (2 год: усі файли)"), line(1, False, 1, True)),
                 (f"{dot}**Чат:** їх два. Закрити?" + grey("Пошук причини збою (Fable, 9 хв)"), line(1, False, 1, True)),
                 (f"{dot}**Чат:** їх два. Закрити?" + grey("Готово: звірка питання"), line(1, False, 1)),

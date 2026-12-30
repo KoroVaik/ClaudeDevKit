@@ -14,7 +14,7 @@ session once: the answer, a "no" included, is written into the item's record in 
 
 Idle session, never taken over: when `others` shows such a session idle and its last reply (read
 with `dev-kit-sessions state`) reports finished work, or the Lead received its FYI, the queue item is
-«Закрити «<name>»? (роботу завершено)» instead of the takeover item. On yes the Lead runs
+«**Завершена сесія:** «<name>» закінчила роботу. Закрити її?» instead of the takeover item. On yes the Lead runs
 `claude stop <id>`. If a session of a declined offer is idle, the Lead asks the same closing question once.
 Why: a finished session hung idle; the Lead only listed it and never offered it, so nobody closed it.
 

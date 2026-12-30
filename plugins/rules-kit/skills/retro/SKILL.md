@@ -378,7 +378,7 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   and critical items"); the owner sees retro fixes nowhere else.
 - `retro due: report` (at most once a week, and only when an interesting change landed since the last offer): the Lead
   runs `rules-kit report --project <root> --out <file in a scratch folder>.html` in the background; its second line
-  `offer: ...` is the queue question, asked word for word in agent-kit's form («**Ретро Zhratva:** за тиждень 3
+  `offer: ...` is the queue question, asked word for word in agent-kit's form («**Ретро Zhratva за тиждень:** 3
   зміни, ~2% ліміту на тиждень менше. Показати?»). On `offer: none` it asks nothing. On «так» it sends that file with
   `SendUserFile` and `display: render`, with one plain line on what it holds. The owner's «покажи ретро» gets the report even with no
   interesting change. Each project keeps its own report; there is no joint one. Why: the owner wants only what was

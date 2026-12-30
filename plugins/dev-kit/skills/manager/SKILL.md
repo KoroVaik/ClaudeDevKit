@@ -332,7 +332,7 @@ Each step of a plan for the owner's yes names its doer in the format of agent-ki
 cost (agent-kit's rules, "Helpers and models") and the table above. A proposal that is not a plan
 carries one real example, as the project's rules say; routine yes/no questions are excepted there.
 The reply caps of agent-kit's rules ("Reply style") win over this: the example becomes a list item or sits in the
-question's brackets, within the same word limits. Never a paragraph outside the list.
+question's story, within the same word limits. Never a paragraph outside the list.
 
 ## A brief
 

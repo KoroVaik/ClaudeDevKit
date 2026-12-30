@@ -233,7 +233,7 @@ ANSWER_LABEL = re.compile(r"^(відповідь|answer)\s*[:\-]\s*[*_]*\s*", re
 
 
 # The fixed lines of running work: the older labels, or a line with only the time left behind it, «Звірка питання (1 хв)».
-STATUS_START = re.compile(r"^(?:(?:працює|помічник|запущено)\s*:|(?!готово:|done:)[^\n]*\((?:[^()\n]*[,\s])?\d+ (?:с|хв|год|s|min|h)\b[^()\n]*\)\s*(?:\n|$))",
+STATUS_START = re.compile(r"^(?:(?:працює|помічник|запущено)\s*:|(?!готово:|done:)[^\n]*\((?:[^()\n]*[,\s])?~?\d+(?:[.,-]\d+)?\s*(?:с|сек|хв|год|s|sec|min|h)\b[^()\n]*\)\s*(?:\n|$))",
                           re.IGNORECASE)
 
 

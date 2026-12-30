@@ -90,7 +90,7 @@ FIXED_LABELS = ("Виріши", "Decide", *WORDS_LABELS, *ACT_LABELS, "Чека�
 _GREY_DONE = (r"(?:Готово|Не вийшло|Без змін|Злито|Не злито|Перезапуск|Пуш|Дрібниця|Проблема|Запущено|Відкрий|Пауза|Чекаю на тебе(?: \(\d+!?\))?"
               r"|Done|Failed|No change|Merged|Not merged|Restart|Push|Trifle|Problem|Launched|Open|Pause|Waiting on you(?: \(\d+!?\))?):")
 RUNS = (r"(?:(?:Працює|Помічник|Working|Helper):[^\n]*|(?!" + _GREY_DONE + r")[^\n]*"
-        r"\((?:[^()\n]*[,\s])?~?\d+(?:[.,]\d+)?\s*(?:с|сек|хв|год|s|sec|min|h)\b[^()\n]*\))")
+        r"\((?:[^()\n]*[,\s])?~?\d+(?:[.,-]\d+)?\s*(?:с|сек|хв|год|s|sec|min|h)\b[^()\n]*\))")
 RUNS_RE = re.compile("^" + RUNS + r"\s*$")
 _BLOCK_END_RE = re.compile(r"^(?:#{1,6}\s|-{3,}$|\*\*[^*]+(?::\*\*|\*\*:))")  # a topic, the line between topics, a typed block
 ASKER_RE = re.compile(r"^\*[^*]+\*$")  # the session that asks, above its question in a lead's window

@@ -52,7 +52,7 @@ file. `<data-folder>`, `<owner-database-file>`
 and the docker lines are project-specific placeholders: the Lead fills them from the project or drops them.
 
 Push to main where main deploys (the profile's `## project-lead` row `| main deploys | yes |`): before a deploy the
-Lead asks the owner one plain question naming what goes to prod («Викладаємо на прод обід на одного? (пуш у main)»).
+Lead asks the owner one plain question naming what goes to prod («**Прод:** на прод піде обід на одного (пуш у main). Викладаємо?»).
 Right after his «так» to it the Lead runs `dev-kit-push-approve --words "<his words>"` in the main checkout and pushes
 itself; it never hands the owner a file to run for a push. One approval opens one push, from the main checkout, within
 10 minutes and with main still at the approved commit, so each further push needs a new «так». What dev-kit's

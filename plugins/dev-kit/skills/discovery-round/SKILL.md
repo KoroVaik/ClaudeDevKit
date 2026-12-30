@@ -105,12 +105,11 @@ is left open, since one answer often settles the next point. In a
 «Discuss:» session a change to the rules or to the owner's own work is asked, not settled so: `dev-kit:project-lead`,
 [discuss.md](../project-lead/discuss.md), "The talk". The
 question has the one-question form of agent-kit's rules ("Questions to the user"). Why: rounds of several
-questions confused the owner, and one answer often settles the next point. Each question is at most 30 words: the question, its example (one real example
-from the project, within the question form of the user's rules) and
-the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. A
+questions confused the owner, and one answer often settles the next point. Its story is one real example
+from the project, and yes is the recommendation. This skill's questions are its own exception to the owner's global reply cap. A
 question about how a screen looks or changes has its pictures (agent-kit's rules, "Answering") in place of the word example. A question about how a
 message or text format looks (a chat line, a report, a status line) shows full example lines of the proposed form
-above it as its picture, as many as the session finds best; the bracket keeps only the short form. Advice on an approach has its lines per quality above the question, outside its
+above it as its picture, as many as the session finds best; the story keeps only the short form. Advice on an approach has its lines per quality above the question, outside its
 word cap (agent-kit's rules, "Check before you act or agree"). For a screen: draw it first with the
 `show-idea` slot (the manager's slot tables name the skill) and send it with the question every time the question is
 shown, even if it was sent before; that skill's show rules decide the form of such a question. With no skill filling
@@ -118,7 +117,7 @@ shown, even if it was sent before; that skill's show rules decide the form of su
 explanations unless asked.
 
 A question is asked on one concrete example, never as a general case over several: when the answer holds for more cases,
-the question asks about one of them and its bracket says the same goes for the rest. A rule-edit question keeps its own
+the question asks about one of them and its story says the same goes for the rest. A rule-edit question keeps its own
 form, with its example line. Why: the owner could not picture a question about several cases at once.
 
 When the owner says in a «Discuss:» session that he does not understand a term, a question or an answer («не розумію»,

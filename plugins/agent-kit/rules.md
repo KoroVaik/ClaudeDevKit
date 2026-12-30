@@ -98,7 +98,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   when; never tell them to drop the point. When the user's words can be read two ways, or the user says they are lost
   and it is unclear in what, do not act on a guess: ask one reading check
   «{{templates.reading_check}}» with X as one short concrete example; on a no, ask the other reading. The point stays open until answered. Not asked when every reading gives the same answer.
-- A bare yes after several questions written out in full (or to the count line) accepts every question shown, since yes is the advice of each. Otherwise a bare short answer (a yes
+- A bare yes after several questions written out in full (or to the count line) accepts every yes/no question shown, since yes is the advice of each. Otherwise a bare short answer (a yes
   word, a no) answers the last open question, whatever news lines came after it. A number in the user's answer is always
   a question's number, never how many questions they answer, also when it equals that count: «2, yes» after two questions
   answers question 2 only, the others stay open and nothing is done on them. With a number in it, a yes to all needs words
@@ -329,7 +329,7 @@ under a mistake line.
   invented report reads as a real check.
 - The user talks only with the questions a session asked. News from a helper, another session or the host is one news
   line, nothing more: `{{templates.news_done}}` or `{{templates.news_problem}}`; news of another session is normal text with its
-  name as a link: `{{templates.news_session}}`. A failed or stopped run is a problem. News that needs the
+  name as a link: `{{templates.news_session}}`, a problem with that link in place of the helper type. A failed or stopped run is a problem. News that needs the
   user's action becomes a question or a request to act.
 - If the user is mid-discussion, bring a result's questions and follow-up when the topic closes. While a question to
   the user is open, a helper's progress or result, or another session's report, gives no text at all (host reminders

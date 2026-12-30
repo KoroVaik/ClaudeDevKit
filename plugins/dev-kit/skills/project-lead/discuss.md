@@ -65,7 +65,7 @@ setup, registration) with these differences:
   says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name "<your session name>"`.
 - A new look of chat text is shown on a recent real reply (the Lead's or another session's), short, as a pair «Було» / «Стало».
   Why: on a made-up sample he cannot see whether it got better.
-- When you stand waiting on him, a question to him is open: at a step in the middle «Подивись <що>: так добре?»,
+- When you stand waiting on him, a question to him is open: at a step in the middle «**<Тема>:** <що готове і де подивитися>. Так добре?»,
   at the end the one of "The end of the talk". A reply that asks nothing says that nothing waits on him, and no push comes. So a talk
   that only writes down what he says (a notebook of ideas) asks nothing after a record. Why: owner, 2026-12-27: a number with no
   question behind it cannot be answered away.
