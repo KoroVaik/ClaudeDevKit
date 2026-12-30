@@ -91,9 +91,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: a talk the owner closed during the full stop stays open, and he cannot get rid of it. Owner, 2026-12-30: «треба з цим розібратися, бо це бісить, що лишаються сесії висіть».
   Case: «Discuss: Аналіз рецептів через API» (Zhratva), closed with his «Так» on 2026-12-27, still open on 2026-12-30. Checked in the code:
   1. `ЗАКРИТО` wakes no lead during the stop (`STANDS` and `cannot_wait` in `plugins/dev-kit/scripts/autostart.py`; the rule of 2026-12-26 in
-     [Stop everything automatic](docs/features/stop-everything-automatic.md), "Sessions write to each other without waking anyone"). He refused the patch (let
-     that letter wake the lead): «Ні, це треба якось по-нормальному.», 2026-12-30. Proposed instead, asked in PROGRESS.md "Open questions": after his «так» a script (the
-     Watcher, no Claude turn) merges the branch and closes the chat; the lead is woken only when the script cannot merge.
+     [Stop everything automatic](docs/features/stop-everything-automatic.md), "Sessions write to each other without waking anyone"). Settled: [plans/economy-modes.md](plans/economy-modes.md), "Closing a
+     finished talk".
   2. On his «Напиши Ліду, нехай закриє.» the session refused three times: `SAVING_WORK` in `plugins/dev-kit/hooks/autostart-gate.py` does not say that his
      own ask goes as `ДОРУЧЕННЯ` and does wake the lead. Add it.
   Build with the saving modes ([plans/economy-modes.md](plans/economy-modes.md)), whose letter rules replace these.

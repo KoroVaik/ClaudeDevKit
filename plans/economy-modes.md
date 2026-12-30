@@ -79,6 +79,16 @@ Owner, 2026-12-30: «коли [...] переходить в Efficient мод з 
   прокисати.» Checked in `watch-servers.ps1`: the idle ask comes after 50 minutes (`$MoveQuietMin`) to a session that grew by 50k tokens (`$MoveGrowTokens`). So
   at the switch only the sessions that worked within the last hour still need the compact; a session that has its notes saved is not asked again.
 
+## Closing a finished talk
+
+Owner, 2026-12-30, on a chat that hung open for three days after his «Так» (the defect in BACKLOG.md): «Ні, це треба якось по-нормальному.» to a patch of today's stop;
+then, to a script that merges and closes the chat with no lead: «Це тіки доя супер економії годиться підхід».
+
+- Normal and saving mode: the lead merges and closes, as always. In the saving mode its `ЗАКРИТО` wakes the lead at once: it is finished work to merge.
+- Super saving mode, where the leads are closed: after his «так» a script (no Claude turn) merges the branch and closes the chat. When it cannot merge, the chat is
+  still closed, the branch stays, and the lead gets it after the mode ends.
+- In every mode his own ask to write to another session wakes that session, and the session he asks knows it.
+
 ## For the builder to decide
 
 - What a session is told about the mode: short, from the script, no new rule text in the skills (his «не повинно нам роздуть правила»). The bans (letters, wakes, new
