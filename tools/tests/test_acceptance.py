@@ -196,10 +196,15 @@ class AcceptanceTest(test_mailbox.MailboxTestCase):
             self.assertTrue(acceptance.simply_merge(f"ГОТОВО - x, готова до злиття.\nПотрібно: {need}"), need)
 
     # protects: Rule
+    def test_a_part_gets_no_line_that_the_session_closes(self):
+        for text, said in (("ГОТОВО - частина: кроки 3-5, сесію не закривай. Потрібно: злити.", False), (LETTER, True)):
+            self.assertEqual(said, "closing line" in str(self.run_mail("send", "--to", "L: Proj", "--text", text)))
+
+    # protects: Rule
     def test_a_condition_in_any_words_is_the_leads(self):
         for text in ("Потрібно: злити c/x, як тільки власник підтвердить", "Потрібно: злити c/x, щойно зіллється c/y",
                      "Потрібно: злити c/x за умови, що тести зелені", "Потрібно: злити c/x, але дочекайся c/y", "Потрібно: злити разом із c/y",
-                     "Потрібно: злити завтра зранку", "Потрібно: злити c/x. Але не раніше ніж вийде реліз 0.3",
+                     "Потрібно: злити завтра зранку", "Потрібно: злити (коли власник перевірить)", "Потрібно: злити c/x. Але не раніше ніж вийде реліз 0.3",
                      "Потрібно: злити c/x; сесію залиш відкритою", "Не треба злити зараз."):
             self.assertFalse(acceptance.simply_merge(f"ГОТОВО - x. {text}"), text)
 

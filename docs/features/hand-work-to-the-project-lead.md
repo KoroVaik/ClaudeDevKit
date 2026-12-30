@@ -125,7 +125,7 @@ never decides: the Lead does the merge itself, as before, when the main copy hol
 deletes or renames a file, main changed the same files meanwhile or conflicts, something in the working copy is not committed, the work is a docs task
 or part of a talk with you, you wrote in that session in the last 30 minutes, the letter sets a condition for the merge, the session began from another one's
 handoff or got something new after its letter, or files outside git that no build makes again would go with the working copy. It starts nothing while
-everything automatic is off.
+everything automatic is off or in the super saving mode.
 A step that fails after the merge is named in the letter.
 Why: Lead's decision, 2026-12-30 (`plans/cheaper-upkeep.md`), after your «Два, мабуть, окей»: the same steps cost the Lead a long turn for each finished task.
 

@@ -59,7 +59,7 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   last line begins «Потрібно: злити» (what is needed after the merge follows a «;»; a condition for the merge goes right after «злити»,
   and the script then leaves it to the Lead). A `ГОТОВО`
   for a part, after which the session goes on, says so in its first line: «ГОТОВО - частина: <що>, сесію не закривай»; the
-  script leaves it to the Lead.
+  script leaves it to the Lead, and the turn gets no «Done: Lead merges, closes» line.
 - An independent part found mid-work goes to the Lead as a new task, in one line. Dependent parts stay in
   this Manager: it fixes in the task file how the parts fit, then runs parallel subagents. A Manager never starts
   sessions of its own.

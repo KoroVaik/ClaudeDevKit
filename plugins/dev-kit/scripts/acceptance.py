@@ -34,9 +34,10 @@ SHARED = re.compile(r"^M: Docs\b")
 # Words of a letter that ask the Lead for more than a merge, or keep the session open.
 ASKS = re.compile(r"\?|частин|не закрива|не злива|не вида|решт[аиу]\b|після відповід|виріши|рішення|перед злиттям"
                   r"|\bpart\b|(?:do not|don't|not) (?:merge|close)|keep\b.{0,20}\bopen", re.IGNORECASE)
+PART = re.compile(r"\A[^\n]*не закрива", re.IGNORECASE)  # «ГОТОВО - частина: <що>, сесію не закривай»: the session goes on
 # What the letter needs must begin with the bare merge: a known form, so a condition in any words goes to the Lead. What comes after it is the Lead's.
 NEED = re.compile(r"(?<!не )(?:Потрібно|Треба)\s*:?\s*(?:злити|злиття)(?:\s+гілку)?(?:\s+`?[\w-]+/[\w./-]*[\w-]`?)?(?:\s+[ву]\s+main)?"
-                  r"(?:\s+(?:і|й|та)\s+закрити(?:\s+сесію)?)?(?:\s*\([^()\n]*\))?\s*(?:;|\.(?=\s|$)|,\s*(?:далі|потім)\b|\n|$)", re.IGNORECASE)
+                  r"(?:\s+(?:і|й|та)\s+закрити(?:\s+сесію)?)?(?:\s*\([a-z-]+ \d[^()\n]*\))?\s*(?:;|\.(?=\s|$)|,\s*(?:далі|потім)\b|\n|$)", re.IGNORECASE)
 LATER = re.compile(r"\b(?:спершу|спочатку|щойно|як тільки|за умови|не раніше|дочека\w*)|сесі\w+.{0,20}відкрит|відкрит\w*.{0,20}сесі", re.IGNORECASE)
 # A session that began from a handoff: what was agreed or started before it is not in its transcript.
 RESUMED = re.compile(r"(?:^\s*/\S*|<command-name>/\S*)continue-work-in-another-context\b|^\s*/\S+\s+handoff:")

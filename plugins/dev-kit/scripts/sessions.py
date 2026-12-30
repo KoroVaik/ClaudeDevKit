@@ -2807,7 +2807,7 @@ def mail_send(args, state_dir, at):
         print(line)
     if autostart.wakes_nobody(letter["text"], at):
         print(autostart.WAKES_NOBODY)
-    if kind == "ГОТОВО":  # the Manager copies this line instead of writing the time itself
+    if kind == "ГОТОВО" and not acceptance.PART.search(letter["text"]):  # the Manager copies this line instead of writing the time itself
         merge_by = time.strftime("%H:%M", time.localtime(at + 300))
         grey = unchanged_line.question_count.grey
         print(f"closing line: «{grey(f'Done: Lead merges, closes (by {merge_by})')}»")
