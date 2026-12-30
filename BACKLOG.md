@@ -65,6 +65,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live (dev-kit 0.1.376, pc-kit 0.1.122 or later), the first time a saving mode is on: the push comes, `dev-kit-autostart check` names no turn the mode does not
   allow, a finished Manager still wakes its lead, and at the reset the closed sessions come back with no turn. Tried on 2026-12-30 only with `--dry-run`.
   [Save the weekly limit](docs/features/save-the-weekly-limit.md)
+- [ ] Defect: a reply with one picture often has no text over it, though he asked for the picture after its text (2026-12-27); seen 2026-12-30 in `4c1050c9` and `8fff4eb6`, where the picture came first and
+  its text only below. Compared sets need no line (agent-kit 0.2.84). [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Only the owner can see it, he is not asked: on the phone the caption in the app stands in square brackets and italic with no asterisks, apart from the picture. The caption printed on the picture is right
   (seen on a sent file, 2026-12-30). [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Check live at the next weekly reset (pc-kit 0.1.124 or later): new sessions start a few at a time, `memory.log` shows the others waiting, and `daemon.log` has no

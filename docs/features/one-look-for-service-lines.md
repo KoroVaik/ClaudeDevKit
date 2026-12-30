@@ -85,7 +85,7 @@ read as the number of a new task, and italic alone was hard to notice.
 
 ### Pictures and text
 Each picture stands right under the text it belongs to: text, its picture, the next text, its picture, then one short last text with
-the answer, the question and the count line. Only pictures you compare as one set go together and need no line over them: their captions name the
+the answer, the question and the count line. Only pictures you compare as one set go together and, unless the set is one of several items, need no line over them: their captions name the
 subject, their conclusion stands below. A text over a picture is
 the first thing of the turn or one line of at most 90 characters; the rest stands in the last text, which makes sense alone.
 Why: owner, 2026-12-27, on a lesson in this order: «це в рази зручніше читати». No line over a set: of 12 sets sent on 2026-12-30 under a rule that

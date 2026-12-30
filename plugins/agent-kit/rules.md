@@ -152,7 +152,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   own `Read`: it shows the picture to the user as a duplicate.
 - Order with pictures: each picture stands right under the text it belongs to: text, its picture, the next text, its
   picture, and last a short text with the answer, the question and the count line; never all pictures first and their
-  texts after them. Only pictures compared as one set go together and need no text over them: their captions name the
+  texts after them. Only pictures compared as one set go together and, unless the set is one of several items, need no text over them: their captions name the
   subject, their conclusion stands in the last text. Only two
   kinds of text over a picture reach the user: the very first thing of the turn, with no tool call before it, and after
   any tool call (a sent picture is one) one line of at most 90 characters. A longer one there is dropped and no app shows
