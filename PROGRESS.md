@@ -21,8 +21,9 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## In flight
 
 - 2026-12-30, 16:48 · The two saving modes ([plans/economy-modes.md](plans/economy-modes.md)) are built, their last tests run in «M: Режими економії».
-- 2026-12-30, 17:16 · «M: Нагадування про скидання» (branch `c/limit-reset`): the reset reminders ([plans/limit-reset.md](plans/limit-reset.md)). The Lead itself
-  makes three small rule edits from IDEAS.md with his yes: the neighbours of a problem, the two figures of cost, whose chat it is.
+- Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
+  by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
+  then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).
 - 2026-12-30, 16:37 · «Discuss: Режими економії» talks with the owner about what stays on in the saving modes (plans/economy-modes-talk.md on `c/economy-talk`). The build on
   `c/economy-modes` is merged only after that talk says his decisions on the list are in it.
 - 2026-12-30 · From the retro, not started: a Manager for `unity-kit/operator-background-waits` (a live Unity run, agreed with L: Prishch first; trailer

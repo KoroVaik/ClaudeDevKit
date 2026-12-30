@@ -297,6 +297,7 @@ def form_problem(text, expected="", moment=None):
     near it (any time when None). Dot lines with their questions, the grey lines beside other text and a lone `# <Topic>`
     heading are left out before the blocks are read; two or more headings: `topics_problem`."""
     configure()
+    text = re.sub(rf"(?m)^{unchanged_line.ALARM}\n*", "", text)  # it stands above a quote too
     if unchanged_line.QUOTE_RE.match(text) and OWED_RE.match(  # first: its running line reads as a launch line too
             question_count.old_form(unchanged_line.QUOTE_RE.sub("", text)).strip()):
         return None

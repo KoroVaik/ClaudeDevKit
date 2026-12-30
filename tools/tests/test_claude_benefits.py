@@ -31,7 +31,9 @@ class BenefitsTest(NewsFixture):
         super().setUp()
         os.environ["DEV_KIT_STATE_DIR"] = str(self.tmp / "devkit")  # restored by the fixture's env patch
         self.asked, self.answers = [], []
-        self.world("2098-12-01", feed=("Old",))
+        self.answers = [{"benefits": []}] * 3
+        self.world("2098-12-01", feed=("Old",))  # reads the listed article and post and the apps changelog once
+        self.first, self.asked = self.asked, []
 
     def world(self, day, articles=("1-old",), text="Holiday offer.", feed=(), clock="09:00", ask=True):
         """One daily check with these help center articles (each page says `text`) and rumour titles."""
@@ -63,12 +65,24 @@ class BenefitsTest(NewsFixture):
         return [p["text"] for p in self.queued() if p["at"] <= at(moment) < p["expires"]]
 
     # protects: Flow
-    def test_first_look_at_the_help_center_is_silent(self):
-        self.assertEqual([], self.asked)
+    def test_first_look_at_the_help_center_judges_what_is_listed_and_is_no_news(self):
+        self.assertEqual(3, len(self.first))
+        self.assertTrue([text for _, text in self.first if "Holiday offer." in text])
         self.assertEqual([], self.queued())
+        self.assertFalse((self.retro / "news" / "added").exists(), "the facts keeper gets nothing from a first copy")
+
+    # protects: Bug
+    def test_an_article_listed_before_the_benefits_were_checked_is_judged_once(self):
+        (self.retro / "news" / "copies" / "help-1-old.md").unlink()
+        self.answers = [{"benefits": [RESET]}]
+        self.world("2098-12-20")
+        self.world("2098-12-21")
+        self.assertEqual(1, len(self.asked))
+        self.assertTrue(self.queued())
+        self.assertFalse((self.retro / "news" / "added").exists())
 
     # protects: Flow
-    def test_one_article_with_two_benefits_gives_two_pushes_and_one_reminder(self):
+    def test_one_article_with_two_benefits_gives_two_pushes_and_reminders_of_one(self):
         self.answers = [{"benefits": [DOUBLE, RESET]}]
         self.world("2098-12-21", ("2-holiday", "1-old"))
         self.assertIn("Holiday offer.", self.asked[0][1])
@@ -77,9 +91,10 @@ class BenefitsTest(NewsFixture):
                           "Claude дає безкоштовне скидання лімітів до 24 грудня, натисни: Налаштування, Використання"],
                          sorted(self.due("2098-12-21 09:00"), key=lambda t: "вдвічі" not in t))
         reminder = "Безкоштовне скидання лімітів Claude згорить завтра, якщо ще не натиснув: Налаштування, Використання"
-        self.assertNotIn(reminder, self.due("2098-12-23 11:59"))
-        self.assertIn(reminder, self.due("2098-12-23 12:00"))
-        self.assertNotIn(reminder, self.due("2098-12-24 00:00"))
+        self.assertNotIn(reminder, self.due("2098-12-23 22:59"))
+        today = reminder.replace("завтра", "сьогодні")
+        self.assertNotIn(today, self.due("2098-12-24 07:59"))
+        self.assertIn(today, self.due("2098-12-24 08:00"))
         self.world("2098-12-22", ("2-holiday", "1-old"))
         self.assertEqual(1, len(self.asked), "an unchanged article is not judged again")
         self.assertTrue(all(len(p["text"]) < 200 for p in self.queued()))
@@ -89,9 +104,48 @@ class BenefitsTest(NewsFixture):
         self.answers = [{"benefits": [RESET]}]
         self.world("2098-12-23", ("2-holiday", "1-old"), clock="13:00")
         first = [p for p in self.queued() if not p["needs"]]
-        self.assertEqual(["завтра", "сьогодні"], [w for p in first for w in ("завтра", "сьогодні") if w in p["text"]])
-        reminder = {p["id"] for p in self.queued() if p["needs"]}
-        self.assertTrue(all(set(p["covers"]) == reminder for p in first))
+        self.assertEqual(["завтра", "сьогодні"], list(dict.fromkeys(
+            w for p in first for w in ("завтра", "сьогодні") if w in p["text"])))
+        covered = {(p["at"], p["id"]) for p in self.queued() if p["needs"]}
+        self.assertTrue(covered)
+        self.assertEqual(covered, {(p["at"], c) for p in first for c in p["covers"]})
+
+    # protects: Rule
+    def test_reminders_of_a_reset_come_closer_as_its_end_gets_near(self):
+        def times(kind, end):
+            return [datetime.datetime.fromtimestamp(t).strftime("%d %H:%M") for t in benefits.reminders(kind, at(end))]
+        self.assertEqual(["24 08:00", "24 12:20", "24 15:53", "24 18:15", "24 19:50", "24 20:53", "24 21:35", "24 22:05",
+                          "24 22:35", "25 08:00"], times("reset", "2098-12-25 08:59"))
+        self.assertEqual("24 22:35", times("reset", "2098-12-25 08:20")[-1], "under 30 minutes are left at 08:00")
+        self.assertEqual(["24 18:00", "25 08:00", "25 10:53", "25 13:15", "25 14:50", "25 15:53", "25 16:35", "25 17:05",
+                          "25 17:35"], times("reset", "2098-12-25 18:00"))
+        self.assertEqual(["24 12:00", "24 20:00"], times("usage", "2098-12-25 08:59"))
+        self.assertEqual(["24 12:00", "24 20:00"], times("usage", "2098-12-25 15:00"))
+        self.assertEqual(["25 12:00", "25 20:00"], times("credits", "2098-12-25 23:59"))
+
+    # protects: Rule
+    def test_a_late_watcher_finds_one_reminder_not_a_heap(self):
+        pushes = benefits.pushes_of("k", {**RESET, "end": at("2098-12-25 08:59"), "timed": True}, at("2098-12-21 09:00"))
+        for hour in range(8, 23):
+            due = {p["id"] for p in pushes if "needs" in p
+                   and p["at"] <= at(f"2098-12-24 {hour:02}:30") < p["expires"]}
+            self.assertEqual(1, len(due), hour)
+
+    # protects: Contract
+    def test_the_alarm_list_holds_what_must_be_pressed_and_a_reset_pressed_before_is_marked(self):
+        self.answers = [{"benefits": [DOUBLE, RESET]}]
+        self.world("2098-12-21", ("2-holiday", "1-old"))
+        alarms = self.tmp / "devkit" / "benefit-alarms.json"
+        row, = json.loads(alarms.read_text(encoding="utf-8")).values()
+        self.assertEqual(("reset", at("2098-12-24 08:00")), (row["kind"], row["from"]))
+        url = "https://support.claude.com/en/articles/3-fable"
+        (self.tmp / "devkit" / "benefit-pressed.json").write_text(
+            json.dumps({url: {"at": 1, "end": at("2099-03-09 08:59")}}), encoding="utf-8")
+        self.answers = [{"benefits": [{**RESET, "given": "Claude дає скидання Fable", "end_date": "2099-03-09"}]}]
+        self.world("2098-12-22", ("3-fable", "2-holiday", "1-old"))
+        fable, = [key for key, row in json.loads(alarms.read_text(encoding="utf-8")).items() if row["url"] == url]
+        self.assertIn(fable, json.loads((self.tmp / "devkit" / "benefit-pressed.json").read_text(encoding="utf-8")))
+        self.assertTrue([p for p in self.queued() if p["id"] == f"claude-{fable}"], "kept for a mark taken away")
 
     # protects: Bug
     def test_an_end_in_pacific_time_is_told_in_this_pcs_time(self):
@@ -137,8 +191,8 @@ class BenefitsTest(NewsFixture):
         self.answers = [{"benefits": [{**RESET, "known": key, "end_date": "2098-12-28"}]}]
         self.world("2098-12-21", ("2-holiday", "1-old"), text="Holiday offer, longer.")
         self.assertIn(key, self.asked[1][0])
-        self.assertFalse([t for t in self.due("2098-12-23 12:00") if "згорить" in t])
-        self.assertTrue([t for t in self.due("2098-12-27 12:00") if "згорить завтра" in t])
+        self.assertFalse([t for t in self.due("2098-12-24 12:30") if "згорить" in t])
+        self.assertTrue([t for t in self.due("2098-12-28 12:30") if "згорить сьогодні" in t])
 
     # protects: Rule
     def test_the_same_benefit_from_a_second_source_is_not_pushed_again(self):

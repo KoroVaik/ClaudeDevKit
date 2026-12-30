@@ -55,7 +55,7 @@ class NewsCheck(NewsFixture):
         self.pages()
         self.assertEqual(self.check("2099-01-01"), [])
         copies = self.retro / "news" / "copies"
-        self.assertEqual(len(list(copies.glob("*.md"))), len(claude_news.SOURCES))
+        self.assertEqual({f.stem for f in copies.glob("*.md")}, {*claude_news.SOURCES, "news-old-post"})
 
     # protects: Flow
     def test_a_day_with_no_change_gives_no_line(self):
@@ -147,7 +147,7 @@ class NewsCheck(NewsFixture):
         self.pages()
         self.check("2099-01-01")
         checkout = self.tmp / "checkout"
-        self.assertIn(f"{len(claude_news.SOURCES)} changed", self.run_cmd("news-copies", "--into", str(checkout)))
+        self.assertIn(f"{len(claude_news.SOURCES) + 1} changed", self.run_cmd("news-copies", "--into", str(checkout)))
         self.assertTrue((checkout / "docs" / "claude-news" / "models-overview.md").exists())
         self.assertIn("0 changed", self.run_cmd("news-copies", "--into", str(checkout)))
 

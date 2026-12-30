@@ -323,6 +323,7 @@
 #   ids it covers are then in wake-state.json PushSent and never sent again, and their files are removed. Several files may
 #   hold one id, each with the wording of its own stretch of time. One whose `needs` id was not sent waits. Nothing goes
 #   from $PushNightFrom to $PushNightTo o'clock or while on hold or during the full stop; a file past `expires` is dropped.
+#   None of a benefit the owner pressed (Test-BenefitPressed; one already on its way is dropped: PUSH-PRESSED <push id>).
 #   Logged: PUSH-QUEUED <push id> <evt id>, PUSH-EXPIRED <push id>. Written by rules-kit's claude_benefits.py.
 #   An event message PC Service took is kept until its turn on it ends (Invoke-EventOutcome): a turn ended by an error with
 #   no PushNotification call, which the error message above did not cure, is lost, so its lines go to the phone
@@ -2493,6 +2494,15 @@ function Test-PushNight {
     return $h -ge $PushNightFrom -or $h -lt $PushNightTo
 }
 
+# Whether the owner pressed the benefit a queued push is about (dev-kit's scripts/benefit_alarm.py): its ids are `claude-<key>` and
+# `claude-<key>-end-...`. Its files stay until they expire, so a wrong mark taken away brings the reminders back.
+function Test-BenefitPressed([string]$Id) {
+    $file = Join-Path $DevKitStateDir 'benefit-pressed.json'
+    if ($Id -cnotlike 'claude-*' -or -not (Test-Path -LiteralPath $file)) { return $false }
+    try { $keys = @(([IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) | ConvertFrom-Json).PSObject.Properties.Name) } catch { return $false }
+    return ($Id -creplace '^claude-', '' -creplace '-end-[0-9-]+$', '') -cin $keys
+}
+
 # The dated pushes other plugins left in the queue folder (see the header): the due ones become phone items.
 # -SavingOnly: only those of a saving mode itself (dev-kit's saving_modes.py, "saving": true), which pass it. "detail": a text
 # the relay writes into its chat; such a push goes to a warm relay, as the memory push (cause memory).
@@ -2520,7 +2530,7 @@ function Invoke-PushQueue([switch]$SavingOnly) {
             Remove-Item -LiteralPath $file.FullName -Force -ErrorAction SilentlyContinue
             continue
         }
-        if ($at -gt $now -or (Test-PushNight)) { continue }
+        if ($at -gt $now -or (Test-PushNight) -or (Test-BenefitPressed $id)) { continue }
         if ($push.needs -and -not $wakeState.PushSent.ContainsKey([string]$push.needs)) { continue }
         $item = New-WakeItem 'phone' 'phone' 'queued'
         $item.Kinds = @('queued'); $item.Text = $text; $item.Expires = $expires; $item.EventKeys = @("push|$id")
@@ -2553,12 +2563,14 @@ function Invoke-MemoryPush {
 # sent, so the next wording of the same id does not double it.
 function Test-QueuedPushDue($Item) {
     if ($Item.NextTry -and (Get-Now) -lt $Item.NextTry) { return $false }
+    $id = ([string]@($Item.EventKeys)[0]).Substring(5)
+    if (Test-BenefitPressed $id) { Write-Log "PUSH-PRESSED $id"; Remove-WakeItem $Item 'pressed'; return $false }
     if ($Item.Expires -le (Get-Now)) {
         if (Test-PhoneInFlight $Item) {
             if ((Get-Age $Item.Sent) -lt $PhoneRetrySec) { return $false }
             if (Test-TranscriptHas $Item.SessionId "[EVT-$($Item.Id)]") { Invoke-WakeMarks $Item }
         }
-        Write-Log "PUSH-EXPIRED $(([string]@($Item.EventKeys)[0]).Substring(5))"
+        Write-Log "PUSH-EXPIRED $id"
         Remove-WakeItem $Item 'expired'
         return $false
     }

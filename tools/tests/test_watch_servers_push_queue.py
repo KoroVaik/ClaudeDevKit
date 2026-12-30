@@ -56,6 +56,18 @@ class PushQueueTest(WatchServersWakeHarness):
         self.assertEqual(["Бракує пам'яті: «M: x»", "**Бракує пам'яті:** x", "", "- Чекає"], lines[2:])
         self.assertTrue([line for line in log if line.startswith("WAKE-TAKEN phone")], log)
 
+    # protects: Rule
+    def test_no_push_of_a_benefit_the_owner_pressed_until_the_mark_is_taken_away(self):
+        mark = self.state / "benefit-pressed.json"
+        mark.write_text(json.dumps({"20261224-reset-1": {"at": 1, "end": 2}, "https://x/y": {}}), encoding="utf-8")
+        self.put("claude-20261224-reset-1-end-202612250859-1766600000", "Скидання згорить завтра")
+        self.put("claude-20261224-reset-12", "Інша вигода")
+        log = self.run_watch(4, *DAY)
+        self.assertEqual(["Інша вигода"], self.pushes(), log)
+        mark.unlink()
+        log = self.run_watch(4, *DAY)
+        self.assertEqual(["Інша вигода", "Скидання згорить завтра"], self.pushes(), log)
+
     # protects: Flow
     def test_reminder_waits_for_its_first_push(self):
         self.put("b-end", "Подарунок згорить завтра", needs="b")

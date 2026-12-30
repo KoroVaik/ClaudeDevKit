@@ -237,7 +237,7 @@ class PauseTests(unittest.TestCase):
         self.assertNotIn("decision", self.call("Так", name=name))  # with the letters held meanwhile
         self.assertFalse(path.exists())
         path = self.marker()
-        self.assertNotIn("decision", self.call(LOAD, name=name))
+        self.assertNotIn("decision", self.call(LOAD, name=name) or {})
         self.assertFalse(path.exists())
 
     # protects: Rule - a talk with the owner is kept in the full stop with no name in the list: his message starts its compact

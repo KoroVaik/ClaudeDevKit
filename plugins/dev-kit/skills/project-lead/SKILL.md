@@ -149,6 +149,10 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
   something is not the host reminder that allows the forced-output state.
+- The alarm line «🚨 РЕЗЕТ ЗГОРИТЬ ...» the hook `hooks/lead-mail-inject.py` gives stands above everything else in every reply of that turn,
+  copied exactly, also above a no-change line; it alone starts no reply. Once you mark the reset as pressed
+  for the owner (`scripts/benefit_alarm.py pressed <key>`; `list` shows the keys, `not-pressed <key>` takes a wrong mark back), leave the line out. Its capitals are a named exception to agent-kit's
+  "Message forms". Why: a free limit reset that expires unused is lost for good.
 - Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «`$\color{5F6875}{\small\textsf{Злито: <що> в main}}$`» ("Wake-up"; a talk's part: [discuss.md](discuss.md)), the spend table ("Spend
   statistics") and the pause text that answers a move ask ("Move ask" in `restarts.md`). They carry no window and change none (with a question open the spend table ends with the count line, and the pause line stands under it): a bare «так» after them still answers the window
   shown last.
