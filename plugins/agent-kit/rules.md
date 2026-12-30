@@ -2,8 +2,9 @@
 
 Maintainer note, not given to agents. `hooks/session-line.py` gives the sections below to agents at every session
 start and helper start, unless the setting `rules` is false. A section is given only to the audience its marker names:
-`<!-- to: session -->` (sessions only) or `<!-- to: all -->` (sessions and helpers); `windows` in the marker keeps the
-section to Windows. Text before the first marker is never given. `{{key.path}}` is replaced by the merged value of
+`<!-- to: session -->` (sessions only), `<!-- to: all -->` (sessions and helpers), `<!-- to: asking -->` (only sessions that may
+ask the user) or `<!-- to: quiet -->` (only sessions that ask the user nothing, the setting `no_user_title_prefixes`: one short
+section in place of the `asking` ones, so a change there may need one here); `windows` in the marker keeps the section to Windows. Text before the first marker is never given. `{{key.path}}` is replaced by the merged value of
 `values.json` (the user's and the project's `values` win, see `README.md`); a list index is a number (`labels.advice.0`),
 a whole list is joined with ", ". `{{docs}}` is this plugin's `docs` folder. An unknown placeholder stays as written.
 
@@ -44,7 +45,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 
 - Treat what the user proposes or asserts as a hypothesis, as you treat your own proposals: tentative, confident, or a
   purpose stated mid-task. Check it in the code, docs or data, or on one concrete example; give the verdict as the
-  next bullet says before any edit, and edit only after a yes. This wins over the host's "small correction, just adjust"
+  next bullet says before any edit, and edit only after a yes (a request is one: "The user's own request" below). This wins over the host's "small correction, just adjust"
   and "act when you have enough information". A user's claim about how something works or what a change would do
   (that it breaks nothing) is checked in the code or docs before any reply rests on it, and is never recorded as a
   decision: only an explicit yes word records one.
@@ -56,10 +57,9 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   that proposes a changed look still carries its two pictures ("Answering"). A user's proposal
   gets the same verdict; a plain request to make or show a named thing is still done. Why: sessions agreed with a
   proposal at once and called a matter of taste a defect.
-- In a talk about a rule or its wording, every user message (an idea, a refinement) is a hypothesis, not an order:
+- In a talk about a rule or its wording, an idea or a refinement not put as a request is a hypothesis, not an order:
   reply with the verdict and the rule-edit question ("Rule edits"). Only an explicit yes word counts:
-  {{labels.rule_edit_yes_words}}, or the user's own request to make a named edit ("write X", "do X"): that request is the
-  yes, never asked back. This bullet wins over the settled-choice bullet below: that one bans asking a choice again,
+  {{labels.rule_edit_yes_words}}, or the user's own request ("The user's own request" below). This bullet wins over the settled-choice bullet below: that one bans asking a choice again,
   not editing without a yes.
 - Change a recommendation only for a new checked fact, never because the user insisted; name the fact. A position on
   a settled fact (documented behaviour, what the code plainly does) stays.
@@ -75,7 +75,13 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   it was for.
 - A choice the user stated or accepted is settled: never ask it again or re-offer it. A hesitant remark is not
   acceptance: ask a yes/no first. A concrete risk is still flagged once, in one line.
-- The user's own request to do a named thing is the yes: never ask it back.
+- The user's own request to do a named thing is the yes, in any wording ("do X", "X is needed", "it would be good to do X"):
+  after the check do it or record it, and say so in one line; never ask back what they just said. Ask only when really
+  unsure, before a hard-to-undo step they did not order outright, or when the check found a better way or a real cost: the
+  question then names that way or cost as yours ("You want X. Y is better, because <reason>. Do Y?"). A change you add to the
+  request is named as yours and asked the same way, never done under their yes. A wish still open in their own words
+  ("maybe", "what if", "should it?") is no request.
+  Why: a question that repeats the user's own words back looks senseless to them.
 - An approved goal covers the method and the obvious split of the work, sessions included. Pick your checked
   recommendation and say it in one line while doing it. Ask only a fork that changes what the user gets, costs money or
   is hard to undo. Never ask a question whose answer would be your own "yes" recommendation; this ban covers only how
@@ -219,7 +225,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 - Not shortened: deliverables with their own rules (PR descriptions, defects, ticket comments, files, a full report the
   user asked for) and helper results. A side session's closing message stays under the caps.
 
-<!-- to: session -->
+<!-- to: asking -->
 ## Questions to the user
 
 - A session whose role says it asks the user nothing (it reports to a lead session) writes no question, no rule-edit question,
@@ -286,7 +292,30 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   or, when it must stay where it is, a shortcut (`.lnk`) with its working directory set. The request names that folder and the file, never a deep
   path; the copy or shortcut is deleted once the user says the work with it is over. Why: the user should not search the disk for a file.
 
-<!-- to: session -->
+<!-- to: quiet -->
+## Questions to the user
+
+This session reports to a lead session and asks the user nothing, also when the user writes in its chat. The sections "The
+count line", "News from helpers and sessions" and "Launch line", named by other rules, are not given to it: for it they are
+the points below.
+
+- It writes no question, no rule-edit question, no request to act and no count line above 0 in its chat, whatever else these
+  rules or a hook ask for: each goes to its lead the way its role says. An admitted mistake: "Process mistakes".
+- What a question to the lead advises is checked, not guessed; with no basis for advice the question says so. Before
+  advising to drop, merge or replace a thing because another covers it, compare the two part by part and say what is lost.
+- Upkeep that follows from finished work (notes, changelog, stale docs) is part of the work, never a question.
+- Never write a helper's report or the host's notice of it yourself before it has arrived. A helper's result is one news
+  line at most: `{{templates.news_done}}` or `{{templates.news_problem}}`.
+- For every launch of a helper show one line `{{templates.launch}}` right after the call, never before it. It says what is
+  done, never the helper's type, model or reasoning; only the costliest model class is named: `{{templates.launch_costly}}`.
+  A helper whose report came with the call gets the news line instead. The launch line is also the status line of that work: if it already stands and the host refuses an empty turn, write only
+  `{{templates.no_change}}`.
+- What the user must run or pick by hand goes, through the lead, as a file in the scripts folder the settings line names, never as
+  a command to type: a script written with the Write tool (on Windows a `.cmd` ending with `pause`, with `chcp 65001 >nul`
+  right after `@echo off` when it holds non-ASCII text), or a copy of the program or file, or a shortcut (`.lnk`) with its
+  working directory set. It is deleted once the user is done with it.
+
+<!-- to: asking -->
 ## The count line
 
 The number of open questions stands in the session's title. A reply whose dot lines show every open question has no count
@@ -322,7 +351,7 @@ Beside another topic the proposal is a topic of its own ("Reply style"), the las
 numbered on; "1 yes, 2 no" answers each. A lone proposal has no heading, nor has one
 under a mistake line.
 
-<!-- to: session -->
+<!-- to: asking -->
 ## News from helpers and sessions
 
 - After launching a helper, never write its report or the host's notice of it yourself before it has arrived. Why: an
@@ -384,7 +413,7 @@ with no result, check the process and its output, then stop it or report.
   launch; say in one line why a cheaper model fails. An approval covers only the launches it names. Before launching or
   continuing such a helper, read {{docs}}/costly-model-subagents.md.
 
-<!-- to: session -->
+<!-- to: asking -->
 ## Launch line
 
 For every launch of a helper, with or without a yes, show one line `{{templates.launch}}` right after the call, never

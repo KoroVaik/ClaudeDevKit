@@ -185,6 +185,27 @@ class AgentKitTests(unittest.TestCase):
             self.assertEqual([], [title for title in titles if title not in session.splitlines()])
             self.assertNotIn("did not fit here", session)
 
+    def test_a_session_that_asks_nobody_gets_one_short_section_for_the_question_ones(self):  # Bug
+        # Sessions that report to a lead read about 12K characters on lines they never write. No transcript exists yet at
+        # a session's start, so the title comes with the payload.
+        def start(title):
+            return "\n\n".join(self.run_slot("SessionStart", "startup", slot, session_title=title,
+                                              transcript_path=str(self.home / "none.jsonl")) for slot in range(6))
+        self.write(self.home, {"commit": "self", "push": "self", "no_user_title_prefixes": ["M:"]})
+        talk, quiet = start("Discuss: menu"), start("(1) M: menu")
+        for title in ("## The count line", "## News from helpers and sessions", "## Launch line"):
+            self.assertIn(title, talk)
+            self.assertNotIn(title, quiet)
+        only = "This session reports to a lead session"
+        self.assertNotIn(only, talk)
+        self.assertIn(only, quiet)
+        for text in (talk, quiet):
+            self.assertEqual(1, text.count("## Questions to the user\n"))
+            self.assertIn("## Message forms", text)
+            self.assertNotIn("{{", text)
+        self.assertGreater(len(talk) - len(quiet), 8000)
+        self.assertNotIn(only, self.run_hook("SubagentStart"))
+
     def test_hooks_json_runs_every_slot(self):  # Rule
         module = self.hook_module()
         wired = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]

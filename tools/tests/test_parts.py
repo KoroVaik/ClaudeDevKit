@@ -234,6 +234,8 @@ class TalkTestCase(unittest.TestCase):
         self.assertEqual(self.hits("Тести зелені?", grey), [])  # a status line is no answer yet
         self.assertEqual(self.hits("Тести зелені?", grey.replace("Працює: меню", "Прогін тестів")), [])
         self.assertEqual(self.hits("Чому впало?", f"Впало вчора.\n\n{dot}**Виріши:** лишити?"), ["why no cause"])
+        for asked in ("Чому б зараз не закрити сесію?", "А чому би не закрити?"):  # a suggestion, not a «why»
+            self.assertEqual(self.hits(asked, f"Впало вчора.\n\n{dot}**Виріши:** лишити?"), [], asked)
         self.assertEqual(self.hits("Чому впало?", f"Впало вчора.\n\n{dot}**Збій:** він третій. Лишити?"), ["why no cause"])
 
     # protects: Edge
@@ -502,7 +504,8 @@ class PacketTestCase(unittest.TestCase):
         rows = [
             ("?", [], True), ("???", [], True), ("що?", [], True), ("Шо?!", [], True), ("What", [], True),
             ("ще раз", [], True), ("Ще раз покажи звіт", [], True), ("Again, the same report", [], True),
-            ("не так, я ж казав", [], True),
+            ("не так, я ж казав", [], True), ("Трохи не так", [], True), ("Не так!", [], True), ("ти не так зрозумів", [], True),
+            ("тепер воно не так кидається в очі", [], False),  # a plain phrase, no complaint
             ("Що це за файл?", [], False),  # a real question that only starts with «що»
             ("Так, дякую", [], False), ("", [], False),
             ("Покажи звіт витрат за тиждень?", earlier, True),  # the same words as his earlier message
@@ -538,7 +541,7 @@ class PacketTestCase(unittest.TestCase):
         for name in ("REASK_STRONG", "REASK_SHORT", "REPEAT_MIN_WORDS", "REPEAT_LOOKBACK", "REPEAT_JACCARD"):
             self.assertEqual(getattr(packets, name), getattr(signals, name), name)
         self.assertEqual(packets.REASK_SHORT_RE.flags & (re.IGNORECASE | re.DOTALL), re.IGNORECASE | re.DOTALL)
-        for text, previous in (("?", []), ("що?", []), ("ще раз", []), ("не так", []), ("Привіт", []),
+        for text, previous in (("?", []), ("що?", []), ("ще раз", []), ("не так", []), ("не так кидається в очі", []), ("Привіт", []),
                                ("Покажи звіт витрат за тиждень?", ["Покажи звіт витрат за тиждень будь ласка"])):
             self.assertEqual(packets.reask(text, previous) is not None, signals.reask_kind(text, previous) is not None, text)
 

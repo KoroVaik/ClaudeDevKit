@@ -27,6 +27,7 @@ import question_count  # noqa: E402
 import session_kind  # noqa: E402
 
 HEADING = "## The count line"  # the section of rules.md that a session on the new rules holds in its transcript
+QUIET_HEADING = "## Questions to the user"  # and the one a session that asks the user nothing holds
 NAMED_RE = re.compile(r":\*\*\s*[^\s-].*? - \S")  # «...:** <what waits> - <how to answer>»
 # After the dot the line has no « - <how to answer>»; how to answer alone still names nothing.
 DOT_NAMED_RE = re.compile(r":\*\*\s*(?!-|так чи ні|yes or no|прийма\w+ (?:мою|мої)|do you accept|відповідай|answer in words)\S", re.I)
@@ -66,10 +67,11 @@ def save(session, count, advice):
     path.write_text(json.dumps({"open": count, "advice": advice}), encoding="utf-8")
 
 
-def has_rule(transcript):
-    """Whether the session was given the rule of the count line: a session-start text that holds its heading."""
+def has_rule(transcript, heading=HEADING):
+    """Whether the session was given the rule of the count line (or the section of another `heading`): a session-start
+    text that holds it."""
     with open(transcript, encoding="utf-8", errors="replace") as rows:
-        return any(HEADING in row and '"hook_additional_context"' in row and '"SessionStart"' in row for row in rows)
+        return any(heading in row and '"hook_additional_context"' in row and '"SessionStart"' in row for row in rows)
 
 
 def example(count, key=""):
@@ -114,7 +116,7 @@ def on_stop(call):
     again = bool(call.get("stop_hook_active"))
     if session_kind.asks_nobody(call):
         save(session, 0, 0)
-        if again or not (asks or line and line.n) or is_script_run(call) or not has_rule(call["transcript_path"]):
+        if again or not (asks or line and line.n) or is_script_run(call) or not has_rule(call["transcript_path"], QUIET_HEADING):
             return None
         return {"decision": "block", "reason": LEAD_HINT.format(none=example(0))}
     if line:

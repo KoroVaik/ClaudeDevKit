@@ -137,6 +137,15 @@ class QuestionLineTests(unittest.TestCase):
         for text in ("Зробив.", "**Чекаю на тебе (0):** нічого"):
             self.assertIsNone(stop("M: меню", text), text)
         self.assertIn("(2)", stop("Discuss: меню", TWO)["reason"])
+        # Such a session starts without the count line section; the check must still know it is on these rules.
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=str(project))
+        self.rules(subprocess.run([sys.executable, "-I", str(PLUGIN / "hooks" / "session-line.py"), str(slot)], env=env,
+                                  input=json.dumps({"hook_event_name": "SessionStart", "session_title": "M: меню",
+                                                    "cwd": str(project)}).encode(), capture_output=True).stdout
+                   for slot in range(6))
+        given = self.transcript.read_text(encoding="utf-8")
+        self.assertNotIn("## The count line", given)
+        self.assertIn("lead session", stop("M: меню", TWO)["reason"])
 
     def test_script_run_keeps_its_last_reply(self):
         # Edge: the last reply of `claude -p` is a script's result; PC Service runs the same way in the home folder.

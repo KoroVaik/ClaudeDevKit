@@ -84,6 +84,18 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("npm run e2e", lc.reason("npm run e2e -- --headed", self.patterns))
         self.assertIsNone(lc.reason("python -X utf8 tools/court.py repair one", self.patterns))
 
+    def test_this_repos_slow_tests_are_refused(self):
+        # Bug: the repo's profile had no such section, so its Lead sat in 100 s foreground test runs.
+        patterns = lc.profile_patterns(Path(__file__).resolve().parents[2])
+        for command in ("python -I -X utf8 tools/run-tests.py", "python tools/run-tests.py watch_servers_mail | tail -5",
+                        "cd x && python -I -X utf8 -m unittest discover -s tools/tests -p 'test_watch_servers*.py'",
+                        "python -m unittest discover -s tools/tests", "python -m unittest discover -s tools/tests -p 'test_*.py'"):
+            self.assertIsNotNone(lc.reason(command, patterns), command)
+        for command in ("cat tools/run-tests.py", "git diff tools/tests/test_watch_servers_mail.py",
+                        "python -I -X utf8 -m unittest discover -s tools/tests -p test_parts.py",
+                        'for t in test_parts; do python -m unittest discover -s tools/tests -p "$t.py"; done'):
+            self.assertIsNone(lc.reason(command, patterns), command)
+
     def test_no_profile_means_no_patterns(self):
         self.assertEqual([], lc.profile_patterns(Path(self.dir.name) / "missing"))
 

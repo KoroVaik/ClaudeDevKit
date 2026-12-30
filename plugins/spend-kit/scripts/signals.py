@@ -24,7 +24,8 @@ from collections import Counter, namedtuple
 from pathlib import Path
 
 # The retro slot's plugin keeps the same pattern (`packets.CORRECTION`, the pattern string); keep equal.
-REASK_STRONG = (r"не так|я ж (казав|просив|писав)|не зрозумів|я заплутався|вгадуєш|навіщо ти|чому ти|"
+# «не так» counts at the end of a clause or before «зрозумі...»: «не так кидається в очі» is a plain phrase.
+REASK_STRONG = (r"не так(?=[^\S\n]*(?:[^\w\s]|\n|$)|\s+зрозумі)|я ж (казав|просив|писав)|не зрозумів|я заплутався|вгадуєш|навіщо ти|чому ти|"
                 r"\?\?|!!!|that's wrong|i said")
 # A bare «?», «що?», «ще раз ...»; matched with `.match` on the cleaned, stripped text (IGNORECASE | DOTALL). Same
 # string as the retro slot's plugin keeps; keep equal.
