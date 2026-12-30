@@ -37,3 +37,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## Open questions
 
 - 2026-12-30 · Lead: Компакт у розмові: компакт стер чат посеред розмови, хоча питання до тебе ще було відкрите. Починати його лише з твого наступного повідомлення (та відповідь прийде за ~40 с)? (on a yes: [plans/compact-process.md](plans/compact-process.md))
+- 2026-12-30 · Lead: Дизайнер усюди: дизайнер є лише у вебпроєктах, а ти хочеш, щоб він малював екрани в будь-якій сесії. Відкрити розмову «Discuss: Дизайнер для будь-якої сесії», щоб узгодити, як він працює? (on a yes: [plans/designer-in-any-session.md](plans/designer-in-any-session.md))
