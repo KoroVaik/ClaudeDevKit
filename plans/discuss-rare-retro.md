@@ -70,9 +70,30 @@ He has not said yes or no to it.
 
 Not agreed yet: the split of the retro (below).
 
+2. The retro in parts (2026-12-30). His request, which is the yes: «треба знайти якусь оцю золоту середину, щоб не запускати кожні 3 дні ретро на всіх проєктах, бо це дійсно дуже дорого. А
+   запускати тільки ретро там, де це дійсно потрібно. Або якщо це дешево, то запускати постійно. Тобто якось треба поділити ретро на якісь частини логічні»; asked for a yes to the
+   design below he wrote «А чому ти мене це питаєш?»: the design is the session's to settle. Told to him, no objection: part of the fixes come some days later, his complaints in a chat are
+   still fixed at once by the session itself. Figures: [What each part of the retro costs and gives](../docs/findings/retro-parts-cost-and-yield.md).
+   - **Daily, every project, every session**: the script signs (as now) and the Haiku reader over all new messages of his, started by a script with no «Retro:» session around it. Each find is
+     recorded with a level and matched to an open item of its set, or made a new one, by a cheap reader that gets the list of open items (a plain match of kind and place is too loose: true on
+     14-15 of 23 days). About 0.05M units a project a day.
+   - **The fixing run** (the «Retro:» session: causes, fixes, approver, replay) per project starts only when at least 3 days passed since its last one and one of these waits: a cause seen
+     again in a second session or on a second day; a revert or a second try. With none of these it starts after 7 days if any find waits, and a project with no finds never starts it.
+     The count of 100 messages and «3 days since review» stop being reasons. Critical lines go to the Lead at once, as now, with no gap.
+   - **Deep reading** (letters between sessions, talks with helpers, random automatic actions, the worst conversation, whole sessions, the part reader, the spend table, repeats in old rules):
+     once a week, inside a fixing run, or in one of its own when the week had none and new sessions wait. Sessions are picked by cheap signs (10 or more messages of his, or 3.45M units), plus
+     random calm ones, more than now per run since the runs are fewer: a check is never dropped only because no problem showed (his words of 2026-12-24).
+   - **Checks of rule edits**: all are still checked (his «абсолютно всі»), but by a script first (did the problem of that kind and place return); the reviewer gets only the edits whose
+     problem returned, plus a small random sample. An edit with 10 later sessions and no return is closed as worked. The list of waiting ones (over 500 in ClaudeDevKit) shrinks by this rule.
+   - **Claude news** keep their promise of a day: the facts keeper gets its own small daily start, only when there is a new line.
+   - The skill's step order, `rules-kit due`, `deep-cost`, the Lead's part and the feature file change with it; the file is held by c/less-upkeep until its merge.
+   - Expected: about 28M units a week in place of 60M (2.5% of the present limit, 3.8% of the one from 2027-01-04); late fixes 2 days at the median, 6 at worst.
+   - Check two weeks after it lands, from the store: units a week, the delay of fixes, finds of deep reading in calm sessions. Over 35M a week, or a find he had to repeat himself because the
+     run had not come yet: the starting conditions are looked at again.
+
 ## State
 
-Talk open since 2026-12-30. Point 1 of the approval is checked against the talk and handed to the Lead for a Manager (this chat is near its size limit). The split of the retro is asked.
+Talk open since 2026-12-30. Point 1 of the approval is checked against the talk and handed to the Lead for a Manager (this chat is near its size limit). The split of the retro (point 2) is settled and goes the same way.
 
 ## Facts found for the talk
 
@@ -100,7 +121,7 @@ Talk open since 2026-12-30. Point 1 of the approval is checked against the talk 
   коштує зазвичай. І зрозуміти, що коли варто запускати. Вже статистики достатньо назбиралось. Тому можеш запускати ще саб-агента, щоб він сам подумав.»
   Done for it: the cost of each part, what each part gave, then an independent design by a helper.
 - Counted for it and tested on the past by an independent helper: [What each part of the retro costs and gives](../docs/findings/retro-parts-cost-and-yield.md).
-- The design put to him (the session's and the helper's merged):
+- The first form of the design (point 2 of the approval is the valid one):
   1. Daily, every session: the script signs, and the Haiku reader of his messages, started by a script with no retro session around it.
   2. The expensive part (main session, reviewer, fixes) per project: at least 3 days since the last one, and a cause seen again, an urgent one, his «поверни» or a second try.
      Ceiling: 7 days when any find waits (55 of 102 landed fixes had one sighting only). Critical lines go through the Lead at once, as now.
