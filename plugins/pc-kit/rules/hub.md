@@ -139,7 +139,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
 - A lead that runs an older version than `plugin.json` of the main checkout of dev-kit, of a plugin enabled at user
   scope, or of a plugin its project enables (log LEAD-VERSION when it sees a lead's process first): the
   release's mark in that plugin's own `releases.json` (`plugins/<plugin>/releases.json`) decides when
-  (dev-kit project-lead skill, "Restart for a plugin update"). A routine release waits for a later day and a
+  (dev-kit project-lead skill, "Restart for a plugin update"). In the saving mode a lead stays on its old version until the owner's yes or the reset: no fault (log RESTART-ASK-OWNER). A routine release waits for a later day and a
   quiet moment of the lead (RESTART-DEFERRED on the first day); a critical one restarts a quiet lead at once
   with `restart-leads.ps1` (RESTART-LEAD) and asks a lead that is not quiet by the Watcher's `restart` event
   message (RESTART-ASKED, dev-kit 0.1.78 or later). An asked lead writes a 30-second warning and marks

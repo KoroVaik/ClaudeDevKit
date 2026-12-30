@@ -82,7 +82,7 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   STOP-ALL on, STOP-ALL off, STOP-ALL not started) pauses the same, save that PC Service, the kept sessions and the owner's talks still come back, and also holds for `start-servers.ps1` and
   `restart-leads.ps1`: [Stop everything automatic](../../docs/features/stop-everything-automatic.md). A saving mode for the weekly limit is a weaker
   form of the same switch: `scripts/saving-lib.ps1` starts the look at the limit every 5 minutes, closes the sessions the mode closes and brings them
-  back (log SAVING-ASKED, SAVING-CLOSED, SAVING-FINISHED, SAVING-RETURN): [Save the weekly limit](../../docs/features/save-the-weekly-limit.md). To retire one project, remove its row from `servers.psd1`.
+  back, and holds the leads' restarts for a new version until the owner's yes or the reset (log RESTART-ASK-OWNER, SAVING-ASKED, SAVING-CLOSED, SAVING-FINISHED, SAVING-RETURN): [Save the weekly limit](../../docs/features/save-the-weekly-limit.md). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the
   usage limit, a waiting session's reminder moment ([Push fewer times](../../docs/features/fewer-pushes.md)), past a third of its context, or a restart request) to the lead (a Manager or a `Discuss:`,

@@ -29,6 +29,7 @@ time; a mode you switched off does not come back by itself before the reset.
 - The news to a lead that its session is gone, hangs, stopped or ended with no report; a critical item of the retro.
 - Going on after the 5-hour limit or a Claude error cut a session.
 - The compact of a silent or overfull session, the warning that a limit is close, a session you or a lead asked for that waits for memory.
+- The question to the DevKit lead about an urgent plugin version (below).
 - The return of a session Claude closed, with no turn, and the pushes of the mode itself.
 
 Off: the retro, the weekly docs, schedules, timers inside sessions, Claude news, reminders of unanswered questions, a lead's restart for a
@@ -40,11 +41,11 @@ A lead starts nothing you did not ask for. Before large work it, or the talk you
 
 ### A new plugin version in the saving mode
 Leads do not restart onto it by themselves. When the version is an urgent one (marked critical), the DevKit lead asks you once whether to restart the
-leads now; on your yes each restarts as soon as it is free. Any other version waits for the reset with no question. The next urgent
+leads now; on your yes each restarts as soon as it is free. Any other version waits for the reset with no question; your yes takes along the ones already installed. The next urgent
 version is asked about anew. Why: owner, 2026-12-30: «інколи є такі правки, які варто внести, а деякі нетермінові, то можуть чекати».
 
 ### Helpers in the saving mode
-Every session is told of the mode and asks you before it runs more than five helpers at once, or a workflow; a session a lead started asks through its lead, which
+Every session is told of the mode and asks you before it runs more than five helpers at once, or a workflow; a Manager, or another session you do not talk in, asks through its lead, which
 passes the question on to you and never says yes itself. Why:
 owner, 2026-12-30: «в економії питати є сенс, якщо там більше 5, тобто реально багато роботи, нестандартно багато роботи».
 

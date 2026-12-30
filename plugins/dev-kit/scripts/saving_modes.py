@@ -54,11 +54,12 @@ CREATE_NO_WINDOW = 0x08000000
 LARGE = ("Large work (code in several files, or code with new tests and docs) waits for one yes/no first: ask "
          "«**<Тема>:** <робота і її розмір>, інакше після скидання ліміту. Почати зараз?»; on a no put it in BACKLOG.md. No question only "
          "when his words say now or urgent: a plain «так» or «роби» does not (you ask when, not whether). ")
-ASK_HELPERS = ("Up to {helpers} helpers at once in this session need no question; before more, or a workflow, ask the owner (a session its Lead started: through the Lead, which passes the question on to him and never says yes itself), "
+ASK_HELPERS = ("Up to {helpers} helpers at once in this session need no question; before more, or a workflow, ask the owner{through}, "
                "then run `dev-kit-autostart helpers <N>`. ")
 LEAD_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always, but start nothing by yourself except what a "
              "Watcher line or a session's letter asks of you (a critical retro item too): no next backlog item, routine retro, docs run or "
              "extra check. " + LARGE + ASK_HELPERS + "Write to another session only what its work stands on; any other letter wakes nobody.")
+THROUGH = " (a Manager or another session he does not talk in: through its Lead, which passes the question on to him and never says yes itself)"
 OTHER_NOTE = "Saving mode{until}: the weekly limit runs low. " + ASK_HELPERS.strip()
 WORK_NOTE = ("Saving mode{until}: the weekly limit runs low. " + ASK_HELPERS + "Work goes on as always, and letters that work stands on go as always "
              "(ГОТОВО, ЗАКРИТО, a question, «ДО ВІДОМА - Частина готова»). Send no progress, waiting or other ДО ВІДОМА letters: they wake "
@@ -381,8 +382,8 @@ def note_of(name, stop, now=None):
     own = session_titles.bare(name)
     until = f" until {autostart.clock(stop['until'])}" if stop["until"] else ""
     if stop["mode"] == autostart.SUPER:
-        return SUPER_NOTE.format(until=until, helpers=HELPERS[autostart.SUPER])
-    given = {"until": until, "helpers": HELPERS[autostart.SAVING]}
+        return SUPER_NOTE.format(until=until, helpers=HELPERS[autostart.SUPER], through="")
+    given = {"until": until, "helpers": HELPERS[autostart.SAVING], "through": THROUGH}
     if own.startswith(session_titles.LEAD_PREFIXES):
         return "\n\n".join(t for t in (LEAD_NOTE.format(**given), request_note(now)) if t)
     if own.startswith(session_titles.TALK_PREFIXES):
@@ -457,7 +458,7 @@ def helper_problem(call, now=None):
     if not refused:
         return None
     return (f"{'Super saving' if mode == autostart.SUPER else 'Saving'} mode: at most {limit} helpers at once with no question, and no workflow. Wait until one ends, or "
-            "ask the owner (how many, the model, why at once; a session its Lead started: through the Lead, which passes it on to him and never says yes itself) and after his yes run `dev-kit-autostart helpers <N>`.")
+            f"ask the owner{'' if mode == autostart.SUPER else THROUGH} (how many, the model, why at once) and after his yes run `dev-kit-autostart helpers <N>`.")
 
 
 def do_helpers(count, out, now=None):
