@@ -23,7 +23,7 @@ NOTICE_RE = re.compile(r"^\*\*(?:Кастомний компакт|Custom compac
 READ_MIN, READ_MAX = mailbox.TALK_AFTER_REPLY, 60  # seconds a reply stays on the screen before the chat is cleared
 WORDS_PER_S = 3
 FILL = b"FILL self: "
-FILL_GO = b" --go"  # a Lead's own FILL line has none: it moves silently, once its chat is quiet
+FILL_GO = b"<its file name> --go"  # a Lead's own FILL line says `(no --go)`: it has its own warning line
 SETTLED = re.compile(rb"handoff (?:save|refuse|clear)\b")
 SERVICE_LINE = re.compile(r"^\$\\color\{\w+\}\{(?:\\small)?\\textsf\{.*\}\}\$$")
 REPLY_CHARS = 4000  # of one carried reply
@@ -53,10 +53,11 @@ def without_notice(text):
 
 
 def go_marker(session, folder=None):
-    """(path, data) of the go marker of this session that waits for its move, else None."""
+    """(path, data) of the go marker of this session that waits for its move, else None. Not a Lead's (`handoff.json`): it
+    has its own warning line."""
     if not session:
         return None
-    return compact_pause.latest(folder, lambda path, data: data.get("go") is True and not compact_pause.state_of(data) and (
+    return compact_pause.latest(folder, lambda path, data: path.stem != "handoff" and data.get("go") is True and not compact_pause.state_of(data) and (
         data.get("session") == session or path.stem == f"handoff-{session}"))
 
 

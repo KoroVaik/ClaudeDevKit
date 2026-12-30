@@ -2277,7 +2277,7 @@ def cmd_handoff(args, path, records):
         print(f"handoff saved: {args.file}")
         if pause:
             print(pause_note(args.session))
-        elif go:
+        elif go and (args.session or args.pause):  # a Lead's own --go has its own warning flow
             print(GO_NOTE)
             if args.pause:
                 print(PAUSE_OFF_NOTE)
@@ -2298,7 +2298,8 @@ def cmd_handoff(args, path, records):
             live("handoff", args.project, action="go", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
                  marker_session=args.session or None, file=saved["file"])
             print(f"handoff go: {saved['file']}")
-            print(GO_NOTE)
+            if args.session:  # not the Lead: its move has its own warning flow
+                print(GO_NOTE)
         elif saved.get("asked"):
             print(f"handoff already asked: {saved['file']}")
         else:

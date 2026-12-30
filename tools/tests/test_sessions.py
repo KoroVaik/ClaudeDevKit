@@ -1252,7 +1252,7 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual((0, "handoff saved: handoff-1.md\n"), self.run_main("handoff", "save", "--file", "handoff-1.md"))
         self.assertRegex(self.run_main("handoff", "status")[1], r"^saved handoff-1\.md \d+\n$")
         self.assertEqual({"file": "handoff-1.md", "go": False}, {k: json.loads(self.handoff_file().read_text())[k] for k in ("file", "go")})
-        self.assertEqual("handoff go: handoff-1.md", self.run_main("handoff", "go")[1].splitlines()[0])
+        self.assertEqual((0, "handoff go: handoff-1.md\n"), self.run_main("handoff", "go"))
         self.assertRegex(self.run_main("handoff", "status")[1], r"^go handoff-1\.md \d+\n$")
         self.assertEqual((0, "handoff cleared\n"), self.run_main("handoff", "clear"))
         self.assertFalse(self.handoff_file().exists())
@@ -1313,7 +1313,7 @@ class SessionsTestCase(unittest.TestCase):
         # The watcher moves a go lead 30 s after its CAPS warning, which comes right before `handoff go`.
         self.handoff_file().parent.mkdir(parents=True, exist_ok=True)
         self.handoff_file().write_text(json.dumps({"file": "a.md", "saved": time.time() - 700, "go": False}), encoding="utf-8")
-        self.assertEqual("handoff go: a.md", self.run_main("handoff", "go")[1].splitlines()[0])
+        self.assertEqual((0, "handoff go: a.md\n"), self.run_main("handoff", "go"))
         self.assertLess(int(self.run_main("handoff", "status")[1].split()[2]), 10)
         self.run_main("handoff", "save", "--file", "b.md")  # a re-save keeps the go time
         self.assertRegex(self.run_main("handoff", "status")[1], r"^go b\.md \d\n$")

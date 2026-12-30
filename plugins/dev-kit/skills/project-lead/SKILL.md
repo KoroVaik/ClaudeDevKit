@@ -156,7 +156,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   for the owner (`scripts/benefit_alarm.py pressed <key>`; `list` shows the keys, `not-pressed <key>` takes a wrong mark back), leave the line out. Its capitals are a named exception to agent-kit's
   "Message forms". Why: a free limit reset that expires unused is lost for good.
 - Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «`$\color{5F6875}{\small\textsf{Злито: <що> в main}}$`» ("Wake-up"; a talk's part: [discuss.md](discuss.md)), the spend table ("Spend
-  statistics") and the pause text that answers a move ask ("Move ask" in `restarts.md`) or announces a compact ("Restart the Lead" there). They carry no window and change none (with a question open the spend table ends with the count line, and the pause line stands under it): a bare «так» after them still answers the window
+  statistics") and the pause text that answers a move ask ("Move ask" in `restarts.md`). They carry no window and change none (with a question open the spend table ends with the count line, and the pause line stands under it): a bare «так» after them still answers the window
   shown last.
 
 The window's queue is PROGRESS.md "Open questions" (what it shows and when it

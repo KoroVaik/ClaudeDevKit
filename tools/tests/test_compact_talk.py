@@ -32,7 +32,7 @@ def hook(name):
 notice, gate = hook("compact-notice"), hook("autostart-gate")
 SID, NAME = "cccc1111-2222-3333-4444-555566667777", "Discuss: Меню"
 SOON, LATER = compact_talk.SOON[0], compact_talk.LATER[0]
-FILL = "[EVT-1218100000-a1b2] Watcher:\nFILL self: your context passed a third of its window (34% of 1M). ... handoff save --file <f> --go."
+FILL = "[EVT-1218100000-a1b2] Watcher:\nFILL self: your context passed a third of its window (34% of 1M). ... handoff save --session x --file <its file name> --go."
 NOW = 1_798_660_000.0
 
 
@@ -161,6 +161,11 @@ class StateTests(unittest.TestCase):
     def test_a_reply_before_the_compact_ends_with_the_notice(self):
         self.assertIsNone(self.stop("Відповідь."), "no compact ahead")
         self.go()
+        lead = self.go("handoff.json")
+        (self.project / f"handoff-{SID}.json").unlink()
+        self.assertIsNone(self.stop("Відповідь."), "a Lead has its own warning line")
+        lead.unlink()
+        self.go()
         count = "$\\color{D9A05B}{\\bullet}$ **Чекаю на тебе (2):** макет"
         grey = "$\\color{5F6875}{\\small\\textsf{Готово: пошук}}$"
         for text, good in (("Відповідь.", False), (f"{SOON}\n\n{count}", False), (f"{count}\n\n{SOON}\n\n{grey}", False),
@@ -196,6 +201,8 @@ class StateTests(unittest.TestCase):
         self.assertIsNone(self.stop("Помічник ще працює.\n\n" + LATER))
         self.rows(fill, tool(NOW + 1, "dev-kit-sessions handoff refuse --reason x"))
         self.assertIsNone(self.stop("Відповідь."), "refused: no compact ahead")
+        self.rows({**fill, "message": {"content": FILL.replace("--go.", "(no --go).")}})
+        self.assertIsNone(self.stop("Відповідь."), "a Lead's line: it has its own warning")
         self.rows(reply(NOW, FILL), result(NOW))
         self.assertIsNone(self.stop("Відповідь."), "a quote of the line is no ask")
 

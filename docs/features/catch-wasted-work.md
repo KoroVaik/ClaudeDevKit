@@ -107,7 +107,7 @@ something that changed the work.
 From the moment a session decides to compact until its chat is cleared, the very last line of every reply is
 «**Кастомний компакт:** за хвилину», below the count line and the grey lines; while the session's own helper still works,
 «**Кастомний компакт:** після цієї роботи». The compact comes by itself, with no wait for your message. A message you write after
-the notice is answered at once in the old chat; the compact waits until you had the time to read the answer (20 to 60 seconds, by its
+the notice is answered at once in the old chat (a Lead keeps its own line: [The Lead keeps running](lead-keeps-running.md)); the compact waits until you had the time to read the answer (20 to 60 seconds, by its
 length), and the new chat gets your message and the answer word for word. A message that comes while the chat is being cleared is
 answered in the new chat, quoted, as after a pause. A question that was open is asked again there in full. A compact you asked for
 yourself does not wait for the reading.

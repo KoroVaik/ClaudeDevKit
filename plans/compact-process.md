@@ -63,3 +63,16 @@ The compact he asks for and the pause of an idle session (50 minutes) stay as th
 ## State
 
 - 2026-12-30: handed to a Manager.
+- 2026-12-30: built on `c/compact-talk`. Item 3, the pick: his message after the notice is answered in the old chat (sooner than about
+  40 s of a compact) and the move waits until the answer is read, 20-60 s by its length; the plain 20 s gate would have cleared the case's
+  answer only 5 s later than it was. A message during the clear itself is held and answered in the new chat.
+- Replay, 19 full-context moves of 2026-12-18 to 30 found in transcripts (2 more had no go to read): the old stops came before the reply
+  could be read in 14, the new ones in 0. None of the 21 replies after a go carried the new notice, so the hook would send each back. In the
+  case, the new gate would have stopped at 20:33:37, 2 s before his message, which would then be held for the new chat.
+- Throwaway session (haiku, branch hooks, own state folder): the notice stood last at the first try; a message sent between the clear and
+  the load was held, then quoted and answered once in the new chat, and the open question was asked again in full. Not checked: the same
+  message typed from the phone.
+- Review (dev-kit:reviewer): 4 problems, all fixed. Approver: 2 rejects; the second only on the Lead's part of the rule, so a Lead keeps its old
+  line «Перезапуск: кастомний компакт (30 с)». The rest needs the Lead's word on a further approval.
+- The gap from `/clear` to the first text gets no new step; not measured live.
+- Spend: ~0.5% of the weekly limit, estimate; API: 0 USD.
