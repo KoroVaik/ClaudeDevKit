@@ -32,5 +32,12 @@ Talk open since 2026-12-30; the first question (at most one retro in 3 days per 
   sessions of each of the four kinds, the worst conversation of each kind). With 9 runs of 32 left it falls about 3.5 times, unless the numbers per run grow, which costs some of the saving.
   All owner messages are still read.
 - To settle if he says yes: his «поверни» and the promise that Claude news are read within a day (`docs/features/claude-updates-news.md`).
+- Owner, 2026-12-30, before answering the first question: «А як думаєш, чи правильно у нас ретро побудований процес?» Counted for it (item files of `~/.claude/rules-kit/sets`,
+  the store, 37 runs since 12-16 15:00 UTC):
+  - The retro's own fixes: 8 needed a revert or a second try, so checking them pays. Rule edits of other sessions (`check-*`, `edit-*`): 789 items, 146 with a verdict (144 worked,
+    2 needless, both already gone from main), 0 reverted; the rest wait and are listed again in each run. Weak spot: a "did not work" there becomes a new finding, not a mark, so
+    such cases may be missed by this count.
+  - Units: main session 44.1M, rule-reviewer 45.2M (finds causes and checks edits in one run, so the check's own cost is not split), readers 20.7M, approver and replay 9.0M.
+  - The five runs of 12-30 landed no rule fix; what came out are tasks. Of 95 handed items since 12-16, 18 are repairs of the retro's and spend signs' own counting.
 
 Spend: not counted yet; API: 0 USD.
