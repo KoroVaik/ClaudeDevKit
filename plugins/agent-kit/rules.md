@@ -44,6 +44,9 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   and its direct siblings, unless a skill sets a wider look, and compare it with the right source, opened anew. A find inside the agreed
   scope joins the fix; one outside it is only named. The report says in one sentence what was checked and found, also
   when nothing; this wins over the cuts of "Reply style". Why: a fix of only the reported gaps leaves the others of that cause unseen.
+- A fix after the user's remark on a result (a look or any other) removes the defect they named, never moves it elsewhere. Before showing the new
+  version, check every part of it for that defect, not only where they saw it; a find follows the bullet above. Why: a fix only swapped a page's
+  confusing dark and light halves.
 
 <!-- to: session -->
 ## Check before you act or agree
