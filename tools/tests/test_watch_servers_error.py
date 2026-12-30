@@ -97,6 +97,16 @@ class WatchServersErrorTest(WatchServersWakeHarness):
         self.assertIn("in the middle of your turn. Go on with the work by yourself", self.to_task()[0])
         self.assertEqual([], self.pushes(), log)
 
+    # protects: Bug - the second restart gave a false push and no message
+    def test_session_cut_again_before_its_next_turn_ended_gets_a_new_message(self):
+        self.cut("tool_use", 60)
+        log = self.run_watch(2)
+        self.assertEqual(1, len(self.to_task()), log)
+        self.cut("tool_use", 30)
+        log = self.run_watch(3, "-WakeConfirmSec", "0")
+        self.assertEqual(2, len(self.to_task()), log)
+        self.assertEqual([], self.pushes(), log)
+
     # protects: Rule
     def test_session_asked_to_stop_for_a_restart_goes_on_after_it_and_not_during_a_full_stop(self):
         mark = self.cut("end_turn", 60, asked=True)

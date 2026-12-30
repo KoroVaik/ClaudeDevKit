@@ -63,8 +63,8 @@ a stop, and a session without you stood silent.
 A session that comes back with unfinished work gets one message from the watcher about 20 seconds after its start: what cut it, and to go on.
 Unfinished means: its turn was cut in the middle, the background command or helper it waited for died with it, or PC Service asked it to
 stop for a restart of the PC while it was at work. A session that was done, waits on you, is paused, was interrupted by you or already works again gets no message
-and makes no turn. Your full stop and a stop on purpose hold the message back. What you told a session not to start stays so. When the message does not help, you get one push, as after a Claude
-error. A finished session whose forgotten server died with it may make one short turn.
+and makes no turn. Nor does one whose work was cut more than three days ago: opening an old session starts nothing. Your full stop and a stop on
+purpose hold the message back. What you told a session not to start stays so. When the message does not help, you get one push, as after a Claude error. A finished session whose forgotten server died with it may make one short turn.
 Why: owner, 2026-12-30: «Після таких хард-стопів, тобто там компер запускається чи клод тушить сесії, то вони не відновлюють самі свою роботу.»
 
 ### A phone push a session did not make goes through another session

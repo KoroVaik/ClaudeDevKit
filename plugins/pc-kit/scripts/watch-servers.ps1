@@ -653,7 +653,7 @@ function Test-HeldFor([string]$Name, [bool]$Server = $false) {
 }
 
 # The same for bringing back the session of the record $Record. The owner's full stop does not hold one he talks in: a
-# respawn runs no turn, save one that was cut in its middle (plugins/dev-kit/claude-facts.md, "`claude respawn <id>` brings back a session Claude Code closed").
+# respawn runs no turn, save sometimes one that was cut in its middle (plugins/dev-kit/claude-facts.md, "`claude respawn <id>` brings back a session Claude Code closed").
 function Test-TaskHeld($Record) {
     if (($Record.ByStarted -or [string]$Record.name -cmatch $TalkNamePattern) -and (Get-AutostartMode) -cne 'super') { return (Test-Path -LiteralPath $hold) }
     return (Test-HeldFor ([string]$Record.name))
@@ -1643,6 +1643,10 @@ function Invoke-ErrorCheck {
         if ($again) {
             $st.Key = $cur.Key; $st.At = $cur.At; $st.Text = $cur.Text
             if ($st.Phase -ceq 'old') { $st.Phase = 'wait' }  # it never got its message
+            if ($cur.Key -clike 'cut-*') {  # its process ended once more: a new stop, not the outcome of the message before
+                Remove-ErrorPush $id
+                $st.Phase = 'wait'; $st.Evt = ''; $st.Sent = 0.0; $st.NextTry = 0.0; $st.Tries = 0; $st.LastFail = ''; $st.Pushed = $false
+            }
         }
         if ($st.Phase -cne 'sent') { continue }
         # Claude Code often goes on by itself seconds after the notice: judged only idle in a list read after it.

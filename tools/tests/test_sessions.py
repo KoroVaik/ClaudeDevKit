@@ -917,6 +917,7 @@ class SessionsTestCase(unittest.TestCase):
         lost = {"type": "user", "origin": {"kind": "task-notification"}, "message": {"content":
                 "<task-notification><summary>Background shell command didn't finish before the previous session ended</summary></task-notification>"}}
         peer = {"type": "user", "isMeta": True, "origin": {"kind": "peer", "body": "go"}, "message": {"content": "go"}}
+        report = {"type": "user", "origin": {"kind": "task-notification"}, "message": {"content": "<task-notification>done</task-notification>"}}
         none = at(31, self.reply("No response requested."), model="<synthetic>")
         ended = at(10, self.reply("Tests run (5 min)"), stop_reason="end_turn")
         for name, entries, cut in (
@@ -928,15 +929,27 @@ class SessionsTestCase(unittest.TestCase):
                 ("a turn since", [at(10, call), at(31, peer), at(32, self.reply("on it"))], ""),
                 ("a message since", [at(10, call), at(31, peer)], ""),
                 ("it waits for the owner", [at(10, self.reply("$\\color{D9A05B}{\\bullet}$ **X:** ok?"), stop_reason="end_turn"), at(30, lost)], ""),
-                ("it is paused", [at(10, self.reply("**Пауза:** ..."), stop_reason="end_turn"), at(30, lost)], ""),
+                ("paused as it was asked", [at(10, self.reply("**Пауза:** ..."), stop_reason="end_turn")], "restart"),
+                ("a second restart before a reply to the notice", [ended, at(20, lost)], "background"),
+                ("it waits for the owner over two restarts", [at(10, self.reply("$\\color{D9A05B}{\\bullet}$ **X:** ok?"), stop_reason="end_turn"), at(20, lost)], ""),
+                ("a question to the owner on the screen", [at(10, call, content=[dict(call["message"]["content"][0], name="AskUserQuestion")])], ""),
+                ("in the middle of the text", [at(10, self.reply("Tests"), stop_reason=None)], "turn"),
+                ("a helper's report with no reply", [ended, at(11, report)], "turn"),
+                ("the usage limit, then a helper's report", [at(10, self.reply("limit"), model="<synthetic>") | {"isApiErrorMessage": True, "error": "rate_limit"}, at(11, report)], ""),
+                ("cut long ago", [dict(at(10, call), timestamp="2026-12-20T22:10:00.000Z")], ""),
+                ("the owner wrote after the ask", [at(25, self.human("go on")), at(26, self.reply("done"), stop_reason="end_turn")], ""),
                 ("he interrupted it", [at(10, call), at(11, self.human("[Request interrupted by user for tool use]"))], ""),
                 ("cleared", [at(11, self.human("<command-name>/clear</command-name>"))], "")):
             with self.subTest(name):
                 self.transcript("s1", entries)
                 expected = f"s1 | cut-{start} | {start} | cut: {cut}\n" if cut else ""
                 self.assertEqual((0, expected), self.run_main("stopped", "--id", "s1", "--started", f"s1={start}", "--asked", f"s1={start - 600}"))
+        self.transcript("s1", [at(10, self.reply("**Пауза:** ..."), stop_reason="end_turn"), at(30, lost)])
+        self.assertEqual((0, ""), self.run_main("stopped", "--id", "s1", "--started", f"s1={start}"), "it is paused")
         self.transcript("s1", [ended, none])
         self.assertEqual((0, ""), self.run_main("stopped", "--id", "s1", "--started", f"s1={start}"), "nobody asked it to stop")
+        self.assertEqual((0, ""), self.run_main("stopped", "--id", "s1", "--started", f"s1={start}", "--asked", f"s1={start - 7200}"),
+                         "the restart was put off, it worked on")
 
     @staticmethod
     def push(message, call="t1"):

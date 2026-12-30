@@ -176,7 +176,11 @@ def last_counted(path):
 
 
 LOST_TASKS = "didn't finish before the previous session ended"  # Claude Code's notice at a resume about background work that died
-WAITS_FOR_OWNER = ("\\bullet}", "**Пауза:**", "**Pause:**", "Lead зіллє", "Lead merges")  # a last text after which no turn of its own is due
+WAITS_FOR_OWNER = ("\\bullet}", "Lead зіллє", "Lead merges")  # a last text after which no turn of its own is due
+PAUSED = ("**Пауза:**", "**Pause:**")  # the same, but also what a session asked to stop for a restart answers
+OWNER_CALLS = ("AskUserQuestion", "ExitPlanMode")  # a call that waits for the owner, not work cut in its middle
+CUT_MAX_AGE = 3 * 86400  # work cut longer than this before the start is left: the owner only opened an old session
+ASKED_REPLY_SEC = 1800  # a last reply later than this after the ask to stop: the restart was put off and the work went on
 
 
 def entry_epoch(entry):
@@ -187,44 +191,68 @@ def entry_epoch(entry):
         return 0
 
 
+def owner_wrote_since(entries, since):
+    """Whether one of `entries` (last first) up to the epoch `since` is a message of the owner."""
+    for entry in entries:
+        if (entry_epoch(entry) or since) <= since:
+            return False
+        if not entry.get("isSidechain") and turn_kind(entry) == "owner":
+            return True
+    return False
+
+
 def cut_by_exit(path, started, asked=0.0):
     """What work the end of a session's earlier process left undone, for a session whose process began at the epoch
     `started` and ran no turn since: `turn` (it was in the middle of one), `background` (its turn was over, but the command
     or helper it waited for died with it), `restart` (it was asked at the epoch `asked` to stop for a restart of the PC);
-    `` when nothing was, or it waits for the owner."""
-    lost = False
+    `` when nothing was, it waits for the owner, or the work was cut over CUT_MAX_AGE before."""
+    lost = report = False
     try:
-        for entry in tail_entries(path):
+        entries = tail_entries(path)
+        for entry in entries:
             if entry.get("isSidechain"):
                 continue
             message = entry.get("message") or {}
             content = message.get("content")
-            text = content if isinstance(content, str) else "\n".join(
-                str(part.get("text") or "") for part in content or [] if isinstance(part, dict) and part.get("type") == "text")
+            parts = [part for part in content if isinstance(part, dict)] if isinstance(content, list) else []
+            text = content if isinstance(content, str) else "\n".join(str(part.get("text") or "") for part in parts if part.get("type") == "text")
             kind = turn_kind(entry)
-            if (entry_epoch(entry) or started) >= started:  # no time: taken as new, so nothing is sent on a guess
-                if entry["type"] == "user" and LOST_TASKS in text and "<task-notification>" in text:
-                    lost = True
-                elif kind in ("owner", "peer") or entry["type"] == "assistant" and message.get("model") != "<synthetic>":
+            at = entry_epoch(entry) or started  # no time: taken as new, so nothing is sent on a guess
+            if entry["type"] == "user" and LOST_TASKS in text and "<task-notification>" in text:
+                lost = True  # also one of an earlier start that got no reply
+                continue
+            if at >= started:
+                if kind in ("owner", "peer") or entry["type"] == "assistant" and message.get("model") != "<synthetic>":
                     return ""  # it works again
                 continue
+            if at < started - CUT_MAX_AGE:
+                return ""
             if entry["type"] == "assistant":
                 if message.get("model") == "<synthetic>":
                     if entry.get("isApiErrorMessage"):
                         return ""  # its own path (`limited`, `stopped`)
                     continue
+                if report:
+                    return "turn"  # a helper's report with no reply
                 if message.get("stop_reason") == "tool_use":
-                    return "turn"
-                if not text.strip():
-                    continue  # the thinking of a reply
+                    return "" if any(part.get("name") in OWNER_CALLS for part in parts) else "turn"
+                if message.get("stop_reason") is None:
+                    if text.strip():
+                        return "turn"  # cut while the reply was written
+                    continue
                 if any(mark in text for mark in WAITS_FOR_OWNER):
                     return ""
-                return "background" if lost else "restart" if 0 < asked < started else ""
-            if kind is None:
+                if 0 < asked < started and at <= asked + ASKED_REPLY_SEC and not owner_wrote_since(entries, asked):
+                    return "background" if lost else "restart"
+                return "background" if lost and not any(mark in text for mark in PAUSED) else ""
+            if is_task_notification(entry):
+                report = True
+                continue
+            if report or kind is None:
                 return "turn"  # a tool result with no reply
             if entry.get("isCompactSummary") or text.lstrip().startswith(("<command-name>", "<local-command", "[Request interrupted")):
                 return ""
-            if kind in ("owner", "peer") or is_task_notification(entry):
+            if kind in ("owner", "peer"):
                 return "turn"
     except OSError:
         pass
