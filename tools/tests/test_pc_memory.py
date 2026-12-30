@@ -45,6 +45,14 @@ with open(Path(__file__).parent / "devkit.jsonl", "a", encoding="utf-8") as f:
 '''
 
 
+def load(path):
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    with mock.patch.object(sys, "path", [str(path.parent), *sys.path]):
+        spec.loader.exec_module(module)
+    return module
+
+
 class PcMemoryTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -153,7 +161,7 @@ class PcMemoryTest(unittest.TestCase):
 
     # protects: Rule
     def test_three_starts_at_once_with_room_for_one_give_one_start_and_two_in_the_queue(self):
-        self.free(1500 + 400 + 300)
+        self.free(1500 + 1000 + 300)
         with ThreadPoolExecutor(3) as pool:
             codes = sorted(code for code, _ in pool.map(self.start, ("M: 1", "M: 2", "M: 3")))
         self.assertEqual([0, 75, 75], codes, self.log())
@@ -162,6 +170,81 @@ class PcMemoryTest(unittest.TestCase):
         self.serve()
         self.assertEqual(["M: 1", "M: 2", "M: 3"], sorted(self.started()), self.log())
         self.assertEqual([], self.state()["queue"])
+
+    # protects: Bug
+    def test_replay_of_the_mass_start_that_got_leads_closed_keeps_the_memory_free(self):
+        # 2026-12-30: at the weekly reset the queue let 9 new sessions start in 3 minutes; their builds and tests took the memory and
+        # Claude closed idle leads. Seconds after 16:00 -> the lowest free GB of each half minute (the PC log), the times each new session
+        # asked and really started (memory.log). A session not started yet has not taken its memory: 450-690 MB within 4 minutes, a guess.
+        seen = {int(k): float(v) * 1024 for k, v in (row.split(":") for row in (
+            "30:6.6 60:6.3 90:5.9 120:4.9 150:2.8 180:2.9 210:3.3 240:2.5 270:2.1 300:2.4 330:1.3 360:1 390:1.8 420:0.9 "
+            "450:0.8 480:0.8 510:1.2 540:0.5 570:1 600:0.5 630:0.6 660:0.8 690:0.9 720:0.8 750:1.2 780:1.6 810:1.8 840:3.5 "
+            "870:2.9 930:1.9 990:1.4 1020:2.1 1050:1.5 1110:2.5 1140:2.9 1170:1.8 1200:1.1 1260:1.7 1290:1.1 1350:2 "
+            "1410:2.9 1440:1.9 1470:2.1 1530:2 1590:2.8 1620:2.2 1650:2.9 1680:1.8 1740:1.5 1770:2.4 1830:2.6 1860:2.9 "
+            "1890:2.1 1920:2 1950:1.9 1980:2 2010:1.9 2040:3.5 2070:3.7 2100:3.6 2130:3.2 "
+        ).split())}
+        asks = {"Retro: 1": (101, 103), "Retro: 2": (116, 118), "M: 1": (138, 144), "M: 2": (142, 147), "M: 3": (146, 151), "Retro: 3": (196, 199),
+                "Retro: 4": (206, 217), "Retro: 5": (219, 225), "M: 4": (261, 294), "M: 5": (387, 1849)}
+        pm, base = load(SCRIPT), 1.8e9
+        with mock.patch.dict(os.environ, {"PC_MEMORY_DIR": str(self.tmp / "state"), "DEV_KIT_STATE_DIR": str(self.tmp)}):
+            for growth in (450, 690):
+                state, begun, lowest = json.loads(json.dumps(pm.EMPTY)), {}, 99999
+
+                def taken(start, now):
+                    return growth * min(1, max(0, now - start) / 240)
+
+                def free_at(now):
+                    late = sum(taken(real, now) - taken(begun.get(name, 1e9), now) for name, (_, real) in asks.items())
+                    return seen[max(k for k in seen if k <= now)] + late
+                for now in range(90, 2100, 1):
+                    lowest = min(lowest, free_at(now))
+                    due = [name for name, (asked, _) in asks.items() if asked == now or (now % 60 == 0 and asked < now)]
+                    for name in due:
+                        if name in begun:
+                            continue
+                        with mock.patch.object(pm, "free_mb", lambda: free_at(now)):
+                            rank = pm.rank_of(name)
+                            go, _ = pm.ask_for(state, pm.new_item("session", name, "x", pm.session_mb(state, rank), rank, base + now, key=name),
+                                               1536, base + now)
+                        if go:
+                            begun[name] = now
+                with self.subTest(growth=growth):
+                    self.assertGreaterEqual(lowest, 1500, begun)
+                    self.assertGreaterEqual(len([1 for start in begun.values() if start < 300]), 3, "the first ones do not wait")
+                    self.assertEqual(sorted(asks), sorted(begun), "all of them start in the end")
+
+    # protects: Rule
+    def test_new_session_counts_as_one_gigabyte_for_ten_minutes_and_a_talk_as_its_process(self):
+        self.free(1500 + 1000 + 900)
+        self.assertEqual(0, self.start("M: 1")[0])
+        self.assertEqual(75, self.start("M: 2")[0])
+        self.shift(500)
+        self.serve()
+        self.assertEqual(["M: 1"], self.started(), "its work still counts")
+        self.assertEqual(0, self.start("Discuss: 1")[0])
+        self.shift(200)
+        self.serve()
+        self.assertEqual(["M: 1", "Discuss: 1", "M: 2"], self.started(), self.log())
+
+    # protects: Rule
+    def test_new_session_that_went_idle_gives_its_promise_back_early(self):
+        self.free(1500 + 1000 + 900)
+        self.start("M: 1")
+        self.start("M: 2")
+        entry = next((self.tmp / "sessions").glob("*.json"))
+        busy = entry.read_text(encoding="utf-8")
+        for status, back, started in (("idle", 60, 1), ("shell", 100, 1), ("idle", 0, 2)):
+            entry.write_text(json.dumps(dict(json.loads(busy), status=status)), encoding="utf-8")
+            self.shift(back)
+            self.serve()
+            self.assertEqual(started, len(self.started()), (status, back))
+
+    # protects: Edge
+    def test_memory_promised_to_a_session_that_ended_is_free_again(self):
+        pm = load(SCRIPT)
+        state = {"reservations": [{"key": "a", "mb": 1000, "until": time.time() + 600, "pids": [4000000]},
+                                  {"key": "b", "mb": 1000, "until": time.time() + 600, "pids": []}]}
+        self.assertEqual(1000, pm.reserved(state, time.time()))
 
     # protects: Contract
     def test_queued_session_starts_later_with_its_prompt_model_folder_and_registry_record(self):
@@ -640,11 +723,7 @@ class PcMemoryTest(unittest.TestCase):
     def test_owner_prefixes_match_dev_kits(self):
         found = []
         for path in (SCRIPT, PLUGINS / "dev-kit" / "scripts" / "session_titles.py"):
-            spec = importlib.util.spec_from_file_location(path.stem, path)
-            module = importlib.util.module_from_spec(spec)
-            with mock.patch.object(sys, "path", [str(path.parent), *sys.path]):
-                spec.loader.exec_module(module)
-            found.append(module)
+            found.append(load(path))
         self.assertEqual(found[0].MARK.pattern, found[1].MARK_RE.pattern)
         self.assertEqual(sorted(found[0].OWNER_PREFIXES), sorted(found[1].LEAD_PREFIXES + found[1].TALK_PREFIXES))
 

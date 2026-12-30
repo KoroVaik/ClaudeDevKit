@@ -56,7 +56,10 @@ SUPER_REFUSED = ("Super saving mode: a new session needs the owner's yes. Ask hi
                  "`--approved \"<his words>\"` added (Bash tool).")
 MIN_FREE_MB = 1536
 SESSION_MB = 400
+NEW_SESSION_MB = 1000  # a new session with the work it runs (builds, tests, their antivirus scan): 9 starts counted as 400 took 6 GB in 6 minutes
 RESERVE_SEC = 180  # a start counts with its usual size until it has grown, at most this long
+NEW_SESSION_SEC = 600  # a new session starts its work minutes after its process
+IDLE_AFTER_SEC = 120  # a new session idle this long after its start has nothing running: its promise ends
 GRANT_HOLD_SEC = 300  # memory kept for a queued program whose session was told to start it
 RETURN_GONE_SEC = 300  # a bring-back the Watcher no longer asks for is dropped
 PROGRAM_WAIT_SEC = 2 * 3600
@@ -479,14 +482,29 @@ def rank_of(name, owner=False):
     return RANK_OWNER if owner or str(name).startswith(OWNER_PREFIXES) else RANK_NEW
 
 
+def session_mb(state, rank):
+    """What a starting session counts as. A new one works right away; a talk or one that comes back mostly waits for a message."""
+    size = usual(state, "session", SESSION_MB)
+    return max(size, NEW_SESSION_MB) if rank == RANK_NEW else size
+
+
+def hold_sec(item):
+    """How long the size of a started item stays promised."""
+    return NEW_SESSION_SEC if item["kind"] == "session" and item["rank"] == RANK_NEW else RESERVE_SEC
+
+
 def reserved(state, at):
-    """MB promised to starts that have not grown yet; ended promises are dropped."""
+    """MB promised to starts that have not grown yet; ended promises, and those of a session that is gone or idle, are dropped."""
     total, kept = 0, []
+    settled = [r for r in state["reservations"] if r.get("pids") and r.get("idle_from", at + 1) <= at < r["until"]]
+    idle = {s["pid"] for s in sessions() or [] if s["status"] == "idle"} if settled else set()
     for item in state["reservations"]:
         if item["until"] <= at:
             continue
-        held = sum(info[1] for info in (process_info(pid) for pid in item.get("pids") or []) if info)
-        if held >= item["mb"]:
+        alive = [info for info in (process_info(pid) for pid in item.get("pids") or []) if info]
+        held = sum(info[1] for info in alive)
+        gone = item.get("pids") and not alive and not os.environ.get("PC_MEMORY_TEST_ALL_ALIVE")
+        if gone or held >= item["mb"] or item in settled and idle & set(item["pids"]):
             continue
         kept.append(item)
         total += item["mb"] - held
@@ -497,6 +515,8 @@ def reserved(state, at):
 def reserve(state, key, mb, at, seconds=RESERVE_SEC):
     state["reservations"] = [r for r in state["reservations"] if r["key"] != key]
     state["reservations"].append({"key": key, "mb": mb, "until": at + seconds, "pids": []})
+    if seconds == NEW_SESSION_SEC:
+        state["reservations"][-1]["idle_from"] = at + IDLE_AFTER_SEC
 
 
 def fitting(state, floor, at, asked=None):
@@ -545,7 +565,7 @@ def ask_for(state, item, floor, at):
         state["queue"].append(item)
     if item["state"] == "granted" or (item["state"] == "waiting" and item["id"] in fitting(state, floor, at, item["id"])):
         state["queue"].remove(item)
-        reserve(state, item["key"], item["mb"], at)
+        reserve(state, item["key"], item["mb"], at, hold_sec(item))
         return True, item
     return False, item
 
@@ -736,7 +756,7 @@ def cmd_session(args):
                 drop_prompt(item)
                 print(f"queued already | {args.name} | {short_line(state, known, args.min_free)}")
                 return WAIT
-            item["mb"] = usual(state, "session", SESSION_MB)
+            item["mb"] = session_mb(state, item["rank"])
             go, item = ask_for(state, item, args.min_free, at)
             if not go:
                 log(f"QUEUED session {args.name} ({short_line(state, item, args.min_free)})")
@@ -765,7 +785,7 @@ def cmd_script_session(args):
                     key=f"session|{args.name}|{norm(args.cwd)}", run={"argv": args.command}, approved=True)  # he asked for it
     keep_prompt(item, Path(args.prompt_file).read_text(encoding="utf-8-sig"))
     with locked() as state:
-        item["mb"] = usual(state, "session", SESSION_MB)
+        item["mb"] = session_mb(state, item["rank"])
         go, kept = ask_for(state, item, args.min_free, at)
         if go or kept is not item:
             drop_prompt(item)
@@ -782,7 +802,7 @@ def cmd_return(args):
     at = time.time()
     with locked() as state:
         rank = RANK_OWNER if args.owner else min(rank_of(args.name), RANK_RETURN)
-        item = new_item("return", args.name, "", usual(state, "session", SESSION_MB), rank, at, key=f"return|{args.id}")
+        item = new_item("return", args.name, "", session_mb(state, rank), rank, at, key=f"return|{args.id}")
         if args.wait_only:
             old = next((q for q in state["queue"] if q["key"] == item["key"]), None)
             if old:
@@ -804,8 +824,9 @@ def cmd_raw(args):
         print(SUPER_REFUSED)
         return REFUSED
     with locked() as state:
-        item = new_item("session", args.name or "?", os.getcwd(), usual(state, "session", SESSION_MB), rank_of(args.name or ""),
-                        at, key=f"raw|{uuid.uuid4().hex}")
+        rank = rank_of(args.name or "")
+        item = new_item("session", args.name or "?", os.getcwd(), session_mb(state, rank), rank, at,
+                        key=f"raw|{uuid.uuid4().hex}")
         go, item = ask_for(state, item, args.min_free, at)
         if not go:
             state["queue"].remove(item)
@@ -1160,7 +1181,7 @@ def start_waiting(floor):
                 item["state"] = "starting"
                 item["tries"] += 1
                 item.setdefault("tried", at)
-                reserve(state, item["key"], item["mb"], at)
+                reserve(state, item["key"], item["mb"], at, hold_sec(item))
             item = dict(item)
         if item["kind"] == "program":
             log(f"GRANTED {item['name']} of {item['project']} to {item['session_name']}")

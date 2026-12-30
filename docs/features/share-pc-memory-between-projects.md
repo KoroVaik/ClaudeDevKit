@@ -16,8 +16,12 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
 - A new session of any lead (its retro and the weekly docs session too), a session the watcher brings back, and a program a project declared (Unity, a local app) start only
   when 1.5 GB stays free after the start. A restart or a custom compact of a running session never asks: it carries its own memory over. A fresh session
   that takes over from an old one asks as any new one.
-- A start counts with its usual size (a session 0.4 GB, a program what its project says) until it has grown, at most
-  3 minutes, so several starts at once do not all pass. The sizes follow what past runs really held.
+- A start counts with its usual size (a session you talk in or one that comes back 0.4 GB, a program what its project says) until it has
+  grown, at most 3 minutes, so several starts at once do not all pass. The sizes follow what past runs really held.
+- Any other new session counts as 1 GB for 10 minutes: its builds and tests take more than the session itself. The count ends
+  earlier when the session has ended, or is idle 2 minutes after its start or later. The 1 GB is an assumption, not a measured size.
+  Why: Lead's decision, 2026-12-30: at a weekly reset nine sessions started within minutes, their work took the memory, and Claude
+  closed idle leads.
 - Programs you started yourself are never lowered or closed, only named to you. So is any program the script has no start record of.
 - A failure of the script never blocks a start.
 
@@ -51,9 +55,13 @@ Why: owner, 2026-12-24: «в тупу тушити процес також по�
   long, how much is free and needed, what was freed, what was not closed and why, what only you can close.
 
 ## Out of scope
+- Work a running session starts by itself (a build, tests, Docker) does not ask, unless its project declared the program. Such work can still
+  use up the memory, and Claude then closes idle sessions; the watcher brings them back.
 - Memory of your own programs: Windows gives it with no question to the script.
 
 ## Acceptance criteria
+- Nine new sessions ask within minutes of a weekly reset with 6 GB free: the first few start, the others wait, and 1.5 GB stays free
+  (Every heavy start by an agent asks first).
 - Three sessions start at once with room for one: one starts, two wait and start by themselves when memory is free (Not enough memory).
 - You ask for a new talk while other sessions wait: your talk starts first (Not enough memory).
 - A session waits and nobody works in the project that holds the memory: its program is lowered or closed with no question, and its lead
@@ -72,4 +80,5 @@ Why: owner, 2026-12-24: «в тупу тушити процес також по�
 - Rules: `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/project-lead/pushes.md`, `plugins/dev-kit/messages.md`,
   `plugins/pc-kit/rules/hub.md`; a project's own table: [Project profile](../tech/project-profile.md), `## memory`
 - Tests: `tools/tests/test_pc_memory.py`, `tools/tests/test_start_session_pin.py`, `tools/tests/test_watch_servers_heal.py`,
-  `tools/tests/test_watch_servers_push_queue.py`
+  `tools/tests/test_watch_servers_push_queue.py`, `tools/tests/test_run_tests_memory.py` (this repo's full test run takes fewer files at once
+  when memory is short: `tools/run-tests.py`)
