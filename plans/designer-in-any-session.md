@@ -42,3 +42,17 @@ It is a request to think, not an approved design.
 - A remark that hits the page's idea leads to a new page, not a patch.
 - It needs no project: with a standard, feature file or sandbox it uses them, without them it takes real data and the shared gallery and catalogue.
 - Where it lives (a small plugin on in every project, or another way) is the session's "how".
+
+## Owner's words, 2026-12-30
+
+- «Там бажано, щоб декілька варіантів завжди давалось для початкового макапа. А якщо вже просяться правки, то буде даватися тільки вже один варіант із
+  найкращою правкою.» Settled: the first mockup always comes as several variants; a requested fix comes as one, the best.
+- On a post about OpenUI (a library of 2100+ apps' screens): «було б круто юзати подібну тулу в дизайн, щоб це частина дизайнера була, щоб брало дизайни вже
+  перевірені, надійні, або як мінімум навчити дизайнера на цих 1000 макапів.»
+
+## Reference libraries, read on their own pages 2026-12-30
+
+- OpenUI (openui.lol): agent connection `https://openui.lol/api/mcp`, OAuth sign-in with GitHub or Google. Its plans page gives the Free account 100 agent
+  calls a day with all screens and flows (the post said a paid plan is needed); Plus $4.99 a month (half-price offer) gives 1,500. Quality not tried.
+- Lazyweb: free account, 281k+ screens by its own count, iOS apps and marketing pages, no web-app flows yet; 2,000 calls a day.
+- Mobbin: agent connection only from Pro, $10 a month billed yearly; 621,500+ screens by its own count; its terms ban caching and training on its material.
