@@ -475,7 +475,7 @@ included, is answered from the store of records first, and a gap is recorded at 
 ## Stating the cost of work
 
 Work on the owner's subscription (sessions, subagents, `claude -p` on the subscription login) is not billed
-in money: its cost is a share of the owner's weekly subscription limit, marked as an estimate, never in USD. Every
+in money: a report or plan states its cost as a share of the owner's weekly subscription limit, marked as an estimate, never in USD. Every
 cost told to the owner, of done or proposed work, names that share and the API money, also when no paid call is made:
 «**Вартість:** ~2% тижневого ліміту (оцінка); API: 0 USD» (in English «**Cost:** ~2% of the weekly limit (estimate); API: 0 USD»). The share's
 figure comes from the `paid-api` slot's session-share command (the session that runs it and its subagents; `--id` or `--path` for

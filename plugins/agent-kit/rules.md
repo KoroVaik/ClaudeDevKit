@@ -228,7 +228,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   address beside it. The address is copied from output or a message seen in this session, never made up or completed from
   memory. With no link, and in a grey line, the name stands alone, with no note.
 - A session is called the user's chat, or taken for one they mention, only when its transcript holds a message they typed
-  there, or it was opened for them to talk in (a talk session, not one that works alone). A prompt that a script or another session started or resumed it with is
+  there. One just opened for them to talk in, with nothing typed yet, goes by its name alone: neither theirs nor a system one. A prompt that a script or another session started or resumed it with is
   not theirs, even when marked as human. When none or several fit their words, ask which one they mean. A session that is
   not theirs, named beside their chats, is called a system one, where they need not write; status lists and news lines keep their own
   form. Why: a background session was taken for the user's own chat in a merge.
