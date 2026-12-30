@@ -21,7 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 22:50 · «M: Програма росте й забирає пам'ять» (branch `c/memory-growth`): Unity grew after its start and Claude closed 10 sessions; the owner asked to look into it ([plans/memory-growth-after-start.md](plans/memory-growth-after-start.md)).
+- 2026-12-31, 00:20 · «M: Виправлення після зауваження» (branch `c/fix-after-remark`): the rule that a fix removes the named defect in every part of the result ([plans/fix-after-remark.md](plans/fix-after-remark.md)).
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)

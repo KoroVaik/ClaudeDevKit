@@ -23,8 +23,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check the credit helper's sign-in cycle and resuming a finished helper by `SendMessage` (not tested live).
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Check after a PC break of more than 4 hours: the owner writes in the old PC Service talk, it answers, the empty entry leaves the phone list, and an archived one does not come back (not tested live).
-- [ ] Check a real PC reboot: the watcher brings the task sessions back (not tested live).
-  [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check a real limit stop: the stopped session goes on by itself after the reset (not tested live).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
