@@ -2,10 +2,10 @@
 
 [![CI](https://github.com/KoroVaik/ClaudeDevKit/actions/workflows/ci.yml/badge.svg)](https://github.com/KoroVaik/ClaudeDevKit/actions/workflows/ci.yml)
 
-Seven plugins for [Claude Code](https://claude.com/claude-code) that give AI coding agents a fixed
+Eight plugins for [Claude Code](https://claude.com/claude-code) that give AI coding agents a fixed
 development process: plan, code, review, test, update the docs. It is a personal tool for solo
 developers who let agents write most of the code and want to stay in charge of the decisions.
-The plugins: `agent-kit` (the common rules for every agent), `dev-kit` (the core process), `web-kit` and `unity-kit` (stack extensions), `pc-kit` (the PC's machinery (logon start, the Watcher, session start and stop) and the PC Service phone emergency session), `rules-kit` (writing and improving rules, the retro) and `spend-kit` (Claude spend: the
+The plugins: `agent-kit` (the common rules for every agent), `dev-kit` (the core process), `web-kit` and `unity-kit` (stack extensions), `design-kit` (a UI/UX designer for any session), `pc-kit` (the PC's machinery (logon start, the Watcher, session start and stop) and the PC Service phone emergency session), `rules-kit` (writing and improving rules, the retro) and `spend-kit` (Claude spend: the
 weekly limit, per-session spend, API money).
 The problem, the purpose, the plugins and their epics: [the product overview](docs/product.md). All
 the docs: [the docs index](docs/README.md).
@@ -29,7 +29,7 @@ claude plugin install dev-kit@korov-dev --scope project
 ```
 
 The marketplace is a local folder, so it is a working setup, not a packaged release. `agent-kit`, `rules-kit`,
-`spend-kit` and `pc-kit` are enabled at user scope (they work in every project): `claude plugin install agent-kit@korov-dev
+`spend-kit`, `design-kit` and `pc-kit` are enabled at user scope (they work in every project): `claude plugin install agent-kit@korov-dev
 --scope user` and the same for the others. The status line is spend-kit's: `statusLine` in `~/.claude/settings.json` runs
 `plugins/spend-kit/scripts/statusline.py`.
 

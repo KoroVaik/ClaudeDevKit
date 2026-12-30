@@ -17,6 +17,7 @@ skipped for want of the pane. The project's facts go in its profile
 ## Features
 
 - [Design a screen](../features/design-a-screen.md)
+- [Design a page in any session](../features/design-a-page-in-any-session.md) (the `design-kit` plugin)
 - [Check the look by references](../features/check-the-look-by-references.md)
 - [Take a wide screenshot](../features/take-a-wide-screenshot.md)
 

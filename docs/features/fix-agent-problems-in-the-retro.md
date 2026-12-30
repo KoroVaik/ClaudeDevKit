@@ -15,7 +15,7 @@ tools](../tech/project-lead.md).
 A project with a lead (its profile has a `## project-lead` section) gets its own retro for its own rules, docs
 and profile (an old doc that sends agents to the wrong file is agent work and is fixed there). A bug in the
 project's code (a flaky test) is not: it goes to the project as a defect and the retro stops there. A cause in a
-plugin's rules (dev-kit, agent-kit, web-kit, unity-kit, pc-kit, rules-kit, spend-kit) or in your global rules
+plugin's rules (dev-kit, agent-kit, web-kit, design-kit, unity-kit, pc-kit, rules-kit, spend-kit) or in your global rules
 (`C:/Users/korov/.claude/`, chat style included) is handled only by the ClaudeDevKit retro, so two projects never
 fix the same thing. Projects with no lead (PC Service, KnowledgeBase, a design sandbox) have no retro of their own, but
 their sessions are still read for the plugin and global sets: the talk, part and spend findings of every

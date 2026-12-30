@@ -2158,7 +2158,7 @@ class ReleaseMarksRepoTest(unittest.TestCase):
         # The watcher reads each plugin's own file to decide when the leads restart; a bump without a mark counts
         # as routine.
         plugins = Path(__file__).resolve().parent.parent.parent / "plugins"
-        for plugin in ("dev-kit", "pc-kit", "rules-kit", "spend-kit", "unity-kit", "web-kit"):
+        for plugin in ("design-kit", "dev-kit", "pc-kit", "rules-kit", "spend-kit", "unity-kit", "web-kit"):
             with self.subTest(plugin=plugin):
                 folder = plugins / plugin
                 version = json.loads((folder / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]

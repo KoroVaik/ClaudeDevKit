@@ -39,6 +39,8 @@ enforced by Python code (see [the map](tech/map.md)).
   - [Keep docs and tests in order](epics/keep-docs-and-tests-in-order.md)
 - `web-kit` - browser checks: end-to-end scenarios, layout checks, mockups, wide screenshots.
   Epic: [Check and design screens in the browser](epics/check-and-design-screens-in-the-browser.md).
+- `design-kit` - a UI/UX designer for any session, with or without a project (enable at user scope).
+  Feature: [Design a page in any session](features/design-a-page-in-any-session.md).
 - `unity-kit` - Unity: a bridge to the open editor, a scripted "user check" of play, scene sketches, GIFs.
   Epic: [Check and show Unity play](epics/check-and-show-unity-play.md).
 - `pc-kit` - the PC's machinery (enable at user scope): logon start of the leads, the Watcher, and the PC Service session for emergencies from the phone. Its
