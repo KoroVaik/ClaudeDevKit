@@ -67,6 +67,7 @@ error ended its turn goes to your phone the same way. Why: owner, 2026-12-19: on
 lost with PC Service's stop.
 
 ### A lead on an old version is restarted when the update allows
+In the saving mode for the weekly limit this waits for your yes or the reset: [Save the weekly limit](save-the-weekly-limit.md), «A new plugin version in the saving mode».
 Each dev-kit update is marked critical (agents cannot cope without it) or routine by the agent that makes
 it. A routine update reaches a lead once, on a later day, at its first quiet moment: the lead is idle, no task
 session of it works, its last message to you is not an open question and you wrote nothing to it for 5 minutes.

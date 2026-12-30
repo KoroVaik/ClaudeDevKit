@@ -659,7 +659,7 @@ function Test-KeptInStop([string]$Name) { return [bool]((Test-AutostartStopped) 
 # The same for sending the wake item $Item. During a full stop only a kept session's idle move ask goes (one turn while its
 # cache is warm costs less than the owner's return to a cold, grown chat), and the message that ends a failed move.
 # The saving modes also let through their own pushes (Saving) and the compact of a session they close (cause close); the saving mode
-# besides everything work stands on, so only $SavingOffCauses and events of only $SavingOffKinds wait there.
+# besides everything work stands on, so only $SavingOffCauses and events of only $SavingOffKinds wait there (Get-SavingOffKinds).
 $SavingOffCauses = @('size', 'queued', 'late', 'note')
 $SavingOffKinds = @('retrodue', 'schedule', 'restart')
 function Test-SendHeld($Item) {
@@ -668,7 +668,7 @@ function Test-SendHeld($Item) {
     if ($mode -cin 'saving', 'super' -and ($Item.Saving -or $Item.Cause -ceq 'close')) { return $false }
     if ($mode -ceq 'saving') {
         if ($SavingOffCauses -ccontains $Item.Cause) { return $true }
-        $off = @($SavingOffKinds | Where-Object { $_ -cne 'restart' -or (Test-LeadRestartsStopped) })  # `restart requested` goes after his yes
+        $off = @(Get-SavingOffKinds)
         return [bool]($Item.Cause -ceq 'event' -and @($Item.Kinds).Count -and -not @($Item.Kinds | Where-Object { $off -cnotcontains $_ }).Count)
     }
     return [bool]((Test-AutostartStopped) -and -not ($Item.Cause -cin 'move', 'unmoved' -and (Test-KeptInStop $Item.Target)))
@@ -1957,7 +1957,8 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
     $items = @()
     if ($devStale) { $items += @{ Plugin = 'dev-kit'; From = [string]$st.Version; To = $V; File = (Join-Path $DevKitDir 'releases.json') } }
     foreach ($c in $extList) { $items += @{ Plugin = $c.Name; From = $c.From; To = $c.To; File = (Join-Path $ext[$c.Name].Dir 'releases.json') } }
-    if (Test-SavingHoldsRestart $name (Get-ReleaseKind $name $st $tryKey $items)) { return }
+    $written = @($(if ($devStale) { $pluginTime }) ; $extList | ForEach-Object { $ext[$_.Name].Time }) | Sort-Object | Select-Object -Last 1
+    if (Test-SavingHoldsRestart $name $s.Path (Get-ReleaseKind $name $st $tryKey $items) $written) { return }
     $plan = Get-RestartPlan $s $m $st $V $busyTask $tryKey $items
     if ($plan.Stop) { return }  # a ready mark that expired (READY-EXPIRED)
     # A paused lead (see the header, "Pause") is neither asked nor restarted, for a plain change too: its move, at its next
@@ -2202,9 +2203,10 @@ function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$Ev
         return
     }
     $Line = Get-CleanLine $Line 600  # a `stale:` line with its ready push text (up to 200) is longer than the default 300
-    $off = $SavingOffKinds -ccontains $EventKind  # what the saving mode holds never shares a message with what it lets go
+    $offKinds = @(Get-SavingOffKinds)
+    $off = $offKinds -ccontains $EventKind  # what the saving mode holds never shares a message with what it lets go
     $item = $wakePending | Where-Object { $_.Target -ceq $Target -and $_.Cause -eq 'event' -and -not $_.Tries -and
-        [bool]@($_.Kinds | Where-Object { $SavingOffKinds -ccontains $_ }).Count -eq $off -and
+        [bool]@($_.Kinds | Where-Object { $offKinds -ccontains $_ }).Count -eq $off -and
         (($_.Lines -join "`n").Length + $Line.Length) -le 1500 } | Select-Object -First 1
     $isNew = -not $item
     if ($isNew) { $item = New-WakeItem $Target $Kind 'event'; [void]$wakePending.Add($item) }

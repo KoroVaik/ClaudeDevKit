@@ -165,7 +165,7 @@ session's next prompt after the stop. Any error lets the prompt through. The rul
 [Stop everything automatic](../features/stop-everything-automatic.md).
 
 In a saving mode for the weekly limit (the `mode` field of the same file) one function decides what passes, for the hook and for the later proof
-alike: `turn_allowed` of `autostart.py`. The notes come from `saving_modes.py`, `note_of`. In the super mode the hook counts the helpers a session runs: it
+alike: `turn_allowed` of `autostart.py`. The notes come from `saving_modes.py`, `note_of`. In both modes the hook counts the helpers a session runs: it
 keeps the ids of the launches it let through in `saving-helpers.json` and drops those whose end stands in the transcript.
 [Save the weekly limit](../features/save-the-weekly-limit.md).
 

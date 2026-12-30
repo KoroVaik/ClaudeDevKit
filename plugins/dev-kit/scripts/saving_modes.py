@@ -18,7 +18,7 @@ reset. It also proves the mode (`prove`): soon after a switch and once a day, th
 
 State: `<root>/saving-modes.json` = {"week": <reset epoch>, "off": he switched the saving mode off, "asked": epoch, "answer":
 "yes"|"no"|"", "proved": epoch, "proof_since": <the `since` of that mode>}; `<root>/saving-helpers.json` = {session:
-{"limit", "until", "ids"}}; `<root>/autostart-finish.json`: the talks `finish` ended, for the Watcher, which closes them.
+{"limit", "until", "mode", "ids"}}; `<root>/autostart-finish.json`: the talks `finish` ended, for the Watcher, which closes them.
 Pushes go through the Watcher's `push-queue` with "saving": true (they pass the mode) and "detail" (a text for that chat).
 For tests: env AUTOSTART_READING = "<per cent used>,<reset epoch>" in place of the store.
 """
@@ -238,7 +238,9 @@ def push(push_id, text, now, detail=""):
 
 
 def switch(mode, until, keep, now):
-    autostart.write({"since": now, "until": until, "keep": keep, "mode": mode}, autostart.root())
+    old = autostart.current(now) or {}
+    said = {"restarts": old["restarts"]} if mode == autostart.SAVING == old.get("mode") and old.get("restarts") else {}
+    autostart.write({"since": now, "until": until, "keep": keep, "mode": mode, **said}, autostart.root())
 
 
 def end_of(until, now, out):
@@ -441,12 +443,13 @@ def helper_problem(call, now=None):
     with autostart.held_lock(autostart.root()):
         rows = read_json(HELPERS_FILE, {})
         row = rows.get(session) or {}
-        limit = max(free, int(row.get("limit") or 0)) if float(row.get("until") or 0) > now else free
+        yes = float(row.get("until") or 0) > now and row.get("mode") == mode  # his yes counts in the mode it was given in
+        limit = max(free, int(row.get("limit") or 0)) if yes else free
         ids = {i: at for i, at in (row.get("ids") or {}).items() if now - at < HELPER_LIVES_S}
         ended = over(set(ids), str(call.get("transcript_path") or ""))
         ids = {i: at for i, at in ids.items() if i not in ended}
         many = call.get("tool_name") == "Workflow"  # it starts helpers of its own, how many is not known
-        refused = limit <= free if many else len(ids) >= limit
+        refused = not yes if many else len(ids) >= limit
         if not refused and not many:
             ids[own_id] = now
         rows[session] = {**row, "ids": ids}
@@ -465,7 +468,7 @@ def do_helpers(count, out, now=None):
         return 2
     with autostart.held_lock(autostart.root()):
         rows = read_json(HELPERS_FILE, {})
-        rows[session] = {**(rows.get(session) or {}), "limit": count, "until": now + HELPERS_YES_S}
+        rows[session] = {**(rows.get(session) or {}), "limit": count, "until": now + HELPERS_YES_S, "mode": autostart.mode(now)}
         write_json(HELPERS_FILE, rows)
     print(f"Up to {count} helpers at once in this session until {autostart.clock(now + HELPERS_YES_S)}", file=out)
     return 0

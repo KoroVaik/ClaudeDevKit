@@ -502,12 +502,33 @@ class WatchServersRestartTest(WatcherEnv, unittest.TestCase):
         log = self.run_watch(1)
         self.assertEqual(1, len([line for line in log if line.endswith(f"RESTART-ASK-OWNER {LEAD} (critical dev-kit 1.2.0)")]), log)
         self.assertEqual([], self.restart_calls())
-        self.saving(restarts=time.time())
+        said_yes = time.time()
+        self.saving(restarts=said_yes)
         self.set_version("dev-kit", "1.3.0", old=False)
+        os.utime(self.plugins / "dev-kit" / ".claude-plugin" / "plugin.json", (said_yes + 60, said_yes + 60))
         self.releases({"1.2.0": "critical", "1.3.0": "critical"})
+        log = self.run_watch(1)
+        self.assertEqual([], self.restart_calls(), "his yes covers only what was installed by then")
+        self.assertTrue(any(line.endswith("(critical dev-kit 1.3.0)") for line in log), log)
+        self.releases({"1.2.0": "critical", "1.3.0": "routine"})
         self.run_watch(1)
-        self.assertEqual([], self.restart_calls(), "his yes covers only the release he was asked about")
-        self.saving(restarts=time.time() + 1)
+        self.assertEqual(1, len(self.restart_calls()), "a routine release on top does not take his yes away")
+
+    # protects: Edge
+    def test_saving_mode_honours_a_ready_mark_and_a_yes_covers_a_routine_release(self):
+        self.set_version("dev-kit", "1.1.0", old=False)
+        self.releases({"1.1.0": "routine"})
+        self.lead_record("1.0.0", {"web-kit": "1.0.0"}, stale_since=day(-1))
+        self.lead_chat(owner_said("go", 60), lead_said("Done."))
+        self.saving()
+        for words in (["request", "--version", "1.1.0"], ["ready", "--version", "1.1.0"]):
+            subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project", str(self.project), "restart",
+                            *words], env=self.env(), check=True, capture_output=True)
+        self.run_watch(1, "-ReadyWarnSec", "0")
+        self.assertEqual(1, len(self.restart_calls()), "a mark left standing would stop every message to the lead")
+        self.calls.unlink()
+        self.lead_record("1.0.0", {"web-kit": "1.0.0"}, stale_since=day(-1))
+        self.saving(restarts=time.time() + 5)
         self.run_watch(1)
         self.assertEqual(1, len(self.restart_calls()))
 

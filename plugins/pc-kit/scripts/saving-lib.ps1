@@ -190,30 +190,49 @@ function Invoke-SavingReturn {
     }
 }
 
-# Whether the saving mode holds the restart of the lead $Name for the releases it lacks ($Info: Get-ReleaseKind's). A routine
-# release waits for the end of the mode. A critical one is told once to the lead of the DevKit repo (the server row whose
-# folder holds $DevKitDir), which asks the owner; his yes (`dev-kit-autostart leads`) covers the ones told before it
-# (wake-state.json RestartTold: "critical <plugin> <version>" -> epoch told).
-function Test-SavingHoldsRestart([string]$Name, $Info) {
+# Whether the saving mode holds the restart of the lead $Name for the releases it lacks ($Info: Get-ReleaseKind's; $Changed:
+# when the newest of the changed plugin.json files was written). A routine release waits for the end of the mode; a critical one
+# is told once to the lead of the DevKit repo (the server row whose folder holds $DevKitDir), which asks the owner. His yes
+# (`dev-kit-autostart leads`) covers every release installed by then, and the critical one he was asked about also when a newer
+# routine one came on top (wake-state.json RestartTold: "critical <plugin> <version>" -> epoch told). A lead that already
+# answered a request (`ready`) is not held: its mark stops the Watcher's messages to it until it is used or dropped.
+function Test-SavingHoldsRestart([string]$Name, [string]$Path, $Info, [datetime]$Changed) {
     $s = Get-AutostartStop
+    $asker = Get-DevKitLead
     if (-not $s -or $s.Mode -cne 'saving') {
-        if ($wakeState.RestartTold.Count) { $wakeState.RestartTold = @{}; Save-WakeState }
+        if ($wakeState.RestartTold.Count) {
+            $wakeState.RestartTold = @{}
+            Save-WakeState
+            if ($asker) { Remove-RequestLines $asker 'restartask' 'critical release: ' }  # the question is moot
+        }
         return $false
     }
-    if ($Info.Kind -cne 'critical') { Write-Decision $Name 'restart' 'saving_routine'; return $true }
-    $key = ([string]$Info.Said -split ':', 2)[0]
-    if (-not $wakeState.RestartTold.ContainsKey($key)) {
-        $repo = [IO.Path]::GetFullPath((Join-Path $DevKitDir '..\..')).TrimEnd('\')
-        $asker = $servers | Where-Object { $_.Lead -and $_.Path -and [IO.Path]::GetFullPath([string]$_.Path).TrimEnd('\') -ieq $repo } | Select-Object -First 1
-        if ($asker) {
-            Add-WakeLine $asker.Session 'lead' ("critical release: $($Info.Said) - the leads restart onto it only at the weekly reset (saving mode). Ask the owner " +
-                'one yes/no: restart them now? On a yes run `dev-kit-autostart leads` (Bash tool), on a no nothing.') 'restartask' "restartask|$key" $null
-            $wakeState.RestartTold[$key] = Get-Now
-            Save-WakeState
-            Write-Log "RESTART-ASK-OWNER $($asker.Session) ($key)"
-        }
+    $key = if ($Info.Kind -ceq 'critical') { ([string]$Info.Said -split ':', 2)[0] } else { '' }
+    $told = if ($key) { [double]$wakeState.RestartTold[$key] } else { 0.0 }
+    $at = ([DateTimeOffset]$Changed).ToUnixTimeMilliseconds() / 1000.0
+    if ($s.Restarts -gt 0 -and ($at -le $s.Restarts -or ($told -gt 0 -and $told -le $s.Restarts))) {
+        if ($asker -and $key) { Remove-RequestLines $asker 'restartask' "critical release: $key" }
+        return $false
     }
-    if ($s.Restarts -gt 0 -and $wakeState.RestartTold.ContainsKey($key) -and [double]$wakeState.RestartTold[$key] -le $s.Restarts) { return $false }
-    Write-Decision $Name 'restart' 'saving_critical'
+    if ((Invoke-LeadRestartFile $Path @('status')) -clike 'ready *') { return $false }
+    if ($key -and $told -lt $s.Since -and $asker) {
+        Add-WakeLine $asker 'lead' ("critical release: $($Info.Said) - the leads restart onto it only at the weekly reset (saving mode). Ask the owner " +
+            'one yes/no: restart them now? On a yes run `dev-kit-autostart leads` (Bash tool), on a no nothing.') 'restartask' "$asker|restartask|$key" $null
+        Save-WakePending  # before the mark: a Watcher that ends in between must not lose the question
+        $wakeState.RestartTold[$key] = Get-Now
+        Save-WakeState
+        Write-Log "RESTART-ASK-OWNER $asker ($key)"
+    }
+    Write-Decision $Name 'restart' $(if ($key) { 'saving_critical' } else { 'saving_routine' })
     return $true
 }
+
+# The name of the lead of the repo that holds $DevKitDir, '' when the server list has none.
+function Get-DevKitLead {
+    $repo = [IO.Path]::GetFullPath((Join-Path $DevKitDir '..\..')).TrimEnd('\')
+    $row = $servers | Where-Object { $_.Lead -and $_.Path -and [IO.Path]::GetFullPath([string]$_.Path).TrimEnd('\') -ieq $repo } | Select-Object -First 1
+    return $(if ($row) { [string]$row.Session } else { '' })
+}
+
+# The event kinds that wait in the saving mode: a `restart requested` line goes after his yes to the restart.
+function Get-SavingOffKinds { return @($SavingOffKinds | Where-Object { $_ -cne 'restart' -or (Test-LeadRestartsStopped) }) }

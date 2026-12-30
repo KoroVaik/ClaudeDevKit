@@ -291,9 +291,11 @@ class LockTests(ModeEnv):
             self.assertIn("Up to 5 helpers at once", saving_modes.note_of(name, autostart.current()))
         self.run_cmd("helpers", "6")
         self.assertEqual([True, False], [launch(35), launch(37)])
-        (self.state / saving_modes.HELPERS_FILE).unlink()
+        self.run_cmd("helpers", "3")  # his yes to a workflow of few helpers
+        self.assertTrue(launch(38, "Workflow"))
         self.limit(3, 3)
         self.run_cmd("super")
+        path.write_text("".join(f"<tool-use-id>toolu_{n}</tool-use-id>\n" for n in range(30, 36)), encoding="utf-8")
         self.assertEqual([True, True, False, False], [launch(10), launch(11), launch(12), launch(13, "Workflow")])
         path.write_text(json.dumps({"type": "user", "message": {"content": [
             {"type": "tool_result", "tool_use_id": "toolu_10", "content": "Async agent launched successfully."}]}}) + "\n", encoding="utf-8")
@@ -316,6 +318,8 @@ class RestartTests(ModeEnv):
         self.assertFalse(autostart.turn_allowed("peer", LEAD, ask, autostart.current()))
         self.assertEqual(0, self.run_cmd("leads")[0])
         self.assertTrue(autostart.turn_allowed("peer", LEAD, ask, autostart.current()))
+        self.run_cmd("save")  # a new end of the same mode keeps his yes
+        self.assertIn("restarts", autostart.current())
         self.run_cmd("super", "--keep", LEAD)
         self.assertNotIn("restarts", autostart.current())
         self.assertEqual(1, self.run_cmd("leads")[0])
