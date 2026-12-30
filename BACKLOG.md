@@ -124,6 +124,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old; `archived.json` takes the chat's row away
   and the Remote Control row stays (seen live, 2026-12-29, after an app restart). Not checked: that this row still opens the chat.
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check live (agent-kit 0.2.71 or later): a new background `M:` session starts with the short «Questions to the user» section and no «The count line» (its title in the start
+  payload was seen only with `claude -p --name`). [Global rules plugin](docs/features/global-rules-plugin.md)
 - [ ] Check live (rules-kit 0.1.77 or later): the next whole retro run searches old rule files for repeats and merges one with no detail lost (tried only step by
   step on a test project). [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: `tools/tests/test_no_addon.py` fails on main (4 failures, 2026-12-30): with an add-on plugin missing, `dev-kit-install-check` reports paths into that plugin (such as
