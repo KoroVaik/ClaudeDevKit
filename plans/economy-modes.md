@@ -75,7 +75,9 @@ Owner, 2026-12-30: «коли [...] переходить в Efficient мод з 
 - When a mode switches on, each session it closes or stops waking makes its custom compact first, while its cache is warm; only then is it closed.
 - A session opened while a mode stands gets the idle compact like any other. Today the keep list is fixed at the start of the stop, so such a talk is
   skipped (the defect in BACKLOG.md, seen 2026-12-29: 254k tokens written to a cold cache by one short question the next day).
-- The Lead's note, not his words: a session whose cache is already cold (no turn for about an hour) is not compacted, since that costs the whole reread it should save.
+- No exception for sessions silent for over an hour. Owner, 2026-12-30: «Якщо сесія мовчить понад годину, то вона сама автокомпактиться, там нема чого
+  прокисати.» Checked in `watch-servers.ps1`: the idle ask comes after 50 minutes (`$MoveQuietMin`) to a session that grew by 50k tokens (`$MoveGrowTokens`). So
+  at the switch only the sessions that worked within the last hour still need the compact; a session that has its notes saved is not asked again.
 
 ## For the builder to decide
 
