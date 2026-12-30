@@ -22,11 +22,10 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 - 2026-12-30, 19:15 · «M: Ранній компакт» (branch `c/early-compact`): no automatic compact under 150k tokens ([plans/early-compact.md](plans/early-compact.md)).
 - 2026-12-30, 19:15 · «M: Картинка під текстом» (branch `c/picture-order`): in a reply with pictures each stands right under its text ([plans/picture-order.md](plans/picture-order.md)).
+- 2026-12-30, 19:22 · «M: Дешевше обслуговування» (branch `c/cheaper-upkeep`): counts what upkeep costs and writes a proposal, builds nothing ([plans/cheaper-upkeep.md](plans/cheaper-upkeep.md)).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
   by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
   then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).
-- 2026-12-30, 17:51 · The two saving modes are in main ([Save the weekly limit](docs/features/save-the-weekly-limit.md)); «Discuss: Режими економії» was told so and closes with the
-  owner's word. After it: delete `plans/economy-modes.md` and the talk's `plans/economy-modes-talk.md`.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
@@ -35,5 +34,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-30 · Lead: Дешевше обслуговування: 24 грудня близько 10% тижневого ліміту пішло на сесії Lead, ретро, перевірку документів і розклад вакансій. Запустити нову сесію
-  «M: Дешевше обслуговування», яка порахує, що здешевити, і принесе тобі пропозицію? (BACKLOG.md, "Later, not now"; nothing is switched off without his yes)
+Nothing is open.
