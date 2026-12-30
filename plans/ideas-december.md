@@ -22,7 +22,7 @@ Added by the Lead on 2026-12-30, the owner's «Okay.» to both:
 6. `project-lead/discuss.md`: before a new look of chat text is shown, the session looks at his phone screenshots.
 
 ## Result (2026-12-30)
-- Built, with a review of the rule text: all four; agent-kit 0.2.71, dev-kit 0.1.373. Points 3 and 4 make one form: the rule question alone, the work question in the next
+- Built, with a review of the rule text: all four; agent-kit 0.2.73, dev-kit 0.1.373. Points 3 and 4 make one form: the rule question alone, the work question in the next
   reply; beside an answer to something else the rule part is the last topic under its own heading.
 - Points 5 and 6 built: with a rule question and other topics the order is topics, `# Сесії`, `# Нове правило`; the window shows only what no topic shows.
 - Limits chosen here: what he has not seen is not merged after «закрийся»; the Lead's question window keeps its own rules.
@@ -31,4 +31,4 @@ Added by the Lead on 2026-12-30, the owner's «Okay.» to both:
   postcode ran the site's finder in a clean headless Chrome and gave the address from it.
 - Verdicts: in IDEAS.md; the compact figures: [findings](../docs/findings/custom-compact-payback.md).
 
-Spend: ~0.5% of the weekly limit, estimate; API: 0 USD
+Spend: ~0.4% of the weekly limit, estimate; API: 0 USD

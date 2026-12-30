@@ -121,6 +121,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old; `archived.json` takes the chat's row away
   and the Remote Control row stays (seen live, 2026-12-29, after an app restart). Not checked: that this row still opens the chat.
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check live (agent-kit 0.2.72 or later): a new background `M:` session starts with the short «Questions to the user» section and no «The count line» (its title in the start
+  payload was seen only with `claude -p --name`). [Global rules plugin](docs/features/global-rules-plugin.md)
 - [ ] Check live (rules-kit 0.1.77 or later): the next whole retro run searches old rule files for repeats and merges one with no detail lost (tried only step by
   step on a test project). [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: `tools/tests/test_no_addon.py` fails on main (4 failures, 2026-12-30): with an add-on plugin missing, `dev-kit-install-check` reports paths into that plugin (such as
@@ -129,9 +131,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   (`plugins/pc-kit/scripts/watch-servers.ps1`), so it runs compaction after compaction. Seen: «Interaction: Розробка додавання точок» (Prishch, e7138db9),
   6 compactions at about 370K, 12.6% of the weekly limit on 2026-12-25. Fix: store the tokens at the ask and ask again after growth of 10% of the window with no handoff;
   the ask says «Start no new helper or run; once none runs ...» instead of «At a safe point». Check: a watcher test with a grown session past an asked one. (retro)
-- [ ] Defect: the spend table's `hook context` keeps adding hook text across compactions (`hook_context_tokens` in `plugins/rules-kit/scripts/retro_spend.py`
-  never resets `chars`). Fix: reset on a `system` entry `compact_boundary`. Check: a test with a transcript that compacts. (retro)
-- [ ] Defect: the re-ask sign counts plain phrases as a repeat question («не так кидається в очі», `plugins/rules-kit/scripts/packets.py`). Fix: match «не так» only
-  before punctuation or the end of the message; keep the paid-api copy equal (`tools/tests/test_parts.py`). Check: a test with the phrase. (retro)
-- [ ] Defect: the talk check flags a suggestion as a «why» question («чому б зараз не закрити сесію?», `plugins/rules-kit/scripts/talk.py`). Fix: skip when the
-  word after «чому» is «б» or «би». Check: a test with the phrase. (retro)

@@ -11,7 +11,8 @@ store the answers; a helper never asks the user, so its line keeps only the reso
 is on Windows only.
 
 Rules: a section of rules.md is given when its marker `<!-- to: ... -->` names `session` (sessions only) or `all`
-(sessions and helpers); `windows` in the marker keeps it to Windows. `{{key.path}}` takes the merged value (a number
+(sessions and helpers); `windows` in the marker keeps it to Windows. A session that asks the user nothing
+(`scripts/session_kind.py`) gets the `quiet` section in place of the `asking` ones; any other session the reverse. `{{key.path}}` takes the merged value (a number
 indexes a list, a whole list is joined with ", "), `{{docs}}` the plugin's docs folder; an unknown placeholder stays
 as written. Setting `rules` false gives the line only.
 
@@ -38,6 +39,7 @@ PLUGIN = Path(__file__).resolve().parent.parent
 try:
     sys.path.insert(0, str(PLUGIN / "scripts"))
     import agent_kit_settings  # noqa: E402
+    import session_kind  # noqa: E402
 except Exception:
     sys.exit(0)
 
@@ -80,14 +82,15 @@ def line(settings, helper, windows):
     return "agent-kit: " + "; ".join(parts) + "." if parts else ""
 
 
-def sections(text, helper, windows):
-    """The rules.md sections for the audience, markers left out."""
+def sections(text, helper, windows, quiet=False):
+    """The rules.md sections for the audience, markers left out; `quiet`: a session that asks the user nothing."""
+    audience = {"all"} if helper else {"all", "session", "quiet" if quiet else "asking"}
     kept, keep = [], False
     for row in text.splitlines():
         found = MARKER.match(row.strip())
         if found:
             words = {w.strip() for w in found.group(1).split(",")}
-            keep = ("all" in words or ("session" in words and not helper)) and (windows or "windows" not in words)
+            keep = bool(words & audience) and (windows or "windows" not in words)
             continue
         if keep:
             kept.append(row)
@@ -117,11 +120,11 @@ def resolve(text, values, docs):
     return PLACEHOLDER.sub(one, text)
 
 
-def rules_text(cwd, helper, windows):
+def rules_text(cwd, helper, windows, quiet=False):
     try:
         import agent_kit_values  # noqa: E402
         values = agent_kit_values.load(cwd)
-        body = sections(RULES_PATH.read_text(encoding="utf-8"), helper, windows)
+        body = sections(RULES_PATH.read_text(encoding="utf-8"), helper, windows, quiet)
         return resolve(body, values, DOCS_PATH.as_posix())
     except Exception:
         return ""
@@ -226,7 +229,7 @@ def main():
         kind = call.get("agent_type")
         narrow = helper and (kind in NARROW or kind in settings["narrow_helpers"])
         if settings.get("rules", True) and not narrow:
-            rules = rules_text(call.get("cwd"), helper, windows)
+            rules = rules_text(call.get("cwd"), helper, windows, not helper and session_kind.asks_nobody(call))
             text = "\n\n".join(part for part in (text, rules) if part)
         parts = chunks(text) if text else []
         if slot >= len(parts):

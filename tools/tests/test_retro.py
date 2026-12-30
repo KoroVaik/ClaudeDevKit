@@ -2204,6 +2204,17 @@ class DeepTestCase(RetroFixture):
         self.assertIn("- status: worked", item)
         self.assertIn('Глибокий розбір сесій тепер раз на 3 ретро | few findings | - | {"title": "Рідший розбір"}', item)
 
+    # protects: Bug
+    def test_hook_context_before_a_compaction_is_not_carried_after_it(self):
+        def hook(chars):
+            return {"type": "attachment", "attachment": {"type": "hook_additional_context", "content": ["x" * chars]}}
+
+        def turn(name):
+            return {"type": "assistant", "message": {"id": name, "content": []}}
+        compact = {"type": "system", "subtype": "compact_boundary"}
+        rows = [hook(4000), turn("a"), compact, turn("b"), hook(400), turn("c")]
+        self.assertEqual(retro.hook_context_tokens(list(enumerate(rows, 1))), 1000 + 0 + 100)
+
     # protects: Flow
     def test_spend_table_sorts_rows_by_share_and_shows_unknown_parts(self):
         hook = {"type": "attachment", "attachment": {"type": "hook_additional_context", "content": ["x" * 4000]}}
