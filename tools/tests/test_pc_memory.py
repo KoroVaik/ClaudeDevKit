@@ -612,6 +612,106 @@ class PcMemoryTest(unittest.TestCase):
         self.serve()
         self.assertEqual("granted", self.state()["programs"][0]["state"])
 
+    # ---- the guard ----
+
+    def guard(self, *looks, free=1900, critical=False, foreground="chrome", hold=False, back=1):
+        """What guard_step trims at each time of `looks` (seconds): pids. Sessions 10 (idle, host 9), 11 (busy), 12 (idle, the
+        owner's own window); Unity 50 of an agent with a compiler 51 born after the last round; Unity 60 the owner started."""
+        pm, base, trimmed = load(SCRIPT), time.time(), []
+        self.unity()
+        self.pc_log(foreground=foreground)
+        record = {"program": "Unity", "folder": str(self.game), "project": str(self.game), "state": "running", "pids": [50],
+                  "born": {"50": base - 100}}
+        state = dict(json.loads(json.dumps(pm.EMPTY)), programs=[record], critical=[
+            {"program": "Unity", "project": str(self.game), "until": base + 900}] if critical else [])
+        tree = {1: (0, "claude.exe"), 9: (1, "claude.exe"), 10: (9, "claude.exe"), 8: (1, "claude.exe"), 11: (8, "claude.exe"),
+                12: (2, "claude.exe"), 50: (3, "Unity.exe"), 51: (50, "UnityShaderCompiler.exe"), 60: (4, "Unity.exe")}
+        live = [{"pid": pid, "name": f"M: {pid}", "kind": kind, "status": status} for pid, kind, status in (
+            (10, "bg", "idle"), (11, "bg", "busy"), (12, "interactive", "idle"))]
+        with mock.patch.dict(os.environ, {"PC_MEMORY_DIR": str(self.tmp / "pc" / "state"), "DEV_KIT_STATE_DIR": str(self.tmp),
+                                          "PC_MEMORY_PCLOGS": str(self.tmp / "logs")}), \
+                mock.patch.multiple(pm, free_mb=lambda: free, process_tree=lambda: tree, sessions=lambda: live,
+                                    process_info=lambda pid: (base - 100 + pid - 50, 500 * (back if trimmed else 1)),
+                                    trim=lambda pid: trimmed.append(pid) or True):
+            pm.save(state)
+            if hold:
+                (self.tmp / "pc" / "hold").write_text("x")
+            done, seen = {}, []
+            for look in looks:
+                if pm.guard_step(done, base + look):
+                    pm.settle(done, base + look + 3)
+                seen.append(sorted(trimmed))
+                trimmed.clear()
+            self.assertEqual(any(seen), bool(pm.load().get("low")))
+        (self.tmp / "pc" / "hold").unlink(missing_ok=True)
+        return seen
+
+    # protects: Rule
+    def test_memory_running_out_is_taken_back_from_idle_sessions_then_from_what_the_grown_program_does_not_touch(self):
+        # 2026-12-30 22:38: 16 shader compilers took 4 GB in a minute, and Claude closed 10 sessions before anybody was asked.
+        self.assertEqual([[9, 10], [], [50, 51], [], [50, 51], [9, 10]], self.guard(0, 1, 3, 7, 8, 60, back=0.5))
+        self.assertEqual([[9, 10], [50, 51], [], [50, 51]], self.guard(0, 3, 30, 36), "it took all back at once: a longer pause")
+        self.assertEqual([[], []], self.guard(0, 3, free=2048), "enough is free")
+        self.assertEqual([[], []], self.guard(0, 3, hold=True))
+
+    # protects: Rule
+    def test_guard_leaves_a_critical_program_and_one_the_owner_used_lately(self):
+        self.assertEqual([[9, 10], []], self.guard(0, 3, critical=True))
+        self.assertEqual([[9, 10], []], self.guard(0, 3, foreground="Unity"))
+
+    # protects: Bug
+    def test_real_process_that_grew_after_its_start_gives_memory_back_and_goes_on(self):
+        self.unity()
+        grown = subprocess.Popen([sys.executable, "-c", "import time\nb=[]\nfor i in range(150): b.append(bytearray(b'x')*1048576)\n"
+                                  "print('grown',flush=True)\ninput()\nprint(sum(x[5] for x in b),flush=True)"],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.addCleanup(grown.stdout.close)
+        self.addCleanup(grown.kill)
+        self.assertEqual("grown", grown.stdout.readline().strip())
+        pm = load(SCRIPT)
+        born, before = pm.process_info(grown.pid)
+        # A venv's python.exe starts the real one as its child: the whole tree is looked at.
+        state = dict(json.loads(json.dumps(pm.EMPTY)), programs=[{
+            "program": "Unity", "folder": str(self.game), "project": str(self.game), "state": "running", "pids": [grown.pid],
+            "born": {str(grown.pid): born}}])
+        (self.tmp / "state").mkdir()
+        (self.tmp / "state" / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        (self.tmp / "state" / "round").write_text("0")
+        self.free(1500)
+        env = {k: v for k, v in self.env().items() if k != "PC_MEMORY_TEST_PROCS"}
+        done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), "guard", "--seconds", "9"], env=env, timeout=60)
+        self.assertEqual(0, done.returncode)
+        self.assertIn("TRIMMED Unity (", self.log())
+        held = pm.process_info(grown.pid)
+        self.assertIsNotNone(held, "it still runs")
+        self.assertLess(held[1], max(before / 3, 40))
+        out, _ = grown.communicate("\n", timeout=30)
+        self.assertEqual(str(150 * ord("x")), out.strip(), "its memory is whole")
+
+    # protects: Rule
+    def test_after_a_low_spell_an_unused_program_is_freed_with_nobody_waiting_and_a_used_one_asked_about_only_while_low(self):
+        def low():
+            state = self.state()
+            (self.tmp / "state" / "state.json").write_text(json.dumps(dict(state, low=time.time())), encoding="utf-8")
+        self.unity(close="open('closed','w')")
+        self.running_unity()
+        self.session(TASK_SID, "M: Гра", self.game, "busy")
+        low()
+        self.free(5000)
+        self.serve()
+        self.assertEqual([], self.state()["asks"], "the trim was enough")
+        self.free(1000)
+        self.serve()
+        asks = [row["text"] for row in self.letters() if row["text"].startswith("ПИТАННЯ - на ПК закінчується пам'ять")]
+        self.assertEqual(1, len(asks), self.log())
+        self.assertFalse((self.game / "closed").exists())
+        state = dict(self.state(), asks=[])
+        (self.tmp / "state" / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        self.session(TASK_SID, "M: Гра", self.game, "idle")
+        self.free(5000)
+        self.serve()
+        self.assertTrue((self.game / "closed").exists(), self.log())
+
     # ---- the ask ----
 
     def asked(self):

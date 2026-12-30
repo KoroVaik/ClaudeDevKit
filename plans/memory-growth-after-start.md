@@ -38,6 +38,42 @@ counts as in use («в тупу тушити процес також поган�
 - A test with a throwaway process that grows after its start: the script acts at the low mark, touches nothing in use without an answer, and
   the rules on the owner's own programs hold.
 
+## Part 2: closed sessions come back too slowly
+
+The owner, 2026-12-30, passed by the Lead: «Скажи Девкіт щоб передивився це раз на хвилину, бо якось все чересчур повільно.» PC Service explains:
+after Unity closed at 22:44 over 8 GB were free, yet the sessions took over 5 minutes to come back.
+
+- Cause (code and `servers.log`): the watcher brought back one session per round of a minute, whatever was free, and only from the second round down.
+  22:43:33, 22:44:41 and 22:45:59 brought one lead each, the talks still waited at 22:45.
+- Success criterion: when memory allows, every closed session that fits comes back in the same round; 1.5 GB stays free, the queue and its order
+  stay, and a mass start does not repeat 16:07.
+
+## Findings (2026-12-30, from the PC log, `daemon.log`, `memory.log`)
+
+- Who grew: Unity itself held about 3 GB; its shader compilers took 2.5-4.3 GB more within 10-40 s, at 20:53, 21:19, 21:30 and 22:39. The queue does count
+  them (the whole process tree: peak 8117 MB).
+- Claude looks once a minute (at second 54) and closes below about 1024 MB. 22:38:33 had 3.2 GB free, the close came at 22:38:54: no time to ask anybody.
+- cd605696: each pair of a kill and a start 5 s apart matches a custom compact (`servers.log`, MOVE at 22:37:24 beside the pair of that minute). The other pairs were not matched
+  one by one. No sign of a defect.
+- No documented Unity setting caps the compilers; reports on `-job-worker-count` contradict each other. The Lead passes this to L: Prishch himself.
+- The Lead's yes, 2026-12-30: the guard (idle sessions, then the grown program, give back memory they do not touch; nothing closed) and freeing a program
+  nobody uses after a low spell, with none of today's conditions loosened. He wants: a cheap look, a pause between trims, a log line with before, after and from whom;
+  a test with a throwaway process on a shifted threshold; the live check in `BACKLOG.md`.
+
+## Measured
+
+- Throwaway process, the counter shifted to start at 3200 MB, +3.5 GB in 25 s and in 15 s: lowest free while it grew 1712 and 1664 MB, first trim at about 1.9-2.0 GB.
+  When it then read all 3.5 GB back at once, free fell to 80-159 MB for a moment: the guard does not help a program that really uses all of it at once.
+- The guard itself: 0.03 s of processor time in 18 s, 18 MB of its own memory.
+- Replay (a model: idle sessions give 0.5-0.9 GB, Unity and its compilers part of theirs): in the evening no look of Claude falls under 1024 MB (lowest 1427-1827);
+  16:02-16:21 lowest 1269, there also with the queue as it was then. The gain figures are assumptions, not measured on real sessions.
+
 ## State
 
-- 2026-12-30: handed to a Manager.
+- 2026-12-30, stopped at a safe point: the owner restarts the PC.
+- Done on the branch `c/memory-growth`: part 2 (`watch-servers.ps1`; `test_watch_servers_heal.py` passed, 37 tests), the guard (`pc_memory.py`: `guard`, `keep_guard`,
+  `free_some` after a low spell) with its tests, each run alone and passed.
+- Left: the whole `test_pc_memory.py` and the other watcher tests; lint; docs (the feature, `start-leads-at-logon-and-heal-them.md` «one session per check», `plugins/pc-kit/README.md`,
+  `docs/tech/map.md` if needed); `BACKLOG.md`: the live check of the guard with real Unity and sessions; a pc-kit version bump with its release mark; an independent review; merge main; `ГОТОВО` to the Lead.
+
+Spend: not measured yet; API: 0 USD

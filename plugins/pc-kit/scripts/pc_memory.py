@@ -13,7 +13,8 @@ script decides, whoever calls it; the Watcher only runs `serve` each round. No m
   pc-memory answer yes|no [--program Unity] [--until HH:MM]                the answer to an ask of this script
   pc-memory cancel --name "M: x" | status
   internal: `return` (the Watcher, before it brings a session back), `script-session` (start-session.ps1), `raw` (the hook
-  raw-session-start.py), `serve` (one round), all with --min-free from the Watcher when it differs.
+  raw-session-start.py), `serve` (one round), all with --min-free from the Watcher when it differs; `guard`, kept running by
+  `serve`: looks at the free memory every second and, when it runs out, takes back memory nobody touches (no close).
 
 Exit codes: 0 go (also after any failure of this script: it never blocks a start), 75 wait (queued, or the program is
 being closed), 2 wrong arguments. A caller treats everything but 75 as «go».
@@ -80,6 +81,15 @@ ROUND_SEC = 1200  # a longer `serve` is logged as hung
 LOG_GAP_SEC = 300
 STARTS_PER_ROUND = 3
 START_TRIES = 3
+LOW_MB = 2048  # Claude looks once a minute and closes idle sessions below about 1024; a growing program takes 1 GB in 8 s
+GUARD_STEP_SEC = 1
+GUARD_SETTLE_SEC = 3  # Windows gives the trimmed memory back within this time
+TRIM_SESSIONS_SEC = 60  # idle sessions hold little again so soon after a trim
+TRIM_PROGRAMS_SEC = 5  # a program that goes on growing: 140 MB/s took 2 GB within a pause of 20 s
+TRIM_VAIN_SEC = 30  # the pause after a trim of programs that hold TRIM_VAIN_SHARE of it again GUARD_SETTLE_SEC later: they use it
+TRIM_VAIN_SHARE = 0.7
+GUARD_GONE_SEC = 600  # no round for this long: the Watcher is stopped, the guard ends
+LOW_SEC = 300  # for this long after a low spell a program nobody uses is freed also with nobody waiting
 RANK_OWNER, RANK_RETURN, RANK_NEW, RANK_PROGRAM = 0, 1, 2, 3
 # Sessions where the owner talks, and Leads: a copy of LEAD_PREFIXES and TALK_PREFIXES of dev-kit's
 # scripts/session_titles.py (no plugin imports another's code; test_pc_memory.py compares them).
@@ -274,6 +284,62 @@ def process_info(pid):
         psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
         psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb)
         return created, counters.size1 / 1048576  # size1: WorkingSetSize
+    finally:
+        kernel.CloseHandle(handle)
+
+
+def process_tree():
+    """{pid: (parent pid, name)} of every process, read in milliseconds: `processes()` takes seconds when memory is short."""
+    fake = os.environ.get("PC_MEMORY_TEST_PROCS")
+    if fake or not WINDOWS:
+        return {proc["pid"]: (proc["parent"], proc["name"]) for proc in (processes() or [])}
+    from ctypes import wintypes
+
+    class Entry(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD), ("pid", wintypes.DWORD), ("heap", ctypes.c_size_t),
+                    ("module", wintypes.DWORD), ("threads", wintypes.DWORD), ("parent", wintypes.DWORD),
+                    ("priority", wintypes.LONG), ("flags", wintypes.DWORD), ("name", wintypes.WCHAR * 260)]
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    for call in (kernel.Process32FirstW, kernel.Process32NextW):
+        call.argtypes = [wintypes.HANDLE, ctypes.POINTER(Entry)]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    snapshot = kernel.CreateToolhelp32Snapshot(2, 0)  # TH32CS_SNAPPROCESS
+    if not snapshot or snapshot == wintypes.HANDLE(-1).value:
+        return {}
+    found, entry = {}, Entry()
+    entry.size = ctypes.sizeof(entry)
+    try:
+        more = kernel.Process32FirstW(snapshot, ctypes.byref(entry))
+        while more:
+            found[entry.pid] = (entry.parent, entry.name)
+            more = kernel.Process32NextW(snapshot, ctypes.byref(entry))
+    finally:
+        kernel.CloseHandle(snapshot)
+    return found
+
+
+def trim(pid):
+    """Windows takes back the memory the process does not touch right now; it goes on running and gets each page back when it
+    needs it. True when done."""
+    fake = os.environ.get("PC_MEMORY_TEST_TRIMMED")
+    if fake:
+        with open(fake, "a", encoding="utf-8") as handle:
+            handle.write(f"{pid}\n")
+        return True
+    if not WINDOWS:
+        return False
+    from ctypes import wintypes
+    kernel, psapi = ctypes.WinDLL("kernel32"), ctypes.WinDLL("psapi")
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    psapi.EmptyWorkingSet.argtypes = [wintypes.HANDLE]
+    handle = kernel.OpenProcess(0x1100, False, int(pid))  # PROCESS_SET_QUOTA, PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return False
+    try:
+        return bool(psapi.EmptyWorkingSet(handle))
     finally:
         kernel.CloseHandle(handle)
 
@@ -1304,12 +1370,13 @@ def same(ask, record):
 
 
 def free_some(at):
-    """Somebody waits: free memory, cheapest first, one action a round. A project where nobody works is not asked; a
-    working session is asked first."""
+    """Somebody waits, or the memory just ran out (the guard): free memory, cheapest first, one action a round. A project where
+    nobody works is not asked; a working session is asked first, with nobody waiting only while the memory is still low."""
     with locked() as state:
         waiter = next((q for q in sorted(state["queue"], key=lambda q: (q["rank"], q["asked"]))
                        if q["state"] == "waiting" and q.get("short")), None)
-        if not waiter:
+        low = at - state.get("low", 0) < LOW_SEC
+        if not waiter and not low:
             return
         for ask in state["asks"]:
             if ask["answer"] is None and at - ask["at"] >= ASK_SEC:
@@ -1321,7 +1388,8 @@ def free_some(at):
     idle, busy = [], []
     for record in view["programs"]:
         known = declared(record["folder"]).get(record["program"].lower())
-        if record["state"] != "running" or not known or f"program|{record['program']}|{norm(record['folder'])}" == waiter["key"]:
+        if record["state"] != "running" or not known or waiter and \
+                f"program|{record['program']}|{norm(record['folder'])}" == waiter["key"]:
             continue
         word, people = action_for(record, known, at), working(record, live, view, at)
         if not word or people is None or is_critical(view, record, at):
@@ -1335,6 +1403,8 @@ def free_some(at):
     for _, _, record, known, word, agreed in sorted(idle, key=lambda row: row[:2]):
         if act(record, known, word, agreed):
             return
+    if not waiter and (free_mb() or LOW_MB) >= LOW_MB:
+        return
     for record, known, people in busy:
         if owner_used(known["processes"], at):
             continue
@@ -1345,13 +1415,139 @@ def free_some(at):
             state["asks"].append({"program": record["program"], "folder": record["folder"], "project": record["project"],
                                   "session": person["id"], "session_name": person["name"], "at": at, "answer": None,
                                   "until": 0})
+        why = f"іншим сесіям бракує пам'яті (чекає «{waiter['name']}»)" if waiter else "на ПК закінчується пам'ять"
         log(f"ASK {person['name']} about {record['program']} of {record['project']}")
         letter(record["folder"],
-               f"ПИТАННЯ - іншим сесіям бракує пам'яті (чекає «{waiter['name']}»). Можна зменшити або закрити {record['program']} "
+               f"ПИТАННЯ - {why}. Можна зменшити або закрити {record['program']} "
                f"({gigabytes(record.get('now', 0))})? Відповідь однією командою в Bash з папки проєкту: pc-memory answer yes, або "
                "pc-memory answer no --until HH:MM, якщо зараз потрібна. Власника не питай. "
                f"Без відповіді до {clock(at + ASK_SEC)} нічого не закриваю.", to=person["name"], to_id=person["id"])
         return
+
+
+# ---- the guard: a program that grows after its start ----
+
+def idle_sessions(live, tree):
+    """The pids of the background sessions with nothing running, each with its host: a `claude` that holds only it."""
+    def is_claude(pid):
+        return tree.get(pid, (0, ""))[1].lower().startswith("claude")
+    pids = []
+    for session in live or []:
+        if session["kind"] != "bg" or session["status"] != "idle" or not is_claude(session["pid"]):
+            continue
+        host = tree[session["pid"]][0]
+        pids.append(session["pid"])
+        if is_claude(host) and sum(parent == host for parent, _ in tree.values()) == 1:
+            pids.append(host)
+    return pids
+
+
+def grown_programs(state, tree, at):
+    """[(name, pids)] of the programs agents started, with every process under them, also one born since the last round. Not one
+    marked critical, and none the owner used lately."""
+    children, found = {}, []
+    for pid, (parent, _) in tree.items():
+        children.setdefault(parent, []).append(pid)
+    for record in state["programs"]:
+        known = declared(record["folder"]).get(record["program"].lower())
+        if record["state"] != "running" or not known or is_critical(state, record, at) or owner_used(known["processes"], at):
+            continue
+        born, todo, seen = record.get("born") or {}, [], {}
+        for pid in record["pids"]:
+            info = process_info(pid)  # a pid of an ended process may be another program's now
+            if info and abs(info[0] - born.get(str(pid), 0)) < 2:
+                seen[pid] = info[0]
+                todo.append(pid)
+        while todo:
+            above = todo.pop()
+            for pid in children.get(above, []):
+                info = None if pid in seen else process_info(pid)
+                if info and info[0] >= seen[above]:
+                    seen[pid] = info[0]
+                    todo.append(pid)
+        if seen:
+            found.append((record["program"], list(seen)))
+    return found
+
+
+def guard_step(done, at):
+    """One look at the free memory. `done`: when each kind was trimmed last. Idle sessions first; the programs when that was not
+    enough. What it did in words, "" for nothing."""
+    free = free_mb()
+    if free is None or free >= LOW_MB or stopped():
+        return ""
+    what = ""
+    if at - done.get("sessions", 0) >= TRIM_SESSIONS_SEC:
+        live = sessions()
+        pids = [pid for pid in idle_sessions(live, process_tree()) if trim(pid)]
+        done["sessions"] = at
+        if pids:
+            done["any"] = at
+            what = "idle sessions " + ", ".join(f"«{s['name']}»" for s in live if s["pid"] in pids)
+    if not what and at - done.get("any", 0) >= GUARD_SETTLE_SEC and at >= done.get("programs", 0):
+        done["programs"] = at + TRIM_PROGRAMS_SEC
+        with file_lock("lock", 1):
+            state = load()
+        grown = grown_programs(state, process_tree(), at)
+        done["pids"] = [pid for _, pids in grown for pid in pids]
+        done["held"] = held_mb(done["pids"])
+        what = ", ".join(f"{name} ({sum(trim(pid) for pid in pids)} processes)" for name, pids in grown)
+        if what:
+            done["any"] = at
+    if not what:
+        return ""
+    with locked() as state:
+        state["low"] = at
+    return f"{what}: {free} MB were free"
+
+
+def held_mb(pids):
+    return sum(info[1] for info in map(process_info, pids) if info)
+
+
+def settle(done, at):
+    """Once a trim took effect: programs that hold the same memory again are left alone for longer, it would only go to and fro."""
+    pids = done.pop("pids", None)
+    if pids and held_mb(pids) >= TRIM_VAIN_SHARE * done["held"]:
+        done["programs"] = at + TRIM_VAIN_SEC
+
+
+def cmd_guard(args):
+    """Runs until its code changes or the Watcher's rounds stop; a second one ends at once."""
+    try:
+        with file_lock("guard.lock", 0):
+            code, begun, done = Path(__file__).stat().st_mtime, time.time(), {}
+            while time.time() - begun < (args.seconds or float("inf")):
+                try:
+                    if Path(__file__).stat().st_mtime != code or \
+                            time.time() - max(begun, (state_dir() / "round").stat().st_mtime) > GUARD_GONE_SEC:
+                        break
+                    did = guard_step(done, time.time())
+                    if did:
+                        time.sleep(GUARD_SETTLE_SEC)
+                        settle(done, time.time())
+                        log(f"TRIMMED {did}, {free_mb()} MB after")
+                except Exception as exc:  # it must outlive one bad look; not more often than once a minute
+                    log(f"WARN guard: {type(exc).__name__}: {exc}")
+                    time.sleep(60)
+                time.sleep(GUARD_STEP_SEC)
+    except TimeoutError as exc:
+        if str(exc) != "guard.lock":
+            raise
+    return 0
+
+
+def keep_guard():
+    """Start the guard unless it runs. Never for a state folder of a test: it acts on the PC's real processes."""
+    if norm(state_dir()) != norm(Path.home() / ".claude" / "pc-kit" / "memory") or os.environ.get("PC_MEMORY_TEST_FREE"):
+        return
+    try:
+        with file_lock("guard.lock", 0):
+            pass
+    except TimeoutError:
+        return
+    subprocess.Popen([sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "guard"], cwd=state_dir(),
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
 
 
 # ---- the push ----
@@ -1434,6 +1630,9 @@ def cmd_serve(args):
         with file_lock("serve.lock", 0):
             at = time.time()
             (state_dir() / "round").write_text(str(at))
+            if args.min_free > 0:
+                with contextlib.suppress(OSError):
+                    keep_guard()
             with file_lock("lock", 10):
                 state = load()
             if not state["queue"] and not state["programs"]:
@@ -1516,6 +1715,7 @@ def main(argv=None):
     add("cancel", cmd_cancel).add_argument("--name", required=True)
     add("status", cmd_status)
     add("serve", cmd_serve)
+    add("guard", cmd_guard).add_argument("--seconds", type=float, default=0)
     args = parser.parse_args(argv)
     args.command = command
     try:

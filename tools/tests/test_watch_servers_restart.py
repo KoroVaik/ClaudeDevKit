@@ -187,11 +187,11 @@ class WatcherEnv:
                     TEST_STARTS_FILE=str(self.tmp / "starts.txt"),
                     RECORDS_DIR=str(self.tmp / "records"), RECORDS_CLAUDE_DIR=str(self.tmp / "claude"))  # never the real store
 
-    def run_watch(self, rounds, *extra, restart_exe="stub.cmd"):
+    def run_watch(self, rounds, *extra, restart_exe="stub.cmd", interval=0):
         env = self.env()
         subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                         str(self.scripts / "watch-servers.ps1"),
-                        "-Rounds", str(rounds), "-IntervalSec", "0", "-ConfigFile", str(self.config),
+                        "-Rounds", str(rounds), "-IntervalSec", str(interval), "-ConfigFile", str(self.config),
                         "-StateDir", str(self.tmp / "pult"), "-DevKitStateDir", str(self.state),
                         "-DaemonLog", str(self.tmp / "daemon.log"), "-DevKitDir", str(self.plugins / "dev-kit"),
                         "-RestartExe", str(self.bin / restart_exe), *extra],

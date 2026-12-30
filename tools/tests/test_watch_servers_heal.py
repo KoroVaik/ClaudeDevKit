@@ -80,9 +80,11 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         (self.bin / "agents.json").write_text("[]", encoding="utf-8")  # the lead is down
         self.heal_sleep = 0
         self.app_api = "http://127.0.0.1:9"
+        self.free_file = None
 
     def env(self):
-        return dict(super().env(), TEST_HEAL_SLEEP=str(self.heal_sleep), DEV_KIT_SESSIONS_API=self.app_api,
+        fake = {"PC_MEMORY_TEST_FREE": str(self.free_file)} if self.free_file else {}
+        return dict(super().env(), **fake, TEST_HEAL_SLEEP=str(self.heal_sleep), DEV_KIT_SESSIONS_API=self.app_api,
                     DEV_KIT_CREDENTIALS_FILE=str(self.tmp / "creds.json"))  # never the real login or API
 
     def run_rounds(self, rounds, heal_wait=3):
@@ -313,6 +315,48 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertEqual(["Discuss: X"], [l.split(" HEAL-TASK ")[1].split(" 3333")[0] for l in heals], heals)
         heals = [l for l in self.run_watch(3) if " HEAL-TASK " in l][1:]
         self.assertEqual(["33333333", "22222222"], [l.split(" (closed")[0][-8:] for l in heals], heals)
+
+    # protects: Rule
+    def test_all_sessions_the_memory_holds_come_back_in_the_first_round_after_a_low_memory_close(self):
+        # Owner, 2026-12-30: «якось все чересчур повільно»: 8 GB were free and ten sessions came back one a minute.
+        ids = {"44444444": "M: Four", "33333333": "Discuss: Three", "22222222": "M: Two"}
+        (self.state / "proj-1").mkdir(exist_ok=True)
+        (self.state / "proj-1" / "sessions.json").write_text(json.dumps([
+            {"id": f"{sid}-aaaa-bbbb-cccc-000000000000", "name": name, "status": "active"} for sid, name in ids.items()]),
+            encoding="utf-8")
+        (self.bin / "agents.json").write_text(json.dumps([
+            {"kind": "background", "name": LEAD, "id": "11111111", "sessionId": "11111111-aaaa-bbbb-cccc-000000000001",
+             "state": "done", "startedAt": 1},
+            *({"kind": "background", "name": name, "sessionId": f"{sid}-aaaa-bbbb-cccc-000000000000", "id": sid,
+               "state": "done"} for sid, name in ids.items())]), encoding="utf-8")
+        (self.tmp / "daemon.log").write_text("".join(
+            f"2026-12-30T21:38:54Z [bg] bg retire {sid}: settled, idle 5m [low memory, pinned]\n"
+            for sid in ("11111111", *ids)), encoding="utf-8")
+        (self.tmp / "free.txt").write_text("1400")  # 400 MB each: the lead and two sessions, 100 MB are kept free
+        self.free_file = self.tmp / "free.txt"
+        log = self.run_watch(1, "-MinFreeMB", "100")
+        self.assertEqual(1, len([l for l in log if f" HEAL {LEAD} " in l]), log)
+        back = [l.split(" HEAL-TASK ")[1].split(" (")[0] for l in log if " HEAL-TASK " in l]
+        self.assertEqual(["Discuss: Three 33333333", "M: Four 44444444"], back, log)
+        self.assertEqual(1, len([l for l in log if " HEAL-WAIT M: Two 22222222 (" in l]), log)
+
+    # protects: Rule
+    def test_next_round_comes_early_when_memory_got_free(self):
+        self.started_closed()
+        self.free_file = self.tmp / "free.txt"
+        self.free_file.write_text("100")
+        log = self.tmp / "pult" / "logs" / "servers.log"
+
+        def free_later():
+            end = time.monotonic() + 60
+            while time.monotonic() < end and not (log.exists() and "HEAL-WAIT" in log.read_text(encoding="utf-8-sig")):
+                time.sleep(0.2)
+            self.free_file.write_text("2000")
+        threading.Thread(target=free_later, daemon=True).start()
+        begun = time.monotonic()
+        said = self.run_watch(2, "-MinFreeMB", "300", "-GoPollSec", "1", interval=100)
+        self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
+        self.assertLess(time.monotonic() - begun, 90, said)
 
     # protects: Rule
     def test_lead_and_task_wait_for_free_memory(self):
