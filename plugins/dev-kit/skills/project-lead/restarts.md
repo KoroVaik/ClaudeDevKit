@@ -27,10 +27,10 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
    an open question, the owner has written nothing to it for 5 minutes), checked again right before the stop.
 3. The Lead not quiet for another reason than a running turn: the watcher sends the event line `handoff
    requested: <file>` once ("Wake-up"). The Lead does the handshake of "Restart for a plugin update" (no new step,
-   the running one brought to a safe point, a new handoff saved if the state changed), then writes exactly
-   the line (without the backticks) «`$\color{5F6875}{\small\textsf{Перезапуск: кастомний компакт (30 с)}}$`» as its message, runs `dev-kit-sessions
-   handoff go` right after it and ends the turn with no more text; the watcher moves the Lead 30 seconds after
-   `go`, once its turn is over and no helper runs. While the owner keeps writing, the Lead's turns keep running and the move waits. The
+   the running one brought to a safe point, a new handoff saved if the state changed), then runs `dev-kit-sessions
+   handoff go` and ends the turn with the notice line of a compact as its message (`dev-kit:manager`, "A task from the project lead"; every
+   reply until the move ends with it); the watcher moves the Lead 30 seconds after
+   `go`, once its turn is over, no helper runs and the owner has read the answer to his last message. While the owner keeps writing, the Lead's turns keep running and the move waits. The
    owner's «перезапускай» at any time does the same (with no saved handoff, the Lead first does step 1 without
    waiting for OVER). The `go` mark covers only this move.
 4. After the move the Lead gets the prompt `/dev-kit:project-lead handoff: <file>`. It runs
@@ -102,8 +102,7 @@ repo): a restart per bump cut into talks with the owner several times an hour.
   clean context, so the Lead forgets the old names. When it is due by its kind, the watcher sends the line
   `restart requested: <version> clean`, also to a quiet Lead. The Lead does the handshake above, but in place of
   `restart ready` it does step 1 of "Restart the Lead" at once (`continue-work-in-another-context save`, then
-  `dev-kit-sessions handoff save --file <the file name it printed>`), writes the same «Перезапуск» line, runs `dev-kit-sessions handoff go` right after it and ends the turn
-  with no more text. The watcher moves it 30 seconds later as in step 3 of "Restart the Lead"; after the move
+  `dev-kit-sessions handoff save --file <the file name it printed>`), runs `dev-kit-sessions handoff go` and ends the turn with the notice line, as in step 3 of "Restart the Lead". The watcher moves it 30 seconds later as in step 3 of "Restart the Lead"; after the move
   step 4 there applies. A failed move falls back as step 5 there, and the watcher then restarts the Lead the plain
   way above. Why: owner, 2026-11-26 (`docs/features/lead-keeps-running.md` of the plugin repo): a resumed Lead kept the
   session prefixes a release had renamed; small fixes keep the conversation.
