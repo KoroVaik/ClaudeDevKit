@@ -259,7 +259,7 @@ opening). Never its own SendMessage: its session runs in auto mode, and a send f
 is not checked. Why: every session type must be able to pass the owner's ask to another session.
 
 When he asks to stop the sessions for a restart of the PC, each of those sends gets `-ForRestart`: the Watcher then tells every session
-that was at work to go on after the restart, so the text need not ask it to wait for a message. Why: sessions stopped for a restart stood silent after it.
+that was at work to go on after the restart, so the text never tells it to wait for a message after it. Why: sessions stopped for a restart stood silent after it.
 
 ## Idle move
 
