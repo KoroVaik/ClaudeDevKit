@@ -85,6 +85,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   line in the Leads' chats, the stop word «натиснув», and the defect that offers listed before the first check are never judged. All points:
   [plans/limit-reset.md](plans/limit-reset.md), "Owner's approval". [Claude updates news](docs/features/claude-updates-news.md)
 - [ ] Defect: a talk opened during the owner's full stop gets no idle compact. The keep list is fixed when the stop starts, so `Test-AutostartBlocks` (`plugins/pc-kit/scripts/watch-servers.ps1`, `Test-SendHeld`, `Test-MoveHeld`, `Test-KeptInStop`) holds the move ask of a «Discuss:», «Design:» or «Interaction:» session that is not on it, while `Test-TaskHeld` already lets every talk come back (`$TalkNamePattern`). Seen 2026-12-29: «Discuss: Вигляд тексту в чаті», started at 15:58, silent from 17:38, no MOVE line in `servers.log`; the owner's «Ну і?» the next day wrote about 254k tokens to a cold cache. Fix: a talk counts as kept, in the watcher and in the hook `autostart-gate.py`. Check: a test with a stop and an unlisted talk idle 50 min gets the ask.
+- [ ] Build after 2026-12-30 16:00: the new look of questions to the owner and short grey lines, by a Manager «M: Вигляд питань», agreed («виглядає ок.», «Давай.»), no new «так».
+  When built, show him the section «Settled by the session, not shown to him» on real replies: [plans/question-context.md](plans/question-context.md).
+  [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Build after 2026-12-30 16:00: two saving modes for the weekly limit, a saving and a super saving one, by a Manager «M: Режими економії» that works from the plan alone (the
   talk is over). His words, the costs and what is agreed:
   [plans/economy-modes.md](plans/economy-modes.md). [Stop everything automatic](docs/features/stop-everything-automatic.md)
