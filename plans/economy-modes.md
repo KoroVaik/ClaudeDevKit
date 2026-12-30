@@ -67,6 +67,16 @@ the collected list, but the benefit check never judged it: the known defect of `
   (header of `watch-servers.ps1`).
 - The feature: `docs/features/stop-everything-automatic.md`; near the limit also `docs/features/wind-down-at-weekly-limit.md`, which must not clash.
 
+## Compacts at the switch
+
+Owner, 2026-12-30: «коли [...] переходить в Efficient мод з нормального, то там достатньо токенів, щоб зробити компакти для всіх сесій, які будуть фактично
+вимкнені. Щоб не прокисав кеш.»
+
+- When a mode switches on, each session it closes or stops waking makes its custom compact first, while its cache is warm; only then is it closed.
+- A session opened while a mode stands gets the idle compact like any other. Today the keep list is fixed at the start of the stop, so such a talk is
+  skipped (the defect in BACKLOG.md, seen 2026-12-29: 254k tokens written to a cold cache by one short question the next day).
+- The Lead's note, not his words: a session whose cache is already cold (no turn for about an hour) is not compacted, since that costs the whole reread it should save.
+
 ## For the builder to decide
 
 - What a session is told about the mode: short, from the script, no new rule text in the skills (his «не повинно нам роздуть правила»). The bans (letters, wakes, new
