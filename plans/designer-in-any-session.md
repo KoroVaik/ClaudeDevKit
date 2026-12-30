@@ -63,15 +63,20 @@ It is a request to think, not an approved design.
 - «запусти саба, хай теж подумає, як це все організувати краще. Флоу цього дизайну і спілкування зі мною, щоб мені не висиралось купу сміття в
   переписці і купу скріншотів, щоб поступово все розроблялось.»
 
-## Draft of the flow (the session's, not approved)
+## The flow (the session's proposal after a second opinion, not approved)
 
-1. **Before drawing.** The designer finds in the talk and the data who opens the page, when, and the 3-5 things it must answer, in order. It asks him one
-   question only when that cannot be found. It looks at a few similar pages in OpenUI, the gallery and the catalogue.
-2. **First show.** 2-3 variants that differ in idea, on the same real data. One private page by link holds them all, with a switch; in the chat stands one
-   picture (the advised variant), one line on what the page answers, its weak spot, and one question.
-3. **One page at a time, from big to small:** the idea of the page, then its parts and words, then other states (empty, alarm, long data), then colours and sizes.
-   A later step is not shown before the earlier one is agreed.
-4. **A remark.** The designer looks for its cause; a remark on the idea gets a redrawn page, a small one gets the fix and the same flaw fixed elsewhere. The same
-   link is updated; in the chat: one picture, one line. Several remarks in one message make one new picture.
-5. **Silent work.** Drawing, checks and own fixes run in helpers and never reach the chat; a page the designer finds weak is redrawn first.
-6. **The end.** His «так» fixes the page: file, purpose and decisions are saved, in the project's docs where there is a project.
+- **Who.** The session he talks with owns the page's idea and writes every message. One helper draws; another, fresh one judges and never judged its own
+  drawing: first "does the page answer the person's questions?", then defects. The web-kit designer stays the judge; the drawer is a new role.
+- **Before drawing.** Who opens the page, when, and the 3-5 things it must answer, found in the talk and the data; one question to him only when they cannot be
+  found. A few similar pages in OpenUI, then the gallery and the catalogue.
+- **First show.** 2-3 numbered variants that differ in idea, on the same real data, each its own picture readable on a phone (the main section when the whole page is
+  not), then what the page answers, the advised variant with its weak spot, one question.
+- **After it.** One picture per answer of his, with all his remarks handled and the same flaw fixed elsewhere; a remark on the idea gets a redrawn page. No question under a
+  fix he asked for. Order from big to small is the designer's own: he agrees to the idea, then to the finished page. Other states (empty, alarm, long data) are
+  checked silently and shown only when they need his decision.
+- **Silent work.** At most two redraws before a show; what is still weak is named in the caption.
+- **Quick request** («накидай швидко»): purpose from his words with the assumption in one line, two variants, one check, no library search.
+- **Kept.** The earlier version of the page (for «поверни як було») and a short list of what is agreed. The end: his «так», and the page is saved with its purpose.
+- **Not taken:** one link that holds all variants (how it opens on his phone is not tested, and it puts his data online); an approval at each of four stages.
+- **To reconcile at the build:** designer.md (never suggests variants), design-screen SKILL.md (the session only recommends), the rule of 3 levels for a vague
+  direction in docs/features/design-a-screen.md, the two messages per item of «Design:» sessions, low-fidelity mockups in stage1-mockup.md.
