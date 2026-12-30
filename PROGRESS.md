@@ -39,7 +39,3 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-30 · Lead: Новий вигляд питань: він уже працює, приклади з твоїх чатів стоять вище. Так добре? (show with the three replies of plans/question-context.md)
 - 2026-12-30 · Lead: Твої знімки екрана: чат показав тобі новий вигляд рядків, не глянувши на знімки з твого телефона, і рядки не влізли. Записати правило, що спершу
   дивимось твої знімки? (place: dev-kit, `discuss.md`)
-
-### Питання від ретро
-
-- 2026-12-30 · «Ретро»: Тижневий звіт: за тиждень у роботі сесій ClaudeDevKit 2 зміни, звіт на одну сторінку. Показати? (report: run `rules-kit report --project <root> --out <file>.html` again)
