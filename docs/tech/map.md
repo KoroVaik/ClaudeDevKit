@@ -42,7 +42,7 @@ What each script does in detail is in the docstring at its top.
   sender as the watcher's (`send-lib.ps1`).
 - The session watcher (`dev-kit-sessions watch`) runs in the background only of a project lead on dev-kit before 0.1.78.
 - The spend file of an ended session is written by spend-kit's SessionEnd hook; the retro takes its token findings by running `spend-kit findings`.
-- The retro scan runs from rules-kit's SessionEnd hook (one transcript) and SessionStart hook (the full pass once a day); no hook starts a retro session: a project's Lead starts «Retro: <project>» with `rules-kit start` when `rules-kit due` says a retro is due. A dev-kit SessionStart hook starts, once a week, a «Docs: <project>» docs session, after reading the retro's run file in the rules-kit data folder.
+- The retro scan runs from rules-kit's SessionEnd hook (one transcript) and SessionStart hook (the full pass once a day); no hook starts a retro session: a project's Lead starts «Retro: <project>» with `rules-kit start` when `rules-kit due` says a retro is due. A dev-kit SessionStart hook starts, once in two weeks, a «Docs: <project>» docs session, after reading the retro's run file in the rules-kit data folder.
 - `dev-kit-app start` queues a project's app start between worktrees with a lock.
 
 ## Data stores

@@ -25,9 +25,9 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
   every that many minutes (5 or more), with no model call. It printed nothing: nobody is woken. It printed something: the
   session gets the wake text with the output after it. There is no code word and no check.
 - The output is kept until the session got it, and the command does not run again before that: a command may mark what it
-  printed as told, and a busy or closed session must not lose it.
+  printed as told, and a busy or closed session must not lose it. A wake the session shows no trace of goes once more.
 - The command fails (an error exit, over 20 seconds, no such program): the project's Lead gets one line,
-  `schedule: скрипт для <session> не спрацював (<slot>): <reason>`, for the whole row of failures.
+  `schedule: скрипт для <session> не спрацював (<slot>): <reason>`, for the whole row of failures (again when it goes on for over 3 days).
 - While everything automatic is stopped, or a saving mode is on, no command runs.
 - The named session may be the Lead itself; its wake waits until it is back, with no line about it.
 

@@ -28,7 +28,7 @@ Why: the docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-we
   place of the last part: it was never woken. Send the owner one
   push per miss (the push of "Owner queue and critical items"), saying which duty and day; do not restart anything unasked.
 - `schedule: скрипт для <session> не спрацював (<slot>): <reason>`: the command of an `every ... | run ...` line of the section fails; told
-  once per row of failures. Run it by hand from the main checkout to see why, and have it fixed as any defect.
+  once per row of failures (again when the row goes on for over 3 days). Run it by hand from the main checkout to see why, and have it fixed as any defect.
 - A message «Scheduled wake <slot>: <text>» to the Lead itself: a line of the section names the Lead, and its script found
   something; do what the text says.
 

@@ -157,7 +157,7 @@ window; detail like `65% of 1000000`; key `fill`; again once it grew by FILL_GRO
 taken, or passed the limit anew after a compaction, see fill_due); `restart` (an open, not ready, not notified
 request of `restart.json`: `restart | - | - | <version> | <version>`; the detail reads `<version> clean` for a clean request); `handoff` (a saved handoff that was asked for
 with `handoff request`, is not `go` and not notified: `handoff | - | - | <file> | <file>`); `missed` (an active
-non-owner record whose report clock ran out: `missed | <name> | <id> | no report for N min of work (last estimate ~M min)
+non-owner record whose report clock ran out: `missed | <name> | <id> | no report for N min of work (last estimate ~M min), no activity
 | <due key>`; key = `start:<add time>` or the id of the last ПРОГРЕС letter, `#m<n>` added for the n-th miss of the same
 silence; delivered when `delivered.json` holds it; a session that shows activity, see shows_activity, is reported only at
 the third miss in a row). For `missed`, `check` runs each clock down by the time its session
@@ -2354,9 +2354,10 @@ def missed_reports(records, agents, path, watched_ids, only_ids, ended, at):
         if isinstance(marks, dict) and marks.get("missed") == entry.get("due_key"):
             report_clock.rearm(entry)
             continue
-        if shows_activity(transcript_of(agents, wanted), at) and report_clock.pass_quietly(entry):
+        acts = shows_activity(transcript_of(agents, wanted), at)
+        if acts and report_clock.pass_quietly(entry):
             continue
-        found.append((name, wanted, report_clock.missed_detail(entry), str(entry.get("due_key"))))
+        found.append((name, wanted, report_clock.missed_detail(entry, acts), str(entry.get("due_key"))))
     if json.dumps(clock, sort_keys=True) != before:
         merged = report_clock.merge(read_before, clock, report_clock.read(target))  # a report sent meanwhile wins
         found = [item for item in found if merged.get(item[1]) is clock.get(item[1])]
@@ -3072,6 +3073,16 @@ def cmd_estimate_basis(args):
     return 0
 
 
+def wake_taken(name, slot):
+    """Whether the scheduled wake of `slot` shows in the transcript of the live session `name`; True when it cannot be told."""
+    try:
+        entry = next((agent for agent in live_entries(agents_list()) if session_titles.bare(agent.get("name")) == name), None)
+        transcript = find_transcript(str(entry["sessionId"])) if entry else None
+        return transcript is None or f"Scheduled wake {slot}" in transcript.read_text(encoding="utf-8", errors="replace")
+    except (RuntimeError, OSError):
+        return True
+
+
 def cmd_schedule(args, path, records):
     if args.schedule_action == "word":
         try:
@@ -3090,9 +3101,15 @@ def cmd_schedule(args, path, records):
     entries, bad = scheduled_wakes.parse(scheduled_wakes.read_profile(args.project))
     for line in bad:
         print(f"dev-kit-sessions: schedule: bad line skipped: {line}", file=sys.stderr)
-    for item in scheduled_wakes.due(entries, state, now) + scheduled_scripts.due(args.project, state, now, not args.no_run):
+    for item in scheduled_wakes.due(entries, state, now):
         print(" | ".join(item))
-    for item in scheduled_wakes.movable(entries, state, now):
+    try:  # after the lines above: a script must not hold up a wake by time
+        for item in scheduled_scripts.due(args.project, state, now, not args.no_run, wake_taken):
+            print(" | ".join(item))
+    except OSError as exc:
+        print(f"dev-kit-sessions: schedule: the scripts' state could not be written: {exc}", file=sys.stderr)
+    for item in scheduled_wakes.movable(entries, state, now) + scheduled_scripts.movable(
+            args.project, {entry.session for entry in entries}):
         print(" | ".join(("move",) + item))
     return 0
 

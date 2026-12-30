@@ -15,8 +15,7 @@ The audit measures the docs against the `dev-kit:documentation` skill and the pr
 rules and this skill does not restate them. Apply the language and approval rules in the project's
 `CLAUDE.md`. Read the profile section `## maintain-project-docs` of `.claude/dev-kit.md` if it exists; it
 adds to these steps and overrides them. The audit may edit any docs, agent rules and skills, but only
-after the owner's yes on the proposed list (step 3; the weekly run replaces that step, see "Weekly
-background run"); edits of agent rules and skills follow the `edit-rules` slot's skill. It never changes code or data, a problem found there
+after the owner's yes on the proposed list (step 3; the background run replaces that step, see "Background run"); edits of agent rules and skills follow the `edit-rules` slot's skill. It never changes code or data, a problem found there
 is reported.
 
 ## 1. Mechanical part

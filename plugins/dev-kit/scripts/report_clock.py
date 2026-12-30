@@ -136,9 +136,11 @@ def rearm(entry):
     entry["left_s"] = float(entry.get("next_s") or MIN_S)
 
 
-def missed_detail(entry):
-    """The detail of a `missed` line: `no report for N min of work (last estimate ~M min)`."""
+def missed_detail(entry, acts):
+    """The detail of a `missed` line: `no report for N min of work (last estimate ~M min), no activity` or `..., active, miss 3 in a
+    row` (`acts`: the session shows activity)."""
     worked = int(float(entry.get("worked_s") or 0) // 60)
     estimate = entry.get("estimate_min")
     shown = f"~{estimate:g} min" if isinstance(estimate, (int, float)) else "none"
-    return f"no report for {worked} min of work (last estimate {shown})"
+    state = f"active, miss {QUIET_MISSES + 1} in a row" if acts else "no activity"
+    return f"no report for {worked} min of work (last estimate {shown}), {state}"

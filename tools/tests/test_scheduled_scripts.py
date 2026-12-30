@@ -3,6 +3,7 @@ time with no model call, and its session is woken only when it printed something
 import os
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -28,12 +29,12 @@ class ScriptLineTest(unittest.TestCase):
         self.addCleanup(env.stop)
         self.says, self.runs = ("", ""), 0
 
-    def due(self, at, state=None, run=True):
+    def due(self, at, state=None, run=True, taken=True):
         def command(_command, _project):
             self.runs += 1
             return self.says
         with mock.patch.object(ss, "run_command", command):
-            return ss.due(str(self.project), state or {}, at, run)
+            return ss.due(str(self.project), state or {}, at, run, lambda session, slot: taken)
 
     # protects: Contract
     def test_a_script_line_is_read_and_a_broken_one_is_reported(self):
@@ -53,13 +54,45 @@ class ScriptLineTest(unittest.TestCase):
         # A script that marks its lines as told prints them once: a busy or closed session must still get them.
         at = datetime(2026, 12, 24, 9, 7)
         self.says = ("Letter from Google", "")
-        wake = ("wake", "L: Jobs", "2026-12-24T09:07", "Push this: Letter from Google")
+        slot = ss.slot_of(ss.parse_line(LINE), at)
+        wake = ("wake", "L: Jobs", slot, "Push this: Letter from Google")
         self.assertEqual([wake], self.due(at))
         self.says = ("", "")
         self.assertEqual([wake], self.due(at + timedelta(hours=3)))
         self.assertEqual(1, self.runs)
-        woken = {"L: Jobs|2026-12-24T09:07": {"woke": "2026-12-24T12:08:00+00:00"}}
+        woken = {f"L: Jobs|{slot}": {"woke": "2026-12-24T12:07:30"}}
         self.assertEqual([], self.due(at + timedelta(hours=3, minutes=1), woken))
+
+    # protects: Edge
+    def test_a_wake_with_no_trace_in_the_session_goes_once_more(self):
+        at = datetime(2026, 12, 24, 9, 7)
+        self.says = ("Letter", "")
+        (wake,) = self.due(at)
+        first = {f"L: Jobs|{wake[2]}": {"woke": "2026-12-24T09:07:10"}}
+        self.assertEqual([], self.due(at + timedelta(minutes=1), first, taken=False))
+        self.assertEqual([wake], self.due(at + timedelta(minutes=4), first, taken=False))
+        self.assertEqual([wake], self.due(at + timedelta(minutes=5), first, taken=False), "the session was busy")
+        second = {f"L: Jobs|{wake[2]}": {"woke": "2026-12-24T09:12:10"}}
+        self.assertEqual([], self.due(at + timedelta(minutes=6), second, taken=False))
+
+    # protects: Edge
+    def test_a_long_output_comes_whole_in_several_wakes(self):
+        at, got, state = datetime(2026, 12, 24, 9, 7), "", {}
+        self.says = ("".join(chr(97 + i % 26) for i in range(2000)), "")
+        for minute in range(9):
+            for _, session, slot, text in self.due(at + timedelta(minutes=minute), state):
+                got += text.removeprefix("Push this: ")
+                state[f"{session}|{slot}"] = {"woke": (at + timedelta(minutes=minute)).isoformat()}
+        self.assertEqual(self.says[0], got)
+
+    # protects: Rule
+    def test_a_session_of_script_lines_moves_when_nothing_waits_for_it_and_a_lead_never_by_this(self):
+        profile = self.project / ".claude" / "dev-kit.md"
+        profile.write_text(f"## schedule\n\n{LINE}\n{LINE.replace('L: Jobs', 'Scheduled: Jobs')}\n", encoding="utf-8")
+        self.assertEqual([("Scheduled: Jobs", "yes")], ss.movable(str(self.project), set()))
+        self.says = ("Letter", "")
+        self.due(datetime(2026, 12, 24, 9))
+        self.assertEqual([("Scheduled: Jobs", "no")], ss.movable(str(self.project), set()))
 
     # protects: Rule
     def test_everything_stopped_runs_no_script(self):
@@ -70,7 +103,7 @@ class ScriptLineTest(unittest.TestCase):
     def test_a_row_of_failures_keeps_the_slot_of_the_first_one(self):
         at = datetime(2026, 12, 24, 9)
         self.says = ("", "exit 3")
-        first = ("failed", "L: Jobs", "2026-12-24T09:00", "exit 3")
+        first = ("failed", "L: Jobs", ss.slot_of(ss.parse_line(LINE), at), "exit 3")
         self.assertEqual([first], self.due(at))
         self.assertEqual([first], self.due(at + timedelta(hours=1)))
         self.says = ("", "")
@@ -85,6 +118,12 @@ class ScriptLineTest(unittest.TestCase):
         tool.write_text("@echo ok\n" if os.name == "nt" else "#!/bin/sh\necho ok\n", encoding="utf-8")
         tool.chmod(0o755)
         self.assertEqual(("ok", ""), ss.run_command("bin/tool", self.project))
+        (self.project / "slow.py").write_text("import subprocess, sys\nsubprocess.run([sys.executable, '-c', 'import time; time.sleep(60)'])\n",
+                                              encoding="utf-8")
+        began = time.monotonic()
+        with mock.patch.object(ss, "RUN_S", 1):
+            self.assertEqual("no end in 1 s", ss.run_command("python slow.py", self.project)[1])
+        self.assertLess(time.monotonic() - began, 30)
         self.assertEqual("exit 2", ss.run_command("python missing.py", self.project)[1])
 
 

@@ -29,7 +29,7 @@ PROGRESS.md, an outside event, another plan>`, set by whoever parks the item and
 `items` prints the docs folder path, then one line per item file:
 `<key> | <status>[ | waiting: <date> | <what>][ | old: first seen <date>][ | problem: status must be one of ...]`.
 `old` marks an item not `fixed` or `rejected` whose earliest `seen:` date is over OLD_ITEM_DAYS days ago; a last line
-`Old items (...): <keys>` lists them for the weekly run's `ГОТОВО`. A status outside the four (a free-text one, or none:
+`Old items (...): <keys>` lists them for the run's `ГОТОВО`. A status outside the four (a free-text one, or none:
 `?`) is a problem. Exit 0.
 
 `items --task FILE`: FILE is the task file of an `M: Docs <date>` Manager; it names each item on its own line by its file,

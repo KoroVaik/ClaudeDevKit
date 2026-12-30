@@ -1967,7 +1967,7 @@ class SessionsTestCase(unittest.TestCase):
         self.back_date("m1-session", 300)
         (line,) = self.missed_lines()
         key = self.clock()["m1-session"]["due_key"]
-        self.assertEqual(f"missed | M: task | m1-session | no report for 10 min of work (last estimate ~20 min) | {key}", line)
+        self.assertEqual(f"missed | M: task | m1-session | no report for 10 min of work (last estimate ~20 min), no activity | {key}", line)
         self.assertTrue(key.startswith("start:"))
         self.assertEqual([line], self.missed_lines(), "not marked: shown again")
         self.assertEqual(0, self.run_main("mark", "--kind", "missed", "--id", "m1-session", "--key", key)[0])
@@ -1976,7 +1976,7 @@ class SessionsTestCase(unittest.TestCase):
         for _ in range(2):
             self.back_date("m1-session", 300)
             found = self.missed_lines()
-        self.assertEqual([f"missed | M: task | m1-session | no report for 20 min of work (last estimate ~20 min) | {key}#m2"],
+        self.assertEqual([f"missed | M: task | m1-session | no report for 20 min of work (last estimate ~20 min), no activity | {key}#m2"],
                          found)
 
     def tool_use(self, minutes_ago):
@@ -2002,6 +2002,7 @@ class SessionsTestCase(unittest.TestCase):
         (line,) = self.due_again(self.tool_use(2))
         key = line.split(" | ")[-1]
         self.assertTrue(key.endswith("#m3"), key)
+        self.assertIn("), active, miss 3 in a row | ", line)
         self.assertEqual([line], self.missed_lines(), "not marked: shown again")
         self.run_main("mark", "--kind", "missed", "--id", "m1-session", "--key", key)
         self.assertEqual([], self.missed_lines())

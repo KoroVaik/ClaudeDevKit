@@ -741,7 +741,7 @@ Event lines:
   time is reported once), and it showed no activity or this is the third miss in a row (an active one's first two misses are not
   reported). Read that Manager's transcript tail and task file: hung, or work the task does not need?
   Hung (no tool call or helper progress for the whole overdue time): a `ВКАЗІВКА` asking for its `ПРОГРЕС` at once;
-  no answer by the next `missed` line: stop it and start a fresh Manager from its task file, as
+  a next `missed` line with `no activity` and still no answer: stop it and start a fresh Manager from its task file, as
   [restarts.md](restarts.md), "Refresh an overfull Manager", steps 2-3, say, and tell the owner at once in a status line. Needless work: a
   `ВКАЗІВКА` with what to drop, and at once a `працює` line with the reason for the owner. Working as planned: nothing,
   no text.

@@ -32,7 +32,7 @@ time; a mode you switched off does not come back by itself before the reset.
 - The question to the DevKit lead about an urgent plugin version (below).
 - The return of a session Claude closed, with no turn, and the pushes of the mode itself.
 
-Off: the retro, the weekly docs, schedules, timers inside sessions, Claude news, reminders of unanswered questions, a lead's restart for a
+Off: the retro, the docs check, schedules, timers inside sessions, Claude news, reminders of unanswered questions, a lead's restart for a
 new plugin version (below). Why: owner, 2026-12-26: «щоб все працювало нормально, але не було автоматичних дорогих запусків, а були тільки ті, що
 як критичні або дуже дешеві».
 

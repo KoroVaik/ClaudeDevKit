@@ -118,7 +118,7 @@ def due(entries, state, now):
         record = state[state_key] or {}
         session, _, key = state_key.rpartition("|")
         entry = by_slot.get((session, key[11:16]))
-        if not entry or record.get("checked"):
+        if not entry or record.get("checked") or "#" in key:  # "#": a slot of a script line, it has no code word
             continue
         if not record.get("woke"):
             # Never woken (the session was down or busy): a miss once the check delay passed from the slot time, or from
