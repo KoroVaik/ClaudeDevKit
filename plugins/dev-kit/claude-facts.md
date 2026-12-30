@@ -1301,12 +1301,12 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked (2026-12-16)
 
 ### A hook's `SessionStart` `additionalContext` over about 10,000 characters is replaced by a preview
-- What happens: A `SessionStart` hook's `additionalContext` of 9,000 characters reaches the model whole. One of 10,500 or 30,000 characters is replaced by a preview of about 2 KB, and the full text is saved to a file that the model must read with a tool. Three separate hook commands of one event, each of 9,000 characters, all arrive whole: the limit is per hook command.
+- What happens: A `SessionStart` hook's `additionalContext` of 9,000 characters reaches the model whole, and so does one of 9,592 characters of mostly Cyrillic text (so the limit is not 10,000 bytes). One of 10,500 or 30,000 characters is replaced by a preview of about 2 KB, and the full text is saved to a file that the model must read with a tool. Three separate hook commands of one event, each of 9,000 characters, all arrive whole: the limit is per hook command.
 - Workaround: split long context across several hook commands, each under 10,000 characters (the agent-kit session-line slots).
-- App: hooks, `claude` CLI, headless `claude -p --plugin-dir` | Claude Code: 2.1.341
-- Seen: 2026-12-12 | live test: headless `claude -p --plugin-dir` with haiku, hooks of 9,000, 10,500 and 30,000 characters, and three hook commands of 9,000 characters | ClaudeDevKit, agent-kit session-line
+- App: hooks, `claude` CLI, headless `claude -p --plugin-dir` | Claude Code: 2.1.358
+- Seen: 2026-12-12 (2.1.341) | live test: headless `claude -p --plugin-dir` with haiku, hooks of 9,000, 10,500 and 30,000 characters, and three hook commands of 9,000 characters | ClaudeDevKit, agent-kit session-line; 2026-12-31 (2.1.358) | live test: headless `claude -p --model haiku --tools "" --plugin-dir` with a throwaway plugin, 9,592 characters of mostly Cyrillic text with a marker word at the very end, given back with no tools | ClaudeDevKit, a Manager session
 - Re-check: a throwaway plugin whose `SessionStart` hook prints a 10,500-character marked text, then a headless `claude -p --plugin-dir` session asked to quote the marked text (starts a session) | owner-only
-- Status: checked
+- Status: checked (2026-12-31)
 
 ### A running session keeps its plugins' hook paths; a missing hook file blocks tool calls
 - What happens: A running session keeps the hook command paths of its loaded plugins (pointing into the main checkout) until restart or `/reload-plugins`. If a merge moves or deletes such a hook file, the hook command exits 2 and blocks every matching tool call (Bash, PowerShell, Write for a PreToolUse hook) in every running session.

@@ -20,3 +20,23 @@ the result, not only where he saw it. It covers a look and any other result.
 ## Success criterion
 
 One home, no clash, approved by the approver of the edit-rules slot; each skill where a session answers his remark on a look or a result reaches the rule. The backlog item is removed.
+
+## Result
+
+- The rule is one bullet in `plugins/agent-kit/rules.md`, "Verify before you claim". Every session loads it, so each skill where a session answers his remark reaches it with no copy.
+- `design-kit` already held it for drawn pages, with its own judge; nothing changed there.
+- The six parts of the start rules were full, so the new bullet pushed «Message forms» out. A part now holds 9,400 characters, not 9,000; a hook text of 9,592 was seen
+  to reach a live session whole.
+- The approver rejected the first version for that overflow.
+
+After the merge, with the hash of the commit «Rule: a fix after the user's remark ...» on main:
+
+```bash
+rules-kit change --project C:/Users/korov/MyRepositories/ClaudeDevKit --file plugins/agent-kit/rules.md --commit <hash> --visible --asked \
+  --title "Дефект переїхав замість зникнути" --where "усі сесії" \
+  --why "ти сказав, що темний верх і світлий низ сторінки збивають, а сесія лише поміняла їх місцями" \
+  --change "після твого зауваження названий дефект прибирають з усього результату і перевіряють це до показу" \
+  --case "2026-12-30, «Discuss: Моніторинг Claude»: «Та блін, ти що знущаєшся? Поміняв шило на мило.»"
+```
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
