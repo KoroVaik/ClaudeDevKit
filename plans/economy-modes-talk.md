@@ -35,5 +35,7 @@ Success: he agrees what stays on and what is off in both modes, his decisions st
   row «Helpers: as always» of [economy-modes.md](economy-modes.md). The code is there for the super mode only: `helper_problem` of `saving_modes.py`; the notes say
   nothing of helpers in the saving mode.
 
-- **The rest of the list above** stays as shown to him, in both modes. He said «Так» (2026-12-30) to «Режим економії має працювати саме так?», after an example: finished work
+- **The rest of the list above** stays as shown to him for the saving mode; the super mode stays as he approved it in [economy-modes.md](economy-modes.md). He said «Так» (2026-12-30) to «Режим економії має працювати саме так?», after an example: finished work
   wakes the lead, the retro and the docs wait for the reset, the two points above ask him.
+- Chosen by the builder, told to him in the talk: a workflow always needs his yes (how many helpers it starts is not known); a restart he agrees to also loads the
+  routine versions already out, since it costs no second restart.
