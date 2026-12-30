@@ -258,6 +258,9 @@ It writes the file and runs `send-to-lead.ps1` as in steps 2-3 above, with `-Lea
 opening). Never its own SendMessage: its session runs in auto mode, and a send from it to a bypassPermissions session
 is not checked. Why: every session type must be able to pass the owner's ask to another session.
 
+When he asks to stop the sessions for a restart of the PC, each of those sends gets `-ForRestart`: the Watcher then tells every session
+that was at work to go on after the restart, so the text need not ask it to wait for a message. Why: sessions stopped for a restart stood silent after it.
+
 ## Idle move
 
 PC Service is never moved by a custom compact. Claude Code's own auto compact keeps it short: its server starts with
