@@ -56,3 +56,22 @@ It is a request to think, not an approved design.
   calls a day with all screens and flows (the post said a paid plan is needed); Plus $4.99 a month (half-price offer) gives 1,500. Quality not tried.
 - Lazyweb: free account, 281k+ screens by its own count, iOS apps and marketing pages, no web-app flows yet; 2,000 calls a day.
 - Mobbin: agent connection only from Pro, $10 a month billed yearly; 621,500+ screens by its own count; its terms ban caching and training on its material.
+
+## Owner's words, 2026-12-30, on OpenUI and the flow
+
+- On looking at similar pages in OpenUI before a new mockup, on its free account, with no bulk copying: «Оце як ти кажеш, хай воно так і працює, по ідеї.» Settled.
+- «запусти саба, хай теж подумає, як це все організувати краще. Флоу цього дизайну і спілкування зі мною, щоб мені не висиралось купу сміття в
+  переписці і купу скріншотів, щоб поступово все розроблялось.»
+
+## Draft of the flow (the session's, not approved)
+
+1. **Before drawing.** The designer finds in the talk and the data who opens the page, when, and the 3-5 things it must answer, in order. It asks him one
+   question only when that cannot be found. It looks at a few similar pages in OpenUI, the gallery and the catalogue.
+2. **First show.** 2-3 variants that differ in idea, on the same real data. One private page by link holds them all, with a switch; in the chat stands one
+   picture (the advised variant), one line on what the page answers, its weak spot, and one question.
+3. **One page at a time, from big to small:** the idea of the page, then its parts and words, then other states (empty, alarm, long data), then colours and sizes.
+   A later step is not shown before the earlier one is agreed.
+4. **A remark.** The designer looks for its cause; a remark on the idea gets a redrawn page, a small one gets the fix and the same flaw fixed elsewhere. The same
+   link is updated; in the chat: one picture, one line. Several remarks in one message make one new picture.
+5. **Silent work.** Drawing, checks and own fixes run in helpers and never reach the chat; a page the designer finds weak is redrawn first.
+6. **The end.** His «так» fixes the page: file, purpose and decisions are saved, in the project's docs where there is a project.
