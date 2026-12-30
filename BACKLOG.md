@@ -78,19 +78,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Docs, and the switch after he types. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live (dev-kit 0.1.364 or later): the title of «Discuss: Навчальна гра», whose game server and watcher only stand, loses `>` at the next
   minute check with no turn of it. [Session titles show open questions](docs/features/session-titles-show-state.md)
-- [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job):
-  one line in square brackets and italic, `*[Два комутатори з'єднані кабелем через port 49]*`, with no number and no word such as «Рисунок». A number
-  stands in it only when the owner has to choose between several pictures of one set.
-  Why: a numbered caption («2. Два комутатори ...») above a lesson text read as the number of a new task; italic alone was hard to notice, so the
-  brackets.
-  To change: the caption rule in `plugins/agent-kit/rules.md` («Every picture has a caption of one line: its number, ...») and its example label
-  `caption_example` in `plugins/agent-kit/values.json` and in the owner's `C:/Users/korov/.claude/agent-kit.json`, which holds its own example;
-  `plugins/agent-kit/hooks/picture-caption.py`, whose refusal text asks for a number and which prints the asterisks of `*...*` on the picture as they
-  are: it must take them off and print the line in italic; its test `plugins/agent-kit/tests/test_picture_caption.py`; the descriptions of the
-  caption in `docs/tech/hooks.md` («Picture caption») and in the feature below.
-  Checked 2026-12-27 in the Claude app on his Android phone: `*text*` in the `caption` of `SendUserFile` shows in italic above the picture;
-  `<u>text</u>` shows with its tags.
-  [One look for service lines](docs/features/one-look-for-service-lines.md)
+- [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27: [plans/captions.md](plans/captions.md).
 - [ ] Check live from 2027-01-05 (agent-kit 0.2.67 or later, Claude Code's reminder about silence off since 2026-12-29): count the step notes in
   the sessions the owner talks with by `plugins/agent-kit/hooks/step-notes.py` (`step_notes`), per message of his. Before, from 2026-12-23: a note
   after 30 of 1240 messages, the texts the reminder asked for left out; with them, 199 notes from 2026-12-18 to 29.
@@ -116,3 +104,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live (dev-kit 0.1.376, pc-kit 0.1.122 or later), the first time a saving mode is on: the push comes, `dev-kit-autostart check` names no turn the mode does not
   allow, a finished Manager still wakes its lead, and at the reset the closed sessions come back with no turn. Tried on 2026-12-30 only with `--dry-run`.
   [Save the weekly limit](docs/features/save-the-weekly-limit.md)
+- [ ] Check live (unity-kit 0.2.14 or later): at the next usual operator run of over 3 minutes in Prishch, its record holds `unity-kit-wait` calls until `ENDED` and the session that
+  started it got one notice, none «is waiting on its own background work». L: Prishch was asked on 2026-12-30 and reports.
+  [Check and show Unity play](docs/epics/check-and-show-unity-play.md)

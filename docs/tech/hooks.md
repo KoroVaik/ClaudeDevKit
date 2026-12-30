@@ -62,7 +62,8 @@ call sets `run_in_background`. It adds up the waits (`sleep`, `Start-Sleep`, `ti
 the setting `long_commands` of agent-kit.json (a list of `{"pattern", "why"}`) and the rows of dev-kit's profile
 section `## long commands`. It cuts heredoc bodies out with its own copy of the windows-traps reader, so text in a file
 body or a commit message is not a command. A wait together with a read of a background task's output is denied with its own
-reason: the host tells when the task ends. Any error lets the command run. The rule the user sees:
+reason: the host tells when the task ends. A named exception it does not see: `unity-kit-wait` of the Unity operator, a helper nobody talks to, whose ended turn
+would wake its session with no result. Any error lets the command run. The rule the user sees:
 [Run long commands in the background](../features/run-long-commands-in-the-background.md).
 
 ## Word caps (agent-kit, Stop and UserPromptSubmit; dev-kit, Stop)
