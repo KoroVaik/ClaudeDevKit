@@ -22,7 +22,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 - 2026-12-30, 21:10 · «M: Ретро по частинах» (branch `c/retro-parts`): the retro split into a daily cheap read, fixing runs only when needed and a weekly deep reading ([Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)).
 - 2026-12-30, 21:24 · Held by the Lead: this project's retro (`retro due: retro - 100 new messages`). The count of messages stops being a reason in the agreed design, and «M: Ретро по частинах» edits the retro's own files now. Start it once that is in main, if the new conditions say so; a `critical` line is not held.
-- 2026-12-30, 20:42 · Owner: the custom compact in a talk with him is crooked, sort it out. The process is looked through; one question to him is open, then a Manager builds it ([plans/compact-process.md](plans/compact-process.md)).
+- 2026-12-30, 21:45 · «M: Компакт у розмові» (branch `c/compact-talk`): the compact stays automatic, its notice is the last line of every reply until it happens ([plans/compact-process.md](plans/compact-process.md)).
 - 2026-12-30, 20:55 · «Discuss: Дизайнер для будь-якої сесії» (branch `c/designer-any`): how a UI/UX designer works in any session; owner: «Друге так» ([plans/designer-in-any-session.md](plans/designer-in-any-session.md)).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
   by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
@@ -35,4 +35,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-30 · Lead: Компакт у розмові: сам напис не зупинить компакт, поки ти ще пишеш. Ставити напис останнім рядком і починати компакт лише з твого повідомлення (відповідь за ~40 с)? (on a yes: [plans/compact-process.md](plans/compact-process.md))
+Nothing is open.
