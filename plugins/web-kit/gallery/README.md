@@ -11,7 +11,7 @@ redrawn with neutral sample text.
 
 - `web-kit:designer` and the fresh designer that checks the designer's own fix. Before a verdict they name the
   closest entries, approved and rejected, and say which one the look is nearer to and why.
-- `design-kit:page-drawer` and `design-kit:page-judge`, for pages outside a web project; choices made there go to that plugin's own `lessons.md`.
+- A page designer of another plugin that is given this file's path; choices made there are kept by that plugin.
 - `web-kit:user` does not read it: it stays blind by its own rule.
 
 ## How an entry is added

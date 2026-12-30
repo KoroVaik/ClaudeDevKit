@@ -62,6 +62,8 @@ examples, one judge run, no second redraw.
 ## 4. What reaches the chat
 
 - Only: the variants (with the present page in a redesign), one picture per answer, a question that needs him, the finished page. No reports of helpers, no checks, no lists of fixes, no file paths.
+- One grey line with the time opens a round, on the whole round («Малюю варіанти (N хв)»); it stands for the launch lines of both helpers (a named exception to
+  the common launch line).
 - Obvious flaws (cut or overlapping text, a word nobody uses, a number that contradicts another, uneven gaps, a block stretched over the whole width for
   little content, the same thing told twice) are yours to catch: one that he finds is a failed round.
 - Every picture must be readable on a phone: the whole page at phone width, or the main section of a wide page. A state other than the usual one (empty,
