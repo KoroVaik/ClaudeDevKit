@@ -38,7 +38,9 @@ For a redesign, also list what the present page tells and lets him do: a part yo
    leads with another question means the order in the brief is wrong, so settle that first. Write each into the brief in two lines.
 2. `page-drawer` gets the folder, the ideas and the paths under "References". It draws every variant on the same data and takes the shots.
 3. A fresh `page-judge` gets the shots, the brief and the data. Act on its report: a variant that does not answer the main question, or fails, goes
-   back to the drawer with the cause. At most two redraws; then drop that variant while two are left, else show it with its weak spot in the caption.
+   back to the drawer with the cause. At most two redraws (after
+   the last one trifles that touch neither the idea nor the layout, such as a gap, an edge or a cut word, get one short fix that the drawer checks on its own shot, with no new judge; so in
+   step 3 too); then drop that variant while two are left, else show it with its weak spot in the caption.
 4. Decide which one you would take yourself. If you like none, do not show them: change the ideas (once), and say so if it still holds.
 5. Show: each variant is its own picture, numbered, 2-3 in all; a redesign also carries the page as it is now, first, marked «Зараз». Under them: what the page answers, which one you advise and why by the page's questions, its weak spot, and
    one question that takes your variant.
