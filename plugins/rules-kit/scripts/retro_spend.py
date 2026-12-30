@@ -203,9 +203,9 @@ def unattended_units(conn, project, since, moves):
 
 
 def spend_since(project, days=None):
-    """The start of the window of `spend-table` and `auto-picks`: `days` back, else the last review, else DUE_DAYS."""
+    """The start of the window of `spend-table` and `auto-picks`: `days` back, else the last weekly reading, else DUE_DAYS."""
     return now_utc() - datetime.timedelta(days=days) if days else (
-        parse_time(load_project(project_folder(project)).get("last_review") or "")
+        weekly_at(load_project(project_folder(project)))
         or now_utc() - datetime.timedelta(days=DUE_DAYS))
 
 
@@ -432,7 +432,8 @@ def report_changes(names, window):
     """The changes of the report (module doc, "Report"): `[fixes.Change]` of the items of the sets `names` in `window`
     (`report_window`), oldest first. A `retro` change counts while its item is `fixed`, `worked`, `settled` or `needless`, by the
     moment of its line. A change of any other source counts once its item is `worked` or `settled`, by the moment of that verdict
-    (its `mark:` line; none: the change's own moment), so a verdict that comes after the next offer still shows. A line
+    (its `mark:` line; none: the change's own moment), so a verdict that comes after the next offer still shows; one the script
+    gave by itself (`retro_checks.py`) never shows. A line
     with no time counts from the start of its day. A change the owner asked for himself (source `fixes.OWNER`) never counts. A fixed item with a `fix:` line in the window and no `change:` line
     (a fix recorded without `--change`) is one small hidden change.
     One change recorded on several items (same text and moment) counts once, when the first of them counts, so a later
@@ -461,7 +462,7 @@ def report_changes(names, window):
             if change.source == "retro":
                 if status in (*REPORT_RETRO_STATUSES, fixes.NEEDLESS):
                     add(change, change.at)
-            elif status in ("worked", fixes.SETTLED):
+            elif status in ("worked", fixes.SETTLED) and not item.closed_by_script():
                 add(change, worked or change.at)
         dates = [when for when in item.fix_dates() if when and since <= fixes.moment(when.isoformat()) < until]
         if not changes and dates and status in REPORT_RETRO_STATUSES:
@@ -515,11 +516,12 @@ def report_point(change):
 
 def retro_cost(project, window):
     """The share of the weekly limit the project's «Retro: <project>» sessions (the old title too) started in
-    `window` (`report_window`) spent (the spend plugin's `session --id`, as `fixes.budget`); 0 for none, None when one
+    `window` (`report_window`) spent (the spend plugin's `session --id`, as `fixes.budget`), its news runs and daily reads included; 0 for none, None when one
     is unknown."""
     start, until = window
-    names = {f"{prefix} {project.name}".lower() for prefix in session_titles.RETRO_PREFIXES}
-    total = 0.0
+    names = {f"{prefix} {what}{project.name}".lower() for prefix in session_titles.RETRO_PREFIXES for what in ("", "news ")}
+    daily = daily_units(project, window)
+    total = daily * 100 / limit_units("--since", start.isoformat()) if daily else 0.0
     for _, main in fixes.main_transcripts(projects_dir(), start.timestamp()):
         try:
             raw = main.read_bytes()

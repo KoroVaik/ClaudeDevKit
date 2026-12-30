@@ -26,8 +26,8 @@ def days_ago(count):
     return (TODAY - datetime.timedelta(days=count)).isoformat()
 
 
-class FixLoopTestCase(RetroFixture):
-    """The fix loop's commands on the project's own set `repo` (its root is the temp git repository)."""
+class FixLoopFixture(RetroFixture):
+    """Helpers for the fix loop's commands on the project's own set `repo` (its root is the temp git repository)."""
 
     def setUp(self):
         super().setUp()
@@ -67,6 +67,16 @@ class FixLoopTestCase(RetroFixture):
 
     def status(self, key, set_name="repo"):
         return fixes.Item(self.set_folder(set_name) / "items" / f"{key}.md", set_name).status
+
+    def code(self, *args):
+        """`(exit code, stdout, stderr)` of a retro command."""
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch("sys.stdout", out), mock.patch("sys.stderr", err):
+            return retro.main(list(args)), out.getvalue(), err.getvalue()
+
+
+class FixLoopTestCase(FixLoopFixture):
+    """The fix loop's commands."""
 
     # protects: Rule
     def test_a_one_off_unseen_for_14_days_expires_and_others_stay(self):
@@ -178,7 +188,7 @@ class FixLoopTestCase(RetroFixture):
     def test_the_check_of_a_projects_own_set_counts_only_its_real_work_sessions(self):
         self.item("late", "# Пізно\n- status: fixed\n")
         self.run_cmd("fixed", "--item", "late", "--commit", self.commit("CLAUDE.md", "rule\n"))
-        retro.save_project(self.pfolder, {"root": str(self.repo)})
+        retro.save_project(self.pfolder, {"root": str(self.repo), "last_review": retro.now_utc().isoformat()})
         after = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).isoformat()
         other = make_repo(self.tmp / "other")
         compact = [{"type": "user", "timestamp": after,
@@ -194,7 +204,9 @@ class FixLoopTestCase(RetroFixture):
         out = self.project_cmd("check")
         self.assertIn("sessions after: 1", out)
         self.assertIn("(cccc3333)", out)  # a slash command, then the owner: real work
-        self.assertIn("check waits repo/late", self.project_cmd("due"))
+        self.assertEqual(["check waits repo/late"], retro.waiting_checks(list(fixes.items_of(self.retro / "sets", ["repo"])),
+                                                                         retro.load_project(self.pfolder),
+                                                                         retro.load_registry(roots=[self.repo])))
 
     # protects: Flow
     def test_fixed_with_a_change_writes_the_change_line_the_report_reads(self):
@@ -391,7 +403,7 @@ class FixLoopTestCase(RetroFixture):
         self.assertEqual([(change.source, change.change, change.where) for change in item.changes()],
                          [("session", "Коротші відповіді", "усі сесії")])
         self.assertEqual(fixes.landed(self.retro, "repo"), 0)
-        self.assertIn(f"repo | {key} |", self.project_cmd("check"))  # checked like any fixed item
+        self.assertNotIn(f"repo | {key} |", self.project_cmd("check"))  # no problem recorded with it: only a weekly draw takes it
         self.item("handed-one", "# Передане\n- status: handed\n")
         self.project_cmd("change", "--file", "CLAUDE.md", "--commit", commit, "--change", "Збудовано", "--why", "x",
                          "--item", "handed-one")
@@ -413,15 +425,17 @@ class FixLoopTestCase(RetroFixture):
         edit = self.commit("CLAUDE.md", "rule 2\n", message="session edit")
         self.project_cmd("change", "--file", "CLAUDE.md", "--commit", edit, "--change", "Правка", "--why", "x")
         self.item("handed-one", f"# Передане\n- status: fixed\n- fix: {TODAY} | repo | {edit} | CLAUDE.md | handed edit\n")
-        retro.save_project(self.pfolder, {"root": str(self.repo)})
+        retro.save_project(self.pfolder, {"root": str(self.repo), "last_review": retro.now_utc().isoformat()})
         after = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).isoformat()
         self.write("proj/cccc3333-0.jsonl", [{"type": "user", "timestamp": after, "origin": {"kind": "human"},
                                              "message": {"content": "do it"}}])
         due = self.project_cmd("due")
+        self.assertEqual("", "".join(line for line in due.splitlines() if "| retro |" in line), "a check alone starts nothing")
+        items_now = list(fixes.items_of(self.retro / "sets", ["repo"]))
+        due = "\n".join(retro.waiting_checks(items_now, {}, retro.load_registry(roots=[self.repo])))
         self.assertIn("check waits repo/late", due)
         self.assertNotIn("check waits repo/edit-", due)
         self.assertNotIn("check waits repo/handed-one", due)
-        self.assertIn(f"repo | edit-{TODAY}-{edit[:7]} |", self.project_cmd("check"))  # the run still checks it
         # Edge - no --commit for a file in git would make the key `edit-<date>-`
         self.assertEqual(self.code("change", "--project", str(self.repo), "--file", "CLAUDE.md", "--change", "x",
                                    "--why", "y")[0], 2)
@@ -550,12 +564,6 @@ class FixLoopTestCase(RetroFixture):
             with run(stdout):
                 self.assertTrue(self.run_cmd("budget", "--session-id", "s1").startswith(word + ":"), stdout)
 
-
-    def code(self, *args):
-        """`(exit code, stdout, stderr)` of a retro command."""
-        out, err = io.StringIO(), io.StringIO()
-        with mock.patch("sys.stdout", out), mock.patch("sys.stderr", err):
-            return retro.main(list(args)), out.getvalue(), err.getvalue()
 
     # protects: Rule
     def test_a_revert_runs_only_in_a_worktree_never_in_a_main_checkout_and_in_place_in_the_global_folder(self):

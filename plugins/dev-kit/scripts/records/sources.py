@@ -375,6 +375,8 @@ def live_row(conn, record, ts, live_id, at):
         if kind == "estimate":
             return add(conn, "task_estimates", ts=ts, project=project, session_id=session, name=record.get("name"),
                        source=record.get("source"), minutes=record.get("minutes"), reason=record.get("reason"), live_id=live_id)
+        if kind == "model_call":
+            return model_call(conn, record, ts, at)
         if kind == "quality":
             return add(conn, "quality_signals", key=record["key"], ts=ts, kind=record.get("signal"), project=project,
                        session_id=session, bad=record["bad"], total=record["total"], place=record.get("place"),
@@ -401,6 +403,20 @@ def live_row(conn, record, ts, live_id, at):
     except (*LINE_ERRORS, *BAD_VALUE):
         pass
     return 0
+
+
+def model_call(conn, record, ts, at):
+    """A headless call that leaves no transcript (a script's `claude -p --no-session-persistence`) as one message of a session of
+    its own, so every spend view counts it. `session`: the id the call's reply names, `name`: what the views show for it."""
+    session = record.get("session") or f"call-{at['file_id']}-{at['pos']}"
+    tokens = {key: int(record.get(key) or 0) for key in ("input", "output", "cache_read", "cache_write_5m", "cache_write_1h")}
+    written = tokens["cache_write_5m"] + tokens["cache_write_1h"]
+    add(conn, "sessions", session_id=session, project=record.get("project"), name=record.get("name"), entrypoint="model_call",
+        first_ts=ts, last_ts=ts)
+    return add(conn, "messages", file_id=at["file_id"], message_id=f"call-{at['pos']}", session_id=session, ts=ts, last_ts=ts,
+               project=record.get("project"), model=record["model"], entrypoint="model_call", cache_write=written, cache_cc=1,
+               input_last=tokens["input"], output_last=tokens["output"], cache_read_last=tokens["cache_read"],
+               cache_write_last=written, pos=at["pos"], last_pos=at["pos"], **tokens)
 
 
 # ---------------------------------------------------------------- the import

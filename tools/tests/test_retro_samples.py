@@ -73,6 +73,8 @@ class HelperTalksTestCase(MessagesFixture):
         path = self.session()
         self.messages()
         self.project_cmd("done")
+        self.assertNotIn("helper talks", self.project_cmd("messages"), "only a weekly reading takes them")
+        week = self.enterContext(mock.patch.object(retro, "WEEKLY_DAYS", 0))  # noqa: F841  a week later
         self.assertIn("helper talks: read 0 of 0", self.project_cmd("messages"))
         with path.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(notice("beef0000beef0000", ago(minutes=1))) + "\n")
@@ -117,6 +119,9 @@ class ChooseTalksTestCase(unittest.TestCase):
         talks = [talk("dev-kit:reviewer", number, sends=1) for number in range(30)]
         talks += [talk(f"kit:type-{number}", number) for number in range(12)] + [talk("dev-kit:coder", 40)]
         drawn, signed, left = retro.choose_talks(talks, random.Random(1))
+        self.assertEqual((len(drawn), len(signed), left), (13, 30, 0))
+        with mock.patch.object(retro, "HELPER_RANDOM", 10), mock.patch.object(retro, "HELPER_SIGNED", 20):
+            drawn, signed, left = retro.choose_talks(talks, random.Random(1))
         self.assertEqual((len(drawn), len(signed), left), (10, 20, 10))
         self.assertEqual(drawn[0]["type"], "dev-kit:coder")
         self.assertEqual(len({found["type"] for found in drawn}), 10, "spread over the types")

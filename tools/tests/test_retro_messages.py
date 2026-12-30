@@ -120,8 +120,13 @@ class MessagesTestCase(MessagesFixture):
         self.assertIn("| ПИТАННЯ | 1 |", counts)
         self.assertIn("| L: repo (aaaa1111) | M: task | 2 |", counts)
         self.assertEqual(self.messages()[1], summary, "no `done`: an aborted run reads the same lines again")
+        answers = self.tmp / "answers.txt"
+        answers.write_text("L: repo (aaaa1111) L3 | medium | not that button\nL: repo (aaaa1111) L11 | none\n", encoding="utf-8")
+        self.project_cmd("message-finds", "--file", str(answers))
         self.project_cmd("done")
         self.assertIn("messages: 0 owner", self.messages()[1])
+        state = retro.load_project(self.pfolder)
+        retro.save_project(self.pfolder, {**state, "owner_read_at": ago(days=3)})  # the daily read has stopped: the run reads them
         self.write(f"proj/{self.LEAD}.jsonl", [owner_says("а тепер?", ago(minutes=1))], mode="a")
         self.assertIn("messages: 1 owner in 1 session(s), 0 sends", self.messages()[1])
 
@@ -231,8 +236,8 @@ class MessageFindsTestCase(MessagesFixture):
         self.assertIn("2 malformed line(s)", err)
         text = self.new_text()
         self.assertIn("- proj | L: repo (aaaa1111) | owner correction | L3: owner says wrong: he asked for a blue "
-                      "button; owner: «кнопка не та, зроби синю» | part: session\n", text)
-        self.assertIn("| needless message | L9: bare ack: a bare «ок»; to M: task: «ок» | part: session\n", text)
+                      "button; owner: «кнопка не та, зроби синю» | part: session", text)
+        self.assertIn("| needless message | L9: bare ack: a bare «ок»; to M: task: «ок» | part: session", text)
         self.assertIn("| needless message | L4: reversed order: replaced a minute later; to M: task:", text)
         self.assertNotIn("L11", text)
         packet_lines = [line for line in out.splitlines() if " | signs: " in line]
@@ -334,23 +339,36 @@ class MessageDueTestCase(MessagesFixture):
         return [line.split(" | ")[4] for line in lines if line.split(" | ")[3] == "retro"]
 
     # protects: Rule
-    def test_a_retro_is_due_after_enough_new_messages_or_three_days_with_one(self):
-        retro.save_project(self.pfolder, {"root": str(self.repo), "last_review": ago(hours=1)})
-        self.write("proj/cccc3333.jsonl", [owner_says(f"m{n}", ago(minutes=50)) for n in range(retro.DUE_MESSAGES - 1)])
+    def test_new_messages_make_only_the_weekly_reading_due_and_no_message_makes_none(self):
+        week = retro.WEEKLY_DAYS
+        retro.save_project(self.pfolder, {"root": str(self.repo), "last_review": ago(days=retro.FIX_GAP_DAYS),
+                                          "deep_read_at": ago(days=week - 1)})
         self.write("proj/dddd4444.jsonl", [{"type": "custom-title", "customTitle": "Retro: repo"}]
                    + [owner_says("x", ago(minutes=50)) for _ in range(5)])  # a retro session: not counted
-        self.assertEqual(self.retro_reasons(), [], "one message short, reviewed an hour ago")
-        self.write("proj/cccc3333.jsonl", [send("s", "L: repo", "ГОТОВО - done", ago(minutes=40))], mode="a")
-        self.assertEqual(self.retro_reasons(), [f"{retro.DUE_MESSAGES} new messages"])
-        self.assertEqual(self.retro_reasons(), [f"{retro.DUE_MESSAGES} new messages"], "a second due counts no line twice")
-        self.project_cmd("done")
-        self.assertEqual(self.retro_reasons(), [])
-        self.write("proj/cccc3333.jsonl", [owner_says("one more", ago(minutes=-1))], mode="a")  # after the review
-        self.assertEqual(self.retro_reasons(), [], "one message after a fresh review")
+        self.write("proj/cccc3333.jsonl", [owner_says(f"m{n}", ago(minutes=50)) for n in range(150)])
+        self.assertEqual(self.retro_reasons(), [], "any number of messages waits for the week")
         state = retro.load_project(self.pfolder)
-        state["last_review"] = ago(days=retro.DUE_DAYS, minutes=1)
-        retro.save_project(self.pfolder, state)
-        self.assertEqual(self.retro_reasons(), [f"{retro.DUE_DAYS} days since review"])
+        retro.save_project(self.pfolder, {**state, "deep_read_at": ago(days=week)})
+        self.assertEqual(self.retro_reasons(), ["weekly reading: 150 new messages"])
+        self.assertEqual(self.retro_reasons(), ["weekly reading: 150 new messages"], "a second due counts no line twice")
+        self.assertIn("weekly reading: yes", self.project_cmd("messages"))
+        self.project_cmd("done")
+        state = retro.load_project(self.pfolder)
+        retro.save_project(self.pfolder, {**state, "last_review": ago(days=30), "deep_read_at": ago(days=30)})
+        self.assertEqual(self.retro_reasons(), [], "nothing new came: a quiet project starts none")
+
+    # protects: Rule
+    def test_a_fixing_run_between_two_weekly_readings_reads_the_letters_and_leaves_the_week_alone(self):
+        self.lead_session()
+        read = ago(days=2)
+        retro.save_project(self.pfolder, {"root": str(self.repo), "last_review": read, "deep_read_at": read, "messages_at": read})
+        out = self.project_cmd("messages")
+        self.assertIn("weekly reading: no", out)
+        self.assertIn("2 sends", out)
+        self.project_cmd("done")
+        state = retro.load_project(self.pfolder)
+        self.assertEqual(state["deep_read_at"], read)
+        self.assertIn("0 sends", self.project_cmd("messages"))
 
     # protects: Rule
     def test_the_due_count_takes_a_mail_send_letter_but_not_a_failed_send(self):

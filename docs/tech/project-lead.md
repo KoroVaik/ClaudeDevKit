@@ -63,6 +63,11 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
   fields `id, sent, from, from_id, to, to_id, kind, text, wait_min (null = until the talk ends, 0 = at once), why`. One file per
   letter, keyed by session id, not name (names repeat across projects and during moves). A read or delivered letter
   moves to `mail/<id>/done/`; done letters older than 14 days are deleted by any `mail` call.
+- A `ГОТОВО` of a plain case (`acceptance.reason` finds nothing) is staged by `mail send` in `<state dir>/mail-accept/<letter id>.json`, outside the Lead's
+  mailbox. `mail due` (the watcher) starts `mail accept --letter <id>` detached once the sender's turn is over, one per project at a
+  time; it merges, closes the session and stores the letter with the result. A staged letter goes to the Lead as it is after 5 minutes with
+  no start (also queued behind another run), once the run's `pid` in the staged file is dead, or at once in the full stop and the super saving mode.
+  `mail read` and the hook `lead-mail-inject.py` give late ones back too (`acceptance.give_late`), for a time with the watcher down.
 - `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--self <id>]`.
   Sender: `--self` or env CLAUDE_CODE_SESSION_ID, name from `agents_list`. The kind check is shared with the hook
   `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, ПРОГРЕС (no wait, held by `due_ids` until another letter comes; a grown ПРОГРЕС comes at once, [Time left on each running task](../features/task-time-left.md)), ПИТАННЯ and ЗАСТРЯГ
@@ -116,15 +121,16 @@ entries of `plugins/dev-kit/migrations.md`) to one task session.
 
 What the retro does and its rules: [Fix agent problems in the retro](../features/fix-agent-problems-in-the-retro.md). How it
 runs: rules-kit hooks scan, with no model, each ending session's transcript (and once a day all of them) and sort the
-findings into the project's local item folder. When a retro is due (`rules-kit due`, which the watcher runs and sends to
+findings into the project's local item folder. After the daily scan the same detached process does the daily read (`rules-kit daily`,
+`retro_daily.py`): headless haiku calls with no tools and no transcript, whose tokens reach the store of records as `model_call` lines. When a fixing run or the weekly reading is due (`rules-kit due`, which the watcher runs and sends to
 the Lead), the project's Lead launches a background «Retro: <project>» session with `rules-kit start` and closes it on its
-`ГОТОВО`. `rules-kit rule-files` gives each run the few rule files to search for repeats. `rules-kit list` shows what it did, `rules-kit report` the changes made. A dev-kit hook (`dev-kit-docs`,
+`ГОТОВО`. `rules-kit rule-files` gives each run the few rule files to search for repeats. `rules-kit list` shows what it did and the rule edits other sessions made (with the keys «поверни» needs), `rules-kit report` the changes made. A dev-kit hook (`dev-kit-docs`,
 `docs_weekly.py`) launches the background «Docs: <project>» session (`dev-kit:maintain-project-docs`, "Background run"),
 which hands rule-text findings to the retro with `rules-kit docs-finding`; when it runs and what it does:
 [Tidy the docs every two weeks](../features/tidy-the-docs-once-a-week.md). The
 critical token problems are listed by `spend-kit critical`. `spend-kit session` gives one session's
 units as a share of the weekly limit; the message readers (`rules-kit messages`, agent `rules-kit:message-reader`)
-take 12 owner messages, 20 sends or 6 talks with helpers per batch and run on Opus with low reasoning. Why: test of 2026-12-04 on one week
+take 12 owner messages, 20 sends or 6 talks with helpers per batch and run on Opus with low reasoning (owner messages: haiku, in the daily read). Why: test of 2026-12-04 on one week
 of ClaudeDevKit: at 40 per batch Haiku and Sonnet missed about half the corrections; at 12 Sonnet still missed real
 ones, Opus none that a notes line did not hold. The limit is refitted by `spend-kit scan` and `calibrate` from the log that the status
 line script `spend-kit-statusline` keeps (`usage-log.jsonl` in the spend-kit folder of the user's .claude folder); the retro takes the token findings by running `spend-kit findings`.

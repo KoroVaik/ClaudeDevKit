@@ -60,10 +60,10 @@ Lead looks at what really waits there, names the right screen and gives data wor
 ### The Lead sorts each task
 The Lead sorts each task and says the branch in one line: the Manager alone (a small change with no new screen or user
 flow); the Lead and the Manager (an agreed feature, technical details); or, for what you get that is not agreed yet (a
-«Так» to a task title does not agree it; a task that changes a rule's effect on you counts), a question
+«Так» to a task title does not agree it), a question
 first: up to 3 text questions through the queue. More than 3, any doubt from you, or any question about
 how a screen looks: the Lead proposes a «Discuss:» session and opens it after your «так». A small rule edit
-is no task: the Lead does it itself. A "how will it work" question whose answer needs reading code or docs the Lead
+is no task: the Lead does it itself, approved by a helper and not asked of you ([Rules change without asking you](global-rules-plugin.md)). A "how will it work" question whose answer needs reading code or docs the Lead
 researches with a read-only subagent and never puts to you.
 
 ### PC Service starts a session in a new folder you named
@@ -118,6 +118,17 @@ Why: owner, 2026-12-18: «Давай попросим ліда, щоб поду�
 Through a new chat, not in place: his «Добре» the same day; a change in place would return to the old folder after a
 restart.
 
+### A script merges the plain cases
+When a Manager reports its work done, a script merges its branch into main, closes its session and removes its working copy; the
+Lead gets one letter with the result and the changed documents, looks at them after the merge and tells you as before. The script never pushes and
+never decides: the Lead does the merge itself, as before, when the main copy holds unsaved changes or is not on main, the branch
+deletes or renames a file, main changed the same files meanwhile or conflicts, something in the working copy is not committed, the work is a docs task
+or part of a talk with you, you wrote in that session in the last 30 minutes, the letter sets a condition for the merge, the session began from another one's
+handoff or got something new after its letter, or files outside git that no build makes again would go with the working copy. It starts nothing while
+everything automatic is off or in the super saving mode.
+A step that fails after the merge is named in the letter.
+Why: Lead's decision, 2026-12-30 (`plans/cheaper-upkeep.md`), after your «Два, мабуть, окей»: the same steps cost the Lead a long turn for each finished task.
+
 ### A project edits its own kit plugin
 A session of a project that uses web-kit or unity-kit changes that plugin itself and releases the new version,
 so a change you need during a talk there lands at once, with that talk's context; it no longer goes through the
@@ -131,7 +142,7 @@ ClaudeDevKit Lead.
 
 ### A Manager asks only the Lead
 A Manager never asks you in its own chat; it asks the Lead. After a mistake too: it names the mistake and the cause, and the
-line «**Передано:** Lead - <ідея правила>» says the rule idea went to the Lead. A check at the end of its turn sends any question
+line «**Передано:** Lead - <ідея правила>» says the rule idea went to the Lead, which makes the edit without asking you. A check at the end of its turn sends any question
 back to go to the Lead; the retro and docs sessions have the same check. Every Manager shows in the Claude app with no push, and you may
 write in its chat: it follows your words, answers you in short and tells the Lead at once with your words. It messages no other session unless the Lead's brief for it
 or a later Lead instruction names one (sessions, not its own subagents). Only the Lead and a «Discuss:» session message other sessions
@@ -194,7 +205,8 @@ Remote Control row and shows both, so the chat's own row is taken away the same 
 ## Acceptance criteria
 - You give the Lead a task whose outcome is not agreed: the Lead asks up to 3 questions through the queue, or proposes a «Discuss:» session when there are more or a screen is involved.
 - A session needs a paid API call that would take the task past 1 USD, or the API credit left is under 10 USD: it asks the Lead, and the Lead asks you; otherwise nobody asks.
-- A task is finished: the Lead merges it into main and tells you the result; you need not start or watch the Manager.
+- A task is finished: the Lead (in a plain case a script for it) merges it into main and the Lead tells you the result; you need not start or watch the Manager.
+- A finished branch deletes a file, or the main copy holds your unsaved change: the script merges nothing and the Lead gets the reason.
 - You write in a Manager's chat: it follows your words and the Lead is told at once; it asks you nothing there.
 - A Manager admits a mistake in its chat: you see what happened, the cause and that the rule idea went to the Lead, and no question.
 - You ask PC Service for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give PC Service answers no Lead question.
@@ -212,6 +224,7 @@ Remote Control row and shows both, so the chat's own row is taken away the same 
 - `plugins/dev-kit/agents/overlap-checker.md`
 - `plugins/dev-kit/messages.md`
 - `plugins/dev-kit/scripts/sessions.py`
+- `plugins/dev-kit/scripts/acceptance.py` (a script merges the plain cases), `tools/tests/test_acceptance.py`
 - `plugins/dev-kit/bin/dev-kit-sessions`
 - `tools/tests/test_sessions.py`
 - `tools/tests/test_sessions_archive.py`

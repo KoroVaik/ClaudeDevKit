@@ -32,8 +32,8 @@ quiet quirk and worked around it adds one line with `rules-kit add`. Sessions ar
 Why: owner, 2026-11-23: collecting facts must not add questions for the owner.
 
 ### Re-checked weekly and after a Claude update
-The daily scan raises a line when Claude Code's version changes and once a week, so the ClaudeDevKit retro starts
-and has the facts agent re-check the file. It runs only safe checks; a failed one marks the fact `doubtful`. Facts only the owner can
+The daily scan raises a line when Claude Code's version changes and once a week, so the news run of the ClaudeDevKit
+retro starts and has the facts agent re-check the file. It runs only safe checks; a failed one marks the fact `doubtful`. Facts only the owner can
 see (a phone push, what the phone app shows) are not asked: they wait in one parked item the Lead's retro list shows,
 and a fresh observation from another session settles one.
 Why: owner, 2026-11-23: «або ж інша сесія внесе факт по цьом питанню, а так ок»; not asked: owner, 2026-11-24
@@ -46,8 +46,8 @@ matching section before relying on how a Claude app behaves.
 Known limits: helpers do not get this line; one learns of the file only from its brief or its own rules.
 
 ## Acceptance criteria
-- A session in any project gets a failed send to another session: the next ClaudeDevKit retro hands it to the facts agent.
-- The scan sees a newer Claude Code version: the next ClaudeDevKit retro re-checks the facts.
+- A session in any project gets a failed send to another session: the next news run of ClaudeDevKit, a week later at most, hands it to the facts agent.
+- The scan sees a newer Claude Code version: a news run of ClaudeDevKit re-checks the facts within a day.
 - A doubtful fact only the owner can check is parked and listed in the Lead's retro list, never asked.
 - A fact appears once in the plugins; the rules that rely on it link to it.
 

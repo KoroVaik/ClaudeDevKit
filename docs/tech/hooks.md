@@ -93,10 +93,11 @@ Claude Code 2.1.358). The rule the user sees: [One look for service lines](../fe
 
 `plugins/agent-kit/hooks/mistake-form.py` reads the turn's final reply (`last_assistant_message`, else the transcript)
 and, when it admits a mistake (the label of `templates.mistake` or a first-person admission phrase in Ukrainian or
-English, outside code and quotes) but lacks that label line, the cause after it or the rule-edit question (known by the word
-«записати» of `templates.rule_edit` in a dot line's question), blocks the stop once with the form to use, asking for only the missing lines, not the reply again; after the `stop_hook_active` retry it passes. In a session that asks the user nothing
+English, outside code and quotes) but lacks that label line, the cause after it or a line on what becomes of the rule (the label of
+`templates.rule_changed`, `rule_kept` or `rule_passed`, the grey line of `templates.rule_running`, or, for what is still asked, the question known by the word
+«записати» of `templates.rule_edit`), blocks the stop once with the form to use, asking for only the missing lines, not the reply again; after the `stop_hook_active` retry it passes. In a session that asks the user nothing
 (`plugins/agent-kit/scripts/session_kind.py`: its title, marks left out, starts with a prefix of the setting `no_user_title_prefixes`) it asks for
-the line of `templates.rule_passed` instead of the question, after the idea went to the lead. It blocks, unlike word caps:
+only the line of `templates.rule_passed`, after the idea went to the lead. It blocks, unlike word caps:
 a hint on the next turn comes after the owner already had to ask whether the mistake repeats. The
 rule: agent-kit's `rules.md`, "Process mistakes".
 
@@ -302,9 +303,9 @@ lead, print nothing and always exit 0, so a failure never blocks a session. Any 
 
 - SessionEnd (`retro-end.py`): starts a detached scan of the ending session's transcript and returns at once.
 - SessionStart (`retro-start.py`): records the project's main checkout, starts the daily scan when it has not
-  run today, and writes the run file `runs/<project folder>.json` in the rules-kit folder for the docs hook
+  run today (the same process then does the daily read, `rules-kit daily`), and writes the run file `runs/<project folder>.json` in the rules-kit folder for the docs hook
   below. It starts no session: the project's Lead starts «Retro:» with `rules-kit start` when `rules-kit due`
-  says a retro is due. The «Retro:» and «Docs:» sessions themselves do not trigger it.
+  says a retro or a news run is due. The «Retro:» and «Docs:» sessions themselves do not trigger it.
 
 What retro finds and does with it: [project lead](project-lead.md), section "Retro".
 

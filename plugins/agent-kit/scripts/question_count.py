@@ -67,6 +67,7 @@ _LINE_WHOLE_RE = re.compile(r"так чи ні|yes or no|підтверджен�
 # note, a restart, where to go on, a pause. A reply of only such lines leaves the count as it is.
 SERVICE_RE = re.compile(
     r"^\*\*(?:Помічник|Запущено|Працює|Без змін|Пуш|Злито|Перезапуск|Відкрий|Пауза"
+    r"|Правило змінено|Правило не змінено|Повернуто|Rule changed|Rule not changed|Undone"
     r"|Helper|Launched|Working|No change|Push|Merged|Restart|Open|Pause):\*\*"
     r"|^\*\*(?:Готово|Проблема|Done|Problem):\*\* (?:[a-z][a-z0-9:-]*(?: \([^()]*\))?|Lead|\[?«[^»]+»(?:\]\([^()]*\))?) - "
     r"|^(?:помічник|сесія|helper|session): .+ · (?:модель|model): "

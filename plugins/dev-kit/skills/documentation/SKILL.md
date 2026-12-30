@@ -35,7 +35,7 @@ describes a state that is gone.
 | Backlog item | Agreed work not started yet, or a defect found on the way; one ordered queue, top = next | Owner approves a task; agents record a defect; the project lead keeps the order | `BACKLOG.md` |
 | Idea | Ideas not agreed: 2-4 lines each, what, why and the cheapest test | Owner approves | `IDEAS.md` |
 | Plan | Agreed work in flight, removed when done | Owner approves | `plans/<name>.md` |
-| Agent rules | How agents work in this repo | Owner approves (a «Retro:» session's fix: the approver agent and a replay instead, the retro slot's skill) | `CLAUDE.md`, `.claude/` |
+| Agent rules | How agents work in this repo | The approver of the `edit-rules` slot's skill, not the owner; he is asked only about what agent-kit's "Rule edits" lists under "Still asked" | `CLAUDE.md`, `.claude/` |
 
 Mockups are design assets under `docs/mockups/`, linked from features. A mockup is named after its
 feature; a feature with several screens adds the screen to the name (`<feature>-<screen>`).

@@ -5,18 +5,23 @@ reverts and revert requests, the done list and the spend cap. No model here; `re
 Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `skills/retro/SKILL.md`): a `# ` title
 (Ukrainian, the done list quotes it), then `- name: value` lines; this module reads and writes:
 
-    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix | needless | settled
+    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix | needless | settled | closed-unchecked
     - owner-pointed: yes
     - seen: <YYYY-MM-DD> | <session title (id8)>[ / subagent <type>] | <the finding line>
     - fix: <YYYY-MM-DD> | <set> | <commit hash> | <files, relative to the set root, `, `> | <what it removed or merged>
     - revert: <YYYY-MM-DD> | <revert commit hash> | <fix hash>
     - mark: <YYYY-MM-DD[ HH:MM]> | <status> | <note>
+    - point: <kind> | <place kind> | <place> | key=<key of the problem in the store>
     - change: <YYYY-MM-DD[ HH:MM]> | <source> | <interesting yes|no> | <saves or -> | <change> | <why> | <effect or ->[ | <texts>]
+
+A `point:` line (`rules-kit change --problem`) names the problem another session's edit answers: it is a linked problem of the item
+("Fix impact"), so a script can see whether it came back (`retro_checks.py`). Status `closed-unchecked`: such an edit with no
+`point:` line that the weekly draw did not pick; nobody checked it.
 
 A `change:` line is one change for the retro report (`retro.py`, "Report"; docs/features/fix-agent-problems-in-the-retro.md,
 "What you see"): `source` `retro` (`fixed --change`), `session` or `sweep` (an edit another session made, later
 `rules-kit change`), `handed` (it builds a finding the retro handed over) or `owner` (OWNER: an edit whose cause was the
-owner's own remark or request and that he said yes to, `change --asked` or `describe --asked`; the report leaves it out);
+owner's own remark or request and that he saw in the changed-rule line, `change --asked` or `describe --asked`; the report leaves it out);
 `saves` the estimated share of the weekly limit it saves per week (a number, `-` for none);
 `change` (the solution), `why` (the cause: the problem in plain words) and `effect` (the mechanic it fixes, `-` for none;
 kept, shown nowhere) one plain Ukrainian line each, `|` made `/`. `texts`: the report's other texts, a JSON object on the
@@ -103,6 +108,7 @@ A new line goes after the last `- ` line of the head (the lines before the first
   failed too); a failed revert is aborted, nothing recorded. A revert request of the item is removed. A park also
   asks the owner: `ask(item, why)` (from `retro.py`: a question record in the state of each project that reviews the
   set, shown by `rules-kit due` as `question`), `why` = `question_why(item)`, one Ukrainian line.
+- The owner's «поверни» about one edit: `owner_undo.py` (only that edit's lines go back, status `rejected`).
 - Revert request (`request`): `<data>/requests/<set>--<key>.json`; `items` of the reviewing project lists them.
 - Done list: `<data>/done.jsonl`, one JSON object per action: `{"date", "set", "key", "action", "text"}` (and
   `"kind": "docs run"` or `"repeat"` on such an item's fix); `action`
@@ -218,6 +224,8 @@ REFLOG_TIME = re.compile(r"@\{(\d+)\}")
 SHARE = re.compile(r"~?([\d.]+)% of the weekly limit")
 CHANGE = re.compile(r"^- change:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|(.*)$")
 MARK = re.compile(r"^- mark:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|\s*([^|]*?)\s*(?:\|.*)?$")
+POINT = re.compile(r"^- point:\s*(?:[^|]*\|){3}\s*key=(.+)$")
+BY_SCRIPT = "by script"  # the start of the note of a verdict no model gave
 OWNER = "owner"  # the source of a `change:` line the owner asked for himself: never in the report
 INTERESTING_SAVES = 3.0  # a hidden change saving this share of the weekly limit per week or more is interesting
 TEXTS = ("title", "where", "case", "details", "what_fixed")  # the report's texts in the JSON field of a `change:` line
@@ -356,6 +364,15 @@ class Item:
             if match and match.group(3).lower() == "worked":
                 found = moment(match.group(1), match.group(2))
         return found
+
+    def points(self):
+        """The keys of the store problems its `point:` lines name (module doc)."""
+        return [match.group(1).strip() for match in map(POINT.match, self.lines) if match]
+
+    def closed_by_script(self):
+        """Whether its last verdict came from the script alone (`close` with a BY_SCRIPT note), not from a reviewer."""
+        last = [line for line in self.lines if line.startswith("- mark:")][-1:]
+        return any(line.partition(" | ")[2].partition(" | ")[2].startswith(BY_SCRIPT) for line in last)
 
     @property
     def owner_pointed(self):
@@ -1094,14 +1111,37 @@ def same_cause(left, right):
 
 def linked_problems(conn, item):
     """`({key}, {(kind, place_kind, place): [cause]})` of the store's problems linked to the item."""
-    rows = conn.execute("SELECT key, kind, place_kind, place, session_id, ts, item FROM problems WHERE item LIKE ?",
-                        (f"%{item.key}%",)).fetchall()
+    named = item.points()
+    rows = conn.execute("SELECT key, kind, place_kind, place, session_id, ts, item FROM problems WHERE item LIKE ?"
+                        f" OR key IN ({','.join('?' * len(named))})", (f"%{item.key}%", *named)).fetchall()
     keys, places = set(), {}
     for key, kind, place_kind, place, session, ts, name in rows:
-        if names_item(name, item):
+        if key in named or names_item(name, item):
             keys.add(key)
             places.setdefault((kind, place_kind, place), []).append(cause_of(conn, key, kind, place_kind, session, ts))
     return keys, places
+
+
+def point_of(key="", kind="", place=""):
+    """`(point line or None, note)` for `rules-kit change`: the store's problem with this key, else the newest one of the kind at the
+    place. A problem with no place, a tool with no key (the same tool fails for many causes) and an unknown one give no line:
+    an edit tied to nothing would look as if it worked."""
+    conn = open_store()
+    if conn is None:
+        return None, "no store of records: the edit is recorded without its problem"
+    try:
+        which, values = ("key = ?", (key,)) if key else ("kind = ? AND place = ? COLLATE NOCASE", (kind, place))
+        row = conn.execute(f"SELECT key, kind, place_kind, place FROM problems WHERE {which} ORDER BY ts DESC LIMIT 1", values).fetchone()
+    except sqlite3.Error as error:
+        return None, f"the store of records gave no problem ({error}): the edit is recorded without it"
+    finally:
+        conn.close()
+    if row is None:
+        return None, "no such problem in the store of records: the edit is recorded without it (kinds and places: `problems`)"
+    if not row[3] or (row[2] == "tool" and not key):
+        return None, ("this problem names no place" if not row[3] else "a problem at a tool needs --problem with its key") + \
+            ": the edit is recorded without it"
+    return f"- point: {row[1]} | {row[2] or '-'} | {str(row[3]).replace('|', '/')} | key={row[0]}", ""
 
 
 def is_return(conn, places, key, kind, place_kind, place, session, ts):
@@ -1709,6 +1749,13 @@ def mark(item, data_dir, status, note="", today=None):
         if action == "parked":  # the reason is the note, not always two failed tries
             words = f"Відкладено, причина: {' '.join(note.split())}" if note.strip() else "Відкладено"
         record(data_dir, item.set, item.key, action, f"{words}: {item.title}", today)
+
+
+def close(item, status, note):
+    """A verdict the script gives by itself: status and `mark:` line, no line in the done list (the owner need not see it)."""
+    item.set_status(status)
+    item.add(f"- mark: {stamp_text(datetime.date.today())} | {status} | {note}")
+    item.write()
 
 
 def request_path(data_dir, set_name, key):

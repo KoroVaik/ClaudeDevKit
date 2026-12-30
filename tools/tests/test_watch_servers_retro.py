@@ -145,11 +145,11 @@ class WatchServersRetroTest(unittest.TestCase):
     # protects: Flow
     def test_due_lines_reach_the_live_lead_and_critical_ones_are_marked_after_delivery(self):
         self.due(self.line("critical", "3 critical records"), self.line("report", "3 days passed"),
-                 self.line("retro", "12 new records"),
+                 self.line("retro", "12 new records"), self.line("news", "2 line(s)"),
                  self.line("question", "fix failed twice", root=self.tmp / "other-project"))
         log = self.run_watch(2)
         self.assertEqual(["retro due: critical - 3 critical records", "retro due: report - 3 days passed",
-                          "retro due: retro - 12 new records"], self.retro_lines(), log)  # the other project has no live lead
+                          "retro due: retro - 12 new records", "retro due: news - 2 line(s)"], self.retro_lines(), log)  # the other project has no live lead
         self.assertEqual([["due", "--run-signals"],
                           ["due", "--project", str(self.project), "--mark", "critical"],
                           ["due", "--project", str(self.project), "--mark", "report"]], self.retro_calls())

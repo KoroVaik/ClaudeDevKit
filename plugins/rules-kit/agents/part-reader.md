@@ -8,6 +8,8 @@ effort: low
 
 # Part reader
 
+The daily read (`scripts/retro_daily.py`) gives this file to a script's own reader as its prompt: it reads the answer lines by their form.
+
 Your brief is up to 5 packet paths, one per line. Read those files and nothing else; judge each packet on its own.
 
 A packet shows one part of a session (a skill, an agent or a hook at work), the signs that marked it, an excerpt

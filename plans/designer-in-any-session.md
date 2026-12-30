@@ -89,9 +89,7 @@ variants at once with no search for examples. The question he answered: empty an
 
 - A new small plugin `design-kit`, enabled for every session on the PC (user scope): a skill that starts on «намалюй / накидай макап / дизайн сторінки», a drawing
   helper and a judging helper, the page-to-pictures script. No browser server and no session-start text, so an ordinary session pays only for the descriptions.
-- In a web project with web-kit, a new page starts by this flow; web-kit keeps the check of the built screen, its sandbox and its gallery and catalogue, which the
-  new plugin reads.
-- The backlog item on drawing from the page's purpose (2026-12-30) is closed by this work.
+- web-kit keeps its own mockups, the check of the built screen, its sandbox, gallery and catalogue; the new plugin reads the last two.
 - When the plugin works, this session itself writes to the open sessions that design something now, to use the new way (owner, 2026-12-30: «краще сам напишеш тим
   сесіям, щоб вони вже юзали цей новий підхід, да і все. Щоб я не морочив голову.»; it replaces his ask for a prompt he would paste). The message names the
   skill file's path, so it works in a session started before the plugin was enabled.

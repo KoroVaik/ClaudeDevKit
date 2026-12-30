@@ -415,31 +415,36 @@ def messages_command(directory=None, batch=None, out=None):
         return no_project(directory)
     folder = project_folder(project)
     state = load_project(folder)
-    cursor = state.get(MESSAGES_CURSOR) if isinstance(state.get(MESSAGES_CURSOR), dict) else {}
-    since = message_since(state)
+    if older(state, OWNER_READ_AT, OWNER_LATE_HOURS):  # the daily read did not run or did not end: this run reads them
+        claim_owner(project, folder)
+        state = load_project(folder)
+    weekly = weekly_due(state)
+    letters = (state.get(MESSAGES_CURSOR) or {}, message_since(state))
+    helpers = (state.get(HELPERS_CURSOR, state.get(MESSAGES_CURSOR)) or {}, weekly_at(state) or message_since(state))
+    since = min(letters[1], helpers[1]) if weekly else letters[1]
     started = now_utc()
     pending = {}
-    owner_items = []  # (first time of the session, session label, item)
+    owner_rows = unread_rows(state)  # what the daily read left
+    owner_by_session = Counter(label for label, _ in owner_rows)
     send_rows = []  # (session label, item)
-    owner_by_session = Counter()
-    talks, running = [], 0  # the talks with helpers (`retro_samples.py`)
-    start = None  # the cursor of the transcript at hand
+    talks, running = [], 0  # the talks with helpers (`retro_samples.py`), only in a weekly reading
 
-    def fresh(item):
+    def fresh(path, item, source):
+        start = source[0].get(str(path))
         if isinstance(start, int):
             return item["line"] > start
         stamp = parse_time(item["time"] or "")
-        return stamp is None or stamp >= since  # a line with no time is read: nothing is missed
+        return stamp is None or stamp >= source[1]  # a line with no time is read: nothing is missed
 
-    def take_talks(found):
+    def take_talks(path, found):
         nonlocal running
-        for item in found:
+        for item in found if weekly else ():
             if finished(item):
-                if fresh({"line": item["report_line"], "time": item["report_time"]}):
+                if fresh(path, {"line": item["report_line"], "time": item["report_time"]}, helpers):
                     talks.append(item)
                 continue
             line, stamp = item["sends"][-1][:2] if item["sends"] else (item["line"], item["time"])
-            running += fresh({"line": line, "time": stamp})
+            running += fresh(path, {"line": line, "time": stamp}, helpers)
 
     for path in project_transcripts(project, Mapper(), since.timestamp() - MTIME_MARGIN_S):
         entries, count = complete_entries(path)
@@ -447,27 +452,17 @@ def messages_command(directory=None, batch=None, out=None):
         title = parts.title_of(entries).strip()
         if title.startswith(SKIP_TITLES):
             continue
-        start = cursor.get(str(path))
-        owner, sends = message_items(entries, title)
         label = session_ref_label(title, path)
-        owner = [item for item in owner if fresh(item)]
-        sends = [item for item in sends if fresh(item)]
-        owner_by_session[label] += len(owner)
-        if not owner_by_session[label]:
-            del owner_by_session[label]
-        owner_items += [(owner[0]["time"] or "", label, item) for item in owner]
-        send_rows += [(label, item) for item in sends]
-        take_talks(helper_talks(path, entries, label))
+        send_rows += [(label, item) for item in message_items(entries, title)[1] if fresh(path, item, letters)]
+        take_talks(path, helper_talks(path, entries, label) if weekly else [])
     registry = prepare(roots=[project.root], out=sys.stderr)
-    for path, entries, title, ended in background_transcripts(project, registry, since.timestamp() - MTIME_MARGIN_S):
-        start = cursor.get(str(path))
+    for path, entries, title, ended in background_transcripts(project, registry, since.timestamp() - MTIME_MARGIN_S) if weekly else ():
+        start = helpers[0].get(str(path))
         if ended:
             pending[str(path)] = entries[-1][0] if entries else 0
-            take_talks(helper_talks(path, entries, session_ref_label(title, path), background=True))
+            take_talks(path, helper_talks(path, entries, session_ref_label(title, path), background=True))
         else:  # still running, this run included: the next run reads it whole
             pending[str(path)] = start if isinstance(start, int) else 0
-    owner_items.sort(key=lambda row: (row[0], row[1], row[2]["line"]))
-    owner_rows = [(label, item) for _, label, item in owner_items]
     base = retro_dir() / MESSAGES_FOLDER
     prune_folders(base, SEEN_DAYS)
     batch_dir = base / f"{project.folder}-{datetime.datetime.now():%Y%m%d-%H%M%S}"
@@ -495,11 +490,15 @@ def messages_command(directory=None, batch=None, out=None):
         state = load_project(folder)
         state[MESSAGES_PENDING] = pending
         state[MESSAGES_PENDING_AT] = started.isoformat()
+        state[MESSAGES_WEEKLY] = weekly
         save_project(folder, state)
+    last = weekly_at(state)
+    print(f"weekly reading: {'yes' if weekly else 'no'} (last {f'{last.astimezone():%Y-%m-%d}' if last else 'never'})", file=out)
     for path in written:
         print(path, file=out)
     print(f"counts: {counts}", file=out)
-    print(helper_line, file=out)
+    if weekly:
+        print(helper_line, file=out)
     print(f"messages: {len(owner_rows)} owner in {len(owner_by_session)} session(s), {len(send_rows)} sends "
           f"({sum(item['failed'] for _, item in send_rows)} failed); batches: {len(owner_chunks)} owner, "
           f"{len(send_chunks)} sends", file=out)
@@ -583,9 +582,10 @@ def message_at(entry, commands=None):
     return "", None
 
 
-def message_finds_command(directory=None, answers=None, out=None):
+def message_finds_command(directory=None, answers=None, out=None, made=None):
     """`rules-kit message-finds`: each find of the readers' answers becomes a finding line in `new/` of the project's
-    own set, a problem record and a part packet (module doc, "Messages"); prints the packet lines."""
+    own set, a problem record and a part packet (module doc, "Messages"); prints the packet lines. `made`: a list that gets the
+    packet paths; without it (a run's own readers) the levels of owner messages are kept too (`keep_levels`)."""
     out = out or sys.stdout
     project = project_for(directory)
     if not project:
@@ -644,7 +644,8 @@ def message_finds_command(directory=None, answers=None, out=None):
         target = background_set(title)
         target = target if target in registry.sets else own
         lines[target].append(f"- {path.parent.name} | {label} | {kind} | {detail}"
-                     + (f" | part: {part.label()}" if part is not None else ""))
+                     + (f" | part: {part.label()}" if part is not None else "")
+                     + (f" | day: {day_said}" if (day_said := local_day(by_line.get(number, {}).get("timestamp"))) else ""))
         keys[key] = (kind, mapper.name_of_transcript(path), path.stem, by_line.get(number, {}).get("timestamp"), find)
         counts["written"] += 1
         if part is None:
@@ -669,6 +670,8 @@ def message_finds_command(directory=None, answers=None, out=None):
         for sign, evidence in signs.items():
             marks.general[sign] = ("process", evidence[0][1], "; ".join(text for text, _ in evidence))
         packet, data = packets.write(packet_folder, path, label, entries, marks, registry, target)
+        if made is not None:
+            made.append(str(packet))
         first = min(marks.lines)
         stamp = next((entry.get("timestamp") for number, entry in entries if number >= first and entry.get("timestamp")),
                      None)
@@ -684,6 +687,8 @@ def message_finds_command(directory=None, answers=None, out=None):
                         if isinstance(when, str) and when >= limit}
                 data[MESSAGE_FINDS_SEEN] = {**kept, **{key: day for key in keys}}
                 save_project(folder, data)
+    if made is None:
+        keep_levels(project, text)
     print(f"finds: {counts['written']} written, {counts['already a scan re-ask']} already a scan re-ask, "
           f"{counts['already written']} already written, {counts['unresolved']} unresolved, {noted} already a notes line; packets: {len(groups)}",
           file=out)

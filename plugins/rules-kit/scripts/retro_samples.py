@@ -30,8 +30,8 @@ import textwrap
 
 HELPER_FINDS = ("misread report",)  # with the bad-order kinds of SEND_FINDS: the finds of a helpers batch
 AUTO_FINDS = ("needless action", "costly action")  # the finds of an auto batch
-HELPER_RANDOM = 10  # talks picked at random per run
-HELPER_SIGNED = 20  # talks with a sign per run
+HELPER_RANDOM = 20  # talks picked at random per weekly reading
+HELPER_SIGNED = 40  # talks with a sign per weekly reading
 HELPERS_BATCH = 6  # talks per batch file, fewer when they pass BATCH_CHARS together
 BATCH_CHARS = 40000  # a batch file a reader gets whole with one Read call
 LINE_CHARS = 1000  # a longer line is wrapped: a Read may cut long lines
@@ -41,7 +41,7 @@ REPORT_CHARS = 4000  # a report or a send-back
 TALK_CHARS = 24000  # all reports and send-backs of one talk: many of them are each cut shorter
 AFTER_CHARS = 400  # each text or call after the last report
 AFTER_BLOCKS = 8
-AUTO_PER_KIND = 2
+AUTO_PER_KIND = 4
 AUTO_BLOCKS = 16  # the texts and calls shown of an automatic action: the first and the last ones
 TASK_ID = re.compile(r"<task-id>\s*([\w-]+)\s*</task-id>")
 BACKGROUND_MARGIN_S = 86400  # a «Retro:» or «Docs:» session one run left as still running is found again this far back

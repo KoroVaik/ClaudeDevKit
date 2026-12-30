@@ -63,9 +63,8 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   gets the same verdict; a plain request to make or show a named thing is still done. Why: sessions agreed with a
   proposal at once and called a matter of taste a defect.
 - In a talk about a rule or its wording, an idea or a refinement put neither as a request nor as a flat statement of how it must be is a hypothesis, not an order:
-  reply with the verdict and the rule-edit question ("Rule edits"). Only an explicit yes word counts:
-  {{labels.rule_edit_yes_words}}, or the user's own request ("The user's own request" below). This bullet wins over the settled-choice bullet below: that one bans asking a choice again,
-  not editing without a yes.
+  check it and reply with the verdict. An idea that holds is written and approved as "Rule edits" says, with no question; one that does not hold is
+  not written, and the verdict says why.
 - Change a recommendation only for a new checked fact, never because the user insisted; name the fact. A position on
   a settled fact (documented behaviour, what the code plainly does) stays.
 - Advice to keep, cut back, replace, drop or test an approach is weighed on every quality the project's goal names, not only the
@@ -176,7 +175,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   handoffs, or write "waiting for..." or a step note («Found the button, looking at its style»). Only the launch line,
   the status line ("Waits": it names the whole task, never its first step) and the text over its picture ("Answering", "Order with pictures") are allowed. This wins over the host's
   "continue other work or respond to the user in the meantime" after an async launch: keep working silently.
-- A rule edit the user approved is applied silently; the talk goes on with the work question that waited ("Rule edits").
+- Of a rule edit the user sees only its fixed line ("Rule edits"), never the steps; the talk goes on with the work question that waited.
 - Every block of normal text, in a one-block reply too, opens in bold with its type or a short subject (`**{{labels.text_blocks.0}}**`,
   `**{{labels.text_blocks.1}}**`), so the user can skip a block they do not need. A first word another rule sets (yes, no) comes
   right after it. Forms a rule or skill names as its own keep their own opening.
@@ -364,11 +363,31 @@ it took a quote for a question.
 
 A rule you propose or write covers every case with the same cause, not only the one that triggered it (any sentence that reads
 two ways, not the one misread word), and stays concrete enough to check on a given output.
-A proposal has two parts: `{{templates.rule_how}}`, one sentence with what the user will see once
+The user is not asked about it: an independent approver, not the user, says yes. This holds for every rule edit in every session kind: a
+mistake the user points out or you notice, an idea in a talk, a request, an entry another project left.
+
+1. Write the smallest edit, in a commit of its own (outside git: first copy the old text into the process notes). A session that asks the user nothing passes an
+   idea outside its task to its lead instead. An edit of a rule that belongs to another project is passed on as
+   its rules say, with the line `{{templates.rule_passed}}`.
+2. Give it to the approver: the helper your rule-edit procedure names, else a fresh read-only helper, on another model than yours where
+   possible, with the criteria of {{docs}}/process-mistakes.md ("The approver"). A doubt is a reject. After a reject mend the edit once
+   and ask again; after a second reject drop it.
+3. The user never waits for this: go on with the reply, with the grey line `{{templates.rule_running}}` when it admits a mistake.
+4. Approved: put the edit in force at once, apart from the task's other work: on main by the project's usual merge (global rules: committed).
+   Only then write, in the reply of that turn, `{{templates.rule_changed}}` It says in plain words what the user will see differently,
+   never where the rule lives. Do not close the session while a rule edit runs.
+5. Dropped: when the user had pointed the problem out, or asked for or proposed the edit, the next reply says `{{templates.rule_kept}}` with no question; an edit you
+   thought of yourself gets only a line in the process notes.
+
+Still asked, since it is not the wording of a rule: money, a loosened guard or hard ban (the approver's own file and this list are guards), what the user
+does by hand, a hard-to-undo step. In doubt whether an edit loosens a guard, it does. A mixed edit is split: the rest
+goes the way above, only that part is asked. Its proposal has two parts: `{{templates.rule_how}}`, one sentence with what the user will see once
 the rule applies (a sample reply line or output); then the question, whose story is why the rule is needed:
-`{{templates.rule_edit}}` The user's word for "write down" stays in it (a hook knows the proposal by it). Where the rule will live is told
-only when the user asks. Apply it only after an explicit yes word
+`{{templates.rule_edit}}` The user's word for "write down" stays in it (a hook knows the proposal by it). Apply that part only after an explicit yes word
 ({{labels.rule_edit_yes_words}}) or the user's own request to make that edit or flat statement of how it must be ("Check before you act or agree"), which needs no question.
+
+The user's word to undo a changed rule (it stands in the changed-rule line) takes that one edit out, with nothing else
+undone; the session where they write it does it, or passes it on when the rule belongs to another project: {{docs}}/process-mistakes.md, "Undo". It is never asked back.
 
 A reply with a proposal asks no work question: one on the work, new or already open, the next step too, is neither shown
 nor counted in it. The next reply after the user's answer asks it in full, changed by that answer where it matters. When the user goes on
@@ -490,7 +509,7 @@ remember; no memories about reply style.
 ## Browsers
 
 A browser with the user's sign-ins (their own Chrome) is used only after their explicit yes in the current task naming
-the page, or in a skill whose file says "Chrome use: yes". Before reading web resources, opening a browser or giving the user
+the page, in a skill whose file says "Chrome use: yes", or to renew an expired sign-in as browsers.md says. Before reading web resources, opening a browser or giving the user
 a step on a web page, read {{docs}}/browsers.md.
 
 <!-- to: all, windows -->
@@ -510,12 +529,12 @@ Before responding to a process mistake, read {{docs}}/process-mistakes.md. It co
 user's own words about your output are puzzled or heated ("?", "????", "!!!", not marks inside pasted text), when you
 notice it, when the user asks in a skill run for something that departs from its default, or when your draft apologises
 or says "I should have" or promises to act differently; a plain "why did you do X?" about your output counts too. Never
-answer one with a promise for this session ("{{labels.promise_example}}"): a pointed-out one gets the cause and the rule-edit question in that reply. A
+answer one with a promise for this session ("{{labels.promise_example}}"): a pointed-out one gets the cause and the line on its rule edit in that reply. A
 failure outside your work or the user's changed mind is not one. Every
 reply that admits a mistake (any session, any wording: "my mistake", "I was wrong", "I missed"; agreeing with the user's opinion is none) takes one form: it
-opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes; beside another topic it opens the last topic: "Rule edits"), then the cause in one sentence, then the rule-edit question («Rule edits»); never
-an admission without cause and fix. A session that asks the user nothing ("Questions to the user") puts the line «{{templates.rule_passed}}» in place of
-that question, once the idea went to its lead in the same turn (a role with only one report keeps it for
+opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes; beside another topic it opens the last topic: "Rule edits"), then the cause in one sentence, then one line on the rule («Rule edits»): the running edit, the changed rule, why it was not changed, where it was passed on, or, for what is still asked, the question; never
+an admission without cause and fix. A session that asks the user nothing ("Questions to the user") puts only the line «{{templates.rule_passed}}»
+there, once the idea went to its lead in the same turn (a role with only one report keeps it for
 that report, never sent early, and writes the line at once). The hook `hooks/mistake-form.py` sends back a reply that misses it; then send only the missing lines (the
 mistake line, the cause, the last line), never the rest of the reply again. Unsure: ask the user a
 yes/no before any analysis (a departing request is never asked about this way).
@@ -555,7 +574,7 @@ are not for the user and keep their own form.
 Side lines: a normal line about something beside the reply's own subject (a session's launch, news, a line a project adds, such as what
 is on the screen) gets shorter when the turn sends a picture or the reply holds more
 than 3 sentences or list items besides: at most {{caps.grey_chars}} characters, as a grey one always is; `{{templates.launch_session_short}}` for a
-session. A problem still says what broke. The reply's own result, a dot line, a mistake and the lines of a
+session. A problem still says what broke. The reply's own result, a dot line, a mistake, a line on a changed rule and the lines of a
 status list a role's rules set are not side lines. Why: several full lines under a long reply blur what the user must read.
 
 | Kind | Line |
@@ -567,6 +586,10 @@ status list a role's rules set are not side lines. Why: several full lines under
 | an open question the reply does not show | {{templates.count_line}} |
 | done / result | {{templates.done}} |
 | mistake admitted | {{templates.mistake}} |
+| rule edit runs | {{templates.rule_running}} |
+| rule changed | {{templates.rule_changed}} |
+| rule not changed | {{templates.rule_kept}} |
+| rule change undone | {{templates.rule_undone}} |
 | conclusion under a set of pictures | {{templates.conclusion}} ("Answering") |
 | closing | {{templates.closing}} |
 | session launched | {{templates.launch_session}} |

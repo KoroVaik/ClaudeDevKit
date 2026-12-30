@@ -112,7 +112,7 @@ Why: owner, 2026-12-27, on a lesson in this order: «це в рази зручн
 - While one thing is tried step by step in a talk, a reply asks only what the next step needs; the other open questions
   are neither shown nor counted until the topic is settled. Why: owner, 2026-12-29: «Не задавай мені оцих купу всяких
   питань, поки ми робимо discussion».
-- A rule proposal: `**Як буде:** ...`, then `● **<Тема>:** <що сталося>. Записати правило, що <ідея>?`. That reply asks nothing about the work:
+- A rule change is not asked ([Rules change without asking you](global-rules-plugin.md)); only its part that still needs you is: `**Як буде:** ...`, then `● **<Тема>:** <що сталося>. Записати правило, що <ідея>?`. That reply asks nothing about the work:
   the work question comes in full in the next one, after your answer. When the reply also answers something else, the proposal is the last topic, under
   `# Нове правило`. Why: owner, 2026-12-28: «я хочу бути сфокусованим на одному домені».
 - A question in a timer-started session has the same form, then the line «так / ні».
@@ -126,6 +126,10 @@ Why: owner, 2026-12-27, on a lesson in this order: «це в рази зручн
 | failed request | `**Не вийшло:** <чому>` |
 | answer to a complaint | `**Відповідь:** <причина, що зміниться>` |
 | mistake | `**Помилка:** <що сталося>` |
+| rule edit runs, under a mistake | `grey(Правка правила (5 хв))` |
+| rule changed | `**Правило змінено:** <що тепер інакше>. Не подобається - напиши «поверни».` |
+| rule not changed after your remark | `**Правило не змінено:** <причина>` |
+| rule change taken back | `**Повернуто:** <що>` |
 | rule idea sent to the Lead, under a mistake in a session that asks you nothing | `**Передано:** <Lead> - <ідея правила кількома словами>` |
 | news of a helper | `grey(Готово: перевірка плану)`; with trouble `**Проблема:** coder - правка хука, тест падає` |
 | a step you may do | `**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю`, in the Lead's list |

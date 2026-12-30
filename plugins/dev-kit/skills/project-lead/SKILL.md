@@ -76,13 +76,15 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   after a «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» line when there is one, then
   an empty line and the blocks (the window too when a question is open); it counts as 1 and carries no number beside a window, whose own numbers start at 1 (a named exception to agent-kit's numbered dot lines): «+» or «-» answers the request, «так» or «ні» the window. The fifth: a message that sends a set of pictures has
   agent-kit's «**Висновок:** ...» ("Answering"), on one line, above the blocks, with an empty line after it. The sixth: a
-  mistake the Lead admits: agent-kit's «**Помилка:** <що сталося>» with its cause ("Process mistakes") and rule-edit question, the topic
+  mistake the Lead admits: agent-kit's «**Помилка:** <що сталося>» with its cause ("Process mistakes") and the line on its rule (agent-kit's "Rule edits"), above the blocks. Only when that part is still
+  asked does it end in the rule-edit question: then it is the topic
   `# Нове правило` under the blocks ("Several topics" below), alone with no heading when there are none. In later messages the question takes the
-  window's place 1 until he answers it. A block with nothing to show is left
+  window's place 1 until he answers it. The seventh: what became of a rule, «**Правило змінено:** ...», «**Правило не змінено:** ...», «**Повернуто:** ...» (agent-kit's
+  "Rule edits"), one line each; it waits for the next ordinary message (a named exception to step 4 there), except an answer to his remark or his «поверни», which may be it alone. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - Several topics. A message that holds more than the blocks and the lines above allow (a report, samples, a second answer, a rule
   question) is split as agent-kit's "Unrelated topics" says («Reply style»): each topic under its own `# <Тема>` with its text and,
-  at its end, its question; a line `---` between topics. The first lines above («**Готово:**», «**Не вийшло:**», «**Відповідь:**», «**Зроби:**», «**Висновок:**») stay
+  at its end, its question; a line `---` between topics. The first lines above («**Готово:**», «**Не вийшло:**», «**Відповідь:**», «**Зроби:**», «**Висновок:**», the lines on a changed rule) stay
   above the first heading. The blocks are the topic `# Сесії`, after the others; a rule-edit question with
   its mistake line comes last, under `# Нове правило`. The window there holds only questions no other topic shows; the numbers
   run through the message, the shown ones enter the queue, and a bare «так» answers them all. Why: a report, session states,
@@ -233,7 +235,7 @@ The question form is agent-kit's ("Questions to the user"): the topic in bold, w
 - the Lead writes the story and the topic a Manager did not give, and words the question so that «так» is the advice; it checks that advice itself;
 - a time in a question is a clock time («о 16:00»), never a relative one («через 2 год», «ще 2 год»).
   Why: a queued question is shown unchanged for hours, so a relative time goes stale;
-- the rule-edit question about a mistake: its place is set by the sixth first line in "Message templates";
+- a rule edit is not asked (agent-kit's "Rule edits"); for the parts still asked, the rule-edit question's place is set by the sixth first line in "Message templates";
 - a number in the story taken from a session's report is first read at its source line in the task or plan file; the story says what that number measures and quotes the gain of the proposed step, not a larger total around it.
 - a question about how a screen looks carries its shots next to the mockup every time it is shown in the
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend);
@@ -247,7 +249,7 @@ The question form is agent-kit's ("Questions to the user"): the topic in bold, w
 The reader check. Before a question is first shown in the window (shown again, or a «**Вирішено:** ...» line: no check), the Lead sends all the
 questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (haiku, from its file), with the approved goal (the settled
 decisions of the talk or task) and the picture files or links each question carries, each marked as the look now or the proposed one, and no other context. A question it
-answers `вже вирішено` is dropped from the window and the queue, not shown (one relayed from a session gets that point as a `ВІДПОВІДЬ`), except one asking a consent a rule requires that the approved goal does not already hold: it is shown. One it answers `внутрішнє` the Lead decides itself ("Owner queue and critical items"): it leaves the window and the queue, and a relayed one gets the decision as a `ВІДПОВІДЬ`; but a consent a rule requires or a change of the rules is shown, and one that meets an item of the list there is reworded to what the owner gets or loses. On `загальне` the question is asked on that one case (or one the Lead finds), in plain words, its story saying the same goes for the rest; this wins over a `plain` rewrite. On `без картинки` the missing picture is made
+answers `вже вирішено` is dropped from the window and the queue, not shown (one relayed from a session gets that point as a `ВІДПОВІДЬ`), except one asking a consent a rule requires that the approved goal does not already hold: it is shown. One it answers `внутрішнє` the Lead decides itself ("Owner queue and critical items"): it leaves the window and the queue, and a relayed one gets the decision as a `ВІДПОВІДЬ`; but a consent a rule requires is shown (a change of the rules goes to the approver, not to him, save what agent-kit's "Rule edits" still asks), and one that meets an item of the list there is reworded to what the owner gets or loses. On `загальне` the question is asked on that one case (or one the Lead finds), in plain words, its story saying the same goes for the rest; this wins over a `plain` rewrite. On `без картинки` the missing picture is made
 first (the look now is shot, the proposed one drawn with the `show-idea` slot) and sent with the question; on `без міри` the Lead adds to the story how much was looked at
 («за місяць у 40 сесіях не знайдено»), looks first when nothing was, or drops the claim. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
 the Lead adds the missing fact in plain words) and overwrites the queue item in PROGRESS.md with the shown
@@ -472,11 +474,11 @@ The Lead sorts each task before starting it and says the branch in one line (the
 2. The Lead and the Manager decide together: the task is clear, what the owner gets is already agreed (an agreed
    feature), and a choice remains inside the approved criteria, such as technical details. Start a
    Manager; the Lead answers its questions itself.
-3. What the owner gets is not agreed yet (which events reach the owner and when, how the Lead talks to the owner, how a
-   rule changes the lead's behaviour): the Lead asks the owner up to 3 text questions through the queue
+3. What the owner gets is not agreed yet (which events reach the owner and when, what a new
+   function does): the Lead asks the owner up to 3 text questions through the queue
    before any Manager starts, then starts a Manager with the answers in the task file. A «Так» to a task title
-   does not agree it. A rule-change task counts: its rule idea is what the owner gets. Exception: a
-   small rule edit is no task; the Lead does it itself ("Small rule edit").
+   does not agree it. A task that only changes how the agents work is not asked: its Manager's edits go to the approver (agent-kit's "Rule edits"), and only
+   what is still asked there is a question. A small rule edit is no task; the Lead does it itself ("Small rule edit").
 4. More than 3 questions, any question about how a screen looks, or any doubt from the owner on a
    question of branch 3: the Lead proposes a «Discuss:» session through the queue, not a talk in the Lead's
    chat, and opens it (see "Start a «Discuss:» session") only after the owner's «так». That session also builds what is
@@ -765,6 +767,8 @@ Move ask: on `MOVE idle: ...`, `move failed: ...` or `move waits: ...`, read [re
 
 Push request: on an `[EVT-<id>]` message whose first line ends with `phone push request.` or `phone push request with a chat text.`, read [pushes.md](pushes.md), "Push request".
 
+In the plugin repo every wake-up also checks `IDEAS.md` for new entries ("Plugin backlog").
+
 Skill update check, on every wake-up and right after the Lead merges work that bumps the `dev-kit` version (before the Lead's next step, a new Manager included): read `version` from
 `.claude-plugin/plugin.json` two folders above this skill's base directory and compare it with the
 version the Lead noted when it last read this skill (note it in the first status turn's tool output). If it
@@ -799,6 +803,12 @@ Zhratva, 2026-12-14: the owner wants his shortcuts and the chat to give the same
 
 ## Acceptance and merge
 
+A plain case is done by a script before the Lead hears of it (`${CLAUDE_PLUGIN_ROOT}/scripts/acceptance.py`): the `ГОТОВО` then ends with
+«Скрипт злив c/<slug> у main ...» and the list of changed docs. The Lead looks at that list, does what else the letter needs and goes on from "After the
+clean-up" below; it merges and closes nothing again. By hand it does only the closing steps the letter names as failed and,
+after «далі не йшов», every step after them; after «сесію не закрито» it first looks at what the session does now. «Скрипт не злив: <why>»,
+or no word of a script: all of this section, as follows. A letter «ГОТОВО - частина: ..., сесію не закривай» is merged only: no closing step, the session goes on. Why: the merge is the same steps each time and cost a long Lead turn.
+
 The Manager owns all doc updates. On "done", the Lead checks only the list of changed doc files (a reviewer subagent if
 there are many). Then, in the main checkout, the Lead merges with `git merge --ff-only c/<slug>`. It does not merge
 and adds its own question (merge after the owner tidies the main checkout), marked ❗, its session, if any, `чекає на тебе`, when the checkout is not on `main`, when a
@@ -830,7 +840,7 @@ is ([small-rule-edit.md](small-rule-edit.md)); never a Python or shell script ar
 
 Before acting on a Manager's `ГОТОВО` that an «Interaction:» session of the Lead names in «May message», read
 [interaction.md](interaction.md); after merging a Manager that builds a part of a talk, send that talk «Частина в main» ([discuss.md](discuss.md), "Build in the talk"). Before merging a part of a «Discuss:» session or closing it, read [discuss.md](discuss.md); before closing a «Design:» session,
-read [design.md](design.md).
+read [design.md](design.md). No session is closed while its rule edit runs: it is neither on main nor dropped (agent-kit's "Rule edits").
 
 After a merge, without asking the owner, run in the Bash tool (in PowerShell these extensionless plugin files open the
 Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin` commands run only in the Bash tool")
@@ -887,7 +897,7 @@ names) and tell him what its output says; `start` ends either (`docs/features/sa
 
 ## Plugin backlog (plugin repo only)
 
-In the plugin repo the Lead checks `IDEAS.md` on start (a restart included) and at every message to the owner; a new
+In the plugin repo the Lead checks `IDEAS.md` on start (a restart included), at every wake-up and at every message to the owner; a new
 entry is one with no `Verdict:` line. On a new entry or a `ДО ВІДОМА` letter, read [plugin-backlog.md](plugin-backlog.md).
 
 ## Small rule edit

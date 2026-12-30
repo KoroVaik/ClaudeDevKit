@@ -60,11 +60,19 @@ Project rules lose the repeats the plugin covers (for example «commit finished 
 with the plugin are settled on the way. Edits in other repos go through their own leads or rules.
 Why: owner, 2026-12-11: «Так».
 
-### Say where a rule edit lives
-Before a rule edit the agent says where it will live (the user's global rules, a plugin, a project) and whether it is
-a direct edit or a backlog entry, in a neutral form, and applies it after the user's yes.
-Why: owner, 2026-12-11: «якраз про це і говорив, що усі такі зручні штуки... синтаксичний сахар, є сенс винести в
-плагін».
+### Rules change without asking you
+A session changes a rule by itself: another agent, the approver, reads the edit and says yes or no, and a doubt is a no. You see one line once the
+rule is in force: `**Правило змінено:** відповіді коротші. Не подобається - напиши «поверни».` It holds in every session and
+for every reason of an edit: a mistake you point out, one the session notices, an idea in a talk, a request from another project. When you pointed the
+problem out and the edit was turned down, you see why in one line, `**Правило не змінено:** <причина>`.
+You are still asked, in the old form with «Записати правило, що ...?», about money, a loosened guard or ban (the approver's own rules too), work you do by
+hand and a step that is hard to undo; the rest of such an edit does not wait for you.
+Why: owner, 2026-12-30: «це печально, що мене всюди воно питає про ці правила, бо я все рівно все це опрулю і особо не заморачуюсь», then «Так» to
+«невдала правка може прожити кілька днів, поки її помітиш ти або ретро. Записати правило, що правки правил схвалює окремий помічник, а не ти?».
+
+### «поверни» takes one change back
+«поверни», in any session, takes back that one rule change and nothing else, also when the same file was edited later. With no name it means the change that
+session showed last, else the latest one shown. The session never asks which: its answer names it, `**Повернуто:** <що>`. That change is not tried again.
 
 ### Windows-only parts switch themselves off
 The shell trap checks and the scripts folder work only on Windows and do nothing elsewhere.
@@ -128,7 +136,16 @@ check.
 - With `dated_quotes_check` on, adding a `Why: owner, <date>: «...»` line to a skill is refused, and the same line in
   a feature file passes ("History stays in git").
 
+- After «знову забагато тексту» a session names the mistake and its cause and asks nothing; once the approver said yes and the rule is on main it writes
+  one line «**Правило змінено:** ...». A reply with that line, or with the grey line of the running edit, passes the check of the mistake form.
+- «поверни» takes out the lines of that edit only: a later edit of the same file stays, and with a later edit of the same lines nothing changes until the
+  session took it out by hand.
+- An edit that loosens a guard, or changes the approver's own file, comes back from the approver with «ask the owner».
+
 ## Built in
+- `plugins/rules-kit/agents/approver.md`
+- `plugins/rules-kit/skills/edit-rules/SKILL.md`
+- `plugins/rules-kit/scripts/owner_undo.py`
 - `plugins/agent-kit/rules.md`
 - `plugins/agent-kit/values.json`
 - `plugins/agent-kit/hooks/`

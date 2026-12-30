@@ -29,7 +29,7 @@ scratchpad file.
   added and the new size of the work, so the user knows the work grew. Anything outside the plan's own changes is
   recorded, not fixed.
 - Stop and ask only when a step fails after those rounds, a step not on the list is needed, or a choice is the user's.
-- Still a separate yes, even inside a plan: a push, deleting data, a browser with the user's sign-ins, a launch on the
+- Still a separate yes, even inside a plan: a push, deleting data, a browser with the user's sign-ins (but for renewing an expired sign-in: browsers.md), a launch on the
   costliest model class.
 - One report and the one next question after the last step.
 - Write the plan once, as the closing message after wrap-up; nothing before it and no second message with findings.

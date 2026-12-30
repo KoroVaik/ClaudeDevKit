@@ -27,14 +27,39 @@ So the pause of 5 minutes is dropped, and the whole process is meant, not one pa
   skips mid-turn messages.
 - Not checked: a message typed from the phone between the stop and the load (a throwaway session would show it).
 
-## Proposal (the Lead; waits for the owner's yes)
+## What the owner decided (2026-12-30)
 
-A session he talks with, whose context is full, does what an idle one does since 2026-12-24 ([the approval](compact-waits-for-owner.md)): it saves the
-handoff with `--pause`, the chat and the open question stay, his next message starts the compact and is answered in the new chat. Costs: that
-answer comes about 40 s later, and the pause line shows in the middle of a talk. A compact he asks for stays as it is.
+- «ми можемо просто писати в кінці кожного повідомлення, що зараз буде компакт, типу, бо в тому моменті він тупо зверху був цей надпис, я не побачив і
+  почав писати свій промпт.»
+- To the Lead's idea that the compact starts only with his next message (that answer about 40 s later): «Як на мене, автоматичний компакт
+  непогана штука, на що чекати 40 секунд.» So that idea is dropped: the compact of a full context in a talk stays automatic, with no wait
+  for his message and no minutes of silence.
 
-With any answer: fix the defect above, and check a new message before the stop, not only a running turn.
+## What he gets
 
-Weighed and not proposed: the leads' "quiet" check (its window is the 5 minutes he refused, and an open question may block it for
-hours); a higher fill limit (only delays the same cut); the built-in compact (no exact notes, may fire in mid-turn); loading the
-handoff by a start hook to shorten the gap (an untested idea; the builder may try it).
+1. From the moment a session decides to compact until it happens, every reply ends with the notice as its very last line, below the count line
+   and the grey lines. In the case it stood once, above the count line (20:33:12), and the next reply (20:34:02) had none.
+2. The notice is a normal line with a bold label, not grey, at most 36 characters, in the style of agent-kit's "Message forms", and says when.
+   A hook checks that it is there and last.
+3. When he writes after the notice, the old chat does not answer him and then vanish 15 s later, as in the case: his message is answered once, in
+   the new chat, or in the old one with the compact put off until that answer is given and read by the usual short gate. The builder picks the
+   one that loses nothing and costs him the least time, and says why here.
+4. A question that was open is asked again in the new chat, in full (today's rule; check that it holds).
+
+The compact he asks for and the pause of an idle session (50 minutes) stay as they are.
+
+## Defects to fix with it
+
+- `_owner_text` in `session_mailbox.py` and `Get-GoCarryOver`: the messages of his stored as a list, and those written in mid-turn, are not seen ("Found" above).
+- After `--go` only a running turn is rechecked: a new message of his must be seen right before the stop too.
+- Check on a throwaway session what happens to a message sent between the stop and the load; a phone is not needed for a first check.
+
+## Success criterion
+
+- A replay of the case (20:31-20:35) and of the 18 full-context moves of 2026-12-16 to 30 shows the notice last in every reply and no answer cleared right after it was given.
+- Tests cover a message as a list, one in mid-turn, one after `--go`, and the notice as the last line.
+- The gap from `/clear` to the first text is not longer than now (median 30 s); an idea to shorten it (the handoff loaded by a start hook) may be tried, not required.
+
+## State
+
+- 2026-12-30: handed to a Manager.
