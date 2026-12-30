@@ -21,6 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## In flight
 
 - 2026-12-30, 21:10 · «M: Ретро по частинах» (branch `c/retro-parts`): the retro split into a daily cheap read, fixing runs only when needed and a weekly deep reading ([plans/discuss-rare-retro.md](plans/discuss-rare-retro.md), «Owner's approval», point 2; task file `plans/retro-in-parts.md` on the branch).
+- 2026-12-30, 21:24 · Held by the Lead: this project's retro (`retro due: retro - 100 new messages`). The count of messages stops being a reason in the agreed design, and «M: Ретро по частинах» edits the retro's own files now. Start it once that is in main, if the new conditions say so; a `critical` line is not held.
 - 2026-12-30, 20:42 · Owner: the custom compact in a talk with him is crooked, sort it out. The process is looked through; one question to him is open, then a Manager builds it ([plans/compact-process.md](plans/compact-process.md)).
 - 2026-12-30, 20:55 · «Discuss: Дизайнер для будь-якої сесії» (branch `c/designer-any`): how a UI/UX designer works in any session; owner: «Друге так» ([plans/designer-in-any-session.md](plans/designer-in-any-session.md)).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
