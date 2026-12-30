@@ -35,21 +35,35 @@ Every change of rule text is a retro item, with no exception: the retro makes th
 elsewhere (an edit you asked for in a session is made there at once and checked by the retro; an edit a Lead or
 Manager made on its own is found by its sweep of the rule commits). Rule text is what the retro's rule sets cover:
 `CLAUDE.md` files, `.claude/` rules, skills, agents, plugin rule files and rule docs, `docs/standards/`, your global
-rules and agent-kit. The split: (1) the retro keeps the quality of the rules, agents and skills; (2) the weekly docs
-cleanup keeps each project's own docs, their facts and everything that points somewhere (links, paths,
-placeholders), a broken link or path inside a rule file included; (3) the project's logic (code, files, data,
-comments in code) belongs to the project's own sessions: the cleanup never edits code, and a docs-vs-code mismatch
-becomes an item for a task session. In a project with no rule subscription of its own the retro may itself change only
-words and sentences of its `CLAUDE.md` files and `docs/standards/`.
+rules and agent-kit. One kind is made but not tracked: a repeat the retro found or was handed (below). The split: (1)
+the retro keeps the quality of the rules, agents and skills; (2) the weekly docs cleanup keeps each project's own
+docs, their facts and everything that points somewhere (links, paths, placeholders), a broken link or path inside a
+rule file included; (3) the project's logic (code, files, data, comments in code) belongs to the project's own
+sessions: the cleanup never edits code, and a docs-vs-code mismatch becomes an item for a task session. In a project
+with no rule subscription of its own the retro may itself change only words and sentences of its `CLAUDE.md` files and
+`docs/standards/`.
 Why: owner, 2026-12-13 («Discuss: Ретро і прибирання документів»): «Всі зміни в
 правила - це ретро-айтеми, без виключень».
 
 ### The docs cleanup's rule findings are fixed at once
 A finding of the weekly docs cleanup that would change rule text comes to the retro as an item of the rule set that
 owns the file. The retro fixes it in its next run with no wait for a repeat, ahead of the weekly cap: the problem is
-plain in the text. The approver and the commit still gate it, and its replay checks only that no good part breaks.
+plain in the text. The approver and the commit still gate it, and its replay checks only that no good part
+breaks (a repeat or a clash has no replay: below).
 A rule file the retro may not change itself becomes a task, as for any finding.
 Why: owner, 2026-12-13 («Okay»): «Знахідку прибирання в правилах ретро править одразу, без чекання на повтор».
+
+### The retro looks for repeats in old rules
+Each run also searches a few old rule files, the ones no run has searched for the longest, for a rule written twice or
+two rules that disagree. A find is fixed in the same run while its spend cap allows: one home keeps every detail (of
+two rules that disagree, the side the text shows to be right), the other place gets a link with a few words on what is
+there. One check comes before it lands, by the approver: no detail is lost and every reader still reaches the home.
+There is no replay and no later check of its effect, it needs no second sighting and does not count to the weekly cap;
+the same holds for a repeat or a clash the docs cleanup hands over. When the text does not show which of two rules is
+right, nothing is guessed: the run's closing report asks. A file the retro may not change itself becomes a task, and
+the limits on its own files hold, as for any fix.
+Why: owner, 2026-12-30 («Discuss: Повтори в правилах»): «якщо знаходиться от така дублікація, там, наприклад, або
+невідповідність, то це просто фікситься, там не треба саппортити цю зміну і перевіряти, чи добре вона вплинула».
 
 ### Items are local files, one per cause, one folder per rule set
 Each finding becomes an item file in a local folder of the rule set it concerns (a plugin, your global rules or a
@@ -108,23 +122,23 @@ expiry: owner, 2026-11-24.
 
 ### Two checks replace your yes
 Each fix is approved by an independent agent on another model than the one that wrote it (the retro session is a
-helper session the owner is not in, so it runs on Sonnet and the approver on Opus; a deleted rule and a change of
-what the agent may change itself included), then replayed on past session parts: it lands only if it covers every part where the
-problem happened and breaks none of up to 5 parts of the same skill or agent that went well. Each fix is its own
-commit. Why: owner, 2026-11-24 («Мінімізуй мою участь, я всеодно буду бездумно апрувать. Краще додай більш надійні
+helper session the owner is not in, so it runs on Sonnet and the approver on Opus; a deleted rule and a change of what
+the agent may change itself included), then, except a merged repeat, replayed on past session parts: it lands only if
+it covers every part where the problem happened and breaks none of up to 5 parts of the same skill or agent that went
+well. Each fix is its own commit. Why: owner, 2026-11-24 («Мінімізуй мою участь, я всеодно буду бездумно апрувать. Краще додай більш надійні
 верифікації»). Weak spot accepted: an agent checking an agent may share its blind spots; a bad change to how
 sessions talk to you shows only in chat.
 
 ### Every change is checked by later sessions and reverted when it failed
-Every rule edit, not only the retro's own fixes, is checked by reading the sessions started after it reached main:
-an edit of a project's rules in that project's sessions, an edit of a plugin or your global rules in the sessions of
-every project (and whether it clashes with that project's own rules). The session that edits a rule records it; the
-retro finds rule commits made without that record itself. Verdicts: worked, did not work, not met yet, or needless
-(its situation never met in a month, or it repeats another rule), which the retro removes. A retro fix that did not
-work is reverted by the retro itself and gets one second try by other means; after a second failure it is parked;
-another session's edit that did not work becomes a new finding instead. A new problem in a file a recent fix touched
-is linked to that fix as a possible breakage. A refusal or a repeat at a tool counts as the problem coming back only
-with the same reason or the same program, never any refusal of that tool.
+Every rule edit except a repeat the retro found or was handed, not only the retro's own fixes, is checked by reading
+the sessions started after it reached main: an edit of a project's rules in that project's sessions, an edit of a
+plugin or your global rules in the sessions of every project (and whether it clashes with that project's own rules).
+The session that edits a rule records it; the retro finds rule commits made without that record itself. Verdicts:
+worked, did not work, not met yet, or needless (its situation never met in a month, or it repeats another rule), which
+the retro removes. A retro fix that did not work is reverted by the retro itself and gets one second try by other
+means; after a second failure it is parked; another session's edit that did not work becomes a new finding instead. A
+new problem in a file a recent fix touched is linked to that fix as a possible breakage. A refusal or a repeat at a
+tool counts as the problem coming back only with the same reason or the same program, never any refusal of that tool.
 Why: owner, 2026-12-13 («Discuss: Ретро і його сповіщення»): every rule fix, «абсолютно всі», becomes a check item,
 global rules included.
 
@@ -144,7 +158,8 @@ changes. Each has a short title with who works differently now in brackets, then
 plain words), «Рішення» (what is different now) and, when it saves limit, «Економія». A closed «Детальніше» under it
 holds the real case, the change more fully, what was fixed (a skill, an agent, a command) and whether it helped. A change
 recorded with no such details shows without them; the retro fills the missing texts before the report. The list includes
-the edits other sessions made from the retro's findings or by themselves, once checked. A change you raised yourself
+the edits other sessions made from the retro's findings or by themselves, once checked
+(a merged repeat at once). A change you raised yourself
 (your remark or request) and said yes to in a session is left out, of the count in the offer too. Interesting means it changes
 what you see or do, or saves at least 3% of the weekly limit; the rest is one line at the end («Ще 10 дрібних змін,
 разом ~5% ліміту»), and the report ends with what the retro itself cost. On your ask the Lead shows what the retros
@@ -239,6 +254,9 @@ his picks.
 - The retro's second fix of its own files in one week, on its own finding: refused.
 - A retro run ends: its last message is its report to the Lead, never a question in its own chat.
 - The weekly docs cleanup finds a rule written in two homes: the next retro run fixes it, with no second sighting.
+- Two rule files repeat one rule, one with a detail more: a retro run that searches one of them leaves one home with
+  that detail and a link in the other file; no later run lists that fix for a check, while it still lists an ordinary one.
+- Two retro runs in a row, with rule files left that no run has searched: the second searches others.
 
 ## Built in
 - `plugins/rules-kit/scripts/retro.py`

@@ -5,7 +5,7 @@ reverts and revert requests, the done list and the spend cap. No model here; `re
 Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `skills/retro/SKILL.md`): a `# ` title
 (Ukrainian, the done list quotes it), then `- name: value` lines; this module reads and writes:
 
-    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix | needless
+    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix | needless | settled
     - owner-pointed: yes
     - seen: <YYYY-MM-DD> | <session title (id8)>[ / subagent <type>] | <the finding line>
     - fix: <YYYY-MM-DD> | <set> | <commit hash> | <files, relative to the set root, `, `> | <what it removed or merged>
@@ -41,11 +41,17 @@ A new line goes after the last `- ` line of the head (the lines before the first
   docs-run `seen:` line, else nothing changes (`known`). They never expire, their fixes do not count to the cap (the
   done-list `fixed` line carries `"kind": "docs run"`), and replay writes good parts only. That they need no repeat
   sighting is the retro skill's rule: no code decides "fix now".
+- Repeats (docs/features/fix-agent-problems-in-the-retro.md, "The retro looks for repeats in old rules"; `docs-finding
+  --repeat`): a rule written twice or two rules that disagree, found by the retro's own search or handed over by the docs
+  run: head line `- kind: repeat`, `seen:` lines with `repeat` in place of `docs run`, else a docs-run item in every way
+  above, but the retro skill lands it with no replay. Its landed fix (`fixed`, or `edit_item` for one another session built) gives the closed status `settled`
+  (SETTLED), which `check`, the due checks, possible breakage and the self-fix verdict rule never read: its effect is
+  not checked later. `revert` makes it `rejected`: there is no second try.
 - Expiry (`expire`, run by `items`): an item with status `waiting`, exactly one `seen:` line and that sighting
   EXPIRE_DAYS or more days old gets `status: expired` and a done-list line. Urgent items never wait, so never expire;
   docs-run items never expire.
 - Cap (`landed`): the `fixed` and `sign added` lines of the done list for a set in the last 7 days, today included
-  (only fixes `fixed` recorded with a commit), docs-run fixes left out; FIXES_PER_WEEK per set. Urgent
+  (only fixes `fixed` recorded with a commit), docs-run and repeat fixes left out; FIXES_PER_WEEK per set. Urgent
   fixes land over the cap (the skill says when).
 - Possible breakage (`breakage`): a new finding line that names a file of a `fix:` line of an item with status
   `fixed` dated in the last BREAKAGE_DAYS days.
@@ -99,7 +105,7 @@ A new line goes after the last `- ` line of the head (the lines before the first
   set, shown by `rules-kit due` as `question`), `why` = `question_why(item)`, one Ukrainian line.
 - Revert request (`request`): `<data>/requests/<set>--<key>.json`; `items` of the reviewing project lists them.
 - Done list: `<data>/done.jsonl`, one JSON object per action: `{"date", "set", "key", "action", "text"}` (and
-  `"kind": "docs run"` on a docs-run item's fix); `action`
+  `"kind": "docs run"` or `"repeat"` on such an item's fix); `action`
   one of ACTIONS; `text` one Ukrainian line. The action `out-of-turn retro` was written by older versions of
   `retro.py` (a critical finding started a retro out of turn; its text `Позачергове ретро <project>: ...`); it is no
   longer written, its old lines still show in `rules-kit list` (the Lead shows it on the owner's ask).
@@ -185,7 +191,10 @@ OTHERS_PREFIXES = ("edit-", "check-")  # items of edits other sessions made (`ch
 OWNER_POINTED = "owner-pointed: yes"
 OTHERS_FIX_ENDS = ("session edit", "handed edit", "sweep edit")  # the last field of `edit_item`'s `fix:` line
 DOCS_KIND = "docs run"  # the `kind:` of a docs-run item and the `kind` of its done-list fix line
-REOPEN_STATUSES = ("fixed", "worked", "rejected")  # a docs-run item reopens from these only on a changed passage
+REPEAT_KIND = "repeat"  # the same for a repeat or a mismatch in rule text (module doc, "Repeats")
+TEXT_KINDS = (DOCS_KIND, REPEAT_KIND)  # problems plain in the text: no expiry, no cap, no problem part
+SETTLED = "settled"  # the closed status of a landed repeat fix: no later check
+REOPEN_STATUSES = ("fixed", "worked", "rejected", SETTLED)  # a docs-run item reopens from these only on a changed passage
 MARK_ACTIONS = {"worked": "worked", "second-try": "second try handed", "parked": "parked",
                 "handed": "handed"}  # the marks that go to the done list
 MARK_WORDS = {"worked": "Перевірено, зміна спрацювала", "second try handed": "Друга спроба передана Lead як задача",
@@ -358,7 +367,17 @@ class Item:
     @property
     def docs_run(self):
         """Whether the item came from the weekly docs run (module doc, "Docs-run items"): a `- kind: docs run` line."""
-        return any(line.strip() == f"- kind: {DOCS_KIND}" for line in self.lines)
+        return self.text_kind == DOCS_KIND
+
+    @property
+    def text_kind(self):
+        """The item's kind when it is one of TEXT_KINDS, else None."""
+        return next((kind for kind in TEXT_KINDS if any(line.strip() == f"- kind: {kind}" for line in self.lines)), None)
+
+    @property
+    def landed_status(self):
+        """The status a landed fix gives the item: `settled` for a repeat (module doc, "Repeats"), else `fixed`."""
+        return SETTLED if self.text_kind == REPEAT_KIND else "fixed"
 
     def fix_dates(self):
         return [day(match.group(1)) for match in map(FIX_ANY.match, self.lines) if match]
@@ -416,7 +435,7 @@ def items_of(sets_root, names):
 
 
 def record(data_dir, set_name, key, action, text, when=None, kind=None):
-    """Append one action to the done list (module doc); `kind`: `docs run` for a docs-run item's fix."""
+    """Append one action to the done list (module doc); `kind`: the TEXT_KINDS kind of the fixed item."""
     entry = {"date": (when or datetime.date.today()).isoformat(), "set": set_name, "key": key, "action": action,
              "text": " ".join(str(text).split())}
     if kind:
@@ -459,7 +478,7 @@ def expire(data_dir, sets_root, names, today=None):
     done = []
     for item in items_of(sets_root, names):
         seen = item.seen()
-        if item.status.lower() != "waiting" or len(seen) != 1 or not seen[0][0] or item.docs_run:
+        if item.status.lower() != "waiting" or len(seen) != 1 or not seen[0][0] or item.text_kind:
             continue
         if (today - seen[0][0]).days < EXPIRE_DAYS:
             continue
@@ -476,10 +495,10 @@ def landed(data_dir, name, today=None):
     """The fixes the retro landed for the set in the last 7 days, today included (the weekly cap counts them): the
     `fixed` and `sign added` lines of the done list, which `fixed` writes with the commit it recorded. The hand-written
     `fix:` lines of `check-<slug>` items (other sessions' plugin commits) are not the retro's fixes and do not count,
-    nor do the fixes of docs-run items (`"kind": "docs run"`)."""
+    nor do the fixes of docs-run and repeat items (the entry's `kind`)."""
     return sum(1 for entry in read_done(data_dir, 7, today)
                if entry.get("set") == name and entry.get("action") in ("fixed", "sign added")
-               and entry.get("kind") != DOCS_KIND)
+               and entry.get("kind") not in TEXT_KINDS)
 
 
 def recent_fixes(sets_root, names, today=None):
@@ -809,7 +828,7 @@ def replay(item, registry, projects_root, data_dir, project_of=None, files=(), t
     written = []
     problem_sessions = set()
     kinds = set(file_kinds(registry, files))
-    for _, text in [] if item.docs_run else item.seen():  # a docs-run item has no problem part: good parts only
+    for _, text in [] if item.text_kind else item.seen():  # a docs-run or repeat item has no problem part: good parts only
         id8, agent, kind_name, lines = seen_place(text)
         if not id8:
             continue
@@ -1433,18 +1452,18 @@ def describe(sets_root, change, texts):
 
 
 def fixed(item, data_dir, set_name, commit, files, what="", sign=False, today=None, change=None):
-    """Record a landed fix (module doc): the `fix:` line, status `fixed`, a done-list line. `change`: the dict of
+    """Record a landed fix (module doc): the `fix:` line, status `fixed` (a repeat: `settled`), a done-list line. `change`: the dict of
     `line_of`; with one (and a `change` text) a `change:` line with source `retro` is added too."""
     today = today or datetime.date.today()
     item.add(f"- fix: {today.isoformat()} | {set_name} | {commit} | {', '.join(files)} | {' '.join(what.split()) or '-'}")
     if change and field(change.get("change")):
         item.add(line_of(today, "retro", change))
-    item.set_status("fixed")
+    item.set_status(item.landed_status)
     item.write()
     action = "sign added" if sign else "fixed"
     text = (f"Додано ознаку в підписку {set_name}: {item.title}" if sign else
             f"Виправлено правило ({', '.join(files) or set_name}): {item.title}")
-    record(data_dir, set_name, item.key, action, text, today, kind=DOCS_KIND if item.docs_run else None)
+    record(data_dir, set_name, item.key, action, text, today, kind=item.text_kind)
 
 
 def docs_passage(text):
@@ -1453,25 +1472,25 @@ def docs_passage(text):
 
 
 def last_docs_passage(item):
-    """The passage of the item's last docs-run `seen:` line (`<date> | docs run | <file> | <passage>`), or None."""
+    """The passage of the item's last `seen:` line of a TEXT_KINDS kind (`<date> | <kind> | <file> | <passage>`), or None."""
     found = None
     for _, rest in item.seen():
         fields = [part.strip() for part in rest.split("|")]
-        if len(fields) >= 3 and fields[0] == DOCS_KIND:
+        if len(fields) >= 3 and fields[0] in TEXT_KINDS:
             found = " | ".join(fields[2:])
     return found
 
 
-def docs_finding(sets_root, set_name, key, title, file, passage, change, project, today=None):
-    """Write or update a docs-run item (module doc, "Docs-run items"); returns `new`, `seen`, `reopened` or `known`."""
+def docs_finding(sets_root, set_name, key, title, file, passage, change, project, today=None, kind=DOCS_KIND):
+    """Write or update a docs-run or repeat item (`kind`; module doc, "Docs-run items", "Repeats"); returns `new`, `seen`, `reopened` or `known`."""
     today = today or datetime.date.today()
     passage = docs_passage(passage)
-    seen_line = f"- seen: {today.isoformat()} | {DOCS_KIND} | {docs_passage(file)} | {passage}"
+    seen_line = f"- seen: {today.isoformat()} | {kind} | {docs_passage(file)} | {passage}"
     proposal = f"Пропозиція: {' '.join(str(change or '').split())}"
     path = Path(sets_root) / set_name / "items" / f"{key}.md"
     if not path.is_file():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f"# {field(title) or key}\n- status: waiting\n- kind: {DOCS_KIND}\n- from: {field(project)}\n"
+        path.write_text(f"# {field(title) or key}\n- status: waiting\n- kind: {kind}\n- from: {field(project)}\n"
                         f"{seen_line}\n\n{proposal}\n", encoding="utf-8")
         return "new"
     item = Item(path, set_name)
@@ -1480,8 +1499,9 @@ def docs_finding(sets_root, set_name, key, title, file, passage, change, project
         if last_docs_passage(item) == passage:
             return "known"
         item.set_status("waiting")
-        item.add(f"- mark: {stamp_text(today)} | waiting | the docs run saw a changed passage")
+        item.add(f"- mark: {stamp_text(today)} | waiting | the {kind} finding has a changed passage")
         result = "reopened"
+    item.lines = [f"- kind: {kind}" if line.startswith("- kind:") else line for line in item.lines]
     item.add(seen_line)
     if proposal not in item.lines:
         item.lines += ["", proposal] if item.lines and item.lines[-1].strip() else [proposal]
@@ -1535,7 +1555,7 @@ def self_fix_refusal(item, set_name, files, sets_root, today=None):
 
 def edit_item(sets_root, set_name, key, title, commit, files, when, source, change, item=None):
     """Write (or, for an existing key or `item`, update) the item of an edit another session made (module doc,
-    "Edits of other sessions"): status `fixed`, a `fix:` line whose last field is `source` and a `change:` line.
+    "Edits of other sessions"): status `fixed` (a repeat: `settled`), a `fix:` line whose last field is `source` and a `change:` line.
     `change`: the dict of `line_of`; with a true `asked` its line has the source OWNER, the `fix:` line keeps `source`. Never a done-list line: these fixes do not count to the weekly cap."""
     if item is None:
         path = Path(sets_root) / set_name / "items" / f"{key}.md"
@@ -1549,7 +1569,7 @@ def edit_item(sets_root, set_name, key, title, commit, files, when, source, chan
         item.add(f"- fix: {when.isoformat()} | {', '.join(files)} | {source} edit")
     if field(change.get("change")):
         item.add(line_of(when, OWNER if change.get("asked") else source, change))
-    item.set_status("fixed")
+    item.set_status(item.landed_status)
     item.write()
     return item
 
@@ -1660,6 +1680,12 @@ def revert(item, data_dir, repo, today=None, ask=None, change=None, dry_run=Fals
         remove_request(data_dir, item.set, item.key)
         how = f"restored {', '.join(paths)} to before {commit[:8]}" if partial else f"reverted {commit[:8]}"
         return True, f"{how} in {repo}; status {NEEDLESS} (needless edit removed)"
+    if item.text_kind == REPEAT_KIND:  # nothing else to try: the repeat stays, and is not found again
+        item.set_status("rejected")
+        item.write()
+        record(data_dir, item.set, item.key, "reverted", f"Повернуто зміну: {item.title}", today)
+        remove_request(data_dir, item.set, item.key)
+        return True, f"reverted {commit[:8]} in {repo}; status rejected (a repeat has no second try)"
     item.set_status("parked" if second else "reverted")
     item.write()
     record(data_dir, item.set, item.key, "reverted", f"Повернуто зміну, бо не спрацювала: {item.title}", today)

@@ -17,7 +17,10 @@ topic). Read all of them, and the transcript lines a sighting names when the ite
 
 Approve only when all hold:
 - the item is real and its cause is the rule text the diff changes: the sightings show the agent going wrong because
-  of that text, or for lack of it;
+  of that text, or for lack of it. An item of kind `repeat` has no such sighting: instead, read both places as they
+  were before the diff; they give the same instruction, or disagree and the text itself shows which side is right, and
+  after the diff the home holds every detail either had, except the side the text shows to be wrong, and every reader
+  of the removed copy still opens a file that names the home. You are the only check of such a fix;
 - the diff is the smallest change that removes that cause in every case of it, not only the sighted one, and it removes or merges as much as it adds: the rules do
   not grow;
 - it keeps every other rule of the read set true: no duplicate, no clash, no pointer to a file, skill, agent or

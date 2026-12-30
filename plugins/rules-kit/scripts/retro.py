@@ -93,11 +93,14 @@ default one when it has no file, is reviewed by that project).
                                                   `change:` line, source `session`; --item: that retro item gets them,
                                                   source `handed`; --asked: source `owner` (`scripts/fixes.py`), never in the
                                                   report; a file of no set: `no set: <file>` (see "Sweep")
-    rules-kit docs-finding [--project DIR] --file F --passage TEXT --change TEXT [--key KEY]
+    rules-kit rule-files [--project DIR] [--checked PATH ...]
+                                                  the rule files the retro searches for repeats this run, or stamp them
+                                                  as checked (see "Rule files")
+    rules-kit docs-finding [--project DIR] --file F --passage TEXT --change TEXT [--key KEY] [--repeat]
                                                   the weekly docs run's rule-text finding as a retro item of the set
                                                   owning F (see "Docs finding"); `docs item: <set>/<key>`, `known:
                                                   <set>/<key>`, or `no set: <file>` (exit 0)
-    rules-kit docs-finding [--project DIR] --from-item PATH
+    rules-kit docs-finding [--project DIR] --from-item PATH [--repeat]
                                                   move an open docs item (`docs-items/<key>.md`) to the retro:
                                                   `moved: <path> -> <set>/<key>` or `kept: <path> (<why>)`
     rules-kit benefits [--plan "Max 5x"]          the temporary Claude benefits known; sets the plan (`claude_benefits.py`)
@@ -329,9 +332,10 @@ file of a recent fix ends `| possible breakage: <key>`, `fixes.breakage`); the r
 (`## Revert requests`, `<set> | <key>`); for each set under `### <set> (<its items folder>)` one line per `items/*.md`
 file `<cause-key> | <status> | <kind> | sightings <N> | cost <X.Y>%` (N = the lines starting `- seen:`; cost = the sum of
 the numbers `<X>% of the weekly limit` in those lines, which the spend plugin's findings carry, `cost 0%` for none), the
-docs-run items first (kind `docs run`, see "Docs finding"), then the costliest, then the most seen, then by key (the
+docs-run items first (kind `docs run`, see "Docs finding") and the repeats last (kind `repeat`: a real problem goes
+before them under the spend cap), in each group the costliest, then the most seen, then by key (the
 retro fixes in that order); and per set `landed fixes in the last 7 days (<set>): <N> of FIXES_PER_WEEK`
-(`fixes.landed`, docs-run fixes left out). It records the `new/` file names it
+(`fixes.landed`, docs-run and repeat fixes left out). It records the `new/` file names it
 showed (`<set>/<file>`); `done` moves exactly those to `seen/` of their set, sets `last_review`, records `retro_branch`
 (`--branch`, else none) and deletes what is older than SEEN_DAYS in `seen/`. Findings that came after `items` stay
 new. `items`, `add` and `done` print the work of the first run (the migration) on stderr.
@@ -434,9 +438,9 @@ window there, so what came in between waits for the next offer. Never offered: f
 before it. Ends are whole minutes, as the item lines are. `--days N`: the last N days, nothing stamped. One change on
 several items (same text) shows and counts once. Changes: the `change:` lines (`scripts/fixes.py`; written with the
 time of day, a line with none counts from the start of its day) of the items of the sets the project reviews; one with
-source `retro` counts by its own moment while its item is `fixed`, `worked` or `needless` (the removal of a needless
-edit, `revert --change`), one of any other source (`session`, `handed`, `sweep`) only once its item is `worked`, by the
-moment of that verdict (its `mark:` line), so a verdict after the next offer still shows; one with source `owner` (he asked for it himself) never; a `fixed` or `worked` item with a `fix:` line in the window and no `change:` line is
+source `retro` counts by its own moment while its item is `fixed`, `worked`, `settled` or `needless` (the removal of a needless
+edit, `revert --change`), one of any other source (`session`, `handed`, `sweep`) only once its item is `worked` or `settled`, by the
+moment of that verdict (its `mark:` line), so a verdict after the next offer still shows; one with source `owner` (he asked for it himself) never; a `fixed`, `worked` or `settled` item with a `fix:` line in the window and no `change:` line is
 one small hidden change with no saving. The page, plain Ukrainian, every recorded text escaped, a missing one left out:
 - the heading `Ретро <repo folder> за тиждень` (`за N днів` for `--days` other than 7);
 - each interesting change: the title line `<n>. <title>` bold and ` (<where>)` not bold (no title: `<n>.` before the
@@ -554,7 +558,15 @@ weekly run (`# <title>`, `- status:`, `- seen: <date> | <file and passage>`, bod
 `Виправлення:`, `Стане:`): status `owner` or `open` and a path in its `seen:` text owned by a set (the first such
 path) make the item KEY = the docs item's file name, passage `Було:` (else the `seen:` text), change `Виправлення:`
 plus `Стане:`; printed `moved: <path> -> <set>/<key>`, else `kept: <path> (<why>)`. The docs item is not changed: the
-caller closes it.
+caller closes it. `--repeat`: the finding is a rule written twice or two rules that disagree (kind `repeat`, default key
+`repeat-...`, `scripts/fixes.py`, "Repeats"); the docs run and the retro's own search both write it so.
+
+Rule files (docs/features/fix-agent-problems-in-the-retro.md, "The retro looks for repeats in old rules"): `rules-kit
+rule-files` prints the RULE_FILES `.md` files of the sets the project reviews that no run has checked for the longest
+(never checked first), `<path> | never checked` or `<path> | checked <date>`, then `rule files: <shown> of <all>`. Left
+out: a file of type `technical` and one the set's `special editor` names. `--checked PATH ...` stamps files as checked
+now, a worktree's path counting as the main checkout's; the stamps are `rules_checked` in the project's `state.json`,
+`<set>/<path in the set>` -> ISO time, and a file that is gone is dropped.
 
 Pick (docs/features/fix-agent-problems-in-the-retro.md, "Whole sessions are read for what could be better"):
 `rules-kit pick` picks the sessions a `rules-kit:talk-reader` reads whole, by counts with no model. Window: the one of
@@ -674,6 +686,9 @@ RUNS_FOLDER = "runs"  # in the retro folder: the run file of each project (see t
 PROFILE_LINE = "## project-lead"  # the line of `.claude/dev-kit.md` that makes a project a retro project
 FIXES_PER_WEEK = fixes.FIXES_PER_WEEK  # the cap of landed fixes per set per week, shown by `items`
 DOCS_KEY_WORDS = 4  # words of the passage in a docs-run item's default key
+KIND_ORDER = {fixes.DOCS_KIND: 0, fixes.REPEAT_KIND: 2}  # the order of `items`; any other kind: 1
+RULE_FILES = 5  # `rule-files` gives this many, as many old docs as the weekly docs run takes
+RULES_CHECKED = "rules_checked"  # project state: rule file -> when its last search for repeats was
 DOCS_OPEN = ("owner", "open")  # the docs items `docs-finding --from-item` moves
 DOCS_PATH = re.compile(r"[\w./-]+\.[A-Za-z]\w*")  # a file path in a docs item's `seen:` text
 REVIEW_HOURS = 20  # no retro is due while the last review is younger
@@ -699,7 +714,7 @@ CRITICAL_LABEL_CHARS = 100  # the first critical line's kind and title in the `c
 REPORT_WEEK_DAYS = 7  # the report's window with no offer yet, and how old the last offer must be for `due` `report`
 SPEND_SET_KINDS = ("experiment alarm", "experiment result")  # the spend plugin's kinds for `spend_set()` whatever cwd
 CRITICAL_KINDS = ("experiment alarm", "move refusal")  # a finding of these kinds is critical (`due`: `critical`)
-REPORT_RETRO_STATUSES = ("fixed", "worked")  # a `retro` change counts in the report while its item has one of these
+REPORT_RETRO_STATUSES = ("fixed", "worked", fixes.SETTLED)  # a `retro` change counts in the report while its item has one of these
 SEEN_DAYS = 30  # `done` deletes what is older in `seen/`
 LOCK_NAME = "scan.lock"
 LOCK_STALE_S = 600
@@ -2312,6 +2327,11 @@ def main(argv=None):
     command.add_argument("--change", default="", help="the proposed change, plain")
     command.add_argument("--key", help="the item key (default: from the file and the passage)")
     command.add_argument("--from-item", dest="from_item", help="a docs item of the weekly run to move")
+    command.add_argument("--repeat", action="store_true", help="a rule written twice, or two rules that disagree")
+    command = sub.add_parser("rule-files")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--checked", metavar="PATH", nargs="+", action="extend", default=[],
+                         help="rule files this run searched for repeats")
     sub.add_parser("benefits").add_argument("--plan", help="set the owner's Claude plan, e.g. \"Max 5x\"")
     command = sub.add_parser("news-copies")
     command.add_argument("--into", required=True)
@@ -2437,7 +2457,10 @@ def main(argv=None):
     if args.command == "link":
         return link_command(args.project, args.flag)
     if args.command == "docs-finding":
-        return docs_finding_command(args.project, args.file, args.passage, args.change, args.key, args.from_item)
+        return docs_finding_command(args.project, args.file, args.passage, args.change, args.key, args.from_item,
+                                    repeat=args.repeat)
+    if args.command == "rule-files":
+        return rule_files_command(args.project, args.checked)
     if args.command == "self-check":
         return self_check_command(args.item, args.files, args.set_name)
     if args.command == "mark":

@@ -301,6 +301,62 @@ class FixLoopTestCase(RetroFixture):
         self.assertIn("landed in the last 7 days: 0 of 5", self.run_cmd("fixed", "--item", "docs-old", "--commit", commit))
         self.assertEqual(self.done_list()[-1]["kind"], "docs run")
 
+    # protects: Rule
+    def test_a_repeat_fix_is_settled_and_no_later_check_reads_it_while_an_ordinary_fix_is_checked(self):
+        out = self.project_cmd("docs-finding", "--repeat", "--file", "CLAUDE.md", "--passage", "Ask the lead first",
+                               "--change", "Лишити одне місце")
+        self.assertIn("docs item: repo/repeat-claude-ask-the-lead-first", out)
+        key = "repeat-claude-ask-the-lead-first"
+        self.item("ordinary", f"# О\n- status: waiting\n- seen: {TODAY} | S | x\n")
+        self.assertLess(*(self.project_cmd("items").index(f"{name} | waiting") for name in ("ordinary", key)))
+        for name in (key, "ordinary"):
+            commit = self.commit("CLAUDE.md", f"{name}\n", message=f"retro-fix: repo {name}")
+            out = self.run_cmd("fixed", "--item", name, "--commit", commit)
+        self.assertIn("landed in the last 7 days: 1 of 5", out)  # the repeat is left out of the cap
+        self.assertEqual((self.status(key), self.status("ordinary")), ("settled", "fixed"))
+        self.project_cmd("sweep")
+        checked = self.project_cmd("check")
+        self.assertIn("repo | ordinary |", checked)
+        self.assertNotIn(key, checked)
+        self.assertEqual([found[1] for found in fixes.recent_fixes(self.retro / "sets", ["repo"])], ["ordinary"])
+        again = ("docs-finding", "--repeat", "--file", "CLAUDE.md", "--change", "y", "--key", key, "--passage")
+        self.assertIn("known: ", self.project_cmd(*again, "Ask the lead first"))
+        self.project_cmd(*again, "Ask the lead twice")
+        self.assertEqual(self.status(key), "waiting")
+        keys = {self.project_cmd("docs-finding", "--repeat", "--file", f".claude/skills/{name}/SKILL.md", "--passage", "Same words",
+                                 "--change", "y").strip() for name in ("a", "b")}
+        self.assertEqual(len(keys), 2)  # the same words in two files are two repeats
+
+    # protects: Rule
+    def test_a_repeat_another_session_built_is_settled_and_a_reverted_one_gets_no_second_try(self):
+        self.item("repeat-x", f"# П\n- status: handed\n- kind: repeat\n- seen: {TODAY} | repeat | CLAUDE.md | x\n")
+        commit = self.commit("CLAUDE.md", "one\n", message="Merge the rule")
+        self.project_cmd("change", "--file", "CLAUDE.md", "--commit", commit, "--change", "Одне правило", "--why", "Дубль",
+                         "--item", "repeat-x")
+        self.assertEqual(self.status("repeat-x"), "settled")
+        self.enter_worktree()
+        self.assertIn("status rejected", self.run_cmd("revert", "--item", "repeat-x"))
+        self.assertEqual(self.status("repeat-x"), "rejected")
+
+    # protects: Rule
+    def test_rule_files_gives_the_files_unchecked_for_the_longest_and_the_next_run_gets_others(self):
+        for number in range(7):
+            self.commit(f"docs/standards/s{number}.md", "rule\n")
+        (self.repo / "docs" / "other.md").write_text("no rule file\n", encoding="utf-8")
+
+        def given():
+            lines = self.project_cmd("rule-files").splitlines()
+            return [Path(line.split(" | ")[0]) for line in lines if " | " in line]
+        first = given()
+        self.assertEqual(len(first), 5)
+        out = self.project_cmd("rule-files", "--checked", *map(str, first), "docs/other.md")
+        self.assertIn("skipped: docs/other.md", out)
+        second = given()
+        every = {path.resolve() for path in (self.repo / "docs" / "standards").glob("*.md")}
+        rest = every - {path.resolve() for path in first}
+        self.assertEqual({path.resolve() for path in second[:len(rest)]} & rest, rest)  # the unchecked come first
+        self.assertNotIn("other.md", {path.name for path in first + second})
+
     # protects: Flow
     def test_from_item_moves_an_open_docs_item_on_rule_text_and_keeps_closed_or_unowned_ones(self):
         docs = self.tmp / "docs-items"
