@@ -30,8 +30,13 @@ Talked over in «Discuss: Вигляд тексту в чаті», 2026-12-30; b
 
 ## Open
 
-- Grey service lines on the phone: a line longer than the screen does not wrap and gets a scroll bar (his screenshot, 2026-12-30: 56 characters,
-  about 43 seen). Proposed: at most 40 characters, a helper's line without its type and model: `Помічник: звірка питання (1 хв)`. Asked.
+Grey service lines on the phone (his screenshot, 2026-12-30): a line wider than the screen does not wrap and gets a scroll bar. Proposed to him, step by step:
+
+- no «Помічник:» or «Працює:»: the grey and the time say it runs, `Звірка питання (1 хв)`; the end keeps its word, `Готово: звірка питання`;
+- only the costly model class is named (his idea): `Пошук причини збою (Fable, 9 хв)`;
+- short enough for the screen. Measured 2026-12-30 (text width scaled from his screenshots; it gave the share seen on two others): of 21 real
+  lines 15 were too wide, every one of them fits once reworded. At most 36 characters: 40 wide letters do not fit. What cannot be that short (a session's
+  name, a link) stands in normal text, which wraps. Readers (`question_count.py`, `launch-line-once.py`, dev-kit's) must know a running line by its time.
 
 ## When it is built
 
