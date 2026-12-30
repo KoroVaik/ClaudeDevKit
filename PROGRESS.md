@@ -20,9 +20,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 19:40 · «M: Чому закрився Lead без пам'яті» (branch `c/lead-memory`): why Claude closed leads for low memory at 16:07-16:20 past the memory queue ([plans/lead-closed-low-memory.md](plans/lead-closed-low-memory.md)).
 - 2026-12-30, 19:35 · «Discuss: Як часто робити ретро» (branch `c/rare-retro`): step 1 of the cheaper upkeep, with the owner (the proposal: [plans/cheaper-upkeep.md](plans/cheaper-upkeep.md); its task file is on the branch).
-- 2026-12-30 · Next to start, after «M: Чому закрився Lead без пам'яті» is merged (both touch the Watcher): steps 2-5 of the cheaper upkeep (the docs check once in two weeks; a script merges a Manager's finished work; «no report» wakes the lead only for a Manager that stands; a script does Job's hourly invite check). The Lead decides them: the owner, «Два, мабуть, окей, я не знаю, що ти там придумала», then «тільки лід відповідальний за сесії менеджерів, вони системні [...] Це мають бути виключення там дуже рідкі тільки».
+- 2026-12-30, 20:05 · «M: Менше службової роботи» (branch `c/less-upkeep`): steps 2-5 of the cheaper upkeep, decided by the Lead ([plans/cheaper-upkeep.md](plans/cheaper-upkeep.md), «Decided»).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
   by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
   then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).

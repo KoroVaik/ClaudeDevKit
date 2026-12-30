@@ -102,3 +102,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Check and show Unity play](docs/epics/check-and-show-unity-play.md)
 - [ ] Check live (agent-kit 0.2.76 or later), at the next reply with two or more pictures: on the owner's phone each stands right under its line, and the question is last.
   At the same look: whether the italic caption stands apart from the picture or only in the white strip on it. [One look for service lines](docs/features/one-look-for-service-lines.md)
+- [ ] Check live at the next weekly reset (pc-kit 0.1.124 or later): new sessions start a few at a time, `memory.log` shows the others waiting, and `daemon.log` has no
+  `bg retire ... [low memory, pinned]` line in that hour. [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)
