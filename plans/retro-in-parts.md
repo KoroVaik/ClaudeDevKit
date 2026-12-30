@@ -17,4 +17,15 @@ check», wins where they differ). Figures: [What each part of the retro costs an
 
 ## State
 
-- 2026-12-30: started by the Lead.
+- 2026-12-30: started by the Lead. Built on c/retro-parts: `retro_daily.py` (daily read, causes), `retro_due.py` (when a run starts, facts lines),
+  `retro_checks.py` (script verdicts on session edits), `claude_ask.py`, the skill, `edit-rules` step 7, the watcher's `news` line, docs, versions.
+- Criterion 1 and 3: replay in the [finding](../docs/findings/retro-parts-cost-and-yield.md), «The new start conditions replayed»: 37 runs -> 19, no fix lost,
+  27 of 33 later by at most 2 days.
+- Criterion 2: a real day of Zhratva by the script alone: 48 thousand units (ClaudeDevKit: 129 thousand).
+- Criterion 4: tests `test_retro_daily.py`, class `EditCheckTestCase`.
+- Left: the answers of the approver (rule text) and the reviewer (scripts), the full test run, then merge main, remove the two finished plans as any
+  finished plan, hand in.
+- Choice beyond the design: the cause of a finding stands on its line in `new/` (`| cause: <key>`), an item file is still made only by a fixing run.
+- After it lands, two weeks later: units a week, the delay of fixes, finds of calm sessions (over 35M a week: look at the conditions again).
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD.
