@@ -124,4 +124,8 @@ Decided while building: the rule proposal lost its «Чому:» line, since the
 asking session above a question. Texts over 36 characters were shortened: «Злито: <що> в main», «Перезапуск: оновлення (30 с)», «Готово: Lead зіллє роботу
 (до 14:30)». A Lead's step note in the form of a running line is no longer caught, since it reads like a launch line.
 
-Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
+Checks: every test file passes (three Watcher ones only on a second run, the first ran out of time under load), except `test_no_addon`,
+a known failure of main (BACKLOG.md). The rule reviewer's findings are fixed; «Почати зараз?» in `autostart-gate.py` was passed to M: Режими економії.
+Not tried: the new look on his phone.
+
+Spend: ~0.5% of the weekly limit, estimate; API: 0 USD
