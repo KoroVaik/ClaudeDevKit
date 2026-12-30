@@ -79,9 +79,9 @@ def items(directory=None, out=None):
         folder_items = set_dir(name) / "items"
         for path in sorted(folder_items.glob("*.md")) if folder_items.is_dir() else []:
             status, kind, sightings, cost = read_item(path)
-            found.append((kind != fixes.DOCS_KIND, -cost, -sightings, path.stem,
+            found.append((KIND_ORDER.get(kind, 1), -cost, -sightings, path.stem,
                           f"{path.stem} | {status} | {kind} | sightings {sightings} | cost {cost_text(cost)}"))
-        rows = [row for *_, row in sorted(found)]  # docs-run items, then the costliest, the most seen, by key
+        rows = [row for *_, row in sorted(found)]  # KIND_ORDER, then the costliest, the most seen, by key
         print(f"### {name} ({folder_items})", file=out)
         print("\n".join(rows) or "(none)", file=out)
         counts.append(f"landed fixes in the last 7 days ({name}): "
@@ -432,8 +432,8 @@ def replay_command(key, set_name=None, files=(), out=None):
     for role, path, label in written:
         print(f"{role} | {path} | {label}", file=out)
     problem = sum(role == "problem" for role, _, _ in written)
-    if item.docs_run:
-        print("docs run: good parts only", file=out)
+    if item.text_kind:
+        print(f"{item.text_kind}: good parts only", file=out)
     print(f"replay {item.set}/{item.key}: problem parts {problem}, good parts {len(written) - problem}", file=out)
     return 0
 
@@ -542,7 +542,7 @@ def fixed_command(key, commit, set_name=None, what="", sign=False, out=None, cha
         print(refusal, file=sys.stderr)
         return 3
     fixes.fixed(item, retro_dir(), item.set, commit, files, what, sign, change=change)
-    print(f"fixed {item.set}/{item.key}: {commit[:8]} ({', '.join(files)}); landed in the last 7 days: "
+    print(f"{item.status} {item.set}/{item.key}: {commit[:8]} ({', '.join(files)}); landed in the last 7 days: "
           f"{fixes.landed(retro_dir(), item.set)} of {FIXES_PER_WEEK}", file=out)
     return 0
 
@@ -687,10 +687,67 @@ def kebab(text):
     return re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-")
 
 
-def docs_key(file, passage):
-    """The default key of a docs-run item (module doc, "Docs finding")."""
+RULE_FILES = 5  # `rule-files` gives this many, as many old docs as the weekly docs run takes
+RULES_CHECKED = "rules_checked"  # project state: rule file -> when its last search for repeats was
+
+
+def rule_files_command(directory=None, checked=(), out=None):
+    """Rule files (docs/features/fix-agent-problems-in-the-retro.md, "The retro looks for repeats in old rules"): `rules-kit
+    rule-files` prints the RULE_FILES `.md` files of the sets the project reviews that no run has checked for the longest
+    (never checked first), `<path> | never checked` or `<path> | checked <date>`, then `rule files: <shown> of <all>`. Left
+    out: a file of type `technical` and one the set's `special editor` names. `--checked PATH ...` stamps files as checked
+    now, a worktree's path counting as the main checkout's; the stamps are `rules_checked` in the project's `state.json`,
+    `<set>/<path in the set>` -> ISO time, and a file that is gone is dropped.
+    """
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    registry = prepare(roots=[project.root], out=sys.stderr)
+    files = {}  # `<set>/<path relative to the set root>` -> path
+    for name in reviewed_sets(registry, project):
+        found = registry.sets.get(name)
+        if found is None:
+            continue
+        for path in sorted({path for rule in found.files if rule.pattern.endswith(".md")
+                            for path in Path(found.root).glob(rule.pattern) if path.is_file()}):
+            rel = path.relative_to(found.root).as_posix()
+            owner = registry.owner(path)
+            if owner and owner.set is found and found.type_of(path) != "technical" and \
+                    "/.claude/worktrees/" not in f"/{rel}" and rel not in (found.special_editor or ""):
+                files[f"{name}/{rel}"] = path
+    folder = project_folder(project)
+    with project_lock(folder) as held:
+        if not held:
+            return state_busy()
+        state = load_project(folder)
+        stored = state.get(RULES_CHECKED)
+        dates = {key: value for key, value in (stored if isinstance(stored, dict) else {}).items()
+                 if key in files and parse_time(value)}
+        if checked:
+            for given in checked:
+                owner, rel = file_owner(registry, given)
+                key = f"{owner.name}/{rel}" if owner else None
+                if key in files:
+                    dates[key] = now_utc().isoformat()
+                    print(f"checked: {key}", file=out)
+                else:
+                    print(f"not a rule file of this project's sets, skipped: {given}", file=out)
+            state[RULES_CHECKED] = dates
+            save_project(folder, state)
+            return 0
+    for key in sorted(files, key=lambda key: (dates.get(key, ""), key))[:RULE_FILES]:
+        when = f"checked {parse_time(dates[key]).astimezone():%Y-%m-%d}" if key in dates else "never checked"
+        print(f"{files[key]} | {when}", file=out)
+    print(f"rule files: {min(len(files), RULE_FILES)} of {len(files)}", file=out)
+    return 0
+
+
+def docs_key(file, passage, prefix="docs"):
+    """The default key of a docs-run item (`docs_finding_command`); `prefix`: `repeat` for a repeat,
+    whose key has the whole path: the same words stand in several files, and many are named `SKILL.md`."""
     words = kebab(passage).split("-")[:DOCS_KEY_WORDS]
-    return "-".join(part for part in ["docs", kebab(Path(file).stem)] + words if part)
+    return "-".join(part for part in [prefix, kebab(Path(file).with_suffix("") if prefix == "repeat" else Path(file).stem)] + words if part)
 
 
 def docs_owner(registry, project, name):
@@ -700,7 +757,7 @@ def docs_owner(registry, project, name):
 
 
 def read_docs_item(path):
-    """`(title, status, seen text, {body label: text})` of a docs item of the weekly run (module doc, "Docs finding")."""
+    """`(title, status, seen text, {body label: text})` of a docs item of the weekly run (`docs_finding_command`)."""
     title, status, seen, body = "", "", "", {}
     try:
         lines = Path(path).read_text(encoding="utf-8-sig", errors="replace").splitlines()
@@ -721,8 +778,22 @@ def read_docs_item(path):
     return title, status, seen, body
 
 
-def docs_finding_command(directory, file=None, passage="", change="", key=None, from_item=None, out=None):
-    """`rules-kit docs-finding` (module doc, "Docs finding")."""
+def docs_finding_command(directory, file=None, passage="", change="", key=None, from_item=None, out=None,
+                         repeat=False):
+    """Docs finding (docs/features/fix-agent-problems-in-the-retro.md, "The docs cleanup's rule findings are fixed at once"): the weekly docs run (`Docs: <project>`) hands a
+    finding that would change rule text to the retro. `rules-kit docs-finding --file F --passage TEXT --change TEXT` finds
+    the set owning F (`file_owner`; a relative F is taken from the project's main checkout) and writes item KEY there
+    (default `docs-<file stem>-<first DOCS_KEY_WORDS words of the passage>`, kebab-case) with `fixes.docs_finding`
+    (`scripts/fixes.py`, "Docs-run items": kind `docs run`, `from: <repo folder>`, the `seen:` line `<date> | docs run |
+    <file> | <passage>`). Printed `docs item: <set>/<key>`, `known: <set>/<key>` for a closed item whose passage did not
+    change, or `no set: <file>` (exit 0: the docs run keeps its own item). `--from-item PATH` reads a docs item of the
+    weekly run (`# <title>`, `- status:`, `- seen: <date> | <file and passage>`, body lines `Було:`, `Це проблема, бо:`,
+    `Виправлення:`, `Стане:`): status `owner` or `open` and a path in its `seen:` text owned by a set (the first such
+    path) make the item KEY = the docs item's file name, passage `Було:` (else the `seen:` text), change `Виправлення:`
+    plus `Стане:`; printed `moved: <path> -> <set>/<key>`, else `kept: <path> (<why>)`. The docs item is not changed: the
+    caller closes it. `--repeat`: the finding is a rule written twice or two rules that disagree (kind `repeat`, default key
+    `repeat-...`, `scripts/fixes.py`, "Repeats"); the docs run and the retro's own search both write it so.
+    """
     out = out or sys.stdout
     project = project_for(directory)
     if not project:
@@ -730,6 +801,7 @@ def docs_finding_command(directory, file=None, passage="", change="", key=None, 
     registry = prepare(roots=[project.root], out=sys.stderr)
     sets_root = retro_dir() / SETS_FOLDER
     origin = Path(project.root).name
+    kind = fixes.REPEAT_KIND if repeat else fixes.DOCS_KIND
     if from_item:
         title, status, seen, body = read_docs_item(from_item)
         if status not in DOCS_OPEN:
@@ -744,7 +816,8 @@ def docs_finding_command(directory, file=None, passage="", change="", key=None, 
         key = Path(from_item).stem
         change = "; ".join(part for part in (body.get("Виправлення"), body.get("Стане") and
                                              f"стане: {body['Стане']}") if part)
-        result = fixes.docs_finding(sets_root, found.name, key, title, rel, body.get("Було") or seen, change, origin)
+        result = fixes.docs_finding(sets_root, found.name, key, title, rel, body.get("Було") or seen, change, origin,
+                                    kind=kind)
         print(f"moved: {from_item} -> {found.name}/{key}" + (" (known)" if result == "known" else ""), file=out)
         return 0
     if not (file and passage and change):
@@ -754,9 +827,9 @@ def docs_finding_command(directory, file=None, passage="", change="", key=None, 
     if found is None:
         print(f"no set: {file}", file=out)
         return 0
-    key = kebab(key) if key else docs_key(rel, passage)
+    key = kebab(key) if key else docs_key(rel, passage, "repeat" if repeat else "docs")
     result = fixes.docs_finding(sets_root, found.name, key, f"{rel}: {fixes.docs_passage(passage)}"[:120], rel,
-                                passage, change, origin)
+                                passage, change, origin, kind=kind)
     print(f"{'known' if result == 'known' else 'docs item'}: {found.name}/{key}", file=out)
     return 0
 

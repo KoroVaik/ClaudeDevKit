@@ -41,9 +41,20 @@ Dropped: the search in the docs cleanup (rule text is the retro's); tracking the
 - That fix never comes up in a later run's check of effects; an ordinary rule edit still does.
 - The next run takes other files.
 
+## Built (2026-12-30)
+
+- `rules-kit rule-files`: the 5 rule files of the sets a project reviews that no run searched for the longest; `--checked` stamps them
+  (`rules_checked` in the project's retro state). ClaudeDevKit has 104, so about 21 runs cover all.
+- Search: one `rules-kit:rule-reviewer` in step 1 of the retro. An item of kind `repeat` (`docs-finding --repeat`, the docs cleanup too) is listed
+  last, needs no second sighting, is outside the weekly cap and has no replay: the approver is the one check. Its fix is `settled`, which no later check reads.
+- Kept as it was: a file outside a set's «May change itself» becomes a `task:`; the limits on the retro's own files.
+- Trial on a scratch project with a planted repeat, step by step with the real helpers, not one whole retro session: the reviewer found it with every
+  detail; the approver passed the merge and refused one that lost a detail; the landed fix was not in `check`, two ordinary edits were; `rule-files` gave
+  the unchecked files first.
+- Not tested: a whole «Retro:» session on Sonnet; a planted clash.
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
+
 ## Next step
 
-A new Manager builds it after 2026-12-30 16:00: the weekly limit was at 96%, and the owner asked why the talk should stay open for the build.
-The section check (`dev-kit:reviewer` over this file) was not run in the talk because of the limit: the Manager runs it first and sends the Lead only what it
-cannot settle from «Owner's approval». Then: the retro skill, the `rules-kit` scripts with tests, both feature files. Rule text goes through
-`rules-kit:edit-rules`; agree with «Discuss: Вигляд тексту в чаті» only if the build touches agent-kit rules.
+The Lead merges `c/rule-repeats-build` (rules-kit release, routine), then this file goes.
