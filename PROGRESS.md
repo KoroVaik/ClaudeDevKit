@@ -20,6 +20,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- 2026-12-30, 19:15 · «M: Ранній компакт» (branch `c/early-compact`): no automatic compact under 150k tokens ([plans/early-compact.md](plans/early-compact.md)).
+- 2026-12-30, 19:15 · «M: Картинка під текстом» (branch `c/picture-order`): in a reply with pictures each stands right under its text ([plans/picture-order.md](plans/picture-order.md)).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
   by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
   then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).
@@ -33,9 +35,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-30 · Lead: Ранній компакт: з 27 кастомних компактів до 150 тисяч токенів окупились 5, а від 200 тисяч - майже всі. Не робити автоматичного компакту до 150 тисяч?
-  (IDEAS.md, "When a custom compact pays off"; [the measurement](docs/findings/custom-compact-payback.md))
-- 2026-12-30 · Lead: Картинка під текстом: ти хотів бачити картинку одразу під її текстом, але на телефоні текст перед нею може зникати. Надіслати сюди коротку пробу, щоб ти
-  глянув з телефона? (IDEAS.md, "A picture goes under the text it belongs to")
 - 2026-12-30 · Lead: Дешевше обслуговування: 24 грудня близько 10% тижневого ліміту пішло на сесії Lead, ретро, перевірку документів і розклад вакансій. Запустити нову сесію
   «M: Дешевше обслуговування», яка порахує, що здешевити, і принесе тобі пропозицію? (BACKLOG.md, "Later, not now"; nothing is switched off without his yes)
