@@ -94,12 +94,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   payload was seen only with `claude -p --name`). [Global rules plugin](docs/features/global-rules-plugin.md)
 - [ ] Check live (rules-kit 0.1.77 or later): the next whole retro run searches old rule files for repeats and merges one with no detail lost (tried only step by
   step on a test project). [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Later, not now (owner, 2026-12-25): a proposal to him on how to spend less on upkeep that is not work on his projects, with the saving of each step;
-  nothing is built or switched off without his yes. His words: «треба сказати DevKit ліду, щоб подумав, як зменшити витрати на цих ретро і
-  перевірку документів. Бо виглядає це як величезні витрати по 10% на день тільки на не бізнес роботу».
-  The figures (store, `message_cost`, list price, 2026-12-24 UTC; about 23 USD per weekly 1%, an estimate): leads 151 USD (about 6.5%), retros 39 (1.7%),
-  docs checks 23 (1%), the vacancies schedule 28 (1.2%); together about 10%. The leads are the biggest part, not the retros and the docs; how much of it
-  is upkeep and how much leads real tasks is not measured.
 - [ ] Check live (dev-kit 0.1.376, pc-kit 0.1.122 or later), the first time a saving mode is on: the push comes, `dev-kit-autostart check` names no turn the mode does not
   allow, a finished Manager still wakes its lead, and at the reset the closed sessions come back with no turn. Tried on 2026-12-30 only with `--dry-run`.
   [Save the weekly limit](docs/features/save-the-weekly-limit.md)
