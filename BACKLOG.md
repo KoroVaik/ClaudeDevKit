@@ -127,3 +127,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Design a page in any session](docs/features/design-a-page-in-any-session.md)
 - [ ] Check live (pc-kit 0.1.131 or later), after the next real restart of the PC: the sessions cut in their work go on by themselves (ERROR-RESUME lines with `cut:` in `servers.log`), the
   finished ones stay silent, and about 5 minutes later the phone lists one PC Service (SERVICE-EMPTY-ARCHIVED). [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
+- [ ] Check live (pc-kit 0.1.132 or later), at the next real growth of Unity with sessions open: `memory.log` has a TRIMMED line with the memory free before and after, and `daemon.log`
+  has no `bg retire ... [low memory` line in that minute. Tried so far only on a throwaway process and in a replay; how much real sessions give back was assumed (0.5-0.9 GB).
+  [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)

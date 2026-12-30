@@ -34,7 +34,7 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
   each, by time. A small start may pass a large one that does not fit yet.
 - During your full stop and a hold of the watcher the queue stands still.
 
-### Memory is freed only when somebody waits
+### Memory is freed when somebody waits or it runs out
 - First a program of a project where nobody works is lowered, then closed, one action a minute.
 - «Nobody works» means all of this: no session of the project is in a turn, runs a command or is moving to a fresh context; no command of the project runs in the
   program; you had it in front, with a key or the mouse, over 30 minutes ago; the project's own check says it is free; it is
@@ -47,6 +47,20 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
 
 Why: owner, 2026-12-24: «в тупу тушити процес також поганий варіант»; all sessions being able to work matters more than one program's speed.
 
+### A program that grew after its start
+- The free memory is looked at every second. Below 2 GB the idle background sessions give back the memory they do not touch, at most once a minute; when that is
+  not enough, so do the programs agents started, with everything under them. Nothing is closed or stopped: each goes on running and gets its memory back when it needs it, only a little slower
+  for a moment.
+- Never touched: your own programs (also an editor you opened from an agent's Unity), a program marked critical, one you had in front in the last 30 minutes, a session at work. During your full stop, the super saving
+  mode and a hold of the watcher nothing is done.
+- After such a low spell a program nobody uses is lowered or closed by the rules above, also when nobody waits; while the memory is still low, a
+  working session is asked about its program.
+- Every such step is one line in the log: who gave memory back, how much was free before and after.
+- It gains time, not memory: a program that really uses all it took still makes Claude close idle sessions.
+
+Why: owner, 2026-12-30: «чомусь не спрацював механізм, який виділяє пам'ять. Коротше, треба буде теж розібратися»: the shader compilers of a running Unity took over 3 GB
+within 40 seconds with nobody waiting, and Claude closed ten sessions.
+
 ### A push only for a real wait
 - A session has waited over 10 minutes, or 5 sessions wait at once: one push with the waiting sessions, what you can close, and how many
   sessions are open and what they take. The next one comes only after the
@@ -56,7 +70,7 @@ Why: owner, 2026-12-24: «в тупу тушити процес також по�
 
 ## Out of scope
 - Work a running session starts by itself (a build, tests, Docker) does not ask, unless its project declared the program. Such work can still
-  use up the memory, and Claude then closes idle sessions; the watcher brings them back.
+  use up the memory, and Claude then closes idle sessions; the watcher brings them back. Only idle sessions give memory back for it.
 - Memory of your own programs: Windows gives it with no question to the script.
 
 ## Acceptance criteria
@@ -65,8 +79,10 @@ Why: owner, 2026-12-24: «в тупу тушити процес також по�
 - Three sessions start at once with room for one: one starts, two wait and start by themselves when memory is free (Not enough memory).
 - You ask for a new talk while other sessions wait: your talk starts first (Not enough memory).
 - A session waits and nobody works in the project that holds the memory: its program is lowered or closed with no question, and its lead
-  finds a letter (Memory is freed only when somebody waits).
+  finds a letter (Memory is freed when somebody waits or it runs out).
 - A session of that project works and answers «no» or nothing: its program stays, also after that session ended its turn.
+- Unity started by an agent takes 3 GB more in half a minute and nobody waits: the idle sessions and Unity give back what they do not touch, nothing is closed, and
+  the log says who gave and how much was free (A program that grew after its start).
 - You opened the program yourself: it is never closed, only named to you.
 - A session has waited 11 minutes by day: one push says who waits and what you can close (A push only for a real wait).
 - The script breaks: every session and program starts as before.

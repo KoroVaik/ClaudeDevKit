@@ -145,6 +145,8 @@ What it does for you: [Share the PC's memory between projects](../../docs/featur
 - A project declares its programs in the section `## memory` of its profile ([format](../../docs/tech/project-profile.md)).
 - The Watcher runs `pc_memory.py serve` each round in the background, with its own `-MinFreeMB` (1536 MB kept free; 0 turns the check off), and
   sends the push the script leaves (PUSH-QUEUED memory-<id>), first to a lead with a warm cache, else to the row marked `MemoryPush` in `scripts/servers.psd1`.
+- `serve` keeps `pc_memory.py guard` running: a small process that looks at the free memory every second and takes back untouched memory below `LOW_MB` (log TRIMMED in
+  `memory.log`; its start and end: GUARD). It ends when its code changes, or 25 minutes after the Watcher's last round. Off with `-MinFreeMB 0`.
 - What a new session counts as, and for how long: `NEW_SESSION_MB` and `NEW_SESSION_SEC` in `scripts/pc_memory.py`.
 - State in `~/.claude/pc-kit/memory`: `state.json` (the queue, promised memory, programs, asks), `uses.jsonl` (one line per ended run of a
   program: who started it, why, its peak), `memory.log`. `pc-memory status` prints the queue.

@@ -89,7 +89,7 @@ TRIM_SESSIONS_SEC = 60  # idle sessions hold little again so soon after a trim
 TRIM_PROGRAMS_SEC = 5  # a program that goes on growing: 140 MB/s took 2 GB within a pause of 20 s
 TRIM_VAIN_SEC = 30  # the pause after a trim of programs that hold TRIM_VAIN_SHARE of it again GUARD_SETTLE_SEC later: they use it
 TRIM_VAIN_SHARE = 0.7
-GUARD_GONE_SEC = 600  # no round for this long: the Watcher is stopped, the guard ends
+GUARD_GONE_SEC = ROUND_SEC + 300  # no round began for this long: the Watcher is stopped, the guard ends
 LOW_SEC = 300  # for this long after a low spell a program nobody uses is freed also with nobody waiting
 RANK_OWNER, RANK_RETURN, RANK_NEW, RANK_PROGRAM = 0, 1, 2, 3
 # Sessions where the owner talks, and Leads: a copy of LEAD_PREFIXES and TALK_PREFIXES of dev-kit's
@@ -452,12 +452,15 @@ def stopped():
     return on_hold() or stop_mode() in ("stop", "super")
 
 
-def owner_used(names, at):
-    """Why the owner counts as using a program with these process names: '' when he does not. The PC logger (MyPC,
+def process_name(name):
+    return re.sub(r"\.exe$", "", name or "", flags=re.IGNORECASE).lower()
+
+
+def owner_fronts(at):
+    """({process name: when} of the windows the owner used lately, why the PC log cannot tell or ""). The PC logger (MyPC,
     docs/pc-logger.md) writes the active window's process and the seconds since the last input every 10 s."""
     folder = Path(os.environ.get("PC_MEMORY_PCLOGS") or Path.home() / "PCLogs")
-    wanted = {re.sub(r"\.exe$", "", name, flags=re.IGNORECASE).lower() for name in names}
-    last = at - OWNER_SEC
+    used, last = {}, at - OWNER_SEC
     days = {f"{datetime.datetime.fromtimestamp(stamp):%Y-%m-%d}" for stamp in (last, at)}
     for day in sorted(days):
         try:
@@ -471,13 +474,20 @@ def owner_used(names, at):
                     if stamp < at - OWNER_SEC or stamp > at + 60:
                         continue
                     if stamp - last > LOG_GAP_SEC:
-                        return "the PC log has a gap"
+                        return used, "the PC log has a gap"
                     last = max(last, stamp)
-                    if str(row.get("Foreground") or "").lower() in wanted and idle <= INPUT_SEC:
-                        return f"the owner used it at {clock(stamp)}"
+                    if idle <= INPUT_SEC:
+                        used[str(row.get("Foreground") or "").lower()] = stamp
         except OSError:
             continue
-    return "" if at - last <= LOG_GAP_SEC else "the PC log is not fresh"
+    return used, "" if at - last <= LOG_GAP_SEC else "the PC log is not fresh"
+
+
+def owner_used(names, at):
+    """Why the owner counts as using a program with these process names: '' when he does not."""
+    used, unknown = owner_fronts(at)
+    stamps = [used[name] for name in map(process_name, names) if name in used]
+    return f"the owner used it at {clock(max(stamps))}" if stamps else unknown
 
 
 def run(command, folder, seconds):
@@ -1370,6 +1380,7 @@ def act(record, known, word, agreed):
         after = free_mb()
         gain = max(0, (after or 0) - (before or 0))
         with locked() as state:
+            waited = any(q["state"] == "waiting" and q.get("short") for q in state["queue"])
             stored = record_of(state, record["program"], record["folder"])
             if stored:
                 stored["state"] = "running"  # a closed one ends in the next round, when its processes are gone
@@ -1386,7 +1397,8 @@ def act(record, known, word, agreed):
         log(f"KEPT {record['program']} of {record['project']} ({word}): {why}")
         return False
     log(f"{'CLOSED' if word == 'close' else 'LOWERED'} {record['program']} of {record['project']}, +{gain} MB")
-    letter(record["project"], f"ДО ВІДОМА - {record['program']}: {verb}, бо іншим сесіям бракувало пам'яті "
+    cause = "іншим сесіям бракувало пам'яті" if waited else "на ПК закінчувалась пам'ять"
+    letter(record["project"], f"ДО ВІДОМА - {record['program']}: {verb}, бо {cause} "
                               f"({clock(at)}, звільнено {gigabytes(gain)}). Коли знову знадобиться, запусти як звичайно.",
            quiet=True)
     return True
@@ -1471,13 +1483,17 @@ def idle_sessions(live, tree):
 
 def grown_programs(state, tree, at):
     """[(name, pids)] of the programs agents started, with every process under them, also one born since the last round. Not one
-    marked critical, and none the owner used lately."""
+    marked critical, and none the owner used lately; a process under it whose window he used (an editor opened from it) is his too."""
     children, found = {}, []
+    his, unknown = owner_fronts(at)
+    if unknown:
+        return []
     for pid, (parent, _) in tree.items():
         children.setdefault(parent, []).append(pid)
     for record in state["programs"]:
         known = declared(record["folder"]).get(record["program"].lower())
-        if record["state"] != "running" or not known or is_critical(state, record, at) or owner_used(known["processes"], at):
+        if record["state"] != "running" or not known or is_critical(state, record, at) or \
+                any(process_name(name) in his for name in known["processes"]):
             continue
         born, todo, seen = record.get("born") or {}, [], {}
         for pid in record["pids"]:
@@ -1488,7 +1504,7 @@ def grown_programs(state, tree, at):
         while todo:
             above = todo.pop()
             for pid in children.get(above, []):
-                info = None if pid in seen else process_info(pid)
+                info = None if pid in seen or process_name(tree[pid][1]) in his else process_info(pid)
                 if info and info[0] >= seen[above]:
                     seen[pid] = info[0]
                     todo.append(pid)
@@ -1512,18 +1528,19 @@ def guard_step(done, at):
             done["any"] = at
             what = "idle sessions " + ", ".join(f"«{s['name']}»" for s in live if s["pid"] in pids)
     if not what and at - done.get("any", 0) >= GUARD_SETTLE_SEC and at >= done.get("programs", 0):
-        done["programs"] = at + TRIM_PROGRAMS_SEC
         with file_lock("lock", 1):
             state = load()
+        done["programs"] = at + TRIM_PROGRAMS_SEC
         grown = grown_programs(state, process_tree(), at)
         done["pids"] = [pid for _, pids in grown for pid in pids]
         done["held"] = held_mb(done["pids"])
-        what = ", ".join(f"{name} ({sum(trim(pid) for pid in pids)} processes)" for name, pids in grown)
+        trimmed = [(name, sum(trim(pid) for pid in pids)) for name, pids in grown]
+        what = ", ".join(f"{name} ({count} processes)" for name, count in trimmed if count)
         if what:
             done["any"] = at
     if not what:
         return ""
-    with locked() as state:
+    with contextlib.suppress(TimeoutError), locked() as state:
         state["low"] = at
     return f"{what}: {free} MB were free"
 
@@ -1543,21 +1560,28 @@ def cmd_guard(args):
     """Runs until its code changes or the Watcher's rounds stop; a second one ends at once."""
     try:
         with file_lock("guard.lock", 0):
-            code, begun, done = Path(__file__).stat().st_mtime, time.time(), {}
+            code, begun, done, end = Path(__file__).stat().st_mtime, time.time(), {}, "its time is over"
+            log("GUARD started")
             while time.time() - begun < (args.seconds or float("inf")):
                 try:
-                    if Path(__file__).stat().st_mtime != code or \
-                            time.time() - max(begun, (state_dir() / "round").stat().st_mtime) > GUARD_GONE_SEC:
+                    if not Path(__file__).exists() or Path(__file__).stat().st_mtime != code:
+                        end = "its code changed"
+                        break
+                    if time.time() - max(begun, (state_dir() / "round").stat().st_mtime) > GUARD_GONE_SEC:
+                        end = "no round of the Watcher"
                         break
                     did = guard_step(done, time.time())
                     if did:
                         time.sleep(GUARD_SETTLE_SEC)
                         settle(done, time.time())
                         log(f"TRIMMED {did}, {free_mb()} MB after")
+                except TimeoutError:
+                    pass  # the state is being written: the next look tries again
                 except Exception as exc:  # it must outlive one bad look; not more often than once a minute
                     log(f"WARN guard: {type(exc).__name__}: {exc}")
                     time.sleep(60)
                 time.sleep(GUARD_STEP_SEC)
+            log(f"GUARD ended: {end}")
     except TimeoutError as exc:
         if str(exc) != "guard.lock":
             raise
@@ -1657,6 +1681,11 @@ def cmd_serve(args):
         with file_lock("serve.lock", 0):
             at = time.time()
             (state_dir() / "round").write_text(str(at))
+            if args.min_free > 0:
+                try:
+                    keep_guard()
+                except OSError as exc:
+                    log(f"WARN the guard did not start: {exc}")
             with file_lock("lock", 10):
                 state = load()
             if not state["queue"] and not state["programs"]:

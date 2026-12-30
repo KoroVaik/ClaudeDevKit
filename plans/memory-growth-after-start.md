@@ -144,3 +144,10 @@ turn and opened within 3 days gets the message; a finished session whose forgott
   and never taken for a spare one, also when a restart brings it back.
 - Not reproduced: a throwaway server killed hard and started again brought back its session and opened no second one. So the check on a real restart of the PC is in `BACKLOG.md`.
 - A «+» session opened before this release and left empty can be archived at the next server start.
+
+## State of the guard (2026-12-31)
+
+- `cmd_serve` keeps it running. A review's 5 points are fixed: a busy state file delays it by a second, not a minute; a program the owner opened from an agent's Unity is his; it ends when its
+  script is gone; its start, end and a failed start are in `memory.log`; the letter names the true cause when nobody waited.
+- Measured only on a throwaway process and in a replay («Measured» above); the check with a real Unity and sessions is in `BACKLOG.md`.
+- Left as it is: memory just given back counts as free for the queue, so a waiting session may start into memory Unity takes back; growth in the first minute after a program's start is not trimmed.

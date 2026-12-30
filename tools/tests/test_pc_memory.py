@@ -83,6 +83,8 @@ class PcMemoryTest(unittest.TestCase):
 
     def pc_log(self, foreground="chrome", minutes=40):
         """The PC logger's file: a row a minute, the last one now; `foreground` in front 5 minutes ago."""
+        for old in (self.tmp / "logs").glob("pc-*.csv"):  # just after midnight yesterday's file of the call before would fill the gap
+            old.unlink()
         rows = {}
         for back in range(minutes, -1, -1):
             at = datetime.datetime.now() - datetime.timedelta(minutes=back)
@@ -687,6 +689,7 @@ class PcMemoryTest(unittest.TestCase):
     def test_guard_leaves_a_critical_program_and_one_the_owner_used_lately(self):
         self.assertEqual([[9, 10], []], self.guard(0, 3, critical=True))
         self.assertEqual([[9, 10], []], self.guard(0, 3, foreground="Unity"))
+        self.assertEqual([[9, 10], [50]], self.guard(0, 3, foreground="UnityShaderCompiler"), "a window he opened from the program is his")
 
     # protects: Bug
     def test_real_process_that_grew_after_its_start_gives_memory_back_and_goes_on(self):
@@ -711,6 +714,7 @@ class PcMemoryTest(unittest.TestCase):
         done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), "guard", "--seconds", "9"], env=env, timeout=60)
         self.assertEqual(0, done.returncode)
         self.assertIn("TRIMMED Unity (", self.log())
+        self.assertIn("GUARD ended", self.log())
         held = pm.process_info(grown.pid)
         self.assertIsNotNone(held, "it still runs")
         self.assertLess(held[1], max(before / 3, 40))
