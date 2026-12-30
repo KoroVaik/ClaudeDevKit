@@ -35,4 +35,5 @@ Success: he agrees what stays on and what is off in both modes, his decisions st
   row «Helpers: as always» of [economy-modes.md](economy-modes.md). The code is there for the super mode only: `helper_problem` of `saving_modes.py`; the notes say
   nothing of helpers in the saving mode.
 
-Still open: the rest of the list above, as shown to him.
+- **The rest of the list above** stays as shown to him, in both modes. He said «Так» (2026-12-30) to «Режим економії має працювати саме так?», after an example: finished work
+  wakes the lead, the retro and the docs wait for the reset, the two points above ask him.
