@@ -82,7 +82,7 @@ from agent-kit the same way. The rule the user sees:
 
 `plugins/agent-kit/hooks/step-notes.py` reads the transcript since the user's previous message and, when the session wrote a
 step note there (a text of at most two lines with a tool call after it; lines with a bold label are not counted), adds one reminder to the
-user's new message; with no note it says nothing. It leaves out texts the host asked for (`silent_turn_reminder`), prompts the
+user's new message, then a shorter one with each later message until the context is compacted; with no note it says nothing. It leaves out texts the host asked for (`silent_turn_reminder`), prompts the
 user did not write (`NOT_USER` of `scripts/session_kind.py`) and sessions that ask the user nothing. No hook can stop the note
 itself: `MessageDisplay` changes the text in the terminal only, the desktop Claude app shows the original (tried 2026-12-29,
 Claude Code 2.1.358). The rule the user sees: [One look for service lines](../features/one-look-for-service-lines.md).

@@ -155,7 +155,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   handoffs, or write "waiting for..." or a step note («Found the button, looking at its style»). Only the launch line and
   the status line are allowed ("Waits": it names the whole task, never its first step). This wins over the host's
   "continue other work or respond to the user in the meantime" after an async launch: keep working silently.
-- A rule edit the user approved is applied silently; the talk goes on with the open question, if any.
+- A rule edit the user approved is applied silently; the talk goes on with the work question that waited ("Rule edits").
 - Every block of normal text, in a one-block reply too, opens in bold with its type or a short subject (`**{{labels.text_blocks.0}}**`,
   `**{{labels.text_blocks.1}}**`), so the user can skip a block they do not need. A first word another rule sets (yes, no) comes
   right after it. Forms a rule or skill names as its own keep their own opening.
@@ -259,7 +259,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   plus the question. A status update while work runs ends with no question.
 - While a question to the user is open and unanswered, a later reply asks no next-step question and never repeats that
   question by itself.
-  Exception: a reply with a new question shows every open one with it, each written out in full, the
+  Exception: a reply with a new question (not a rule proposal: "Rule edits") shows every open one with it, each written out in full, the
   oldest first, with the same text as when it was first shown, an unrelated one under its own topic. This wins over a skill's one question per message, save a
   question the skill says stands alone (such as whether to close the talk): it waits until no other is open.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
@@ -295,7 +295,7 @@ line: the dot lines themselves are counted, a request to act as one.
 When an open question is not shown in the reply, the last line before the grey ones is `{{templates.count_line}}`:
 
 - The number is every open question, the shown ones included; `(3!)` when one is urgent ("Questions to the user").
-- It names in a few words what waits; more than three questions go by one common phrase. Why: a bare number does not say
+- It names what waits in a few of the user's own words; more than three questions go by one common phrase. Why: a bare number does not say
   which question waits.
 - It stands also above a lone «{{templates.no_change}}» or pause line. A reply of only launch, status, news or restart
   lines needs none, nor does a question with buttons.
@@ -318,9 +318,11 @@ the rule applies (a sample reply line or output); then the question, whose story
 only when the user asks. Apply it only after an explicit yes word
 ({{labels.rule_edit_yes_words}}) or the user's own request to make that edit, which needs no question.
 
-Beside another topic the proposal is a topic of its own ("Reply style"), the last one, under `{{templates.rule_title}}`, its question
-numbered on; "1 yes, 2 no" answers each. A lone proposal has no heading, nor has one
-under a mistake line.
+A reply with a proposal asks nothing else: a question on the work, new or already open, the next step too, is neither shown
+nor counted in it. The next reply after the user's answer asks it in full, changed by that answer where it matters. This wins over
+"Questions to the user" and "The count line"; a role's own question window keeps its rules. Why: the user settles one subject at a time.
+When the reply also holds another topic (an answer, a result), the proposal, with its mistake line and cause if it has them, is
+the last topic, under `{{templates.rule_title}}` ("Reply style"); alone it has no heading.
 
 <!-- to: session -->
 ## News from helpers and sessions
@@ -435,8 +437,8 @@ remember; no memories about reply style.
 ## Browsers
 
 A browser with the user's sign-ins (their own Chrome) is used only after their explicit yes in the current task naming
-the page, or in a skill whose file says "Chrome use: yes". Before reading web resources or opening a browser, read
-{{docs}}/browsers.md.
+the page, or in a skill whose file says "Chrome use: yes". Before reading web resources, opening a browser or giving the user
+a step on a web page, read {{docs}}/browsers.md.
 
 <!-- to: all, windows -->
 ## Windows tools

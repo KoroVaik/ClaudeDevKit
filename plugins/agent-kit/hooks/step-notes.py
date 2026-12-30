@@ -1,12 +1,12 @@
-"""UserPromptSubmit hook: a session that wrote the user step notes while it worked is told once, with the user's next
-message, to stop (agent-kit's rules, "Reply style", the bullet on service text). A session with no notes gets nothing, so
-the context is not filled with a reminder at every message.
+"""UserPromptSubmit hook: a session that wrote the user step notes while it worked is told, with the user's next
+message, to stop (agent-kit's rules, "Reply style", the bullet on service text), and then gets a short reminder with every
+later message of the user until its context is compacted: told once, sessions did it again within the hour. A session with
+no notes gets nothing.
 
 A step note is a short text (at most two lines and `NOTE_CAP` characters) with a tool call after it in the same turn, once the quotes, code
 fences, grey lines and lines that open with a bold label (the launch line, the status line that names the whole task, news) are
 taken out. Left out: a longer text (an answer followed by late work), a text the host asked for (`silent_turn_reminder`), a
-helper's texts. Only the stretch since the user's previous message is read, from the last `TAIL` bytes of the
-transcript. Not for a session the user does not talk with (`scripts/session_kind.py`), nor for a prompt that is not the
+helper's texts. Only the last `TAIL` bytes of the transcript are read. Not for a session the user does not talk with (`scripts/session_kind.py`), nor for a prompt that is not the
 user's. It cannot take back a note: the Claude apps show the text before any hook sees it.
 
 Any error ends it with exit code 0 and no output."""
@@ -27,6 +27,8 @@ HINT = ("Step notes hook: while you worked on the user's previous message you wr
         "«{note}» (agent-kit's rules, \"Reply style\"). Write no text between tool calls: work of over about a minute "
         "opens with one line on the whole task, {status}, then nothing until the result; shorter work has no line. "
         "Do not mention this note; answer the user's message as usual.")
+AGAIN = ("Step notes hook: you wrote step notes earlier in this talk. No text between tool calls, save one line on the whole task "
+         "for work of over about a minute: {status}. Do not mention this note.")
 
 
 def read_tail(path):
@@ -75,12 +77,16 @@ def free_text(text):
 
 
 def step_notes(entries):
-    """The step notes written since the user's previous message, the oldest first."""
+    """(the step notes written since the user's previous message, the oldest first; whether the context holds older ones)."""
     notes, waiting, asked, answered = [], [], False, True
+    previous, slipped, slipped_before = [], False, False
     for entry in entries:
         kind = entry.get("type")
+        if entry.get("isCompactSummary"):
+            slipped = slipped_before = False
         if is_user_message(entry):
             # the message that runs this hook may already stand last in the transcript: keep what came before it
+            slipped_before, slipped = slipped, slipped or bool(notes)
             previous, notes, waiting, asked, answered = notes, [], [], False, False
         elif kind == "user" and not any(part.get("type") == "tool_result" for part in parts(entry)):
             waiting = []  # another turn starts: the text before it was a final reply
@@ -94,20 +100,22 @@ def step_notes(entries):
                     waiting, asked = waiting + [text] if text else waiting, False
                 elif part.get("type") == "tool_use":
                     notes, waiting = notes + waiting, []
-    return notes if answered else previous
+    return (notes, slipped) if answered else (previous, slipped_before)
 
 
 def on_prompt(call):
     prompt = str(call.get("prompt") or "").strip()
     if prompt.startswith(session_kind.NOT_USER) or session_kind.asks_nobody(call):
         return None
-    notes = step_notes(read_tail(call["transcript_path"]))
-    if not notes:
+    notes, slipped = step_notes(read_tail(call["transcript_path"]))
+    if not notes and not slipped:
         return None
     status = (agent_kit_values.load(call.get("cwd")).get("templates") or {}).get("status") or "**Working:** <what> (~N min)"
-    note = notes[-1] if len(notes[-1]) <= 80 else notes[-1][:80].rsplit(" ", 1)[0] + " ..."
-    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                   "additionalContext": HINT.format(note=note, status=status)}}
+    text = AGAIN.format(status=status)
+    if notes:
+        note = notes[-1] if len(notes[-1]) <= 80 else notes[-1][:80].rsplit(" ", 1)[0] + " ..."
+        text = HINT.format(note=note, status=status)
+    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}
 
 
 def main():

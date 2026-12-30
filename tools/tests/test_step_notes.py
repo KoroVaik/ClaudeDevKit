@@ -1,4 +1,4 @@
-"""The UserPromptSubmit hook that tells a session once about its step notes (plugins/agent-kit/hooks/step-notes.py), run
+"""The UserPromptSubmit hook that tells a session about its step notes (plugins/agent-kit/hooks/step-notes.py), run
 as the host runs it."""
 import json
 import os
@@ -60,16 +60,26 @@ class StepNotesTests(unittest.TestCase):
                      [ask, says("Кнопка зелена."), user("<task-notification> done"), says(TOOL), RESULT],
                      [ask, says("Довга відповідь. " * 40, TOOL), RESULT],
                      [ask, says("# Задача\n\nУмова.\n\nПитання.", TOOL), RESULT],
-                     [ask, ASKED, says(NOTE, TOOL), RESULT],
-                     [ask, says(NOTE, TOOL), RESULT, says("Готово."), user("ще"), says("Так.")]):
+                     [ask, ASKED, says(NOTE, TOOL), RESULT]):
             with self.subTest(turn=turn):
                 self.assertEqual(self.run_hook(*turn), "")
 
-    # Protects: each note is told once and none is lost; Input: a message sent mid-turn, a slash command, a compaction
+    # Protects: after a slip every later message of the user carries the short reminder, until a compaction; Input: two clean turns after a note
+    def test_a_slip_is_reminded_later(self):
+        turn = [user("виправ кнопку"), says(NOTE, TOOL), RESULT, says("Готово."), user("ще"), says("Так.")]
+        for later in (turn, [*turn, user("далі")], [*turn, user("далі"), says(TOOL), RESULT, says("Готово.")]):
+            with self.subTest(later=later):
+                told = self.run_hook(*later)
+                self.assertIn("earlier in this talk", told)
+                self.assertNotIn(NOTE, told)
+        summary = {**user("This session is being continued"), "isCompactSummary": True}
+        self.assertEqual(self.run_hook(*turn, summary, says("Готово."), user("ще"), says("Так.")), "")
+
+    # Protects: each note is named once and none is lost; Input: a message sent mid-turn, a slash command, a compaction
     def test_what_parts_two_messages(self):
         turn = [user("виправ кнопку"), says(NOTE, TOOL), RESULT]
         queued = {"type": "attachment", "attachment": {"type": "queued_command", "prompt": "ще", "origin": {"kind": "human"}}}
-        self.assertEqual(self.run_hook(*turn, queued, says(TOOL), RESULT, says("Готово.")), "")
+        self.assertNotIn(NOTE, self.run_hook(*turn, queued, says(TOOL), RESULT, says("Готово.")))
         summary = {**user("This session is being continued"), "isCompactSummary": True}
         for between in (user("<command-message>x</command-message>"), summary):
             with self.subTest(between=between):

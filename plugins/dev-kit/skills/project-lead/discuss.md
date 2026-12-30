@@ -129,7 +129,8 @@ context and turned his decisions into letters. The one exception is the next poi
 The session asks «`$\color{D9A05B}{\bullet}$ **Кінець розмови:** <що зроблено, кількома словами>. Це все, що хотів обговорити?`» only when every agreed point is built (or he chose not to build it), he saw what
 he judges himself, nothing waits ("The talk", waiting; a result he said he will look at first: «почекаєм», «потім подивимося»; new work agreed
 but not yet discussed) and the section check found nothing. The question is always alone in its message: a «так» to a batch
-or a «так всім» never closes the talk (a named exception to the owner's global "Batches of questions"). His own words that the talk is done do not skip this: the session finishes, then asks.
+or a «так всім» never closes the talk (a named exception to the owner's global "Batches of questions"). His direct order to close («закрийся») is this «так», given ahead: the session finishes the agreed work and closes as below, with
+no question; a point he left unanswered is named in `ЗАКРИТО` as not built. Other words that the talk is done do not skip the question: the session finishes, then asks.
 Before that it asks no topic question, never offers closing and never decides by itself that the talk is done; on «ні» it
 asks what else he wants and never picks a topic itself. Why: a session that judged the talk done by itself once closed a
 talk the owner had not finished.
@@ -138,7 +139,7 @@ An owner message after the question that starts new work (a check, a fix, a new 
 what is still open (the count line with `(0)` when nothing is, also beside a lone launch line: a named exception to
 agent-kit's "The count line"), and it is asked anew when that work is done.
 
-On his «так», in the same turn, the session sends the Lead its done report, `ЗАКРИТО`
+On his «так», in the same turn, the session sends the Lead its done report, `ЗАКРИТО`, with his words
 (`${CLAUDE_PLUGIN_ROOT}/messages.md`), by SendMessage, with what is still to merge, and writes one last line with no question (a named
 exception to the rule to end with a next step: the Lead closes the session right after): «**Обговорення закрито:** решту
 вливає Lead», or «**Обговорення закрито:** усе вже в main», or «**Обговорення закрито:** без будови». Any owner message after it reopens the talk: the session sends the Lead
@@ -150,7 +151,7 @@ a `ВЛАСНИК ВІДПОВІВ` with his words and closes again on a new «�
   and writes only the line «`$\color{5F6875}{\small\textsf{Злито: <що> в main}}$`». A merge it cannot do, or a
   part with a new screen whose feature file has no «Approved design», goes back as a `ВКАЗІВКА` with the reason.
 - On `ЗАКРИТО`, before the merge and before `claude rm`, the Lead reads the transcript and finds the owner's «так» to
-  «Це все, що хотів обговорити?». If an owner message follows it, the Lead does not
+  «Це все, що хотів обговорити?» or his order to close ("The end of the talk"). If an owner message follows it, the Lead does not
   merge or close the session and sends it back: «ВКАЗІВКА - Власник писав після «так»: дообговори і закрий
   знову». An owner message is a plain-text user entry; tool results and messages from sessions or agents
   do not count. Why: a Lead once merged and archived a session while the owner was still typing there.
