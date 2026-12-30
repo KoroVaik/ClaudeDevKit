@@ -43,7 +43,7 @@ The Lead decides alone within the approved acceptance criteria. An item reaches 
 those criteria (a product choice), what you get is not agreed yet (see "The Lead sorts each task"), the step is
 hard to undo, or API spend (real money through `spend-kit-api`) would pass 1 USD in total per task. Smaller
 API spend and subscription use (sessions, subagents, `claude -p`) never ask you, unless the API credit left is under 10 USD.
-Manager sessions and all that goes on inside the sessions where you do not see it are the Lead's own matter and reach you only in rare cases of this list.
+Manager sessions and all that goes on inside the sessions where you see no difference in what you get are the Lead's own matter and reach you only in rare cases of this list.
 Why: owner, 2026-12-30: «тільки лід відповідальний за сесії менеджерів, вони системні». The Manager keeps the task's
 spend line in its task file and asks the Lead before a paid call that would pass the limit. When nothing works, the Lead
 starts the next task itself if it is a defect that is not large or a small follow-up of an agreed feature; a medium or
