@@ -72,3 +72,10 @@ What: when an answer sits behind a form or a script-loaded list on an open site 
 Why: on 2026-12-30 L: MyLife told the owner to type a postcode into Samsung's service finder; the owner asked why the agent did not do it, and it then worked in a few calls.
 Cheapest test: ask a session for the nearest service point on a site whose list loads by script; it should answer with the address.
 Owner said (2026-12-30, asked whether to record this rule for agent-kit): «Ок».
+
+## The owner's order «закрийся» is his «так» to close a «Discuss:» session
+
+What: his direct order to close («закрийся») counts as his «так»: the session finishes what is left and sends `ЗАКРИТО` with his words in the same turn, without asking «Це все, що хотів обговорити?», and the Lead, which looks for that «так» in the transcript before it merges and closes, accepts the order as it. Places: `plugins/dev-kit/skills/project-lead/discuss.md`, "The end of the talk" (now "His own words that the talk is done do not skip this: the session finishes, then asks") and "Merge and close a «Discuss:» session"; the `ЗАКРИТО` row of `plugins/dev-kit/messages.md`.
+Why: on 2026-12-30, in «Discuss: Навчальна гра» (project Job), he wrote «Закрийся», the session still asked the question, and he answered «Ти бебіл?».
+Cheapest test: in a «Discuss:» session with everything built write «закрийся»; it sends `ЗАКРИТО` with no question, and the Lead merges and closes it.
+Owner said (2026-12-30, asked whether to record that on «закрийся» the session closes at once, with no question): «Так».
