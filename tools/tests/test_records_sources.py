@@ -545,6 +545,18 @@ class QualityTests(SourcesFixture):
         self.assertEqual(self.all("SELECT kind, project, session_id, bad, total, place FROM quality_signals"),
                          [("owner_level", "Alpha", B, 3, 9, "lead")])  # C is unknown, A fits two sessions
 
+    # protects: Flow - the retro's daily read leaves no transcript, so its tokens would be missing from every spend figure
+    def test_a_model_call_line_counts_in_the_spend_of_its_project_once(self):
+        line = {"ts": "2026-12-20T10:00:00.500Z", "session": "call-1", "kind": "model_call", "source": "rules-kit", "project": "Alpha",
+                "name": "Retro: Alpha (daily read)", "model": "claude-haiku-5-5", "input": 300, "output": 60, "cache_read": 0,
+                "cache_write_5m": 0, "cache_write_1h": 0}
+        self.lines(self.records / db.LIVE_NAME, line)
+        self.run_import()
+        self.run_import()
+        self.assertEqual(self.all("SELECT s.name, m.project, m.input, m.output FROM messages m JOIN sessions s"
+                                  " ON s.session_id = m.session_id WHERE m.session_id = 'call-1'"),
+                         [("Retro: Alpha (daily read)", "Alpha", 300, 60)])
+
     # protects: Flow - a bug the retro found after acceptance reaches the store once
     def test_a_live_quality_line_is_one_row(self):
         line = {"ts": "2026-11-20T10:00:00.500Z", "session": A, "kind": "quality", "signal": "bug_after_accept", "key": "k",

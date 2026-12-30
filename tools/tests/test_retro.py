@@ -792,7 +792,7 @@ class RetroCommandsTestCase(RetroFixture):
 
     # protects: Flow
     def test_the_daily_full_scan_starts_once_when_the_lock_is_free(self):
-        scan = [retro.sys.executable, "-X", "utf8", str(Path(retro.__file__).resolve()), "scan"]
+        scan = [retro.sys.executable, "-X", "utf8", str(Path(retro.__file__).resolve()), "scan", "--then-daily"]
         self.assertEqual([argv for argv, _ in self.start()], [scan])
         self.scanned_today()
         self.assertEqual(self.start(), [])
@@ -831,7 +831,7 @@ class RetroCommandsTestCase(RetroFixture):
         self.scanned_today()
         command = ["fake-claude", "--bg", "--name", "Retro: repo", "--settings", str(retro.NO_REMOTE_CONTROL), "--model", "sonnet", "--effort", "medium",
                    "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]  # sonnet: the approver (opus) is another model
-        self.findings(retro.RETRO_ENOUGH)
+        self.findings(5)
         self.assertEqual(self.start(), [])  # the SessionStart hook never starts a retro now
         self.assertNotIn("retro_started", self.project_state())
         code, spawned, out = self.retro_start(claude=None)
@@ -881,7 +881,7 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertEqual(json.loads(run_file.read_text(encoding="utf-8")),
                          {"root": str(self.repo), "retro_started": None, "last_review": None, "retro_branch": None,
                           "retro_due": False})
-        self.findings(retro.RETRO_ENOUGH)
+        self.findings(5)
         self.retro_start()
         run = json.loads(run_file.read_text(encoding="utf-8"))
         self.assertTrue(run["retro_due"])
@@ -893,8 +893,8 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertIsNotNone(retro.parse_time(run["last_review"]))
         self.project_cmd("done")
         self.assertIsNone(json.loads(run_file.read_text(encoding="utf-8"))["retro_branch"])  # nothing left to merge
-        self.findings(retro.RETRO_ENOUGH, "new/b.md")
-        self.retro_state(last_review=hours(retro.REVIEW_HOURS - 1))
+        self.findings(5, "new/b.md")
+        self.retro_state(last_review=hours(24 * retro.FIX_GAP_DAYS - 1))
         self.start()
         self.assertFalse(json.loads(run_file.read_text(encoding="utf-8"))["retro_due"])  # reviewed lately
 
@@ -904,10 +904,13 @@ class RetroCommandsTestCase(RetroFixture):
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout.strip()
         self.retro_state()
         self.assertEqual(self.due_reasons(), [], "nothing waits")
-        self.findings(retro.RETRO_ENOUGH - 1)
-        self.assertEqual(self.due_reasons(), [], "too few records for a retro run")
-        self.findings(1, "new/b.md")
-        self.assertEqual(self.due()[0], ("retro", f"{retro.RETRO_ENOUGH} new records"))
+        days = lambda value: (retro.now_utc() - datetime.timedelta(days=value)).isoformat()  # noqa: E731
+        self.findings(5)
+        self.retro_state(last_review=days(retro.WAIT_DAYS - 1))
+        self.assertEqual(self.due_reasons(), [], "finds seen once wait")
+        self.retro_state(last_review=days(retro.WAIT_DAYS))
+        self.assertTrue(self.due()[0][1].startswith("5 finds wait since "))
+        self.retro_state(last_review=days(retro.FIX_GAP_DAYS))
         for path in self.new_files():
             path.unlink()
         self.put("items/stuck.md", "# t\n- status: reverted\n")
@@ -919,23 +922,23 @@ class RetroCommandsTestCase(RetroFixture):
         self.write("proj/cccc3333-0.jsonl", [{"type": "user", "timestamp": later, "message": {"content": "y"}}])
         self.assertEqual(self.due_reasons(), [], "an unread check alone wakes no Lead")
         self.assertIn("repo | bad |", self.project_cmd("check"))  # not lost: any run reads it
-        self.findings(retro.RETRO_ENOUGH)
-        self.assertEqual(self.due()[0], ("retro", f"{retro.RETRO_ENOUGH} new records; check waits repo/bad"))
+        self.findings(2)
+        self.retro_state(last_review=days(retro.WAIT_DAYS))
+        self.assertRegex(self.due()[0][1], "^2 finds wait since .*; check waits repo/bad$")
         for path in self.new_files():
             path.unlink()
         self.retro_state(last_review=(retro.now_utc() - datetime.timedelta(hours=1)).isoformat())
         self.assertEqual(self.due_reasons(), [], "reviewed lately")
-        self.retro_state()
         retro.fixes.request(retro.fixes.Item(self.folder / "items" / "bad.md", "repo"), self.retro)
         (self.folder / "items" / "bad.md").write_text("# t\n- status: worked\n", encoding="utf-8")  # no check left
-        self.assertEqual(self.due()[0], ("retro", "revert request repo/bad"))
+        self.assertEqual(self.due()[0], ("retro", "revert request repo/bad"), "the owner's word waits for no gap")
         self.retro_state(retro_started=retro.now_utc().isoformat())
         self.assertEqual(self.due_reasons(), [], "a retro that runs is not due again")
 
     # protects: Rule
     def test_no_retro_is_due_or_started_while_the_docs_session_may_still_run(self):
         self.retro_state()
-        self.findings(retro.RETRO_ENOUGH)
+        self.findings(5)
         hours = lambda value: (retro.now_utc() - datetime.timedelta(hours=value)).isoformat()  # noqa: E731
         state_root = self.tmp / "dev-kit-state"
         docs = state_root / folder_naming.folder_name(self.repo) / "docs.json"
@@ -956,7 +959,7 @@ class RetroCommandsTestCase(RetroFixture):
 
     # protects: Flow
     def test_due_tells_a_critical_line_a_question_the_report_and_signals_once_each_until_marked(self):
-        self.retro_state()
+        self.retro_state(last_review=retro.now_utc().isoformat())
         self.put("items/big.md", f"# t\n- status: fixed\n- change: {retro.today()} | retro | yes | 4 | Кодер | x | -\n")
         self.assertEqual(self.due(), [("report", "1 interesting change(s); last offer never"), ("signals", "never")])
         flag = self.retro / retro.DUE_FOLDER / f"{folder_naming.folder_name(self.repo)}.json"
@@ -1109,7 +1112,7 @@ class RetroSetsTestCase(RetroFixture):
     # protects: Rule
     def test_findings_in_a_set_of_another_project_do_not_make_this_retro_due(self):
         self.plugin_set("beta", reviewer="somebody")
-        many = "".join(f"- line {n}\n" for n in range(retro.RETRO_ENOUGH))
+        many = "".join(f"- line {n}\n" for n in range(5))
         self.put(self.set_folder("beta"), "new/b.md", many)
         self.retro.mkdir(parents=True, exist_ok=True)
         (self.retro / "state.json").write_text(json.dumps({"offsets": {}, "last_scan": retro.today()}), encoding="utf-8")
@@ -1439,7 +1442,7 @@ class LimitSpendTestCase(RetroFixture):
             self.assertIn(line, own)
         for line in (result, alarm):
             self.assertNotIn(line, own)
-        self.assertEqual(self.devkit_due()[0], ("critical", "2 new; first: experiment alarm: L: Zhratva (abcd1234)"))
+        self.assertIn(("critical", "2 new; first: experiment alarm: L: Zhratva (abcd1234)"), self.devkit_due())
 
     # protects: Flow
     def test_add_critical_is_told_to_the_lead_of_the_sets_reviewer_whatever_it_says_and_a_plain_add_is_not(self):
@@ -2138,7 +2141,7 @@ class DeepTestCase(RetroFixture):
         self.talk("bbbbbbbb1", ["one", "two", "three"], launches[:1], reply="a long reply " * 20)
         self.talk("cccccccc1", ["one", "two", "three"], launches[:1], reply=None)
         self.talk("dddddddd1", ["one", "two"], asks)  # under 3 owner messages: no candidate
-        with mock.patch.object(retro, "PICK_PER_KIND", 1):
+        with mock.patch.object(retro, "PICK_PER_KIND", 1), mock.patch.object(retro, "PICK_SIGN_OWNER", 1):
             found = {kind: label for _, kind, label, *_ in self.picks(self.project_cmd("pick"))}
         self.assertEqual(found, {"ask": "Work aaaaaaaa1 (aaaaaaaa)", "write": "Work bbbbbbbb1 (bbbbbbbb)",
                                  "work": "Work cccccccc1 (cccccccc)"})
@@ -2169,6 +2172,17 @@ class DeepTestCase(RetroFixture):
         self.assertLessEqual(total, 500)
         self.assertIn("(over the cap, not written)", text)
 
+    # protects: Rule
+    def test_pick_gives_a_kind_one_calm_session_beside_those_with_a_sign(self):
+        for n in range(3):  # calm: few owner messages, no launch
+            self.talk(f"{n}ccccccc1", ["one", "two", "three"])
+        for n in range(4):
+            self.talk(f"{n}aaaaaaa1", ["m"] * retro.PICK_SIGN_OWNER, [call("a", "Agent", {}, "2026-12-10T10:02:00Z")] * (n + 1))
+        with mock.patch.object(retro, "PICK_KINDS", ("work",)):
+            found = [row[2] for row in self.picks(self.project_cmd("pick"))]
+        self.assertEqual(sum("ccccccc" in label for label in found), 1, found)
+        self.assertEqual([label[5] for label in found if "aaaaaaa" in label], ["3", "2"], "the most launches first")
+
     # protects: Bug - a session kept out by the cap still took the kind's place, so the kind got fewer sessions
     def test_a_session_the_cap_keeps_out_leaves_its_place_to_the_next_one(self):
         self.talk("bbbbbbbb1", ["one", "two", "three"], reply="a long reply " * 40)
@@ -2178,20 +2192,21 @@ class DeepTestCase(RetroFixture):
         def fake(folder, path, *args):
             return None if path.stem.startswith("bbbbbbbb") else real(folder, path, *args)
 
-        with mock.patch.object(retro, "PICK_PER_KIND", 1), mock.patch.object(retro, "pick_packet", fake):
+        with mock.patch.object(retro, "PICK_PER_KIND", 1), mock.patch.object(retro, "PICK_SIGN_OWNER", 1), \
+                mock.patch.object(retro, "pick_packet", fake):
             rows = self.picks(self.project_cmd("pick"))
         written = [row[2] for row in rows if row[1] == "write" and "over the cap" not in row[-1]]
         self.assertEqual(written, ["Work cccccccc1 (cccccccc)"])
 
     # protects: Rule
-    def test_pick_runs_every_n_retro_runs_and_writes_nothing_between(self):
+    def test_pick_runs_every_n_weekly_readings_and_writes_nothing_between(self):
         self.talk("aaaaaaaa1", ["one", "two", "three"], [call("a", "Agent", {}, "2026-12-10T10:02:00Z")])
-        retro.write_json(self.pfolder / "state.json", {"root": str(self.repo), "deep_every": 2, "last_review": "r1"})
+        retro.write_json(self.pfolder / "state.json", {"root": str(self.repo), "deep_every_weeks": 2, "last_review": "2026-12-01T10:00:00+00:00"})
         self.assertTrue(self.picks(self.project_cmd("pick")))
         state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
-        retro.write_json(self.pfolder / "state.json", {**state, "last_review": "r2"})
+        retro.write_json(self.pfolder / "state.json", {**state, "deep_read_at": "2026-12-08T10:00:00+00:00"})
         text = self.project_cmd("pick")
-        self.assertEqual(text.strip(), "pick: not this run (every 2 runs, next in 1)")
+        self.assertEqual(text.strip(), "pick: not this run (every 2 weekly readings, next in 1)")
         self.assertEqual(len((self.pfolder / retro.DEEP_RUNS).read_text(encoding="utf-8").splitlines()), 1)
 
     # protects: Flow
@@ -2210,13 +2225,13 @@ class DeepTestCase(RetroFixture):
             (items / f"{name}.md").write_text(f"# Y\n- status: fixed\n- seen: 2026-12-10 | Work (abcdef12) | L12, L{line}: a\n",
                                               encoding="utf-8")
         last = self.project_cmd("deep-cost").strip().splitlines()[-1]
-        self.assertRegex(last, r"^deep-cost: ~[\d.e-]+% of the weekly limit over 1 runs, 2 findings, 2 landed; every 1 runs$")
+        self.assertRegex(last, r"^deep-cost: ~[\d.e-]+% of the weekly limit over 1 runs, 2 findings, 2 landed; every 1 weekly readings$")
         self.project_cmd("deep-cost", "--every", "3", "--why", "few findings", "--title", "Рідший розбір")
         state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
-        self.assertEqual(state["deep_every"], 3)
+        self.assertEqual(state["deep_every_weeks"], 3)
         item = (self.set_folder("rules-kit") / "items" / f"{retro.DEEP_ITEM}.md").read_text(encoding="utf-8")
         self.assertIn("- status: worked", item)
-        self.assertIn('Глибокий розбір сесій тепер раз на 3 ретро | few findings | - | {"title": "Рідший розбір"}', item)
+        self.assertIn('Глибокий розбір сесій тепер раз на 3 тижневих читань | few findings | - | {"title": "Рідший розбір"}', item)
 
     # protects: Bug
     def test_hook_context_before_a_compaction_is_not_carried_after_it(self):

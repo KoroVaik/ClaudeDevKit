@@ -180,13 +180,14 @@ class NewsCheck(NewsFixture):
         self.assertFalse((self.retro / "news" / "versions" / "2099-01-01").exists())
 
     # protects: Flow
-    def test_one_news_line_makes_the_retro_due(self):
+    def test_one_news_line_makes_the_news_run_due_not_the_retro(self):
         folder = self.set_folder("ClaudeDevKit") / "new"
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "a.md").write_text("- ClaudeDevKit | - | claude app | updated 1 -> 2\n", encoding="utf-8")
-        self.assertEqual(retro.retro_reasons(["ClaudeDevKit"], {}), [])
+        (folder / "a.md").write_text("- ClaudeDevKit | - | claude app | SendMessage: not delivered\n", encoding="utf-8")
+        self.assertEqual(retro.news_waits(["ClaudeDevKit"]), 0)
         (folder / "b.md").write_text("- ClaudeDevKit | - | claude app | news x: 1 new line(s) in y\n", encoding="utf-8")
-        self.assertEqual(retro.retro_reasons(["ClaudeDevKit"], {}), ["Claude news waits"])
+        self.assertEqual(retro.news_waits(["ClaudeDevKit"]), 1)
+        self.assertEqual(retro.retro_reasons(["ClaudeDevKit"], {}), [], "the news have their own run")
 
 
 if __name__ == "__main__":

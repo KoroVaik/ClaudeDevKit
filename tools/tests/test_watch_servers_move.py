@@ -202,12 +202,11 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         # The fake `claude` is a .cmd wrapper, which cuts an argument at a line break: the text goes as one line.
         self.assertTrue(load.startswith(f"/continue-work-in-another-context load {FILE} NOTE FROM THE WATCHER"), load)
         self.assertNotIn("\n", load)
-        answered, waiting = load.split("=== OWNER MESSAGES SENT AFTER THE COMPACT WAS ASKED")
-        self.assertIn("--- owner message --- // Чому так довго? // --- reply he got --- // first answer", answered)
-        self.assertIn("--- owner message --- // second message", waiting)
+        self.assertIn("--- owner message --- // Чому так довго?", load)
+        self.assertIn("--- owner message --- // second message", load)
         self.assertIn("opens with each of them you still have to answer as a one-line Markdown quote", load)
         self.assertIn("the cut reply", load)
-        for left_out in ("before the go", "old reply", "injected", "inject\n", "tool_result"):
+        for left_out in ("before the go", "old reply", "first answer", "injected", "inject\n", "tool_result"):
             self.assertNotIn(left_out, load)
         self.assertEqual(1, len(self.lines(log, "MOVE-FORCED")), log)
         self.assertEqual(1, len(self.lines(log, "MOVE")), log)

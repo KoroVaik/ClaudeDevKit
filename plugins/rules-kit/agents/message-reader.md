@@ -8,6 +8,8 @@ effort: low
 
 # Message reader
 
+The daily read (`scripts/retro_daily.py`) gives this file without the parts from «Sends batch» up to «Answer» to a script's own reader as its prompt: keep these two headings.
+
 Your brief is one batch path. Read that file and nothing else. Its header says which kind of batch it is.
 
 Missing a problem is worse than a false find: when in doubt, return the find. Judge every item on its own first;

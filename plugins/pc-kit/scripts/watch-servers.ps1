@@ -2977,14 +2977,14 @@ function Invoke-RetroDue($Targets) {
     $changed = $false
     foreach ($line in ($r.Out -split "`r?`n")) {
         $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
-        if ($p[0] -cne 'due' -or $p.Count -lt 5 -or @('retro', 'critical', 'report', 'question') -cnotcontains $p[3]) { continue }
+        if ($p[0] -cne 'due' -or $p.Count -lt 5 -or @('retro', 'critical', 'news', 'report', 'question') -cnotcontains $p[3]) { continue }
         if ($savingNow -and $p[3] -cne 'critical') { continue }  # looked at again after the mode
         $name = $byRoot[(Get-FolderKey $p[2])]
         if (-not $name) { continue }
         $reason = $p[3]
         $key = "retrodue|$($p[1])|$reason|$day"
         if ($wakeState.RetroDue.ContainsKey($key)) { continue }
-        $mark = if ($reason -ceq 'retro') { $null } else { @{ Project = $p[2]; Kind = $reason; Id = ''; Key = $key; Tool = $RetroTool } }
+        $mark = if ($reason -cin 'retro', 'news') { $null } else { @{ Project = $p[2]; Kind = $reason; Id = ''; Key = $key; Tool = $RetroTool } }
         Add-WakeLine $name 'lead' ("retro due: $reason - " + ($p[4..($p.Count - 1)] -join ' | ')) $(if ($reason -ceq 'critical') { 'retrocritical' } else { 'retrodue' }) $key $mark
         $wakeState.RetroDue[$key] = Get-Now
         $changed = $true

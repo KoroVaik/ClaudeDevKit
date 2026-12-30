@@ -1,4 +1,4 @@
-"""The split of retro.py into stage modules (retro_analyse, retro_items, retro_messages, retro_talk, retro_spend, retro_samples): each
+"""The split of retro.py into stage modules (retro_analyse, retro_items, retro_due, retro_daily, retro_checks, retro_messages, retro_talk, retro_spend, retro_samples): each
 imports on its own, retro.py stays small, every command still dispatches and a patch of `retro.<name>` reaches the stage
 code."""
 import io
@@ -15,7 +15,7 @@ from test_retro import PLUGIN, RetroFixture  # noqa: E402
 import retro  # noqa: E402  (the path is set by test_retro)
 
 SCRIPTS = PLUGIN / "scripts"
-STAGES = ("retro_analyse", "retro_items", "retro_messages", "retro_talk", "retro_spend", "retro_samples")
+STAGES = ("retro_analyse", "retro_items", "retro_due", "retro_daily", "retro_checks", "retro_messages", "retro_talk", "retro_spend", "retro_samples")
 CORE_MAX_LINES = 2500
 
 
@@ -61,6 +61,9 @@ class StageDispatchTestCase(RetroFixture):
             (["sets"], 0, None),  # the core
             (["lines", "--transcript", "none", "--lines", "x"], 2, "--lines needs numbers"),  # retro_analyse
             (["list"], 0, None),  # retro_items
+            (["facts", "--project", str(empty)], 2, "no retro project"),  # retro_due
+            (["daily", "--project", str(empty)], 2, "no retro project"),  # retro_daily
+            (["check", "--project", str(empty)], 2, "no retro project"),  # retro_checks
             (["messages", "--batch", "0"], 2, "--batch needs a number"),  # retro_messages
             (["talk-scores", "--project", str(empty), "--file", str(answers)], 2, "no retro project"),  # retro_talk
             (["report", "--days", "0", "--out", str(self.tmp / "r.md")], 2, "--days needs a number"),  # retro_spend
