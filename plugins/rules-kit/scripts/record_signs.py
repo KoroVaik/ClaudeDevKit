@@ -24,8 +24,9 @@ commits gets one line, newest commit first:
 
 Spend sign, kind `spend sign`, one line each, `- <project> | - | spend sign | <detail>`:
 - `share rose: <X>% of the weekly limit in the last <N> days, before <Y>% (or no spend before)`: only when the share is
-  at least SHARE_MIN and more than SHARE_GROWTH times the previous period's;
-- `helper <type · Model> costs more per run: <a>% -> <b>% of the weekly limit per run (x<k>), runs <n> -> <m>`: a helper
+  at least SHARE_MIN and more than SHARE_GROWTH times the previous period's, and so are the units (the limit's size changes
+  with Claude's usage offers: the same work is then another share);
+- `helper <type · Model> costs more per run: <a>% -> <b>% of the weekly limit per run at its size now (x<k>), runs <n> -> <m>`: a helper
   with at least RUNS_MIN runs in both periods (fewer is noise) whose cost per run is at least PER_RUN_GROWTH times the
   previous period's;
 - `biggest consumer: <helper|skill> <name>, <X>% of the weekly limit in the last <N> days; look for one saving here,
@@ -131,7 +132,8 @@ def spend_lines(project, stats, days):
     share = float(stats.get("share") or 0)
     previous = stats.get("previous") or {}
     before = float(previous.get("share") or 0)
-    if share >= SHARE_MIN and share > before * SHARE_GROWTH:
+    more_work = stats["units"] > float(previous.get("units") or 0) * SHARE_GROWTH
+    if share >= SHARE_MIN and share > before * SHARE_GROWTH and more_work:
         line(f"share rose: {share:.1f}% of the weekly limit in the last {window}, "
              + (f"before {before:.1f}%" if before else "no spend before"))
     for helper in stats.get("helpers") or []:
@@ -142,7 +144,7 @@ def spend_lines(project, stats, days):
         if ratio >= PER_RUN_GROWTH:
             line(f"helper {clean(helper.get('type'))} · {clean(helper.get('model'))} costs more per run: "
                  f"{was['per_run'] / limit * 100:.2f}% -> {helper['per_run'] / limit * 100:.2f}% of the weekly limit "
-                 f"per run (x{ratio:.1f}), runs {was['runs']} -> {helper['runs']}")
+                 f"per run at its size now (x{ratio:.1f}), runs {was['runs']} -> {helper['runs']}")
     biggest = stats.get("biggest")
     if isinstance(biggest, dict) and biggest.get("name"):
         line(f"biggest consumer: {clean(biggest.get('kind'))} {clean(biggest['name'])}, "

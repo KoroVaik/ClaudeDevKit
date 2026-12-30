@@ -10,10 +10,10 @@ TALK_HISTORY = "talk-scores.jsonl"  # in the project's retro folder: one line pe
 TALK_PACKETS = "talks"  # in the packets folder: the whole-conversation packets of `talk-scores`
 
 
-def limit_units(since):
-    """The mean size of the weekly limit in units from `since` (an ISO text) to now, as the spend plugin's `limit` command
-    tells it (the size changes with Claude's usage offers); WEEKLY_LIMIT_UNITS when there is no plugin or no answer."""
-    done = slot_plugin.run("paid-api", ["limit", "--since", since], fixes.SPEND_TIMEOUT_S)
+def limit_units(option, when):
+    """The size of the weekly limit in units on a day (`--day`, an ISO date) or its mean from a time to now (`--since`, an ISO
+    text), as the spend plugin's `limit` command tells it (the size changes with Claude's usage offers); WEEKLY_LIMIT_UNITS when there is no plugin or no answer."""
+    done = slot_plugin.run("paid-api", ["limit", option, when], fixes.SPEND_TIMEOUT_S)
     try:
         return float(done.stdout) if done is not None and done.returncode == 0 and float(done.stdout) > 0 \
             else WEEKLY_LIMIT_UNITS
@@ -550,10 +550,12 @@ def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, 
         found += 1
         landed += item.status.lower() in ("fixed", "worked")
         rejected += item.status.lower() == "rejected"
-    limit = limit_units(str(runs[0].get("date") or today()) if runs else today())
-    share = tokens / limit * 100
+    days = {str(row.get("date") or today()) for row in runs}
+    sizes = {day: limit_units("--day", day) for day in days}  # each run at the size of its day
+    share = sum(int(row.get("tokens") or 0) * 100 / sizes[str(row.get("date") or today())] for row in runs)
     print(f"deep findings | {found} | landed {landed} | rejected {rejected}", file=out)
-    print(f"limit | {limit / 1e6:.0f}M units; a packet token counts as one unit", file=out)
+    shown = ", ".join(sorted({f"{size / 1e6:.0f}M" for size in sizes.values()})) or "-"
+    print(f"limit | {shown} units; a packet token counts as one unit", file=out)
     state = load_project(folder)
     current = state.get(DEEP_EVERY) if isinstance(state.get(DEEP_EVERY), int) and state.get(DEEP_EVERY) > 0 else 1
     print(f"deep-cost: ~{share:.2g}% of the weekly limit over {len(runs)} runs, {found} findings, {landed} landed; "

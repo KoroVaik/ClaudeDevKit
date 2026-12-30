@@ -1353,9 +1353,9 @@ class LimitSpendTestCase(RetroFixture):
     # protects: Rule
     def test_the_weekly_limit_is_the_spend_plugins_and_its_seed_without_an_answer(self):
         self.fake(limit=1_100_000_000)
-        self.assertEqual(retro.limit_units("2026-12-22"), 1_100_000_000)
+        self.assertEqual(retro.limit_units("--day", "2026-12-22"), 1_100_000_000)
         self.fake()
-        self.assertEqual(retro.limit_units("2026-12-22"), retro.WEEKLY_LIMIT_UNITS)
+        self.assertEqual(retro.limit_units("--since", "2026-12-22"), retro.WEEKLY_LIMIT_UNITS)
 
     def with_devkit(self, **state):
         """The retro project ClaudeDevKit, known by its state folder; `state`: more keys of that state."""
@@ -1925,13 +1925,18 @@ class SignalsTestCase(RetroFixture):
         self.assertEqual(lines, [
             "- repo | - | spend sign | share rose: 12.0% of the weekly limit in the last 3 days, before 6.0%",
             "- repo | - | spend sign | helper coder · Opus costs more per run: 1.00% -> 2.00% of the weekly limit per "
-            "run (x2.0), runs 4 -> 4",
+            "run at its size now (x2.0), runs 4 -> 4",
             "- repo | - | spend sign | biggest consumer: helper coder · Opus, 8.0% of the weekly limit in the last 3 "
             "days; look for one saving here, test with a two-variant experiment",
         ])
         self.assertIn("added 3 record(s)", text)
         again, _ = self.signals(self.STATS)  # the same window the same day: never twice
         self.assertEqual(again.strip(), "no new records")
+
+    # protects: Bug
+    def test_the_same_work_under_a_smaller_limit_is_no_risen_share(self):
+        self.signals({**self.STATS, "helpers": [], "previous": {"units": 119, "share": 6.0}})  # an offer has ended
+        self.assertNotIn("share rose", self.new_text())
 
     # protects: Edge
     def test_a_missing_or_quiet_spend_kit_leaves_only_the_history_records(self):

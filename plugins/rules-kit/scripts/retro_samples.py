@@ -317,7 +317,7 @@ def auto_picks_command(directory=None, days=None, out=None, rng=None):
         print(f"auto-picks: the store of records gave no actions: {error}", file=out)
         return 0
     lines, read, total = [], 0, 0
-    limit = limit_units(since.isoformat())
+    limit = limit_units("--since", since.isoformat())
     run_start = run_start_of(project)
     for kind, actions in sorted(kinds.items(), key=lambda row: -sum(row[1].values())):
         order = sorted(actions)

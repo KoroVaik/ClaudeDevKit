@@ -315,7 +315,7 @@ def spend_table_command(directory=None, days=None, out=None):
             moves += first_turn_input(entries)
     usd = api_usd(project, since)
 
-    limit = limit_units(since.isoformat())
+    limit = limit_units("--since", since.isoformat())
 
     def share_of(tokens):
         return tokens / limit * 100

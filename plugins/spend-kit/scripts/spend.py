@@ -1798,7 +1798,7 @@ def session_record(session_id, mains):
     found = [session_signals(path, main["title"] if main else "") for path in mains]
     efforts = {run["id"]: run["effort"] for result in found for run in result["runs"]}
     limits = Limits()
-    main_share, sub_share, rework_share = Share(limits), Share(limits), Share(limits)
+    main_share, sub_share, rework_share, waste_share = (Share(limits) for _ in range(4))
     if main:
         add_days(main_share, main)
     runs = subagent_runs(subs, seen, efforts, sub_share)
@@ -1810,7 +1810,8 @@ def session_record(session_id, mains):
     sub_units = sum(run["units"] for run in runs)
     models = Counter(main["units"] if main else {})
     waste = {"idle": 0.0, "cold": 0.0, "bloat": 0.0, "wakes": 0}
-    for row in (main["days"].values() if main else []):
+    for date, row in (main["days"].items() if main else []):
+        waste_share.add(row["idle"] + row["cold"] + row["bloat"], noon(date))
         for key in waste:
             waste[key] += row[key]
     wasted = waste["idle"] + waste["cold"] + waste["bloat"]
@@ -1825,7 +1826,7 @@ def session_record(session_id, mains):
                  "turns": main["turns"] if main else 0},
         "subagents": {"units": round(sub_units), "share_pct": round(sub_share.pct, 3), "runs": runs[:RUNS_KEPT]},
         "models": {family: round(units) for family, units in models.items()},
-        "waste": {"units": round(wasted), "share_pct": round(percent(wasted, main_share.limit), 3), "idle": round(waste["idle"]),
+        "waste": {"units": round(wasted), "share_pct": round(waste_share.pct, 3), "idle": round(waste["idle"]),
                   "cold": round(waste["cold"]), "bloat": round(waste["bloat"]), "wakes": waste["wakes"]},
         "rework": {"units": round(rework_share.units), "share_pct": round(rework_share.pct, 3), "reasks": len(reasks)},
         "model": next((result["model"] for result in found if result["model"]), None),
