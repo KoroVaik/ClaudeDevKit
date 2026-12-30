@@ -709,5 +709,5 @@
   "0.1.361": {"kind": "routine", "date": "2026-12-27", "reason": "a talk shows a number and pushes only for a real question; one that waits for the owner's look asks for it"},
   "0.1.371": {"kind": "routine", "date": "2026-12-29", "reason": "the lead's messages, titles and pushes follow the new look of chat text; a new look is shown on a real reply"},
   "0.1.372": {"kind": "routine", "date": "2026-12-30", "reason": "the lead's window, titles and pushes follow the new look of questions; shorter grey lines", "clean": true},
-  "0.1.373": {"kind": "routine", "date": "2026-12-30", "reason": "two saving modes for the weekly limit; a talk opened during the full stop gets its compact, one closed during it wakes its lead; a session that did not move is told again of its full context"}
+  "0.1.374": {"kind": "routine", "date": "2026-12-30", "reason": "two saving modes for the weekly limit, the saving one asks before a restart for a critical release and before more than five helpers; a talk opened during the full stop gets its compact, one closed during it wakes its lead; a session that did not move is told again of its full context"}
 }
