@@ -17,7 +17,8 @@ pre-created a fresh session), the server's oldest live session is PC Service (we
 before the kept one after a restart would take over; the owner then ends it with «Завершити»): its id is kept and a line SERVICE-SESSION
 goes to `logs/servers.log`. The conversation kept before that comes back when the owner writes in it: it is PC Service
 again when the kept one holds no owner message (line SERVICE-SESSION ... earlier conversation), and the watcher takes the
-empty one off the phone's list (`scripts/service_session.py`). A home-folder session not under that server (a plain `claude` in the home folder) gets the
+empty one off the phone's list (`scripts/service_session.py`). The server may also open an empty spare session beside the kept
+one at its start (seen after a restart of the PC): the hook notes it there too, by its start within seconds of the server's. A home-folder session not under that server (a plain `claude` in the home folder) gets the
 rules as before. Tests set env PC_KIT_TEST_PROCS to a JSON file of process rows.
 Never fails: any error ends it with exit code 0 and no output."""
 import datetime
@@ -93,6 +94,14 @@ def is_service_server(cmd):
     return bool(re.search(r"\sremote-control(\s|$)", cmd)) and "PC Service" in cmd
 
 
+def seconds_between(first, second):
+    """Seconds from the start of the process row `first` to that of `second`; None when a time is unreadable."""
+    try:
+        return (datetime.datetime.fromisoformat(second["created"]) - datetime.datetime.fromisoformat(first["created"])).total_seconds()
+    except (ValueError, TypeError):
+        return None
+
+
 def keep_id(cse, note, session_id):
     folder = service_session.default_state_dir()
     (folder / "logs").mkdir(parents=True, exist_ok=True)
@@ -127,6 +136,7 @@ def gets_rules(session_id):
         if own[1] == kept:
             return True
         if own[1] not in (state.get("earlier") or []):
+            service_session.note_other(service_session.default_state_dir(), own[1], session_id, seconds_between(server, own[0]))
             return False
         if service_session.may_hold_owner_message(state.get("id"), state.get("at")):
             return False

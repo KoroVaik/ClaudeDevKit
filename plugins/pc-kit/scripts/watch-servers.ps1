@@ -452,7 +452,7 @@
 #   run that failed as a whole are a WARN once, until it succeeds again. No script there (an older dev-kit), or a test run
 #   with no DEV_KIT_SESSIONS_API: nothing. A failure never breaks the round.
 # - An empty PC Service session (service_session.py): hooks/hub-rules.py leaves one in service-session.json (`empty`) when
-#   the old conversation came back. After the title sweep, at most every $ServiceTidySec s, `service_session.py tidy`
+#   the old conversation came back, or when the server opened a spare one beside it at its start. After the title sweep, at most every $ServiceTidySec s, `service_session.py tidy`
 #   archives it, so the phone lists one PC Service; never one with an owner message. Its SERVICE-EMPTY-* lines go to the
 #   log, a failure as a WARN once. A test run with no DEV_KIT_SESSIONS_API: nothing.
 # - Its own code and its list: it takes a fingerprint (SHA-256) of this script, the scripts it dot-sources

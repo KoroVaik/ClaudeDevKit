@@ -267,5 +267,6 @@
   "0.1.127": {"kind": "routine", "date": "2026-12-30", "reason": "the Watcher clears a chat only after the owner's last message is answered and read, and brings what was said after the notice into the new chat"},
   "0.1.128": {"kind": "routine", "date": "2026-12-30", "reason": "PC Service's rule for a message on the owner's ask puts the kind word first, as its send script demands"},
   "0.1.129": {"kind": "routine", "date": "2026-12-30", "reason": "every closed session the memory holds comes back in one round of the Watcher, within seconds, also after a PC restart"},
-  "0.1.130": {"kind": "routine", "date": "2026-12-30", "reason": "a session whose work a PC restart or a close cut is told to go on by itself; PC Service marks its stop letters before a restart"}
+  "0.1.130": {"kind": "routine", "date": "2026-12-30", "reason": "a session whose work a PC restart or a close cut is told to go on by itself; PC Service marks its stop letters before a restart"},
+  "0.1.131": {"kind": "routine", "date": "2026-12-31", "reason": "the empty PC Service session a server opens beside the kept one at its start leaves the phone list by itself"}
 }

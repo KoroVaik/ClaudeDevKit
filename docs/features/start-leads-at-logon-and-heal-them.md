@@ -144,7 +144,8 @@ Owner, 2026-12-05: the phone still listed «Pult» after the rename to PC Servic
 ### One PC Service in the phone's list
 After the PC was off for more than about 4 hours the server opens a new, empty PC Service, while your old talk stays in the
 list. When you write in the old one and wrote nothing in the new one, the old one is PC Service again and the watcher takes
-the empty one off the list at its next check. A PC Service conversation that holds a message of yours is never taken off by a script, and the command that takes
+the empty one off the list at its next check. After a restart of the PC the server may bring your talk back and open an empty one beside it: that one
+leaves the list about 5 minutes later, unless you wrote in it. One you opened with «+» stays. A PC Service conversation that holds a message of yours is never taken off by a script, and the command that takes
 sessions off the list refuses the live PC Service.
 Why: owner, 2026-12-23: «Суть в тому що я взагалі не маю на нього увагу звертать»; two entries stood in the list, and the
 next messages went to the wrong one.
@@ -179,6 +180,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - A lead was renamed: after the next start of the leads the Claude app lists it under the new name.
 - PC Service was renamed: after its next start, or the next start of the leads, the Claude app lists it under the new name.
 - The PC was off for two days and you write in the old PC Service talk: it answers as PC Service, and the empty second entry leaves the list.
+- The PC restarts and the phone shows two PC Service entries: within about 6 minutes only your talk is left.
 - You wrote in both PC Service entries: both stay, and the new one is PC Service.
 - A lead's custom compact hangs: after 10 minutes it is cut, logged, a fresh lead with the saved notes starts, and the watcher goes on.
 

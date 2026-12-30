@@ -1,12 +1,15 @@
 """Which conversation is PC Service: ~/.claude/pc-kit/service-session.json (written by hooks/hub-rules.py and this file).
 
 {"session": "cse_<id>", "id": "<local session id>", "at": <epoch>, "earlier": ["cse_<id>", ...],
- "empty": [{"session": "cse_<id>", "id": "<local session id>", "at": <epoch>, "tries": <n>}]}
+ "empty": [{"session": "cse_<id>", "id": "<local session id>", "at": <epoch>, "tries": <n>, "after": <epoch>}],
+ "plus": ["cse_<id>", ...]}
 - session, id, at: the PC Service conversation now, and since when.
 - earlier: the ones before it that may hold an owner message. After a long time off the server starts a fresh session, and
   the old conversation comes back only when the owner writes in it; `earlier` lets the hook know it again (a «+» session is
   there only if it was PC Service once).
-- empty: former PC Service sessions with no owner message, to leave the phone's list.
+- empty: former PC Service sessions with no owner message, and the spare one the server may open beside the kept one at its
+  start, to leave the phone's list; a row with `after` is looked at only from then on.
+- plus: the sessions the owner opened with «+»: one brought back at a server start is never taken for the spare one.
 
 `service_session.py tidy --dev-kit <folder> [--state-dir <folder>]` (the watcher, when `empty` has rows) archives each of
 them with dev-kit's `sessions.py archive --bridge`, but never the kept one and never one that may hold an owner message
@@ -21,6 +24,9 @@ import time
 from pathlib import Path
 
 EARLIER_MAX = 5
+PLUS_MAX = 50
+SPARE_START_SEC = 15  # a session this soon after its server's start was opened by the server: no «+» can be pressed yet
+SPARE_WAIT_SEC = 300  # the owner has this long to write in the spare session
 TRIES_MAX = 10
 ARCHIVE_SEC = 20
 NO_TRANSCRIPT_DAYS = 20  # a missing transcript means "nobody wrote" only this long: Claude deletes old transcripts
@@ -65,7 +71,22 @@ def keep(state_dir, cse, session_id):
             empty.append({"session": old, "id": data["id"], "at": data["at"]})
         else:
             earlier.append(old)
-    save(state_dir, {"session": cse, "id": session_id, "at": time.time(), "earlier": earlier[-EARLIER_MAX:], "empty": empty})
+    save(state_dir, {**data, "session": cse, "id": session_id, "at": time.time(), "earlier": earlier[-EARLIER_MAX:], "empty": empty})
+
+
+def note_other(state_dir, cse, session_id, after_server_start):
+    """A session of the PC Service server that is not PC Service started `after_server_start` seconds after the server (None:
+    unknown): the server's spare one goes to `empty`, one the owner opened with «+» to `plus`."""
+    data = load(state_dir)
+    plus, empty = data.get("plus") or [], data.get("empty") or []
+    if cse in plus or any(x.get("session") == cse for x in empty):
+        return
+    if session_id and after_server_start is not None and 0 <= after_server_start <= SPARE_START_SEC:
+        now = time.time()
+        data["empty"] = [*empty, {"session": cse, "id": session_id, "at": now, "after": now + SPARE_WAIT_SEC}]
+    else:
+        data["plus"] = [*plus, cse][-PLUS_MAX:]
+    save(state_dir, data)
 
 
 def local_id(pid, cse):
@@ -93,6 +114,10 @@ def may_hold_owner_message(session_id, since):
         return True
     try:
         paths = list((Path.home() / ".claude" / "projects").glob(f"*/{session_id}.jsonl"))
+        # The host's own copy of a Remote Control talk: 0 bytes while nothing was written in it.
+        if not paths and any(x.stat().st_size for x in (Path.home() / ".claude" / "projects").glob(
+                f"*/{session_id}/remote-control/{session_id}.jsonl")):
+            return True
         if not paths and time.time() - float(since) > NO_TRANSCRIPT_DAYS * 86400:
             return True
         for path in paths:
@@ -129,6 +154,8 @@ def archive(dev_kit, cse):
 def tidy(state_dir, dev_kit):
     code = 0
     for row in load(state_dir).get("empty") or []:
+        if float(row.get("after") or 0) > time.time():
+            continue
         cse, tries = str(row.get("session") or ""), int(row.get("tries") or 0) + 1
         if cse == load(state_dir).get("session") or may_hold_owner_message(row.get("id"), row.get("at")):
             print(f"SERVICE-EMPTY-KEPT {cse} (it may hold a message of the owner)")

@@ -106,6 +106,20 @@ class ServiceSessionTests(HubRulesTests):
         self.assertIn("SessionStart", self.run_in(14, back))
         self.assertEqual("cse_own", self.kept())
 
+    # Owner, 2026-12-30: «Чогось 2 сесії ПК-сервіс.»: after a PC restart the server brought the talk back and opened an empty one.
+    def test_spare_session_of_a_server_start_is_noted_and_a_plus_one_never(self):  # Rule
+        self.run_in(11, self.two())
+        self.run_in(12, self.two())
+        self.assertEqual((["cse_plus"], []), (self.state().get("plus"), self.state()["empty"]))
+        back = [self.session(13, "cse_own", "2026-12-11T00:00:03"), self.session(14, "cse_spare", "2026-12-11T00:00:04.1234567"),
+                self.session(15, "cse_plus", "2026-12-11T00:00:05")]
+        for pid in (14, 15, 14):
+            self.assertEqual("", self.run_in(pid, back))
+        self.assertEqual([("cse_spare", "local-14")], [(x["session"], x["id"]) for x in self.state()["empty"]])
+        self.assertGreater(self.state()["empty"][0]["after"], self.state()["empty"][0]["at"])
+        self.assertIn("SessionStart", self.run_in(13, back))
+        self.assertEqual("cse_own", self.kept())
+
     def test_gone_kept_session_hands_over_to_the_fresh_one(self):  # Edge
         self.run_in(11, self.two())
         fresh = [self.session(15, "cse_new", "2026-12-12T09:00")]

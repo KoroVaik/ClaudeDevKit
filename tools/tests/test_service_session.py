@@ -65,6 +65,20 @@ class TidyTests(unittest.TestCase):
         self.assertIn("SERVICE-EMPTY-KEPT cse_new", out)
         self.assertEqual([], self.empty())
 
+    def test_spare_session_waits_for_its_time(self):  # Rule
+        row = {"session": "cse_new", "id": "local-new", "at": time.time(), "after": time.time() + 60}
+        self.write({"session": "cse_own", "empty": [row]})
+        self.assertEqual((0, "", []), self.tidy())
+        self.assertEqual([row], self.empty())
+        copy = self.tmp / ".claude" / "projects" / "home" / "local-new" / "remote-control" / "local-new.jsonl"
+        copy.parent.mkdir(parents=True)
+        copy.write_text("", encoding="utf-8")
+        self.write({"session": "cse_own", "empty": [{**row, "after": time.time() - 1}]})
+        self.assertEqual(["archive --bridge session_new"], self.tidy()[2])
+        copy.write_text("{}", encoding="utf-8")
+        self.write({"session": "cse_own", "empty": [row | {"after": 0}]})
+        self.assertIn("SERVICE-EMPTY-KEPT", self.tidy()[1])
+
     def test_kept_session_is_never_archived(self):  # Rule
         self.write({"session": "cse_new", "empty": [{"session": "cse_new", "id": "local-new", "at": time.time()}]})
         self.assertEqual([], self.tidy()[2])
