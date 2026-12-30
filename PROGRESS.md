@@ -21,7 +21,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## In flight
 
 - 2026-12-30, 19:40 · «M: Чому закрився Lead без пам'яті» (branch `c/lead-memory`): why Claude closed leads for low memory at 16:07-16:20 past the memory queue ([plans/lead-closed-low-memory.md](plans/lead-closed-low-memory.md)).
-- 2026-12-30, 19:15 · «M: Картинка під текстом» (branch `c/picture-order`): in a reply with pictures each stands right under its text ([plans/picture-order.md](plans/picture-order.md)).
 - 2026-12-30, 19:35 · «Discuss: Як часто робити ретро» (branch `c/rare-retro`): step 1 of the cheaper upkeep, with the owner (the proposal: [plans/cheaper-upkeep.md](plans/cheaper-upkeep.md); its task file is on the branch).
 - 2026-12-30 · Next to start, after «M: Чому закрився Lead без пам'яті» is merged (both touch the Watcher): step 2 of the cheaper upkeep, a script merges a Manager's finished work and closes its session. The owner: «Два, мабуть, окей, я не знаю, що ти там придумала»; the details are the Lead's.
 - 2026-12-30 · Cheaper upkeep: counted and proposed, nothing built; each step waits for its answer in "Open questions" ([plans/cheaper-upkeep.md](plans/cheaper-upkeep.md), «Proposal»).
