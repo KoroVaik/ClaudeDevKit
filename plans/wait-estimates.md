@@ -64,3 +64,15 @@ Fixed: the launch line always comes after the call (agent-kit 0.2.49), and the h
 Zhratva, helper runs over a minute in sessions started from 2026-12-24, 04:00 to 2026-12-30 (UTC): 56 with a time told in the launch line. Within 2 times of the real one: 32;
 told longer: 19 (up to 33 times); shorter: 5. Before the fix it was 19, 31 and 3 of 53, so it is better but not enough. The lines were matched to runs by order, so a pair launched
 together may be swapped. The cause of what is left was not looked for.
+
+## Task of «M: Час очікування помічників» (2026-12-31)
+
+The backlog defect «the time told for helper waits over a minute in Zhratva is still often too long».
+
+1. Find the cause of the 19 waits told too long: was the hook's hint given, was it right, did the session follow it, or did it write its own guess? Match line to run surely
+   (a pair launched together may be swapped), then sort the 19 and the 5 told shorter by cause.
+2. Fix the cause that explains most of them: a better hint by script first, a rule only when a script cannot. A rule edit goes through the approver of the edit-rules slot.
+3. Replay the fix on the same 56 waits.
+
+Success: a cause with its count for each miss, and the replay gives clearly more than 32 of 56 within 2 times, with no more waits told too short. If no fix does that, say so with the
+figures and propose to accept the present state or drop the check. The backlog item is closed or replaced to match.
