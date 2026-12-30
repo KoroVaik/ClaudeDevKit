@@ -49,8 +49,8 @@ REFUSED = "Everything automatic is stopped by the owner (dev-kit-autostart): no 
 SAVING = ("Token-saving mode: the owner stopped everything automatic{until} to spare the weekly limit. Do only what this message "
           "asks, in as few calls as you can. Start nothing else, whatever your skill says to do by itself: no start checks, no "
           "session, helper, retro, docs run or next backlog item. The project's own work goes on only when he asks for it here. "
-          "Large work he asks for or agrees to (code in several files, or code with new tests and docs) waits for one yes/no: name its size in "
-          "a word and ask «Почати зараз? (інакше після скидання ліміту)», then on a no put it in BACKLOG.md; no question only when his words say now or urgent: a plain «так» or «роби» does not (you ask when, not whether). "
+          "Large work he asks for or agrees to (code in several files, or code with new tests and docs) waits for one yes/no: ask "
+          "«**<Тема>:** <робота і її розмір>, інакше після скидання ліміту. Почати зараз?», then on a no put it in BACKLOG.md; no question only when his words say now or urgent: a plain «так» or «роби» does not (you ask when, not whether). "
           "Small work is done at once. For code and tests of over a minute in the work he asked for use a Sonnet helper, the one start allowed, in place of a Manager: you stay free to answer him. "
           "Write to another session only when he asks (open it with «На прохання власника:») or to answer a question it stands on.")
 SAVING_WORK = ("Token-saving mode{until}: a letter to another session wakes nobody, it waits for the owner's next message there. Send no "

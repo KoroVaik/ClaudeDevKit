@@ -50,8 +50,8 @@ LOG_FILE = "saving-modes.log"
 NOTICE_ID = re.compile(r"<tool-use-id>\s*([^<\s]+)")
 CREATE_NO_WINDOW = 0x08000000
 
-LARGE = ("Large work (code in several files, or code with new tests and docs) waits for one yes/no first: name its size in a word "
-         "and ask «Почати зараз? (інакше після скидання ліміту)»; on a no put it in BACKLOG.md. ")
+LARGE = ("Large work (code in several files, or code with new tests and docs) waits for one yes/no first: ask "
+         "«**<Тема>:** <робота і її розмір>, інакше після скидання ліміту. Почати зараз?»; on a no put it in BACKLOG.md. ")
 LEAD_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always, but start nothing by yourself that he did not "
              "ask for: no backlog item, retro, docs run or extra check. " + LARGE + "Write to another session only what its work "
              "stands on; any other letter wakes nobody.")
