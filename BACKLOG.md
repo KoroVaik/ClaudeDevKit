@@ -102,8 +102,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Related: the same day he asked the ClaudeDevKit lead to think of a generic UI/UX designer usable in any session; this rule may land there. Likely place (picked through
   `rules-kit:edit-rules`): `plugins/web-kit/skills/design-screen/SKILL.md`, `plugins/dev-kit/skills/project-lead/discuss.md` ("The talk"). Done for pages outside web and Unity projects by `design-kit`; left: web-kit's own mockups.
   [Design a screen](docs/features/design-a-screen.md)
-- [ ] Check live (dev-kit 0.1.383): the first letter of the script that merges a Manager's plain finished work: the merge, the closed session and the list of docs are right.
-  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check from 2027-01-06: what the cheaper upkeep saved, by the queries in [plans/cheaper-upkeep.md](plans/cheaper-upkeep.md), «After a week».
 - [ ] Check live (agent-kit 0.2.80, rules-kit 0.1.82): a session changes a rule with no question, shows its one line «Правило змінено», and a real «поверни» takes out that edit only.
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)

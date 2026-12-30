@@ -21,7 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-31, 00:40 · «M: Крапка «чекає на тебе»» (branch `c/waits-dot`): how often the app marks a lead that asks nothing ([plans/waits-dot.md](plans/waits-dot.md)).
+- 2026-12-31, 00:45 · «M: Перевірки за записами» (branch `c/checks-by-records`): closes the live checks of the backlog whose occasion has already passed, from the records (plans/checks-by-records.md on that branch).
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
