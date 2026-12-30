@@ -79,3 +79,10 @@ What: his direct order to close («закрийся») counts as his «так»:
 Why: on 2026-12-30, in «Discuss: Навчальна гра» (project Job), he wrote «Закрийся», the session still asked the question, and he answered «Ти бебіл?».
 Cheapest test: in a «Discuss:» session with everything built write «закрийся»; it sends `ЗАКРИТО` with no question, and the Lead merges and closes it.
 Owner said (2026-12-30, asked whether to record that on «закрийся» the session closes at once, with no question): «Так».
+
+## agent-kit: make the bans on step notes and on mixed topics hold after a first slip
+
+What: both rules exist ("Reply style": no step notes between tool calls; unrelated topics each under their own heading) but did not hold. (1) `plugins/agent-kit/hooks/step-notes.py` reminds a session only with the message right after a slip; once a session has slipped, repeat the short reminder with every later owner message of that context. (2) When one reply answers two unrelated things (for example the owner's question and a rule question about the session's own mistake), the rule-edit question goes under its own heading; the mistake form of "Process mistakes" says a mistake line has no heading, which pulled the other way: say which wins when the reply also answers another topic. A repeated count line must name the topic in the owner's words.
+Why: on 2026-12-30 L: MyLife wrote English step notes in a Ukrainian talk, was reminded by the hook, and did it again within the hour; then it mixed a phone repair answer with a rule question about those notes, and the owner wrote that he did not understand what was about what.
+Cheapest test: replay that talk's messages with the new reminder and wording and see whether a second note or a reply with mixed topics appears.
+Owner said (2026-12-30, asked whether to record that sessions do not show him working notes and do not mix topics): «Так.»
