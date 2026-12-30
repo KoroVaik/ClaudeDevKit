@@ -23,6 +23,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-30, 19:40 · «M: Чому закрився Lead без пам'яті» (branch `c/lead-memory`): why Claude closed leads for low memory at 16:07-16:20 past the memory queue ([plans/lead-closed-low-memory.md](plans/lead-closed-low-memory.md)).
 - 2026-12-30, 19:15 · «M: Картинка під текстом» (branch `c/picture-order`): in a reply with pictures each stands right under its text ([plans/picture-order.md](plans/picture-order.md)).
 - 2026-12-30, 19:35 · «Discuss: Як часто робити ретро» (branch `c/rare-retro`): step 1 of the cheaper upkeep, with the owner (the proposal: [plans/cheaper-upkeep.md](plans/cheaper-upkeep.md); its task file is on the branch).
+- 2026-12-30 · Next to start, after «M: Чому закрився Lead без пам'яті» is merged (both touch the Watcher): step 2 of the cheaper upkeep, a script merges a Manager's finished work and closes its session. The owner: «Два, мабуть, окей, я не знаю, що ти там придумала»; the details are the Lead's.
 - 2026-12-30 · Cheaper upkeep: counted and proposed, nothing built; each step waits for its answer in "Open questions" ([plans/cheaper-upkeep.md](plans/cheaper-upkeep.md), «Proposal»).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
   by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
@@ -35,7 +36,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-30 · «M: Дешевше обслуговування»: Злиття роботи: «M: Нові іконки» закінчила - її зміни в основну версію вливає й сесію закриває скрипт, а не Lead. Lead гляне на результат уже після цього. Зробити так і повернути ~1% ліміту? (asked first 2026-12-30; his words: «Два, мабуть, окей, я не знаю, що ти там придумала»)
 - 2026-12-30 · «M: Дешевше обслуговування»: Перевірка документів: зараз вона йде щотижня в кожному проєкті; рідше - застарілий документ простоїть на тиждень довше. Робити її раз на два тижні й повернути ~1% ліміту?
 - 2026-12-30 · «M: Дешевше обслуговування»: Мовчазні сесії: Manager вчасно не написав - Lead прокидається, 122 рази зі 135 даремно; рідше - зайву роботу помітить пізніше. Будити Lead, лише коли Manager стоїть або промовчав тричі, і повернути ~0,5% ліміту?
 - 2026-12-30 · «M: Дешевше обслуговування»: Запрошення на співбесіди: Lead проєкту Job щогодини шукає нове запрошення, 98 разів зі 100 його нема; зі скриптом нічого не втратиш. Віддати перевірку скрипту, а Lead будити лише на нове запрошення, і повернути ~0,5% ліміту?
+- 2026-12-30 · Lead: Внутрішні питання: я двічі спитав, хто вливає роботу сесій, а ти цього ніколи не бачиш. Записати правило, що такі внутрішні речі Lead вирішує сам? (on «так»: the question reader and SKILL.md «The Lead decides alone»; the two questions «Мовчазні сесії» and «Запрошення на співбесіди» are then the Lead's too)
