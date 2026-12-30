@@ -71,5 +71,6 @@
   "0.2.63": {"kind": "routine", "date": "2026-12-27", "reason": "a number in the answer is a question's number, never how many questions are answered"},
   "0.2.65": {"kind": "routine", "date": "2026-12-29", "reason": "a fix that worked, or the user's yes after it, does not prove the cause"},
   "0.2.68": {"kind": "routine", "date": "2026-12-29", "reason": "chat text has three looks: grey service lines that may be skipped, normal text with its type in bold, an orange dot where the user is needed; unrelated topics stand apart"},
-  "0.2.70": {"kind": "routine", "date": "2026-12-30", "reason": "a question is a short story with its topic, no advice line; grey lines are short and have no label", "clean": true}
+  "0.2.70": {"kind": "routine", "date": "2026-12-30", "reason": "a question is a short story with its topic, no advice line; grey lines are short and have no label", "clean": true},
+  "0.2.71": {"kind": "routine", "date": "2026-12-30", "reason": "a session that asks the user nothing starts with one short section in place of those on questions, the count line, news and launch lines"}
 }

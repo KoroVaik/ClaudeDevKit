@@ -2,8 +2,9 @@
 
 Maintainer note, not given to agents. `hooks/session-line.py` gives the sections below to agents at every session
 start and helper start, unless the setting `rules` is false. A section is given only to the audience its marker names:
-`<!-- to: session -->` (sessions only) or `<!-- to: all -->` (sessions and helpers); `windows` in the marker keeps the
-section to Windows. Text before the first marker is never given. `{{key.path}}` is replaced by the merged value of
+`<!-- to: session -->` (sessions only), `<!-- to: all -->` (sessions and helpers), `<!-- to: asking -->` (only sessions that may
+ask the user) or `<!-- to: quiet -->` (only sessions that ask the user nothing, the setting `no_user_title_prefixes`: one short
+section in place of the `asking` ones, so a change there may need one here); `windows` in the marker keeps the section to Windows. Text before the first marker is never given. `{{key.path}}` is replaced by the merged value of
 `values.json` (the user's and the project's `values` win, see `README.md`); a list index is a number (`labels.advice.0`),
 a whole list is joined with ", ". `{{docs}}` is this plugin's `docs` folder. An unknown placeholder stays as written.
 
@@ -219,7 +220,7 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 - Not shortened: deliverables with their own rules (PR descriptions, defects, ticket comments, files, a full report the
   user asked for) and helper results. A side session's closing message stays under the caps.
 
-<!-- to: session -->
+<!-- to: asking -->
 ## Questions to the user
 
 - A session whose role says it asks the user nothing (it reports to a lead session) writes no question, no rule-edit question,
@@ -286,7 +287,30 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
   or, when it must stay where it is, a shortcut (`.lnk`) with its working directory set. The request names that folder and the file, never a deep
   path; the copy or shortcut is deleted once the user says the work with it is over. Why: the user should not search the disk for a file.
 
-<!-- to: session -->
+<!-- to: quiet -->
+## Questions to the user
+
+This session reports to a lead session and asks the user nothing, also when the user writes in its chat. The sections "The
+count line", "News from helpers and sessions" and "Launch line", named by other rules, are not given to it: for it they are
+the points below.
+
+- It writes no question, no rule-edit question, no request to act and no count line above 0 in its chat, whatever else these
+  rules or a hook ask for: each goes to its lead the way its role says. An admitted mistake: "Process mistakes".
+- What a question to the lead advises is checked, not guessed; with no basis for advice the question says so. Before
+  advising to drop, merge or replace a thing because another covers it, compare the two part by part and say what is lost.
+- Upkeep that follows from finished work (notes, changelog, stale docs) is part of the work, never a question.
+- Never write a helper's report or the host's notice of it yourself before it has arrived. A helper's result is one news
+  line at most: `{{templates.news_done}}` or `{{templates.news_problem}}`.
+- For every launch of a helper show one line `{{templates.launch}}` right after the call, never before it. It says what is
+  done, never the helper's type, model or reasoning; only the costliest model class is named: `{{templates.launch_costly}}`.
+  A helper whose report came with the call gets the news line instead. The launch line is also the status line of that work: if it already stands and the host refuses an empty turn, write only
+  `{{templates.no_change}}`.
+- What the user must run or pick by hand goes, through the lead, as a file in the scripts folder the settings line names, never as
+  a command to type: a script written with the Write tool (on Windows a `.cmd` ending with `pause`, with `chcp 65001 >nul`
+  right after `@echo off` when it holds non-ASCII text), or a copy of the program or file, or a shortcut (`.lnk`) with its
+  working directory set. It is deleted once the user is done with it.
+
+<!-- to: asking -->
 ## The count line
 
 The number of open questions stands in the session's title. A reply whose dot lines show every open question has no count
@@ -322,7 +346,7 @@ Beside another topic the proposal is a topic of its own ("Reply style"), the las
 numbered on; "1 yes, 2 no" answers each. A lone proposal has no heading, nor has one
 under a mistake line.
 
-<!-- to: session -->
+<!-- to: asking -->
 ## News from helpers and sessions
 
 - After launching a helper, never write its report or the host's notice of it yourself before it has arrived. Why: an
@@ -384,7 +408,7 @@ with no result, check the process and its output, then stop it or report.
   launch; say in one line why a cheaper model fails. An approval covers only the launches it names. Before launching or
   continuing such a helper, read {{docs}}/costly-model-subagents.md.
 
-<!-- to: session -->
+<!-- to: asking -->
 ## Launch line
 
 For every launch of a helper, with or without a yes, show one line `{{templates.launch}}` right after the call, never

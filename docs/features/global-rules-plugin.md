@@ -34,7 +34,9 @@ project's file in the project's `.claude/` folder; a later one wins and a file t
 At every session start (startup, resume, clear, compact) and every helper start the agent gets one short line with
 the resolved settings, then the rules with the merged numbers and labels filled in. Every section meant for a session
 reaches it at the start; a section that does not fit is named with the file to read. A helper, also after it compacts, gets only the sections
-marked for all agents; Windows-only sections are left out on other systems. The narrow helpers (fixed output, no talk
+marked for all agents; Windows-only sections are left out on other systems. A session that asks the user nothing (its
+title prefix is in `no_user_title_prefixes`) gets one short section in place of those on questions, the count line, news and
+launch lines, since it never writes most of what they describe. The narrow helpers (fixed output, no talk
 with the user), and those a project names in `narrow_helpers`, get only the settings line: the rules cost them input on
 every turn, and runs without them showed no loss ([measured](../findings/model-choice-experiments.md)). A user who
 keeps his own rules turns the rules text off and gets only the settings line.
@@ -116,6 +118,8 @@ check.
   asked once").
 - A helper's start text holds the settings line and only the sections marked for all agents; a narrow helper gets the
   settings line alone ("One resolved line").
+- A session titled with a prefix of `no_user_title_prefixes` starts with no count line section; a talk session gets it
+  ("One resolved line").
 - With the user's `agent-kit.json` values set, the rules text shows his numbers and labels, not the defaults
   ("Settings in layers").
 - On Windows, `echo a; timeout 5 cmd` in the shell is refused, and a foreground `timeout 5 cmd` in the Bash tool runs as

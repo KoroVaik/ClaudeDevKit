@@ -4,6 +4,9 @@ and `question-line.py` never push such a session to ask. A title may carry marks
 «(1) <title>». Nothing runs on import.
 
     asks_nobody(call) -> bool    call: the hook's JSON; False with no setting, no title or an unreadable transcript
+
+The title is the payload's `session_title` (SessionStart and UserPromptSubmit have it; at a session's start the transcript
+does not exist yet), else the transcript's latest one.
 """
 import json
 import re
@@ -18,7 +21,7 @@ TITLE_KEYS = {"custom-title": "customTitle", "agent-name": "agentName"}
 
 
 def title(transcript):
-    """The latest title in the transcript, without its marks; '' when it has none."""
+    """The latest title in the transcript; '' when it has none."""
     found = ""
     with open(transcript, encoding="utf-8", errors="replace") as rows:
         for row in rows:
@@ -30,14 +33,15 @@ def title(transcript):
                 continue
             key = TITLE_KEYS.get(entry.get("type")) if isinstance(entry, dict) else None
             found = str(entry.get(key) or found) if key else found
-    return MARKS_RE.sub("", found.strip())
+    return found
 
 
 def asks_nobody(call):
     prefixes = tuple(agent_kit_settings.load(call.get("cwd"))["no_user_title_prefixes"])
-    if not prefixes or not call.get("transcript_path"):
+    if not prefixes:
         return False
     try:
-        return title(call["transcript_path"]).startswith(prefixes)
+        found = call.get("session_title") or title(call.get("transcript_path"))
+        return MARKS_RE.sub("", str(found).strip()).startswith(prefixes)
     except (OSError, TypeError):
         return False
