@@ -78,7 +78,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Docs, and the switch after he types. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live (dev-kit 0.1.364 or later): the title of «Discuss: Навчальна гра», whose game server and watcher only stand, loses `>` at the next
   minute check with no turn of it. [Session titles show open questions](docs/features/session-titles-show-state.md)
-- [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27: [plans/captions.md](plans/captions.md).
+- [ ] Check live (agent-kit 0.2.75 or later): the next picture sent to the owner's phone shows its caption in square brackets and italic, above the picture and on it, with no
+  asterisks. [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Check live from 2027-01-05 (agent-kit 0.2.67 or later, Claude Code's reminder about silence off since 2026-12-29): count the step notes in
   the sessions the owner talks with by `plugins/agent-kit/hooks/step-notes.py` (`step_notes`), per message of his. Before, from 2026-12-23: a note
   after 30 of 1240 messages, the texts the reminder asked for left out; with them, 199 notes from 2026-12-18 to 29.

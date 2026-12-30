@@ -20,7 +20,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 18:47 · «M: Підписи до картинок» (branch `c/captions`): the new form of picture captions ([plans/captions.md](plans/captions.md)).
+- 2026-12-30, 18:59 · «M: Перевірка встановлення плагінів» (branch `c/no-addon-test`): the failing `test_no_addon.py` and the false path warning of the install check
+  ([plans/no-addon-test.md](plans/no-addon-test.md)).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
   by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
   then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).
