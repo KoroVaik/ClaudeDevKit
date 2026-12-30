@@ -129,7 +129,7 @@ Why: owner, 2026-12-27, on a lesson in this order: «це в рази зручн
 | rule idea sent to the Lead, under a mistake in a session that asks you nothing | `**Передано:** <Lead> - <ідея правила кількома словами>` |
 | news of a helper | `grey(Готово: перевірка плану)`; with trouble `**Проблема:** coder - правка хука, тест падає` |
 | a step you may do | `**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю`, in the Lead's list |
-| nothing waits | `grey(Чекаю на тебе (0): нічого)`, after a postponed question |
+| nothing waits | `grey(Чекаю на тебе (0): нічого)`, after a postponed question, or while the thing asked about is being redone |
 | nothing changed | `grey(Без змін: з 14:05)` (no time when there is none), `grey(Без змін: нічого не чекає на тебе)` |
 | push sent | `grey(Пуш: надіслано (14:05))` |
 | restart | `grey(Перезапуск: кастомний компакт (30 с))` |

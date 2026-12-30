@@ -65,6 +65,9 @@ talk («**Відкрий:** «Discuss: Меню» - ...») has no question open,
 background command of the session still runs, the title stays `(>)`. If the usage limit or an error of Claude stopped the
 session before it replied, the title shows `(Z)`, since you have answered; `(!?)` still shows as below.
 
+A question about a thing the session now changes or redoes on your words is closed: the title shows `(>)` until the new result brings its own
+question. Why: owner, 2026-12-30: «Тут уже фактично нема питання», «там просто має йти робота».
+
 A question you postpone («потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it
 and, with nothing else open, ends with the grey line «Чекаю на тебе (0): нічого».
 After a session move (a handoff load, a custom compact) an open question about a later step, whose earlier step is not

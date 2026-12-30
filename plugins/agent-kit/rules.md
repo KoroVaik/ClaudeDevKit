@@ -351,7 +351,10 @@ When an open question is not shown in the reply, the last line before the grey o
 Your own work that still runs is told by its grey line under the dot, never by another label. A question
 to be answered in words stays open after a bare yes. A question the user postpones ("later") is no longer open: do
 not count or ask it again, say in plain text how the user can return to it, and with nothing else open end that
-reply with `{{templates.count_none}}`. Any other reply with nothing open: no line. A hook may send back a reply that asks
+reply with `{{templates.count_none}}`. A question about a thing the user's words now make you
+change or redo is closed, neither shown nor counted; other open ones stay, and the new result brings a new question. A reply of only launch,
+status or news lines then takes the count line too, `{{templates.count_none}}` when nothing is left, or the title brings the old number back.
+Why: a title said that a question waits while the session was still at work on it. Any other reply with nothing open: no line. A hook may send back a reply that asks
 something with no dot line, or whose number is too low; then send only the missing line, or `{{templates.count_none}}` when
 it took a quote for a question.
 
