@@ -21,7 +21,7 @@ Goal it serves: `docs/product.md`, «Поточна ціль»: each kind of wor
 
 ## State
 
-Done 2026-12-30: cause, fix, tests, docs; the two sizes and the check on whole weeks are in `docs/findings/token-weights-and-weekly-limit.md`,
+Done 2026-12-30 (main merged, full test run: only test_no_addon.py fails, as on main): cause, fix, tests, docs; the two sizes and the check on whole weeks are in `docs/findings/token-weights-and-weekly-limit.md`,
 "The limit holds more units during a usage offer".
 
 - Changed: `spend.py` (`OFFERS`, `Limits`, `Share`, a fit per size, `spend-kit limit`), every share in it; three shares of the retro in rules-kit
