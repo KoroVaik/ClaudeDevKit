@@ -41,13 +41,13 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - While the owner talks with a session, its other letters wait. They come 20 seconds after the session's reply if
   the owner says nothing; a letter that can wait only a few minutes, or whose wait runs out, comes at once.
 - A «ГОТОВО» is never held by the talk: the Lead merges it as soon as it is free and writes the owner one line,
-  «**Злито:** «<session name>» - <що> в main»; the full report and the next task's start wait until the talk ends.
+  «Злито: <що> в main»; the full report and the next task's start wait until the talk ends.
 - The session may read its mailbox itself at any time. The Lead reads it in every turn that answers the owner, before
   the answer: a finished task is merged at once, a letter on the talk's topic goes into the answer, the rest for the owner
   waits in its open questions (owner, 2026-12-11: a finished task waited 46 minutes while the Watcher was down).
 
 ### What the Manager's chat shows
-- The Manager's last line names a time: «**Готово:** Lead - зіллє роботу і закриє сесію (до 12:13)» (in English while the owner has not
+- The Manager's last line names a time: «Готово: Lead зіллє роботу (до 12:13)» (in English while the owner has not
   typed there, as the lines below: [the language of a session's chat](one-look-for-service-lines.md); the time is the report time plus
   5 minutes).
 - Not merged 5 minutes after the report: the Manager writes one line with the reason, from PC Service or from the
@@ -79,7 +79,7 @@ minutes late.
 - A session asks the Lead a question it can wait 10 minutes for: it reaches the Lead within those 10 minutes even if your talk goes on.
 - A session sends a report while nobody talks with the Lead: it arrives within about 10 seconds.
 - A session sends only «ПРОГРЕС» letters with no growth: the Lead sleeps on; its «ГОТОВО» brings them all in one message.
-- A Manager finishes while you talk with the Lead: the Lead merges it within about a minute and writes only the «**Злито:**» line.
+- A Manager finishes while you talk with the Lead: the Lead merges it within about a minute and writes only the «Злито: ...» line.
 - The Manager's last line says «by HH:MM» («до HH:MM» once you wrote there); still not merged 5 minutes later, its chat shows one line with the reason.
 - A session sends a report from any folder, its temp folder included: it reaches the receiver, or the send fails with an error, never «sent» for a lost letter.
 - A message that carries your words or yes reaches the Lead at once, as before.

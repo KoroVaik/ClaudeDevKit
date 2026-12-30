@@ -13,8 +13,9 @@ Why: owner, 2026-12-17: «зараз каша із форматування те
 ### The three kinds
 `●` below stands for `$\color{D9A05B}{\bullet}$`, `grey(...)` for `$\color{5F6875}{\small\textsf{...}}$`.
 
-- **Grey, may be skipped:** `grey(<Мітка>: <хто> - <що> (<час>))`. A launch, a status, news of a helper or session with no
-  trouble, no change, a push, a merge, a restart, a trifle off the topic. One line each, at most about 60 characters, the
+- **Grey, may be skipped:** running work has no label, only its time, `grey(Звірка питання (1 хв))`; the rest has one,
+  `grey(Готово: звірка питання)`. A launch, a status, news of a helper or session with no
+  trouble, no change, a push, a merge, a restart, a trifle off the topic. One line each, at most 36 characters, the
   last in the reply; a line written during work stays where it was written. Only what changes something for the owner or
   shows who works: a routine step (a commit, a push) has no line unless he waits for it.
 - **Normal, may interest:** the result, an answer, a cause, a mistake, a problem. Every block opens in bold with its type or a
@@ -25,14 +26,15 @@ Parts of a line that do not apply are left out. In an English reply the same lin
 «Do», «Waiting on you»). No emoji and no ALL CAPS in any service line, except one 🚨 at the start of an alert the owner
 must not miss, which a project names (a job-interview invitation in Job), and the pause line in the table below.
 Why: owner on coloured squares, 2026-12-29: «Вони дуже сильно забирають на себе фокус», so colour stands only where he is
-waited for; on the grey line in a whole reply, on both screens: «О, отак уже непогано.»
+waited for; on the grey line in a whole reply, on both screens: «О, отак уже непогано.»; 2026-12-30, «Давай.» to short grey lines
+with no label: a line wider than the phone does not wrap and gets a scroll bar.
 
 In the grey text there is no Markdown, no link (a session goes by its name) and none of `~ · _ % # $ & { } \`, since they
 break the line; the time is «(15 хв)», a grown estimate says why: «(2 год: <чому>)». A quote and a code block stay for
 samples and real quotes only.
 
 ### The length of a reply
-The result in one sentence, the cause or explanation in at most two, the question with its advice, one or two grey lines;
+The result in one sentence, the cause or explanation in at most two, the question, one or two grey lines;
 the rest only when the owner asks.
 Why: owner, 2026-12-29, on two long samples: «Я цю хуйню читати не збираюсь.»
 
@@ -50,26 +52,25 @@ Built in: `plugins/dev-kit/messages.md`, "The chat of a session that works alone
 
 ### Helper and session launch
 The launch line is also the status line of that work, never a second one:
-`grey(Помічник: coder, opus - виправляє варіанти (15 хв))`. The helper type is short (no plugin prefix), the model short;
-the skill is not shown. Reasoning appears only when above medium, right after the model:
-`grey(Помічник: reviewer, sonnet, reasoning high - перевіряє план (5 хв))`. Every helper still has its own line, as a trial.
-Why: owner, 2026-12-29: «давай поки писати усіх сірим, подивимося, як воно піде далі.»
+`grey(Звірка питання (1 хв))`. It names no helper type, model or reasoning; only the costliest model class is named:
+`grey(Пошук причини збою (Fable, 9 хв))`. So the line does not tell a helper's work from the session's own. Every helper still
+has its own line, as a trial.
+Why: owner, 2026-12-29: «давай поки писати усіх сірим, подивимося, як воно піде далі.»; the model for Fable only is his idea, 2026-12-30.
 
 A session launch is a normal line, since its name is a link: «**Запущено:** «Discuss: Меню» · opus - обговорення меню», with
 reasoning as «· reasoning **high**».
 Why: the label says what happened; the session name shows it is a session, not a helper.
 
 ### One line while a session works
-Work of over about a minute opens with one line on the whole task and its time, `grey(Працює: виправляю кнопку (10 хв))`, never
+Work of over about a minute opens with one line on the whole task and its time, `grey(Виправляю кнопку (10 хв))`, never
 on its first step; then the chat is silent until the result. Shorter work has no line. A session that still writes step
 notes («Знайшов кнопку, дивлюся її стиль.») gets one hidden reminder with your next message; a session with none gets nothing.
 Why: owner, 2026-12-29: «перший степ, перша надпись цих нотаток цілком можливий, але він має бути правильний». A reminder with
 every message would only fill the chat's context, and a note already shown cannot be taken back.
 
 ### Side lines shrink beside a long reply
-A line about something beside the reply's own subject (a launch, a status, news, what is on the screen) gets shorter the
-more text the reply holds: with pictures, or more than 3 sentences or list items, it is the label, at most 5 words and the
-time, `grey(Помічник: готує гру (7 хв))`, with no type or model; a session is «**Запущено:** «M: Кошик»». A problem still
+A normal line about something beside the reply's own subject (a session's launch, news, what is on the screen) is at most 36
+characters beside pictures, or more than 3 sentences or list items; a session is «**Запущено:** «M: Кошик»». A problem still
 says what broke. The Lead's status list keeps its lines.
 Why: owner, 2026-12-24: «кількість їхніх тексту має прямо залежати від того, скільки в твоїй відповіді вже тексту».
 
@@ -84,20 +85,25 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 
 | Kind | Form |
 |---|---|
-| one question | `● **Виріши:** <питання>?`, next line `(раджу так, бо ...)` when there is advice |
-| several questions of one topic | `● **Виріши (3):**`, then a numbered list, each with its advice line |
+| one question | `● **<Тема>:** <що сталося>. <питання>?` |
+| several questions | each its own dot line, numbered through: `● **1. <Тема>:** <що сталося>. <питання>?`, `● **2. <Тема>:** ...` |
+| a next step | the same, its story is where things stand: `● **<Тема>:** <де ми зараз>. <крок>?` |
 | to answer in words | `● **Розкажи:** <питання>?` |
 | request to act | `● **Зроби:** вхід у Console - вкладка Chrome`, next line `(напиши "+", коли готово)` |
-| several dot lines, of different kinds or in different topics | each its own, numbered through: `● **1. Виріши:** ...`, `● **2. Зроби:** ...` |
-| a reading check | `● **Виріши:** ти мав на увазі <X>?`, no advice line |
+| a reading check | `● **Уточнення:** ти мав на увазі <X>?` |
 | an open question the reply does not show | `● **Чекаю на тебе (3):** <що чекає>`, the last line before the grey ones ([Session titles show open questions](session-titles-show-state.md)) |
 
-- An urgent question adds `!` to the number: `● **Виріши (1!):** ...`. A bare «так» accepts every advice shown.
-- Advice «ні» is not written: the question is reworded so that «так» is the advice.
+- A question is a small story understood from its own message, also hours later: the topic in bold, what happened, the question.
+  The story and the question have at most 15 words each. The same full text stands each time the question is shown again.
+  For example: `● **Пошук у папці Claude:** Lead шукав файл по всій папці й завис на дві хвилини. Заборонити такий пошук усім сесіям?`
+  Why: owner, 2026-12-30: «Зараз я не розумію, до чого це питання задане.», then «виглядає ок.» to this look.
+- «Так» is always the session's advice, so a bare «так» accepts every question shown. There is no advice line, no example in
+  brackets and no word on where a rule will be written; what a yes costs, or that there is no basis for advice, stands in the story.
+- An urgent question has `!` after its number, `● **1!. <Тема>:** ...`, a lone one `● **! <Тема>:** ...`.
 - While one thing is tried step by step in a talk, a reply asks only what the next step needs; the other open questions
   are neither shown nor counted until the topic is settled. Why: owner, 2026-12-29: «Не задавай мені оцих купу всяких
   питань, поки ми робимо discussion».
-- A rule proposal: `**Чому:** ...`, `**Як буде:** ...`, `● **Виріши:** записати ...?`; beside another topic it is the last topic,
+- A rule proposal: `**Як буде:** ...`, then `● **<Тема>:** <що сталося>. Записати правило, що <ідея>?`; beside another topic it is the last topic,
   under `# Нове правило`, its question numbered on.
 - A question in a timer-started session has the same form, then the line «так / ні».
 
@@ -105,25 +111,25 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 
 | Kind | Line |
 |---|---|
-| work runs | `grey(Працює: <хто> - прогін тестів (12 хв))` |
+| work runs | `grey(Прогін тестів (12 хв))` |
 | result | `**Готово:** <що змінилось>` |
 | failed request | `**Не вийшло:** <чому>` |
 | answer to a complaint | `**Відповідь:** <причина, що зміниться>` |
 | mistake | `**Помилка:** <що сталося>` |
 | rule idea sent to the Lead, under a mistake in a session that asks you nothing | `**Передано:** <Lead> - <ідея правила кількома словами>` |
-| news of a helper | `grey(Готово: reviewer - перевірка плану)`; with trouble `**Проблема:** coder - правка хука, тест падає` |
+| news of a helper | `grey(Готово: перевірка плану)`; with trouble `**Проблема:** coder - правка хука, тест падає` |
 | a step you may do | `**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю`, in the Lead's list |
 | nothing waits | `grey(Чекаю на тебе (0): нічого)`, after a postponed question |
-| nothing changed | `grey(Без змін: з 14:05)` (no time when there is none), `grey(Без змін: нічого не працює і не чекає на тебе)` |
+| nothing changed | `grey(Без змін: з 14:05)` (no time when there is none), `grey(Без змін: нічого не чекає на тебе)` |
 | push sent | `grey(Пуш: надіслано (14:05))` |
-| restart | `grey(Перезапуск: кастомний компакт - через 30 сек)` |
+| restart | `grey(Перезапуск: кастомний компакт (30 с))` |
 | session paused | `**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)`, the one line in capitals; the dot lines stand above it while a question is open ([A paused session](catch-wasted-work.md)) |
 | open a session | `**Відкрий:** «Discuss: Меню» - там обговориш усе по задачі` |
 | session closed | `**Сесію закрито:** далі можна <крок>` |
 | talk closed | `**Обговорення закрито:** решту вливає Lead` (`усе вже в main`, `без будови`); before its build `**План:** «<тема>»` with its points; a design talk: `**Дизайн закрито:** зупинила пісочницю` |
 | hand test closed | `**Критерії не виконані:**`, `**Критерії виконані:**`, each with a list |
-| task session done | `grey(Done: Lead - merges the work and closes the session (by 14:30))`; in a Ukrainian chat `grey(Готово: Lead - зіллє роботу і закриє сесію (до 14:30))` |
-| merge | `grey(Злито: «M: Кошик» - меню в main)`, `**Не злито:** <причина>` |
+| task session done | `grey(Done: Lead merges, closes (by 14:30))`; in a Ukrainian chat `grey(Готово: Lead зіллє роботу (до 14:30))` |
+| merge | `grey(Злито: меню в main)`, `**Не злито:** <причина>` |
 | taken-over session done | `**Готово:** роботу завершено` |
 | request from PC Service | `**Від PC Service:** <запит>` |
 | under a set of pictures | `**Висновок:** <що видно з усіх картинок разом>` |
@@ -151,24 +157,25 @@ owner does not read them; picture captions have their own form ("A picture's cap
 desktop app and the phone, and on the desktop its font has serifs. Sessions on older rules still write the older bold lines; the scripts read both.
 
 ## Acceptance criteria
-- The owner sees a helper launch as one grey line «Помічник: coder, opus - виправляє варіанти (15 хв)»; no separate
+- The owner sees a helper launch as one grey line «Виправляє варіанти (15 хв)»; no separate
   launch and status lines ("Helper and session launch").
 - A helper finishes with no trouble: one grey line; it fails: a normal line «**Проблема:** ...» ("The three kinds").
-- A reply with a result, a question and a running helper: «**Готово:**» first, then the dot line with its advice under it, the grey
+- A reply with a result, a question and a running helper: «**Готово:**» first, then the dot line, the grey
   line last ("The three kinds", "Questions").
-- Three questions of one topic stand under one `● **Виріши (3):**`, each with its advice in brackets; a bare «так» accepts them ("Questions").
+- Two questions of one topic are two dot lines, numbered 1 and 2, each with its topic and story; a bare «так» accepts both ("Questions").
+- A question shown again three messages later has the same full text, so it is understood from that message alone ("Questions").
+- A grey line fits the phone's width with no scroll bar ("The three kinds").
 - Two unrelated questions of the owner: two topics with headings and a line between them, their questions numbered 1 and 2;
   one topic has no heading ("Several topics").
 - A reply that does not repeat an open question ends, before the grey lines, with `● **Чекаю на тебе (1):** <що чекає>`; one that
   shows them all has no such line ("Questions").
 - A look is tried step by step while two other questions are open: the reply asks only about the look ("Questions").
 - Three pictures to compare and a helper launch in one reply: each caption is one line, one «**Висновок:**» stands below, and the
-  helper line has at most five words ("Side lines shrink beside a long reply", "A picture's caption").
-- A helper with reasoning above medium shows «reasoning high»; at medium or below the word is absent ("Helper and
-  session launch"); the short line of a long reply never shows it.
+  helper line has at most 36 characters ("Side lines shrink beside a long reply", "A picture's caption").
+- A helper on Fable shows «(Fable, 9 хв)»; on any other model no model is named ("Helper and session launch").
 - No service line uses an emoji or ALL CAPS, except the 🚨 of an alert and the pause line; a phone push has no bold, dot or grey ("The three kinds", "Phone push").
 - Only an alert the owner must not miss starts with one 🚨 ("The three kinds").
-- Long work shows one grey «Працює» line on the whole task and no step notes; after a note the session is reminded once ("One line
+- Long work shows one grey line on the whole task and no step notes; after a note the session is reminded once ("One line
   while a session works").
 
 ## Built in

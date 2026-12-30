@@ -9,53 +9,83 @@
     "advice_words": 12,
     "paragraph_sentences": 5,
     "list_items": 5,
-    "reply_sentences": 5
+    "reply_sentences": 5,
+    "grey_chars": 36
   },
   "labels": {
-    "questions_titles": ["Питання:", "Раджу погодитись:", "Відкриті питання", "Open questions", "Recommend agreeing:"],
-    "advice": ["бо", "раджу так, бо", "because", "I advise yes, because"],
-    "text_blocks": ["Причина:", "Скільки чекати:"],
+    "questions_titles": [
+      "Питання:",
+      "Раджу погодитись:",
+      "Відкриті питання",
+      "Open questions",
+      "Recommend agreeing:"
+    ],
+    "advice": [
+      "бо",
+      "раджу так, бо",
+      "because",
+      "I advise yes, because"
+    ],
+    "text_blocks": [
+      "Причина:",
+      "Скільки чекати:"
+    ],
     "since": "з HH:MM",
     "grown_estimate": "(2 год: <чому>)",
-    "quote_why_words": ["Why", "Чому"],
-    "quote_person_words": ["owner", "власник"]
+    "quote_why_words": [
+      "Why",
+      "Чому"
+    ],
+    "quote_person_words": [
+      "owner",
+      "власник"
+    ]
   },
   "templates": {
-    "question": "$\\color{D9A05B}{\\bullet}$ **Виріши:** <питання>?",
-    "questions": "$\\color{D9A05B}{\\bullet}$ **Виріши (<N>):**",
+    "question": "$\\color{D9A05B}{\\bullet}$ **<Тема>:** <що сталося>. <питання>?",
     "question_words": "$\\color{D9A05B}{\\bullet}$ **Розкажи:** <питання>?",
-    "question_numbered": "$\\color{D9A05B}{\\bullet}$ **1. Виріши:** <питання>?",
+    "question_numbered": "$\\color{D9A05B}{\\bullet}$ **1. <Тема>:** <що сталося>. <питання>?",
     "done": "**Готово:** <що змінилось>",
     "count_line": "$\\color{D9A05B}{\\bullet}$ **Чекаю на тебе (<N>):** <що чекає>",
     "count_none": "$\\color{5F6875}{\\small\\textsf{Чекаю на тебе (0): нічого}}$",
-    "status": "$\\color{5F6875}{\\small\\textsf{Працює: <хто> - <що> (N хв)}}$",
+    "status": "$\\color{5F6875}{\\small\\textsf{<що> (N хв)}}$",
     "request": "$\\color{D9A05B}{\\bullet}$ **Зроби:** <дія> - <де>",
     "request_answer": "(напиши \"+\", коли готово)",
     "closing": "**Сесію закрито:** далі можна <крок>",
     "mistake": "**Помилка:** <що сталося>",
-    "reading_check": "$\\color{D9A05B}{\\bullet}$ **Виріши:** ти мав на увазі <X>?",
+    "reading_check": "$\\color{D9A05B}{\\bullet}$ **Уточнення:** ти мав на увазі <X>?",
     "rule_passed": "**Передано:** <Lead> - <ідея правила кількома словами>",
-    "rule_edit": "$\\color{D9A05B}{\\bullet}$ **Виріши:** записати <ідея кількома словами>? (<де: глобальні правила, плагін чи проєкт>, <пряма правка чи запис у беклог іншого проєкту>)",
-    "launch": "$\\color{5F6875}{\\small\\textsf{Помічник: <type>, <model> - <що> (N хв)}}$",
-    "launch_short": "$\\color{5F6875}{\\small\\textsf{Помічник: <що> (N хв)}}$",
+    "rule_edit": "$\\color{D9A05B}{\\bullet}$ **<Тема>:** <що сталося>. Записати правило, що <ідея>?",
+    "launch": "$\\color{5F6875}{\\small\\textsf{<що> (N хв)}}$",
     "launch_session": "**Запущено:** «<сесія>» · <model> - <що>",
     "launch_session_short": "**Запущено:** «<сесія>»",
     "conclusion": "**Висновок:** <що видно з усіх картинок разом>",
-    "news_done": "$\\color{5F6875}{\\small\\textsf{Готово: <helper type> - <задача>}}$",
+    "news_done": "$\\color{5F6875}{\\small\\textsf{Готово: <що>}}$",
     "news_problem": "**Проблема:** <helper type> - <задача>, <що, кількома словами>",
     "scheduled_answer": "так / ні",
     "no_change": "$\\color{5F6875}{\\small\\textsf{Без змін:}}$",
     "rule_title": "# Нове правило",
-    "rule_why": "**Чому:** <чому потрібне правило>",
     "rule_how": "**Як буде:** <один приклад результату>",
     "line": "**<Мітка>:** <хто> - <що> (<час>)",
-    "grey": "$\\color{5F6875}{\\small\\textsf{<Мітка>: <хто> - <що> (<час>)}}$",
-    "dot": "$\\color{D9A05B}{\\bullet}$"
+    "grey": "$\\color{5F6875}{\\small\\textsf{<Мітка>: <що>}}$",
+    "dot": "$\\color{D9A05B}{\\bullet}$",
+    "launch_costly": "$\\color{5F6875}{\\small\\textsf{<що> (Fable, N хв)}}$",
+    "news_session": "**Готово:** [«<сесія>»](<посилання>) - <результат>"
   },
   "lead": {
-    "titles": ["Питання:", "Раджу погодитись:", "Статуси сесій:", "Стан проєкту:"],
-    "prose_titles": ["Стан проєкту:"],
-    "advice": ["бо", "раджу так, бо"]
+    "titles": [
+      "Питання:",
+      "Раджу погодитись:",
+      "Статуси сесій:",
+      "Стан проєкту:"
+    ],
+    "prose_titles": [
+      "Стан проєкту:"
+    ],
+    "advice": [
+      "бо",
+      "раджу так, бо"
+    ]
   },
   "texts": {
     "word_caps_hint": "Хук лімітів слів: твоя попередня відповідь перевищила ліміти «Chat replies» з глобальних правил власника: {why}. Власник її вже бачив: не повторюй її і не виправляй окремо, а цю відповідь тримай у лімітах. Якщо та відповідь була винятком із правил (результат зі своїми правилами, чернетка, яку скіл велить показати дослівно), нічого не роби.",
@@ -72,5 +102,7 @@
     "owner_session_note": "Цю сесію відкрив власник, а тепер її веде Lead проєкту: він читає твій стан і останню відповідь, повідомлень не надсилає. Коли задачу повністю закінчено, напиши в останній відповіді окремим рядком «Роботу завершено»; поки є питання до власника, цього рядка не пиши.",
     "owner_session_commit_note": " Свою роботу коміть у main після кожного завершеного кроку: Lead її не зливає."
   },
-  "user_agents": ["other-repo-editor"]
+  "user_agents": [
+    "other-repo-editor"
+  ]
 }

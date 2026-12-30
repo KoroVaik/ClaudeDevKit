@@ -37,7 +37,7 @@ serve them. It subscribes itself, reviewed by ClaudeDevKit. Format:
 | Sign | Kind | Pattern |
 |---|---|---|
 | a retro session writes into a main checkout | technical | in a `Retro: ` session an Edit or Write call fails because its path is in the main checkout (the session must call EnterWorktree first); the block's text is not known yet, so no expression |
-| a fix with one sighting | process | an item file has a `- fix:` line, one `- seen:` line and a status other than `urgent` |
+| a fix with one sighting | process | an item file has a `- fix:` line, one `- seen:` line, a status other than `urgent` and a kind other than `docs run` and `repeat` |
 
 ## May change itself
 

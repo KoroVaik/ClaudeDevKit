@@ -1,10 +1,13 @@
 """What a reply asks the user: the questions it shows, and its count line (agent-kit's rules, "The count line").
 
-The look of chat text has two marks. A dot line, `$\\color{D9A05B}{\\bullet}$ **Виріши:** <question>?`, asks: one question,
-a list under «**Виріши (3):**», «**Розкажи:**», «**Зроби:**», numbered «**2. Виріши:**»; `!` in the brackets means urgent.
+The look of chat text has two marks. A dot line, `$\\color{D9A05B}{\\bullet}$ **<Topic>:** <what happened>. <question>?`, asks one
+question that a bare yes answers; several are numbered, «**2. <Topic>:**»; `!` after the number, or alone before the topic,
+means urgent. The labels «**Розкажи:**» (answered in words) and «**Зроби:**» (a request to act) stand in the topic's place.
 «**Чекаю на тебе (N):** <що чекає>» with the dot counts every open question, shown or not. A grey line,
-`$\\color{5F6875}{\\small\\textsf{Працює: ...}}$`, is a service line. A dot in a quote or a code block is a sample.
-The older forms, which sessions on older rules still write: «**Питання:**» blocks and the count line without a dot,
+`$\\color{5F6875}{\\small\\textsf{Звірка питання (1 хв)}}$`, is a service line: with no label and a time in brackets it says that
+work runs. A dot in a quote or a code block is a sample.
+The older forms, which sessions on older rules still write: «**Виріши:**», a list under «**Виріши (3!):**», the grey
+«Працює: ...» and «Помічник: ...», «**Питання:**» blocks and the count line without a dot,
 «**Чекаю на тебе (3!):** <що чекає> - приймаєш мої 3 поради?» or «**Працюю далі, коли зможеш (3):** ...».
 
 The one reader of all of them for agent-kit's hooks and dev-kit's session titles, pushes and lead checks (which load
@@ -15,7 +18,12 @@ this file by its path). It knows the Ukrainian and the English labels. Nothing r
     shown(text) -> ([question], more)   the questions the reply shows; `more` is N of the old line «і ще N питань»
     asks(text) -> int                   how many questions the reply shows, at least 1 when it ends with a question
     is_service(text) -> bool            the reply is only service lines, which change no count
-    old_form(text) -> text              each grey line as «**Label:** ...», each dot line without its dot
+    old_form(text) -> text              each grey line as «**Label:** ...» (a running one with no label as «**Працює:** ...»),
+                                        each dot line without its dot
+    runs(line) -> bool                  whether a grey line says that work goes on
+    topic(dot) -> text                  the topic of a dot line, '' for one that opens with a fixed label
+    question_part(text) -> text         the question without the story before it
+    brief(dot) -> text                  the topic and the question, for a push
     without_marks(text) -> text         the text with no grey lines, dot blocks and topic headings
     dots(text) -> [Dot]                 the dot lines with what stands under them
     dot(text), grey(text) -> text       a line in the look
@@ -72,8 +80,18 @@ OLD_WAIT_RE = re.compile(r"^\*\*Чекаю на тебе:\*\* відповідь
 DOT_MARK_RE = re.compile(r"^\$\\color\{\w+\}\{\\bullet\}\$\s*")
 GREY_RE = re.compile(r"^\$\\color\{\w+\}\{(?:\\small)?\\textsf\{(.*)\}\}\$$")
 _GREY_LABEL_RE = re.compile(r"^([^\W\d_][^:.?]{0,30}):(?:\s+(.*))?$")
-DOT_LINE_RE = re.compile(r"^\*\*(?:\d+\.\s*)?([^*(:]+?)\s*(?:\((\d*)(!?)\))?(?::\*\*|\*\*:)\s*(.*)$")
-RUNS_RE = re.compile(r"^(?:Працює|Помічник|Working|Helper):")  # a grey line that says the session's own work goes on
+DOT_LINE_RE = re.compile(r"^\*\*(?:\d+(!?)\.\s*|(!)\s*)?([^*]+?)(?::\*\*|\*\*:)\s*(.*)$")
+_LABEL_NUMBER_RE = re.compile(r"^(.*?)\s*\((\d*)(!?)\)$")  # the number of a fixed label; in a topic brackets are its own text
+WORDS_LABELS, ACT_LABELS = ("Розкажи", "Tell me"), ("Зроби", "Do")
+FIXED_LABELS = ("Виріши", "Decide", *WORDS_LABELS, *ACT_LABELS, "Чекаю на тебе", "Waiting on you",
+                "Працюю далі, коли зможеш", "Still working, when you can")
+# What stands in a grey line whose work goes on: the older labels, or no label and a time at the end, «(1 хв)», «(Fable, 9 хв)»,
+# «(2 год: <чому>)». A line with one of the other labels tells of something finished, whatever time it holds.
+_GREY_DONE = (r"(?:Готово|Не вийшло|Без змін|Злито|Не злито|Перезапуск|Пуш|Дрібниця|Проблема|Запущено|Відкрий|Пауза|Чекаю на тебе(?: \(\d+!?\))?"
+              r"|Done|Failed|No change|Merged|Not merged|Restart|Push|Trifle|Problem|Launched|Open|Pause|Waiting on you(?: \(\d+!?\))?):")
+RUNS = (r"(?:(?:Працює|Помічник|Working|Helper):[^\n]*|(?!" + _GREY_DONE + r")[^\n]*"
+        r"\((?:[^()\n]*[,\s])?~?\d+(?:[.,-]\d+)?\s*(?:с|сек|хв|год|s|sec|min|h)\b[^()\n]*\))")
+RUNS_RE = re.compile("^" + RUNS + r"\s*$")
 _BLOCK_END_RE = re.compile(r"^(?:#{1,6}\s|-{3,}$|\*\*[^*]+(?::\*\*|\*\*:))")  # a topic, the line between topics, a typed block
 ASKER_RE = re.compile(r"^\*[^*]+\*$")  # the session that asks, above its question in a lead's window
 _INLINE_ADVICE_RE = re.compile(r"\((?:раджу так, бо|I advise yes, because)(?!\w)")
@@ -96,10 +114,32 @@ def is_grey(line):
     return bool(GREY_RE.match(line.strip()))
 
 
+def runs(line):
+    found = GREY_RE.match(line.strip())
+    return bool(found) and bool(RUNS_RE.match(found.group(1).strip()))
+
+
+def topic(item):
+    return "" if item.label in FIXED_LABELS else item.label
+
+
+def question_part(text):
+    """The question of a dot line's text without the story before it: its last sentence, an example in brackets behind
+    it (the older form) left out."""
+    return re.split(r"(?<=[.!?…])\s+", re.sub(r"(?<=\?)\s*\([^()]*\)$", "", text.strip()))[-1]
+
+
+def brief(item):
+    """A question with a topic in one short line, «<topic>: <question>»; '' for a dot line with a fixed label."""
+    return f"{topic(item)}: {question_part(item.texts[0])}" if topic(item) and item.texts else ""
+
+
 def _old_line(line):
     """A grey or dot line in the old form, any other line as it is."""
     text = line.strip()
     found = GREY_RE.match(text)
+    if found and runs(text) and not re.match(r"(?:Працює|Помічник|Working|Helper):", found.group(1).strip()):
+        return f"**Працює:** {found.group(1).strip()}"
     if found:
         label = _GREY_LABEL_RE.match(found.group(1).strip())
         return f"**{label.group(1)}:** {label.group(2) or ''}".strip() if label else f"*{found.group(1).strip()}*"
@@ -133,8 +173,7 @@ def dots(message):
         line = raw.strip()
         if DOT_MARK_RE.match(line):
             rest = DOT_MARK_RE.sub("", line)
-            typed = DOT_LINE_RE.match(rest)
-            label, number, urgent, text = typed.groups() if typed else ("", None, "", rest)
+            label, number, urgent, text = _typed(rest)
             current = [label, int(number) if number else None, bool(urgent), text, [],
                        int(bool(_INLINE_ADVICE_RE.search(text))), [line]]
             found.append(current)
@@ -152,14 +191,26 @@ def dots(message):
     return [_dot(*parts) for parts in found]
 
 
+def _typed(rest):
+    """(label or topic, number, urgent, text) of a dot line without its dot."""
+    typed = DOT_LINE_RE.match(rest)
+    if not typed:
+        return "", None, "", rest
+    urgent, label, text = typed.group(1) or typed.group(2), typed.group(3).strip(), typed.group(4)
+    counted = _LABEL_NUMBER_RE.match(label)
+    if counted and counted.group(1) in FIXED_LABELS:
+        return counted.group(1), counted.group(2), urgent or counted.group(3), text
+    return label, None, urgent, text
+
+
 def _dot(label, number, urgent, text, items, advice, lines):
     if number is not None and COUNT_RE.match(DOT_MARK_RE.sub("", lines[0])):
         return Dot(label, number, 0, urgent, [], 0, False, lines)
-    act = label in ("Зроби", "Do")
+    act = label in ACT_LABELS
     # Numbered lines under one question are its options.
     texts = items if items and not act and ((number or 1) > 1 or not text) else [text] if text else []
     size = max(len(texts), number or 1)
-    if label in ("Виріши", "Decide") and not items:
+    if label and label not in (*WORDS_LABELS, *ACT_LABELS) and not (items and label in FIXED_LABELS):
         advice = 1  # a yes/no question: a bare yes answers it with or without advice
     return Dot(label, None, size, urgent, texts, min(advice, size), act, lines)
 
@@ -173,10 +224,9 @@ def _dot_count(message):
     size, advice = sum(item.size for item in found), sum(item.advice for item in found)
     works = False  # the grey line under the last dot
     for raw in visible_lines(message):
-        body = GREY_RE.match(raw.strip())
         if DOT_MARK_RE.match(raw.strip()):
             works = False
-        elif body and RUNS_RE.match(body.group(1).strip()):
+        elif runs(raw):
             works = True
     closing = _last_count(message)  # a count line with no dot at the end wins too: a session on mixed rules, or the grey zero
     if closing:

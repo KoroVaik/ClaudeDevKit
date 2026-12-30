@@ -232,7 +232,9 @@ def is_yes_no(text):
 ANSWER_LABEL = re.compile(r"^(відповідь|answer)\s*[:\-]\s*[*_]*\s*", re.IGNORECASE)
 
 
-STATUS_START = re.compile(r"^(працює|помічник|запущено)\s*:", re.IGNORECASE)  # the fixed lines of running work
+# The fixed lines of running work: the older labels, or a line with only the time left behind it, «Звірка питання (1 хв)».
+STATUS_START = re.compile(r"^(?:(?:працює|помічник|запущено)\s*:|(?!готово:|done:)[^\n]*\((?:[^()\n]*[,\s])?~?\d+(?:[.,-]\d+)?\s*(?:с|сек|хв|год|s|sec|min|h)\b[^()\n]*\)\s*(?:\n|$))",
+                          re.IGNORECASE)
 
 
 def reply_start(text):

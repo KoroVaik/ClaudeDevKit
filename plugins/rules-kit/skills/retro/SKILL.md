@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Use when a background session named «Retro: <project>» starts (the project's Lead starts it with `rules-kit start`, which runs "/rules-kit:retro") to review the problems logged from this project's sessions, fix the rules behind them through an approver and a replay, check earlier fixes and revert the ones that did not work, all with no owner ask. Also for a project lead at its start and on a `retro due` line («The Lead's part»).
+description: Use when a background session named «Retro: <project>» starts (the project's Lead starts it with `rules-kit start`, which runs "/rules-kit:retro") to review the problems logged from this project's sessions, fix the rules behind them through an approver and a replay, check earlier fixes and revert the ones that did not work, and merge repeats in old rule text, all with no owner ask. Also for a project lead at its start and on a `retro due` line («The Lead's part»).
 ---
 
 # Retro of session problems
@@ -166,13 +166,26 @@ minutes. Give it both outputs, the transcripts folder (`~/.claude/projects/<proj
 
 A line it marks unsure goes to a second reviewer before it counts.
 
+Repeats in old rules, also in a run with no findings: after a `budget` that is `under`, run `rules-kit rule-files
+--project .`: the few rule files no run has searched for the longest. One `rules-kit:rule-reviewer` (model sonnet)
+(stop and report after 30 minutes) gets those paths, the roots of the other sets (`rules-kit sets`) and steps 1-2 of
+`rules-kit:edit-rules`. For each rule in the files it searches the whole rule set for the same instruction written
+again and for a rule that disagrees with it, and returns per find both places with `file:line`, which one is the home
+(step 2 "Home", "Readers"), every detail only one of them holds (of two that disagree: also which side is wrong), who
+reads the other place, and, for two that disagree, the text that shows which side is right, or `side unknown`. A short
+hint that points to the home is no repeat. Each find is recorded with `rules-kit docs-finding --repeat --project .
+--file <the file that loses its copy> --passage "<short passage>" --change "<the home, the details it takes over, the
+link line that stays>"` (no `--key`; `known:` means it was settled or rejected before: leave it). `side unknown` is
+never guessed: no item, one `question:` line of the closing `ГОТОВО`. Then `rules-kit rule-files --project . --checked
+<each file the reviewer finished>`, so the next run takes others.
+
 ## 2. Write the items
 
 One file per cause, `items/<cause key>.md` of the set that owns the file at fault (the path `items` prints; a cause
 that names no file of a set goes to the project's own set); a known key adds a `seen:` line instead:
 
     # <plain name of the problem in Ukrainian, at most 6 words; the done list quotes it>
-    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix
+    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix | settled
     - kind: <cause kind>
     - from: <project the finding came from>
     - seen: <YYYY-MM-DD> | <session title (id8)> | <the finding line, its part and lines kept>
@@ -188,7 +201,7 @@ The `fix:`, `revert:` and `mark:` lines are written only by `rules-kit fixed`, `
 counts separate sessions or days: a lead and its own subagents are one session. When an item's cause is known and when its
 status changes, each of its points in the store gets `dev-kit-records problem-update --key <key> --cause <cause key> --fix
 <short> --status known|fixed|not_a_problem --item <item file>` (the `key` column of `problems`): `known` while the item is
-waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for noise, expired, rejected and no-fix.
+waiting, handed or reverted, `fixed` for fixed, worked and settled, `not_a_problem` for noise, expired, rejected and no-fix.
 
 ## 3. Decide each item
 
@@ -197,6 +210,14 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   first): fix it in this run through step 4 with no repeat needed and outside the weekly cap; its reviewer line only
   confirms the passage still reads so. Why: the problem is plain in the text
   (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
+- An item of kind `repeat` (a rule written twice or two that disagree, found in step 1 or by the docs run; `items`
+  lists them last): fix it in this run through step 4, with no repeat sighting needed and outside the weekly cap. One
+  the docs run handed over first gets the same `rules-kit:rule-reviewer` look as a find of step 1 (home, details,
+  readers); `side unknown` there -> `rules-kit mark --item <key> --status no-fix --note "side unknown"` and the
+  `question:` line. A home in a set this project does not review: fix the copy only when that home already holds every
+  detail, else the item is handed over as "Scope" says (`handed`). A home and a copy in two repositories (the global
+  folder and a plugin): two commits, the home first; `fixed` records the copy's. Its fix becomes `settled` and its
+  effect is never checked later. Why: nothing new is asked of the agents, so there is no effect to follow.
 - `one-off`, or a first sighting that is not urgent: `status: waiting`; it expires by itself after 14 days.
 - Seen in a second session or on a second day, or urgent: fix it now (step 4), while `items` shows fewer than 5
   landed fixes for its set this week; an urgent one also over the cap. Take them in the order `items` lists them:
@@ -225,9 +246,9 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   A listed change of another session whose case shows the owner raised it himself and said yes to it there gets
   `rules-kit describe ... --asked`, which takes it out of the report. Why: he already knows a change he asked for.
 - A revert request `items` lists -> step 5 at once, with no check.
-- Every rule edit is checked, not only the retro's own: a session's edit already has an `edit-<date>-<hash>` item
-  (`rules-kit:edit-rules` writes it); `rules-kit sweep` of step 1 gives each other commit to this project's sets
-  since the last review a `check-<hash>` item. The check reads later sessions for them the same
+- Every rule edit is checked, not only the retro's own (but not a `repeat` fix, above): a session's edit already has
+  an `edit-<date>-<hash>` item (`rules-kit:edit-rules` writes it); `rules-kit sweep` of step 1 gives each other commit
+  to this project's sets since the last review a `check-<hash>` item. The check reads later sessions for them the same
   way (an edit of the global or a plugin set in every project's sessions); their `did not work` becomes a new finding,
   never a revert of another session's work. They do not count to the weekly cap of landed fixes.
 - `needless` (the edit's situation never met in a month, or it repeats another rule): `rules-kit mark --item <key>
@@ -258,8 +279,10 @@ line on such a message, or the corrections log); write `- owner-pointed: yes` un
 Why: no cascade of the retro fixing itself (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
 Each fix, one at a time:
-1. Edit through `rules-kit:edit-rules` steps 4-5 (the reviewer did steps 1-2; steps 3 and 6 are replaced by the
-   gates below): the smallest edit, removing or merging what the reviewer named.
+1. Edit through `rules-kit:edit-rules` steps 4-5 (a `repeat`: the home first takes over every detail only the copy
+   had, but not the side the text shows to be wrong; then the copy becomes one line that names the home and what is
+   there; the reviewer did steps 1-2; steps 3 and 6 are replaced by the gates below): the smallest edit, removing or
+   merging what the reviewer named.
 2. Approve: one `rules-kit:approver` (model opus) gets the item file, the diff (`git diff`), the set's
    `rules-subscription.md` and the read set. `reject: <why>` -> undo the edit (`git checkout -- <files>`; for the global
    set `rules-kit global restore --file <each file>`, which restores only those files) and
@@ -268,7 +291,7 @@ Each fix, one at a time:
    printed packet gets the old and the new rule text, the packet path and its role. It lands only when every problem
    part answers `covers` and no good part `breaks`; no problem part found, or any other answer -> undo and mark
    `rejected` as above. A `docs run` item has no problem part (`docs run: good parts only`): it lands when no good
-   part `breaks`.
+   part `breaks`. A `repeat` item has no replay: the approver is its one check.
 4. Commit it alone (`retro-fix: <set> <key>`), so a revert is one `git revert`; in the global folder `rules-kit global
    commit --file <each file> --message "retro-fix: global <key>"` (it commits only those files and prints the hash);
    then `rules-kit fixed --item <key> --commit <hash> --what "<what it removed or merged>"`
@@ -305,7 +328,7 @@ refused (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refu
 ## 5. Revert and the second try
 
 `rules-kit revert --item <key>` in the worktree (for the global set it reverts in that folder; in a main checkout it
-refuses). Status `reverted`:
+refuses). Status `reverted` (a `repeat`: `rejected`, with no second try):
 one second try by other means, through step 4 again when it is rule text; a hook, script or check becomes a `task:`
 line for the closing `ГОТОВО` and `rules-kit mark --item <key> --status second-try --note "<task>"`. A handed item
 (its fix was built by a Manager) is never reverted here: its revert is a `task: revert <commit> (revert of <set>/<key>)`
@@ -323,7 +346,7 @@ waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines:
 what is needed (merge branch `<branch>`, the `task:` lines, `unbuilt:` lines, `question:` lines, or nothing); the result line also
 carries the two count lines `messages` printed (owner messages and sends; helper talks read of how many) and, on the same line, each
 kind of automatic work with its count and share of the limit. A decision the run needs (whether to start or merge something included) is
-a `question: <yes/no question> (раджу так, бо <reason>)` line there, never a question in its own chat: its last
+a `question: <topic>: <what happened>. <yes/no question>` line there, never a question in its own chat: its last
 turn is that `ГОТОВО`. The session then waits; the Lead closes it
 (`claude stop`). Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): a retro session nobody closed hung.
 
@@ -335,7 +358,7 @@ his yes, and everything it did is a passive list (`rules-kit list`) the Lead sho
 ## Findings from the docs run
 
 The weekly docs run hands each finding that would change rule text here, with `rules-kit docs-finding --project
-<root> --file <file> --passage "<short passage>" --change "<proposed change>" --key <its own item key>`: `docs item:`
+<root> --file <file> --passage "<short passage>" --change "<proposed change>" --key <its own item key>`, with `--repeat` for a rule written in two homes or two rules that disagree: `docs item:`
 or `known:` means the retro has it; `no set:` or exit 2 (no retro in the project) means the run keeps its own docs
 item.
 
@@ -374,11 +397,11 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause in another
   project's rule set is not fixed here: the scan already routes it to that set's owner project.
 - `retro due: question`: a fix failed twice and was parked (step 5 above). The Lead reads the item and puts one yes/no
-  question with its «(раджу так, бо ...)» line into the queue under «Питання від ретро» (`dev-kit:project-lead`, "Owner queue
+  question in agent-kit's form into the queue under «Питання від ретро» (`dev-kit:project-lead`, "Owner queue
   and critical items"); the owner sees retro fixes nowhere else.
 - `retro due: report` (at most once a week, and only when an interesting change landed since the last offer): the Lead
   runs `rules-kit report --project <root> --out <file in a scratch folder>.html` in the background; its second line
-  `offer: ...` is the queue question, asked word for word with its «(раджу так, бо ...)» line («Ретро Zhratva за тиждень: 3
+  `offer: ...` is the queue question, asked word for word in agent-kit's form («**Ретро Zhratva за тиждень:** 3
   зміни, ~2% ліміту на тиждень менше. Показати?»). On `offer: none` it asks nothing. On «так» it sends that file with
   `SendUserFile` and `display: render`, with one plain line on what it holds. The owner's «покажи ретро» gets the report even with no
   interesting change. Each project keeps its own report; there is no joint one. Why: the owner wants only what was

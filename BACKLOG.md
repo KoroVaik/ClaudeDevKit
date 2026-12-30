@@ -85,9 +85,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   line in the Leads' chats, the stop word «натиснув», and the defect that offers listed before the first check are never judged. All points:
   [plans/limit-reset.md](plans/limit-reset.md), "Owner's approval". [Claude updates news](docs/features/claude-updates-news.md)
 - [ ] Defect: a talk opened during the owner's full stop gets no idle compact. The keep list is fixed when the stop starts, so `Test-AutostartBlocks` (`plugins/pc-kit/scripts/watch-servers.ps1`, `Test-SendHeld`, `Test-MoveHeld`, `Test-KeptInStop`) holds the move ask of a «Discuss:», «Design:» or «Interaction:» session that is not on it, while `Test-TaskHeld` already lets every talk come back (`$TalkNamePattern`). Seen 2026-12-29: «Discuss: Вигляд тексту в чаті», started at 15:58, silent from 17:38, no MOVE line in `servers.log`; the owner's «Ну і?» the next day wrote about 254k tokens to a cold cache. Fix: a talk counts as kept, in the watcher and in the hook `autostart-gate.py`. Check: a test with a stop and an unlisted talk idle 50 min gets the ask.
-- [ ] Build after 2026-12-30 16:00: the new look of questions to the owner and short grey lines, by a Manager «M: Вигляд питань», agreed («виглядає ок.», «Давай.»), no new «так».
-  When built, show him the section «Settled by the session, not shown to him» on real replies: [plans/question-context.md](plans/question-context.md).
-  [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Defect: a talk the owner closed during the full stop stays open, and he cannot get rid of it. Owner, 2026-12-30: «треба з цим розібратися, бо це бісить, що лишаються сесії висіть».
   Case: «Discuss: Аналіз рецептів через API» (Zhratva), closed with his «Так» on 2026-12-27, still open on 2026-12-30. Checked in the code:
   1. `ЗАКРИТО` wakes no lead during the stop (`STANDS` and `cannot_wait` in `plugins/dev-kit/scripts/autostart.py`; the rule of 2026-12-26 in
@@ -124,9 +121,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old; `archived.json` takes the chat's row away
   and the Remote Control row stays (seen live, 2026-12-29, after an app restart). Not checked: that this row still opens the chat.
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
-- [ ] Build: the retro itself looks for repeats and mismatches in old rules and fixes them with one check before the fix and no later tracking.
-  Agreed 2026-12-30, starts after 2026-12-30 16:00 with no new «так», in a new Manager session (`M: Повтори в правилах`), not in the talk:
-  [plans/rule-repeats.md](plans/rule-repeats.md), «Owner's approval». [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Check live (rules-kit 0.1.77 or later): the next whole retro run searches old rule files for repeats and merges one with no detail lost (tried only step by
+  step on a test project). [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: `tools/tests/test_no_addon.py` fails on main (4 failures, 2026-12-30): with an add-on plugin missing, `dev-kit-install-check` reports paths into that plugin (such as
   `plugins/pc-kit/scripts/resume-lib.ps1`, named in `claude-facts.md`) as not found, so its answer differs from the whole copy. [Tech: hooks](docs/tech/hooks.md)
 - [ ] Defect (critical tokens): a session that answers the context-fill ask with «Без змін:» is never asked again, since `FillAsked` marks it once per id

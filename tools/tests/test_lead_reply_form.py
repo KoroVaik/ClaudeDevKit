@@ -105,6 +105,9 @@ DOT = r"$\color{D9A05B}{\bullet}$ "
 DOT_WINDOW = (DOT + "**Виріши (2):**\n\n1. Дозволити запис у main? (інакше тести стоять)\n   (раджу так, бо запис лише у тестову гілку)\n"
               "2. Запустити «M: Меню»?")
 # One item: the asking session stands above the dot line.
+# The question form with a topic and a story, each question its own dot line.
+STORY_WINDOW = (DOT + "**1!. Запис у main:** «M: Тести хуків» стоїть. Дозволити запис?\n\n"
+                + DOT + "**2. Старі гілки:** 12 гілок уже в main. Видалити їх?")
 DOT_ONE = "*M: Тести хуків*\n\n" + DOT + "**Виріши:** Дозволити запис у main? (інакше тести стоять)\n(раджу так, бо запис лише у тестову гілку)"
 
 
@@ -164,6 +167,12 @@ EXCEPTIONS = [
     grey("Без змін: з 14:05"), grey("Злито: «M: X» - меню в main"), grey("Перезапуск: кастомний компакт - через 30 сек"),
     grey("Помічник: reviewer, sonnet - перевіряє план (5 хв)") + "\n\n" + WINDOW, DOT + COUNT + " (з 14:05)",
     "> І як сесія вирішила проблему?\n\n" + grey("Працює: шукаю відповідь (8 хв)"),
+    STORY_WINDOW, WINDOW_STATUS + "\n\n" + STORY_WINDOW + "\n\n" + DOT + "**Чекаю на тебе (26!):** ще 24 питання в черзі",
+    # Rule: running work has no label
+    grey("Перевірка плану (5 хв)") + "\n\n" + STORY_WINDOW, STORY_WINDOW + "\n\n" + grey("Меню (5 хв)"),
+    "> І як сесія вирішила проблему?\n\n" + grey("Шукаю відповідь (8 хв)"),
+    "> І як сесія вирішила проблему?\n\n" + grey("Шукаю відповідь (8 хв)") + "\n\n" + DOT + COUNT,
+    grey("Без змін: нічого не чекає на тебе"), grey("Злито: меню в main"), grey("Перезапуск: кастомний компакт (30 с)"),
 ]
 
 BAD = [
@@ -580,6 +589,7 @@ class LeadReplyFormTests(unittest.TestCase):
                 ("**Готово:** злито.\n\n" + count + "\n\n" + grey("Працює: меню (5 хв)"), count + f" (з {hhmm})"),
                 (DOT_WINDOW + "\n\n" + DOT + "**Чекаю на тебе (6!):** ще 4 питання в черзі", waits.replace("(2)", "(6!)").replace("ще 1", "ще 5")),
                 (DOT_ONE, DOT + f"**Чекаю на тебе (1):** Дозволити запис у main? (з {hhmm})"),
+                (STORY_WINDOW, DOT + f"**Чекаю на тебе (2!):** Запис у main і ще 1 (з {hhmm})"),
                 (older, DOT + "**Чекаю на тебе (2):** відповідь на 2 питання (з 12:04)"),
                 (COUNT_WINDOW.replace("14:05", "12:04", 1), DOT + COUNT + " (з 12:04)"),
                 ("**Готово:** злито.", grey(f"Без змін: з {hhmm}"))):
@@ -591,7 +601,7 @@ class LeadReplyFormTests(unittest.TestCase):
                 self.assertIsNone(self.run_timed(expected, text))
         self.assertIn(waits, self.run_timed(grey(f"Без змін: з {hhmm}"), DOT_WINDOW)["reason"])
         # Edge: far up, the dot lines come again as they are
-        for window in (DOT_WINDOW, DOT_ONE):
+        for window in (DOT_WINDOW, DOT_ONE, STORY_WINDOW):
             far = [OWNER, said("**Готово:** злито.\n\n" + window), *[said("Так задумано.", f"r{n}") for n in range(4)], PEER]
             self.assertEqual(unchanged_line.line(far), window)
 

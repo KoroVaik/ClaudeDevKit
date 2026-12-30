@@ -426,8 +426,8 @@ def same_change(first, second):
 
 def report_changes(names, window):
     """The changes of the report (module doc, "Report"): `[fixes.Change]` of the items of the sets `names` in `window`
-    (`report_window`), oldest first. A `retro` change counts while its item is `fixed`, `worked` or `needless`, by the
-    moment of its line. A change of any other source counts once its item is `worked`, by the moment of that verdict
+    (`report_window`), oldest first. A `retro` change counts while its item is `fixed`, `worked`, `settled` or `needless`, by the
+    moment of its line. A change of any other source counts once its item is `worked` or `settled`, by the moment of that verdict
     (its `mark:` line; none: the change's own moment), so a verdict that comes after the next offer still shows. A line
     with no time counts from the start of its day. A change the owner asked for himself (source `fixes.OWNER`) never counts. A fixed item with a `fix:` line in the window and no `change:` line
     (a fix recorded without `--change`) is one small hidden change.
@@ -455,9 +455,9 @@ def report_changes(names, window):
             checked = worked.date() if worked and worked.date() >= change.at.date() else None  # older: of another change
             verdicts[fixes.change_key(change)] += ((status, checked),)
             if change.source == "retro":
-                if status in ("fixed", "worked", fixes.NEEDLESS):
+                if status in (*REPORT_RETRO_STATUSES, fixes.NEEDLESS):
                     add(change, change.at)
-            elif status == "worked":
+            elif status in ("worked", fixes.SETTLED):
                 add(change, worked or change.at)
         dates = [when for when in item.fix_dates() if when and since <= fixes.moment(when.isoformat()) < until]
         if not changes and dates and status in REPORT_RETRO_STATUSES:

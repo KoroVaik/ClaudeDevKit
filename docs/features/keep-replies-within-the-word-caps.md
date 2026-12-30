@@ -9,8 +9,8 @@ words after the agent too; the rules still tell agents to count by hand before s
 
 ## Rules
 ### What is counted
-Only the turn's final reply. A list item has at most 15 words, all its sentences together; a question after the orange dot may add a bracket of
-at most 6 words; its advice line, «(бо ...)» or «(раджу так, бо ...)», has at most 12 words. A paragraph has at most 5 sentences, each
+Only the turn's final reply. A list item has at most 15 words, all its sentences together; a question after the orange dot has at
+most 15 words for its story and 15 for the question, its topic not counted. A paragraph has at most 5 sentences, each
 at most 15 words. The whole reply has at most 5 list items and at most 5 sentences outside a list; with
 several topics (`# <Тема>`) these caps count per topic, and the questions after a dot and the grey lines are not
 counted in them. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
@@ -39,7 +39,7 @@ The line «Count the words of every item and question before sending» stays in 
 - The next reply keeps the caps: no note comes, and a pending note is dropped.
 - A Lead's reply in its template form, or a «Retro:» or «Docs:» session's reply, gets no note.
 - Code blocks, quotes, tables and headings in a reply are not counted.
-- A reply with 6 list items, or 6 sentences outside lists, gets a note; a question batch of any size does not.
+- A reply with 6 list items, or 6 sentences outside lists, gets a note; any number of questions does not.
 
 ## Built in
 `plugins/agent-kit/hooks/word-caps.py` (a Stop hook that saves the note, and a UserPromptSubmit hook that gives it), `plugins/dev-kit/hooks/word-caps.py` (the lead part), tests in `tools/tests/test_word_caps.py`.

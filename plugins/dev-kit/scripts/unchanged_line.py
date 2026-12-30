@@ -27,7 +27,7 @@ window again in full: `line` gives that message's «Питання:» block with
 itself the window's message, so the count starts over. Owner, 2026-12-13 (docs/features/lead-messages-to-the-owner.md).
 
 The look: a window may also be dot lines («● **Виріши:** ...», agent-kit's `scripts/question_count.py`). Its line
-names its first question and the number of the others (with no question shown: its own «● **Чекаю на тебе (N):**» line); its repeat is those dot lines, with no title
+names its first question and the number of the others (with no question shown: its own «● **Чекаю на тебе (N):**» line); its repeat is those dot lines, a blank line between them, with no title
 time. `line` gives every line in the look (grey «Без змін: з HH:MM», the count line with its dot), `old_line` the same
 in the older form, which `same` also takes, since a Lead on older rules writes it.
 """
@@ -47,6 +47,7 @@ class _OldFormOnly:
     grey = staticmethod(lambda text: re.sub(r"^([^:]+:)", r"**\1**", text))
     is_grey = staticmethod(lambda line: False)
     dots = staticmethod(lambda text: [])
+    RUNS = r"(?!x)x"
 
 
 question_count = agent_kit_path.load(Path("scripts") / "question_count.py", "question_count") or _OldFormOnly
@@ -83,9 +84,11 @@ ITEM_RE = re.compile(r"^\d+\.\s")  # a numbered window item
 ADVICE_RE = re.compile(r"^\s*(\((бо|раджу так, бо|because|I advise yes, because)(?!\w)"
                        r"|Рекомендую:|немає рекомендації:|Recommend:|no recommendation:)")
 # A launch line: «**Помічник:** coder · opus - ...», «**Запущено:** «M: X» · opus - ...», its short form beside a long reply
-# («**Помічник:** готує гру (~7 хв)», at most 80 characters), or the old «помічник: ... · модель: ...».
+# («**Помічник:** готує гру (~7 хв)», at most 80 characters), or the old «помічник: ... · модель: ...». The grey line of
+# running work has no label, so a launch and a status read the same (agent-kit's `question_count.RUNS`).
 LAUNCH_RE = re.compile(r"^\s*(?:\*\*(?:Помічник|Запущено|Helper|Launched):\*\* (?:.+ · .*|.{1,80})"
-                       r"|\$\\color\{\w+\}\{(?:\\small)?\\textsf\{(?:Помічник|Запущено|Helper|Launched): .*\}\}\$"  # the grey one
+                       r"|\$\\color\{\w+\}\{(?:\\small)?\\textsf\{(?:(?:Помічник|Запущено|Helper|Launched): .*|(?!(?:Працює|Working):)"
+                       + question_count.RUNS + r")\}\}\$"  # the grey one
                        r"|(помічник|сесія|helper|session): .+ · (модель|model): .*)$\n?", re.MULTILINE)
 
 # The owner's message a reply opens with as a quote, after a custom compact (hooks/autostart-gate.py, LOAD_HEAD).
@@ -309,13 +312,14 @@ def count_line(entries, end=None):
 
 def made_count_line(text):
     """The count line of a reply whose dot lines show its questions, in the older form: the first question and how many
-    others there are; '' with no dot line."""
+    others there are; '' with no dot line. The question goes by its topic when it has one."""
     if not question_count.dots(text):
         return ""
     line, asked = question_count.count_line(text), question_count.shown(text)[0]
     if not line.n or not asked:
         return ""
-    what = re.sub(r"\s*\([^()]*\)$", "", asked[0].replace("**", ""))
+    first = next((item for item in question_count.dots(text) if item.texts), None)
+    what = first and question_count.topic(first) or re.sub(r"\s*\([^()]*\)$", "", asked[0].replace("**", ""))
     what = what if len(what) <= WHAT_CHARS else what[:WHAT_CHARS].rsplit(" ", 1)[0].rstrip(" ,;:-") + "..."
     return f"**Чекаю на тебе ({line.n}{'!' if line.urgent else ''}):** {what}" + (f" і ще {line.n - 1}" if line.n > 1 else "")
 
