@@ -75,7 +75,7 @@ examples, one judge run, no second redraw.
 - He agrees twice: to the idea (his choice of a variant) and to the finished page. Ask the second once, with the picture, when his message brings no new remark.
 - On that yes: write the purpose, the decisions and the final file's place into `brief.md`; in a project with feature files also write its «Approved design» section
   (`dev-kit:documentation`, "Feature file"); in a project copy the page and this brief to its mockups folder (the
-  profile names it, else `docs/mockups/`) and commit as its rules say. Building the page is a separate task with its own process.
+  profile names it, else `docs/mockups/`) and commit as its rules say. In a public repository the copy carries made-up data and none of his words. Building the page is a separate task with its own process.
 - After a choice, a rejection or the final yes add at most two lines to `lessons.md`: what he preferred or refused, in which kind of page, and why, in your own words, with his
   words when they carry the reason. Merge with a line that says the same. No screenshot of another product goes there.
 
