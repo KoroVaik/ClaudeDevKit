@@ -103,6 +103,18 @@ scheduled), and a project adds its own kinds in its profile, such as learning ta
 every kind. Why: owner, 2026-12-22: «Для типу сесії має бути вказано, що важливе в цих сесіях»; of 21 moves checked, 8 lost
 something that changed the work.
 
+### A compact in a talk
+From the moment a session decides to compact until its chat is cleared, the very last line of every reply is
+«**Кастомний компакт:** за хвилину», below the count line and the grey lines; while the session's own helper still works,
+«**Кастомний компакт:** після цієї роботи». The compact comes by itself, with no wait for your message. A message you write after
+the notice is answered at once in the old chat (a Lead keeps its own line: [The Lead keeps running](lead-keeps-running.md)); the compact waits until you had the time to read the answer (20 to 60 seconds, by its
+length), and the new chat gets your message and the answer word for word. A message that comes while the chat is being cleared is
+answered in the new chat, quoted, as after a pause. A question that was open is asked again there in full. A compact you asked for
+yourself does not wait for the reading.
+Why: owner, 2026-12-30: «ми можемо просто писати в кінці кожного повідомлення, що зараз буде компакт, типу, бо в тому моменті він тупо
+зверху був цей надпис, я не побачив і почав писати свій промпт»; «Як на мене, автоматичний компакт непогана штука, на що чекати
+40 секунд»: an answer in the old chat comes sooner than one after the compact.
+
 ### A paused session
 An idle session that wrote its handoff does nothing more. Its chat is not cleared, so the whole talk stays readable, and its last
 text is «**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)». While a question to you is open, the count line
@@ -146,6 +158,9 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
 - A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice.
 - A Manager passes a third of its context: it saves its notes and its Lead gets one letter with the file's name, then starts the fresh one.
+- Every reply between the decision to compact and the compact ends with the notice, a reply without it is sent back by a hook.
+- You write after the notice: you get one answer, it stays at least 20 seconds, and the new chat knows both.
+- You write while the chat is being cleared: the new chat quotes and answers your message.
 - PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`, and no other server or lead does.
 
 ## Built in

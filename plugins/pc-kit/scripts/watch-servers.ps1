@@ -407,7 +407,9 @@
 #   leads; not with -Once, not on hold or during a full start). Read under the registry id and under the id the list
 #   shows (Get-TaskMarker; sessions.py runs for the record's worktree). Moved when it is at rest (above): `go` at once
 #   (no 30-second warning, nobody talks to it), `saved` unless a message was sent to it less than $HandoffWakeQuietSec s
-#   ago; else HANDOFF-WAIT <name> <file> (<busy | just woken>) [<session id>] once per marker (a go: MOVE-WAITS too, its line to the Lead of the session's project). Then, the lead's way (the session list is
+#   ago, and, unless the owner asked for the compact himself, once his last message is answered and read (Start-MoveHold;
+#   from then on dev-kit's hook holds a message for the new chat, and what was said after the go goes into the load prompt,
+#   Get-GoCarryOver); else HANDOFF-WAIT <name> <file> (<busy | just woken>) [<session id>] once per marker (a go: MOVE-WAITS too, its line to the Lead of the session's project). Then, the lead's way (the session list is
 #   read again right before the stop: the same short id, still idle): `claude stop <short id>` and the wait
 #   (Wait-HandoffStopped, bounded by $HandoffStopWaitSec), `claude --bg --resume <job id> -- /clear`, a wait up to
 #   $HandoffClearWaitSec s until that turn ended (Test-ClearEnded) and the app link is back (Wait-LinkBack), stop and wait again, `claude --bg --resume <job id> --
@@ -3255,14 +3257,15 @@ function Test-WatcherAskedGo([string[]]$Keys, [double]$GoAt) {
 # ---- Pause (see the header, "Pause") ----
 
 # The fields of a handoff marker file that `handoff status` does not print ($Dir: the registry folder; $Id: '' for the
-# lead's own): @{ File; Paused; Woken (epoch of the wake of a paused marker, 0: none) }, $null when absent or unreadable.
+# lead's own): @{ File; Paused; Woken (epoch of the wake of a paused marker, 0: none); Began (woken by Start-MoveHold, not by a
+# message to a paused session: such a go still answers the ask it answered) }, $null when absent or unreadable.
 function Read-Marker([string]$Dir, [string]$Id) {
     if (-not $Dir) { return $null }
     $f = Join-Path $Dir $(if ($Id) { "handoff-$Id.json" } else { 'handoff.json' })
     if (-not (Test-Path -LiteralPath $f)) { return $null }
     try {
         $o = Get-Content -Raw -Encoding UTF8 -LiteralPath $f -ErrorAction Stop | ConvertFrom-Json
-        return @{ File = [string]$o.file; Paused = ($o.paused -eq $true -and $o.go -ne $true); Woken = [double]$o.woken }
+        return @{ File = [string]$o.file; Paused = ($o.paused -eq $true -and $o.go -ne $true); Woken = [double]$o.woken; Began = ($null -ne $o.before) }
     } catch { return $null }
 }
 
@@ -3488,7 +3491,7 @@ function Get-TaskMarker($X) {
             $mk = @{ Id = $id; Kind = $Matches[1]; File = $Matches[2]; Age = [int]$Matches[3]; Project = $project; GoAt = (Get-Now) - [int]$Matches[3] }
             $raw = Read-Marker $X.Dir $id
             # The ids an ask of the watcher is looked up under (Test-WatcherAskedGo): none for a woken go, which answers no ask.
-            $mk.AskKeys = @(if (-not $raw -or $raw.Woken -le 0) { [string]$X.Id; [string]$X.Entry.sessionId })
+            $mk.AskKeys = @(if (-not $raw -or $raw.Woken -le 0 -or $raw.Began) { [string]$X.Id; [string]$X.Entry.sessionId })
             return $mk
         }
     }
@@ -3941,7 +3944,7 @@ function Invoke-WakePass {
 # restart: 'idle, <task> working', 'owner active', 'open question', 'no transcript', 'unknown'.
 # $Woken: the go is the wake of a paused marker, so it answers no ask of the watcher (Test-WatcherAskedGo).
 function Get-HandoffWhy($s, $Entry, [string]$Kind, [double]$Age = 0, [bool]$Woken = $false) {
-    if ($Entry -and $Kind -eq 'go' -and $Age -ge $ReadyWarnSec -and ($Woken -or -not (Test-WatcherAskedGo @([string]$s.Session) ((Get-Now) - $Age)))) { return '' }  # an owner-asked move is not postponed by a running turn
+    if ($Entry -and $Kind -eq 'go' -and $Age -ge $ReadyWarnSec -and ($Woken -or -not (Test-WatcherAskedGo @([string]$s.Session, [string]$Entry.sessionId) ((Get-Now) - $Age)))) { return '' }  # an owner-asked move is not postponed by a running turn
     if (-not (Test-SessionAtRest $Entry)) { return 'busy' }
     if ($Kind -eq 'go') { return '' }
     if ((Get-Age ([double]$wakeState.LastWake[[string]$s.Session])) -lt $HandoffWakeQuietSec) { return 'just woken' }  # keyed by the lead's name in the list, not the entry's (an old "P: X")
@@ -4035,7 +4038,7 @@ function Invoke-HandoffCheck($s, $m) {
     if ($handoffTried[$name] -ceq $key) { Write-Decision $name 'handoff' 'already_tried' $hsid -Extra @{ file = $file }; return }
     $sid = [string]$m.sessionId
     $raw = Read-Marker (Get-RegistryDir ([string]$s.Path)) ''
-    $woken = [bool]($raw -and $raw.Woken -gt 0)
+    $woken = [bool]($raw -and $raw.Woken -gt 0 -and -not $raw.Began)
     $why = Get-HandoffWhy $s $m $kind $age $woken
     if ($why) {
         # Not quiet for another reason than a running turn or a message just sent: the lead is asked once, as for a
@@ -4066,6 +4069,16 @@ function Invoke-HandoffCheck($s, $m) {
     # The same job by its short id (stable; the sessionId the list shows changes with each /clear move).
     if (-not $cur -or [string]$cur.id -cne [string]$m.id -or (Get-HandoffWhy $s $cur $kind ([Math]::Max($age, $ReadyWarnSec)) $woken)) {
         Write-Decision $name 'handoff' 'changed_since_list' $sid -Extra @{ file = $file; still_live = [bool]$cur }
+        return
+    }
+    $askedByHim = $kind -eq 'go' -and ($woken -or -not (Test-WatcherAskedGo @($name, [string]$cur.sessionId) ((Get-Now) - $age)))
+    $why = Start-MoveHold $s.Path @() $sid $name -Force:$askedByHim
+    if (-not $why -and -not $askedByHim) {
+        $cur = Get-AgentsQuiet | Where-Object { $_.kind -eq 'background' -and [string]$_.id -ceq [string]$m.id -and $_.pid } | Select-Object -First 1
+        if (-not (Test-MoveHoldGood $s.Path @() $sid $(if ($cur) { Get-HandoffWhy $s $cur $kind ([Math]::Max($age, $ReadyWarnSec)) $woken } else { 'gone' }))) { $why = 'new message' }
+    }
+    if ($why) {
+        Write-Decision $name 'handoff' ('wait_' + ($why -replace ' ', '_')) $sid -Extra @{ file = $file } -Gap $DecisionGapSec
         return
     }
     $handoffTried[$name] = $key
@@ -4136,7 +4149,7 @@ function Get-AgentsQuiet {
 # Why a task session ($Entry: its list entry) cannot be moved for a marker of kind $Kind now, '' when it can: 'busy' (the
 # session is not at rest, Test-SessionAtRest: a turn or a helper is running; also for go) or, for saved, 'just woken'
 # (a message was sent to it less than $HandoffWakeQuietSec s ago, not handled yet). Nobody is talking to a task session
-# at this hour, so there is no owner-active or open-question check and no 30-second warning, as for a lead.
+# at this hour, so there is no open-question check and no 30-second warning, as for a lead; what the owner wrote last is looked at right before the stop (Start-MoveHold).
 function Get-TaskMoveWhy($Entry, [string]$Kind, [string]$Name, [double]$GoAt = 0, [string[]]$AskKeys = @()) {
     # A go marker (the owner asked for the compact) 30 s old (ReadyWarnSec) is moved whatever the session does: each owner
     # message wakes it, so waiting for idle could postpone the move for ever. Invoke-TaskMove stops it first.
@@ -4146,58 +4159,48 @@ function Get-TaskMoveWhy($Entry, [string]$Kind, [string]$Name, [double]$GoAt = 0
     return ''
 }
 
-# What the owner said after a forced move's go marker ($GoAt: its epoch time) in the old transcript ($SessionId), as the
-# text the new session's first prompt carries: every owner message after $GoAt verbatim (a `user` entry that is not a tool
-# result, not meta or sidechain, not an injected `<...>` block, and not marked as something else than human) and the last
-# assistant text after $GoAt (the reply the stop may have cut). '' when there is neither. Reads the last 8 MB of the file.
-function Get-GoCarryOver([string]$SessionId, [double]$GoAt) {
-    $tr = Find-Transcript $SessionId
-    if (-not $tr) { return '' }
-    $owner = New-Object System.Collections.Generic.List[string]
-    $lastReply = ''
-    $fs = $null
-    try {
-        $fs = [IO.File]::Open($tr.FullName, 'Open', 'Read', 'ReadWrite')
-        $from = [Math]::Max(0, $fs.Length - 8MB)
-        [void]$fs.Seek($from, 'Begin')
-        $rd = New-Object IO.StreamReader($fs, (New-Object Text.UTF8Encoding($false)))
-        if ($from -gt 0) { [void]$rd.ReadLine() }  # a cut first line
-        while ($null -ne ($line = $rd.ReadLine())) {
-            if ($line -cnotmatch '"type"\s*:\s*"(user|assistant)"' -or $line -cnotmatch '"timestamp"\s*:\s*"([^"]+)"') { continue }
-            $at = [DateTimeOffset]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture).ToUnixTimeMilliseconds() / 1000.0
-            if ($at -lt $GoAt) { continue }
-            try { $e = $line | ConvertFrom-Json } catch { continue }
-            if ($e.isSidechain -or $e.isMeta -or -not $e.message) { continue }
-            $content = $e.message.content
-            if ($e.type -eq 'user') {
-                if ($e.origin -and $e.origin.kind -and $e.origin.kind -ne 'human') { continue }
-                $text = if ($content -is [string]) { $content }
-                    elseif ($content -and -not @($content | Where-Object { $_.type -ne 'text' })) { (@($content | ForEach-Object { $_.text }) -join "`n") }
-                    else { '' }
-                if ($text.Trim() -and $text.TrimStart()[0] -ne '<') { $owner.Add($text) }
-            } elseif ($e.type -eq 'assistant') {
-                $texts = @($content | Where-Object { $_.type -eq 'text' -and ([string]$_.text).Trim() } | ForEach-Object { [string]$_.text })
-                if ($texts.Count) { $lastReply = $texts[-1] }
-            }
-        }
-    } catch { Write-Log "WARN cannot read the transcript of $SessionId for the carry-over: $_"; return '' }
-    finally { if ($fs) { $fs.Dispose() } }
-    if (-not $owner.Count -and -not $lastReply) { return '' }
-    $out = @('NOTE FROM THE WATCHER: this move was forced while the old session was still working, so the handoff file may miss what follows. It is given verbatim.')
-    if ($owner.Count) {
-        $out += '=== OWNER MESSAGES SENT AFTER THE COMPACT WAS ASKED (the old session may not have answered them; answer them now) ==='
-        $out += 'The chat was cleared and no longer shows them, so the first text you write after the load, even if it is only a status line, opens with each of them you still have to answer as a one-line Markdown quote (a long one shortened). If the answer takes longer, a status line under the quote says that you look for it. Every later text of yours opens with that quote too, up to and including the answer; before the answer that status line stands under it, and a count line, if one is due, below. This wins over a no-change line or a count line alone.'
-        $out += ($owner | ForEach-Object { "--- owner message ---`n$_" })
+# What was said in the old chat after the go ($GoAt: its epoch time), as the text the new session's first prompt carries
+# (`handoff carry`, dev-kit's compact_talk.py): the owner's messages word for word, the answered ones with their replies.
+# $Marker: the words that name the marker (`--session <id>`, none for a lead's). -Cut: the stop broke a running turn. ''
+# when there is nothing. Read before the /clear, which points the job at a new transcript.
+function Get-GoCarryOver([string]$Project, [string[]]$Marker, [string]$SessionId, [double]$GoAt, [switch]$Cut) {
+    $since = $GoAt.ToString([Globalization.CultureInfo]::InvariantCulture)
+    $words = @('--project', $Project, 'handoff', 'carry') + $Marker + @('--id', $SessionId, '--since', $since)
+    if ($Cut) { $words += '--cut' }
+    $r = Invoke-Sessions $words
+    if ($r.Code -eq 0) { return $r.Out }
+    Write-Log "WARN cannot read the transcript of $SessionId for the carry-over: $($r.Out -replace '\s+', ' ')"
+    return ''
+}
+
+# The last look before the stop of a move (`handoff stopping`): '' when it may go on, and from then on a message to the session
+# is held for the new chat; else why it waits: 'unanswered' (the owner's last message has no answer yet) or 'reading' (he
+# reads the reply). -Force (a compact he asked for himself, 30 s old): no wait. A failing call holds up no move.
+function Start-MoveHold([string]$Project, [string[]]$Marker, [string]$SessionId, [string]$Name, [switch]$Force) {
+    $words = @('--project', $Project, 'handoff', 'stopping') + $Marker + @('--id', $SessionId, '--name', $Name)
+    if ($Force) { $words += '--force' }
+    $r = Invoke-Sessions $words
+    if ($r.Code -ne 0) { Write-Log "WARN the hold before the move of $Name failed: $($r.Out -replace '\s+', ' ')"; return '' }
+    if ($r.Out -cmatch '^wait \d+ (\w+)$') { return $Matches[1] }
+    return ''
+}
+
+# After Start-MoveHold, with the session looked at once more ($Why: '' when still at rest): whether the move may go on. A
+# message that came just before the hold is answered in the old chat: the hold is taken off and the move waits.
+function Test-MoveHoldGood([string]$Project, [string[]]$Marker, [string]$SessionId, [string]$Why) {
+    if (-not $Why) {
+        $r = Invoke-Sessions (@('--project', $Project, 'handoff', 'ready') + $Marker + @('--id', $SessionId))
+        if ($r.Code -ne 0 -or $r.Out -cnotmatch '^wait ') { return $true }
     }
-    if ($lastReply) { $out += "=== LAST REPLY OF THE OLD SESSION AFTER THAT (may be cut off by the stop) ===`n$lastReply" }
-    return ($out -join "`n")
+    $null = Invoke-Sessions (@('--project', $Project, 'handoff', 'unstop') + $Marker)
+    return $false
 }
 
 # One `claude --bg --resume` of a task session, bounded by $TaskResumeWaitSec: '' when it woke the session, else why not
 # (a timeout, an exit code, or a copy it started instead, which is stopped and removed: plugins/dev-kit/claude-facts.md,
 # "A just-stopped session keeps its processes for about 1 s").
 function Invoke-TaskResume([string]$Name, [string[]]$ResumeArgs, [string]$Exe = $ClaudeExe) {
-    $res = Invoke-Bounded $Exe $ResumeArgs $TaskResumeWaitSec
+    try { $res = Invoke-Bounded $Exe $ResumeArgs $TaskResumeWaitSec } catch { return "claude did not start: $_" }
     $copy = Get-ResumeCopyId $res.Out
     if ($copy) {
         $null = claude stop $copy 2>&1
@@ -4299,8 +4302,20 @@ function Invoke-TaskMove($X, $Mk) {
         Write-Decision $name 'task_move' 'changed_since_list' $oldSid -Extra @{ file = $file; registry_id = $X.Id; still_live = [bool]$cur }
         return
     }
-    $taskMoveTried[$X.Id] = "$($X.Id)|$file"
     $forced = ($Mk.Kind -eq 'go' -and -not (Test-SessionAtRest $cur))
+    # The owner's own compact, 30 s old, waits for nothing; any other waits until he has read the answer to his last message.
+    $askedByHim = $Mk.Kind -eq 'go' -and (Get-Age $Mk.GoAt) -ge $ReadyWarnSec -and -not (Test-WatcherAskedGo $Mk.AskKeys $Mk.GoAt)
+    $marker = @('--session', $Mk.Id)
+    $why = Start-MoveHold $Mk.Project $marker $oldSid $name -Force:$askedByHim
+    if (-not $why -and -not $askedByHim) {
+        $cur = Get-AgentsQuiet | Where-Object { $_.kind -eq 'background' -and [string]$_.id -ceq [string]$X.Entry.id -and $_.pid } | Select-Object -First 1
+        if (-not (Test-MoveHoldGood $Mk.Project $marker $oldSid $(if ($cur) { Get-TaskMoveWhy $cur $Mk.Kind $name $Mk.GoAt $Mk.AskKeys } else { 'gone' }))) { $why = 'new message' }
+    }
+    if ($why) {
+        Write-Decision $name 'task_move' ('wait_' + ($why -replace ' ', '_')) $oldSid -Extra @{ file = $file; registry_id = $X.Id } -Gap $DecisionGapSec
+        return
+    }
+    $taskMoveTried[$X.Id] = "$($X.Id)|$file"
     if ($forced) { Write-Log "MOVE-FORCED $name $file (busy, go $([int](Get-Age $Mk.GoAt)) s old)$(Get-IdSuffix $oldSid)" }
     Write-Decision $name 'task_move' 'moving' $oldSid -Extra @{ file = $file; registry_id = $X.Id; marker = $Mk.Kind }
     $short = [string]$cur.id
@@ -4311,7 +4326,7 @@ function Invoke-TaskMove($X, $Mk) {
         Write-MoveFailed $X $file 'still running after the stop'
     } else {
         # Read before the /clear: it points the job at a new transcript file.
-        $carry = if ($forced) { Get-GoCarryOver $oldSid $Mk.GoAt } else { '' }
+        $carry = if ($Mk.Kind -eq 'go') { Get-GoCarryOver $Mk.Project $marker $oldSid $Mk.GoAt -Cut:$forced } else { '' }
         $why = Invoke-TaskClear $name $jobId $known $short
         $stopped = $true
         if ($why) {

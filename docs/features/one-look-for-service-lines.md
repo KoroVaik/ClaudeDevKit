@@ -137,6 +137,7 @@ Why: owner, 2026-12-27, on a lesson in this order: «це в рази зручн
 | nothing changed | `grey(Без змін: з 14:05)` (no time when there is none), `grey(Без змін: нічого не чекає на тебе)` |
 | push sent | `grey(Пуш: надіслано (14:05))` |
 | restart | `grey(Перезапуск: кастомний компакт (30 с))` |
+| compact soon, the very last line | `**Кастомний компакт:** за хвилину`, while own work holds it `**Кастомний компакт:** після цієї роботи` |
 | session paused | `**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)`, the one line in capitals; the dot lines stand above it while a question is open ([A paused session](catch-wasted-work.md)) |
 | open a session | `**Відкрий:** «Discuss: Меню» - там обговориш усе по задачі` |
 | session closed | `**Сесію закрито:** далі можна <крок>` |

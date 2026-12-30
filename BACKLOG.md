@@ -86,10 +86,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Check live (pc-kit 0.1.119, dev-kit 0.1.369 or later): a talk Claude closed comes back during the owner's token-saving stop with no turn; a kept lead asks
   before large work whether to start now. [Stop everything automatic](docs/features/stop-everything-automatic.md)
-- [ ] Write through `dev-kit:facts-keeper` why the desktop Claude app showed a live session twice: it joins a chat with its Remote Control row by
-  `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old; `archived.json` takes the chat's row away
-  and the Remote Control row stays (seen live, 2026-12-29, after an app restart). Not checked: that this row still opens the chat.
-  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live (agent-kit 0.2.72 or later): a new background `M:` session starts with the short «Questions to the user» section and no «The count line» (its title in the start
   payload was seen only with `claude -p --name`). [Global rules plugin](docs/features/global-rules-plugin.md)
 - [ ] Check live (rules-kit 0.1.77 or later): the next whole retro run searches old rule files for repeats and merges one with no detail lost (tried only step by
@@ -124,3 +120,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check from 2027-01-13 (rules-kit 0.1.83): the retro in parts over its first two weeks, from the store of records and `rules-kit list`: units a week of all retro work with the daily
   read (expected ~30M, before ~60M), how many days later the fixes land (expected 2 at the median), finds from calm sessions. Over 35M a week, or a find he had to repeat to a session: look at the
   start conditions again. [What each part of the retro costs and gives](docs/findings/retro-parts-cost-and-yield.md)
+- [ ] Check live (dev-kit 0.1.386, pc-kit 0.1.127): the next real compact of a full talk: the notice is the last line of every reply, his answer is not cleared before he read it, and a
+  message typed on the phone during the clear is answered in the new chat ([plans/compact-process.md](plans/compact-process.md)). [Catch wasted work](docs/features/catch-wasted-work.md)

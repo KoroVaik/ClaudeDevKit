@@ -182,6 +182,18 @@ Watcher clears the marker, so a second load after a failed move gets them again.
 (10 minutes) or a hold, the message passes to the old chat. The rule the user sees: [A paused
 session](../features/catch-wasted-work.md).
 
+A move that is no end of a pause uses the same hold: right before it stops a session the Watcher runs `dev-kit-sessions handoff
+stopping`, which turns the marker into a woken one (`plugins/dev-kit/scripts/compact_talk.py`), so a message that comes until the
+load is kept and given to the new chat.
+
+## Compact notice (dev-kit, UserPromptSubmit and Stop)
+
+`plugins/dev-kit/hooks/compact-notice.py` acts while a compact is ahead: the session's marker is a go, or its transcript holds the Watcher's
+`FILL self:` line of a talk session with no saved or refused handoff after it. At a prompt it tells the session the notice line; at the end of
+a turn it sends back a reply whose last line is not that line, at most twice in a row. An empty reply, a silent Watcher and any error let the
+turn end. The line, the reading time and the carry-over live in `plugins/dev-kit/scripts/compact_talk.py`. The rule the user sees:
+[A compact in a talk](../features/catch-wasted-work.md).
+
 ## Lead reply form (dev-kit, Stop)
 
 `plugins/dev-kit/hooks/lead-reply-form.py` checks a lead session's turn that the owner did not start: no text before or

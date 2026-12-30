@@ -65,7 +65,7 @@ TASK = ("<task-notification", "<system-reminder", "<agent-message", "[SYSTEM NOT
 MOVING = "$\\color{5F6875}{\\small\\textsf{Компакт, потім відповідь (40 с)}}$"
 STAYS = "**Пауза:** це автоматичне повідомлення не запускає компакт"
 STOP_HEAD = "Held back while everything automatic was stopped, shown once; act on what still matters:"
-LOAD_HEAD = ("Written to this session during its pause. First load the handoff as this prompt says, then answer these messages "
+LOAD_HEAD = ("Written to this session during its pause or its compact. First load the handoff as this prompt says, then answer these messages "
              "in this same turn. The chat was cleared and no longer shows them, so the first text you write after the load, "
              "even if it is only a status line, opens with each message marked [owner] as a one-line quote (`> ...`, a long "
              "one shortened). If the answer takes longer, the line under the quote says that you look for it: "

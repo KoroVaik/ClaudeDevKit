@@ -115,9 +115,14 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   says as its Lead's order: it saves with no `handoff save` and sends the Lead the file name; the Lead starts the fresh Manager. Why:
   `docs/features/catch-wasted-work.md` of the plugin repo.
   `--go` also ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
-  tells the owner once «Кастомний компакт буде менш ніж за хвилину», then ends its turn with no more calls (no status
+  ends its turn with no more calls (no status
   polls): the watcher moves a session only when its turn is over and no helper runs (a server left running does not hold it and survives the move, so it is not stopped for one), and a pending move is never called a failure. Why: a
   session that kept polling after `--go` held off the move and told the owner the compact failed.
+  The notice of a compact (not a Lead's: it has its own line, `dev-kit:project-lead`, "Restart the Lead"): from its `FILL self:` line or its own `--go` until the chat is cleared, the very last line of every reply, below the count
+  line and the grey lines, is «**Кастомний компакт:** за хвилину» («**Custom compact:** in a minute»), and while its own helper or run still holds
+  the save, «**Кастомний компакт:** після цієї роботи» («**Custom compact:** after this work»). The hook `hooks/compact-notice.py` sends back a reply without it. A message the
+  owner writes after it is answered in the old chat; the move waits until he has read the answer (20-60 s by its length; a compact he asked for himself does not wait) and brings both into the new
+  chat. Why: a notice above the count line went unseen, and an answer vanished 15 s after it came.
 - A send to the Lead that fails, a SendMessage with any error (the known ones: `plugins/dev-kit/claude-facts.md`, "A send to a
   stopped session fails at the sender and is not queued") or `dev-kit-sessions mail send` saying the Lead is not live, usually means the Lead is being restarted (about 10 seconds). The Manager keeps the message,
   goes on with its work and retries by itself: it starts `sleep 60` as a background command (never a

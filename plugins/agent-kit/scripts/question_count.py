@@ -50,7 +50,8 @@ QUESTION_END_RE = re.compile(r"\?[\s*_»\"']*(?:\([^()]*\)[\s*_.]*)?$")  # «?»
 # A question with its advice (the old form) or the marks of an answer («+ або -») behind it in the same line.
 ASKED_RE = re.compile(r"\?\s*(?:(?:Рекомендую|Recommend):.*|.*\+ (?:або|or) -[\s.*_]*)$")
 MARKER_RE = re.compile(r"^`[^`]+`$")  # a lone code word under a reply, such as the one a scheduled run ends with
-PAUSE_RE = re.compile(r"^\*\*(?:Пауза|Pause):\*\* ")  # the last line of a paused session, under the count line
+# The last line of a session that waits for its custom compact, under the count line and the grey lines.
+PAUSE_RE = re.compile(r"^\*\*(?:Пауза|Pause|Кастомний компакт|Custom compact):\*\* ")
 MORE_RE = re.compile(r"^\**(?:і ще|and) (\d+) (?:питан|more)")  # the old line of a lead's queue under its window
 REQUEST_RE = re.compile(r"^\*\*(?:Зроби|Do):\*\*\s*(.+)$")
 ACT_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Зроби|Тест пушу|Waiting on you|Do):\*\*\s*(.+)$")
@@ -66,9 +67,9 @@ _LINE_WHOLE_RE = re.compile(r"так чи ні|yes or no|підтверджен�
 # Lines that say nothing about the questions: a launch, a status, the news of a helper or a session, no change, a push, a merge
 # note, a restart, where to go on, a pause. A reply of only such lines leaves the count as it is.
 SERVICE_RE = re.compile(
-    r"^\*\*(?:Помічник|Запущено|Працює|Без змін|Пуш|Злито|Перезапуск|Відкрий|Пауза"
+    r"^\*\*(?:Помічник|Запущено|Працює|Без змін|Пуш|Злито|Перезапуск|Відкрий|Пауза|Кастомний компакт"
     r"|Правило змінено|Правило не змінено|Повернуто|Rule changed|Rule not changed|Undone"
-    r"|Helper|Launched|Working|No change|Push|Merged|Restart|Open|Pause):\*\*"
+    r"|Helper|Launched|Working|No change|Push|Merged|Restart|Open|Pause|Custom compact):\*\*"
     r"|^\*\*(?:Готово|Проблема|Done|Problem):\*\* (?:[a-z][a-z0-9:-]*(?: \([^()]*\))?|Lead|\[?«[^»]+»(?:\]\([^()]*\))?) - "
     r"|^(?:помічник|сесія|helper|session): .+ · (?:модель|model): "
     r"|^Без змін(?: з \d{2}:\d{2})?\.")
@@ -296,7 +297,7 @@ def _last_count(message):
 
 
 def is_paused(message):
-    """Whether the reply ends with the pause line of a session that waits for its custom compact."""
+    """Whether the reply ends with the line of a session that waits for its custom compact (a pause, or a compact soon)."""
     lines = visible_lines(message)
     return bool(lines) and bool(PAUSE_RE.match(_old_line(lines[-1]).strip()))
 

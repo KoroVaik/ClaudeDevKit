@@ -721,5 +721,6 @@
   "0.1.382": {"kind": "routine", "date": "2026-12-30", "reason": "the docs check runs once in two weeks; a missed report of an active Manager reaches the Lead at the third in a row; a schedule line may run a script that decides whether to wake"},
   "0.1.383": {"kind": "routine", "date": "2026-12-30", "clean": true, "reason": "a script merges a Manager's plain finished branch and closes its session; the Lead's letter says what it did"},
   "0.1.384": {"kind": "routine", "date": "2026-12-30", "reason": "the Lead makes rule edits without asking the owner and shows one line per changed rule", "clean": true},
-  "0.1.385": {"kind": "routine", "date": "2026-12-30", "reason": "the store of records counts headless model calls; the list of automatic starts has the retro's daily read"}
+  "0.1.385": {"kind": "routine", "date": "2026-12-30", "reason": "the store of records counts headless model calls; the list of automatic starts has the retro's daily read"},
+  "0.1.386": {"kind": "routine", "date": "2026-12-30", "reason": "every reply before a custom compact ends with its notice; a message written after it is answered first, or in the new chat when the chat is being cleared"}
 }

@@ -229,6 +229,45 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         self.run_watch(1, "-HandoffClearWaitSec", "10")
         self.assertEqual(4, len(self.fake_calls()), "idle: moved as before")
 
+    def talk(self, *rows):
+        """The transcript: (seconds from now, 'user' or 'assistant', text); a mid-turn message of the owner is 'queued'."""
+        out = []
+        for secs, kind, text in rows:
+            stamp = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() + secs))
+            part = [{"type": "text", "text": text}]
+            out.append({"type": "attachment", "timestamp": stamp, "attachment": {
+                "type": "queued_command", "commandMode": "prompt", "origin": {"kind": "human"}, "prompt": part}} if kind == "queued" else
+                {"type": kind, "timestamp": stamp, "message": {"role": kind, "content": part}})
+        (self.tmp / f"{TASK_SID}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in out), encoding="utf-8")
+
+    def marker(self):
+        return json.loads(next(self.state.rglob(f"handoff-{TASK_SID}.json")).read_text(encoding="utf-8"))
+
+    # protects: Bug
+    def test_full_context_move_waits_until_the_answer_is_given_and_read_then_carries_both(self):
+        # Owner, 2026-12-30: his message after the notice was answered and the chat was cleared 15 s later.
+        self.asked_go()
+        self.set_task("idle")
+        self.fake_plan()
+        before = self.marker()
+        self.talk((-5, "queued", "Чому так довго?"))
+        self.run_watch(1)
+        self.assertEqual([], self.fake_calls(), "his message has no answer yet")
+        self.talk((-9, "queued", "Чому так довго?"), (-1, "assistant", "Ось відповідь."))
+        self.run_watch(1)
+        self.assertEqual([], self.fake_calls(), "he reads the answer")
+        self.assertEqual(before, self.marker(), "the hold is not on while the move waits")
+        marker = next(self.state.rglob(f"handoff-{TASK_SID}.json"))
+        marker.write_text(json.dumps({**before, "go_at": time.time() - 60}), encoding="utf-8")
+        self.talk((-50, "queued", "Чому так довго?"), (-40, "assistant", "Ось відповідь."))
+        log = self.run_watch(1, "-HandoffClearWaitSec", "10")
+        self.assertEqual([["stop", SHORT], self.CLEAR, ["stop", SHORT]], self.fake_calls()[:3], log)
+        load = self.fake_calls()[3][-1]
+        self.assertIn("ALREADY ANSWERED IN THE OLD CHAT", load)
+        self.assertIn("Чому так довго? // --- reply he got --- // Ось відповідь.", load)
+        self.assertNotIn("OWNER MESSAGES SENT AFTER", load)
+        self.assertEqual([], list(self.state.rglob("handoff-*.json")), "the marker is cleared after the move")
+
     def asked_go(self, ask="FillAsked"):
         """A go marker that answers a watcher ask, of a session the list shows busy."""
         (self.tmp / "pult").mkdir(exist_ok=True)

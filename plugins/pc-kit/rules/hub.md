@@ -251,8 +251,8 @@ Why: the owner had to copy a request from PC Service into the lead's chat by han
 ## A message on the owner's ask
 
 When the owner asks PC Service to write to a session (a lead, a Manager, a «Discuss:» or «Retro:» session, one he started),
-PC Service sends it as `{DEVKIT}/messages.md`, "On the owner's ask", says: the text opens «На прохання власника:», his
-answer to that session's question as `ВЛАСНИК ВІДПОВІВ`, anything else as `ДОРУЧЕННЯ` with his words verbatim in «».
+PC Service sends it as `{DEVKIT}/messages.md`, "On the owner's ask", says: the kind word first, then «На прохання власника:» («ДОРУЧЕННЯ -
+На прохання власника: ...»); the kind is `ВЛАСНИК ВІДПОВІВ` for his answer to that session's question, else `ДОРУЧЕННЯ` with his words verbatim in «».
 It writes the file and runs `send-to-lead.ps1` as in steps 2-3 above, with `-Lead "<the session's exact name>"` from
 `claude agents --json` (the script takes a name that is not a lead's only for a live session and only with that
 opening). Never its own SendMessage: its session runs in auto mode, and a send from it to a bypassPermissions session
