@@ -136,3 +136,11 @@ Built, on the same path as the message after a Claude error (`Invoke-ErrorCheck`
 Handed in on 2026-12-31: a review (7 points) fixed and checked once more, the rule in `hub.md` approved, the full test run passed. Limits taken: an ask to stop counts
 when the last reply came within 30 minutes after it and the owner wrote nothing since; work cut over 3 days before is left; a session ended with `claude stop` in the middle of its
 turn and opened within 3 days gets the message; a finished session whose forgotten dev server died gets one short turn. Not tried live: a real restart of the PC.
+
+## State of part 4 (2026-12-31, handed in on its own)
+
+- The SessionStart hook sees every session of the PC Service server. One that is not PC Service and started within 30 s of the server is the spare one: nobody can press «+» that early. It is
+  noted, and archived 5 minutes later unless a message was written in it (its transcript, or the host's copy of the talk, is not empty). One opened with «+» later is remembered (`plus`)
+  and never taken for a spare one, also when a restart brings it back.
+- Not reproduced: a throwaway server killed hard and started again brought back its session and opened no second one. So the check on a real restart of the PC is in `BACKLOG.md`.
+- A «+» session opened before this release and left empty can be archived at the next server start.

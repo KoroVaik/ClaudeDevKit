@@ -25,7 +25,7 @@ from pathlib import Path
 
 EARLIER_MAX = 5
 PLUS_MAX = 50
-SPARE_START_SEC = 15  # a session this soon after its server's start was opened by the server: no «+» can be pressed yet
+SPARE_START_SEC = 30  # a session this soon after its server's start was opened by the server: no «+» can be pressed yet
 SPARE_WAIT_SEC = 300  # the owner has this long to write in the spare session
 TRIES_MAX = 10
 ARCHIVE_SEC = 20

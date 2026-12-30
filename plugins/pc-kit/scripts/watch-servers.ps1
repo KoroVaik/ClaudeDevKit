@@ -808,7 +808,8 @@ function Invoke-ServiceTidy {
     # A test run must never archive a real session.
     if ($RecordsOff -and -not $env:DEV_KIT_SESSIONS_API) { return }
     if ((Get-Age $script:lastServiceTidy) -lt $ServiceTidySec) { return }
-    if (-not @((Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json).empty | Where-Object { $_ }).Count) { return }
+    if (-not @((Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json).empty |
+            Where-Object { $_ -and [double]$_.after -le (Get-Now) }).Count) { return }  # `after`: not looked at before it
     $script:lastServiceTidy = Get-Now
     $r = Invoke-Bounded 'python' @('-I', '-X', 'utf8', (Join-Path $PSScriptRoot 'service_session.py'), 'tidy',
         '--dev-kit', $DevKitDir, '--state-dir', $StateDir) 50

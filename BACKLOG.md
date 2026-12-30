@@ -125,3 +125,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Look at the first full rounds by `design-kit` («Discuss: Моніторинг Claude», «Discuss: Меню на кілька днів», 2026-12-30): what the owner said of the variants, how many pictures and
   redraws a page took, whether he found an obvious flaw. Then ask him whether this way also replaces the mockups of web projects (`web-kit:design-screen`, stage 1); he was not asked it.
   [Design a page in any session](docs/features/design-a-page-in-any-session.md)
+- [ ] Check live (pc-kit 0.1.131 or later), after the next real restart of the PC: the sessions cut in their work go on by themselves (ERROR-RESUME lines with `cut:` in `servers.log`), the
+  finished ones stay silent, and about 5 minutes later the phone lists one PC Service (SERVICE-EMPTY-ARCHIVED). [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
