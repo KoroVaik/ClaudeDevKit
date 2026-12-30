@@ -25,9 +25,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
   after it comes back. Waits for a real crash that nothing brings back: Claude restarted a killed throwaway session within seconds
   ([plans/backlog-checks.md](plans/backlog-checks.md), item 8). [Session titles show open questions](docs/features/session-titles-show-state.md)
-- [ ] Defect: the time told for helper waits over a minute in Zhratva is still often too long. Sessions started from 2026-12-24 to 30: 32 of 56 waits within 2 times of the real time, 19 told
-  longer, 5 shorter (before the fix of 2026-12-24: 19, 31 and 3 of 53). Worst: 40 and 9 min told for 72 s (`b8927171`). [plans/wait-estimates.md](plans/wait-estimates.md), «Check of 2026-12-31».
-  [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
 - [ ] Defect: a phone push came when the Lead started a Manager without `--remote-control` (seen once, 2026-12-05; four
   test sessions gave none, cause unknown). The owner reports it himself if it repeats: do not ask him.
   [Push fewer times](docs/features/fewer-pushes.md)
