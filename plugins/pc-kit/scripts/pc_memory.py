@@ -51,8 +51,8 @@ NO_WINDOW = 0x08000000 if WINDOWS else 0
 WAIT = 75
 REFUSED = 76  # the super saving mode: a new session needs the owner's yes
 SUPER_REFUSED = ("Super saving mode: a new session needs the owner's yes. Ask him one question: how many sessions, the model, the "
-                 "reasoning, and why it cannot be done in this chat. After his yes: `pc-memory session --name \"<name>\" --cwd <folder> "
-                 "--model <model> --effort <level> --prompt-file <file> --approved \"<his words>\"` (Bash tool).")
+                 "reasoning, and why it cannot be done in this chat. After his yes: your own `pc-memory session` command with "
+                 "`--approved \"<his words>\"` added (Bash tool).")
 MIN_FREE_MB = 1536
 SESSION_MB = 400
 RESERVE_SEC = 180  # a start counts with its usual size until it has grown, at most this long

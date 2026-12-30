@@ -216,6 +216,7 @@ class LockTests(ModeEnv):
         self.run_cmd("save")
         note = str(self.call("Так", name=LEAD))
         self.assertIn("start nothing by yourself", note)
+        self.assertIn("start nothing by yourself", str(self.call(self.peer("ГОТОВО - x"), name=LEAD)))
         self.assertIn("Large work", str(self.call("Так", name=TALK)))
         self.assertNotIn("Large work", str(self.call("Так", name="M: Задача")))  # it never asks him
         self.limit(3, 3)

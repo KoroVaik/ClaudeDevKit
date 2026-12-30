@@ -9,7 +9,7 @@ stronger of the two modes closes everything but the few sessions you keep, so yo
 ## Rules
 ### Two modes
 **Saving mode:** work goes on as always, only costly automatic starts are off. **Super saving mode:** all of them are off, and only the sessions of your
-list stay open. [Stop everything automatic](stop-everything-automatic.md) stays a switch of its own and wins over both.
+list stay open. [Stop everything automatic](stop-everything-automatic.md) stays a switch of its own: while it stands, no mode starts or asks by itself.
 
 ### When a mode starts
 Per cent of the weekly limit left, divided by the days to its reset: at most 4.5 a day starts the saving mode, at most 1.5 a day asks you

@@ -51,27 +51,30 @@ NOTICE_ID = re.compile(r"<tool-use-id>\s*([^<\s]+)")
 CREATE_NO_WINDOW = 0x08000000
 
 LARGE = ("Large work (code in several files, or code with new tests and docs) waits for one yes/no first: ask "
-         "«**<Тема>:** <робота і її розмір>, інакше після скидання ліміту. Почати зараз?»; on a no put it in BACKLOG.md. ")
-LEAD_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always, but start nothing by yourself that he did not "
-             "ask for: no backlog item, retro, docs run or extra check. " + LARGE + "Write to another session only what its work "
-             "stands on; any other letter wakes nobody.")
-WORK_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always. Send no progress, waiting or for-information "
-             "letters: they wake nobody. His own ask to write to a session goes as «ДОРУЧЕННЯ - На прохання власника: ...» and wakes "
-             "it at once: never refuse it.")
+         "«**<Тема>:** <робота і її розмір>, інакше після скидання ліміту. Почати зараз?»; on a no put it in BACKLOG.md. No question only "
+         "when his words say now or urgent: a plain «так» or «роби» does not (you ask when, not whether). ")
+LEAD_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always, but start nothing by yourself except what a "
+             "Watcher line or a session's letter asks of you (a critical retro item too): no next backlog item, routine retro, docs run or "
+             "extra check. " + LARGE + "Write to another session only what its work stands on; any other letter wakes nobody.")
+WORK_NOTE = ("Saving mode{until}: the weekly limit runs low. Work goes on as always, and letters that work stands on go as always "
+             "(ГОТОВО, ЗАКРИТО, a question, «ДО ВІДОМА - Частина готова»). Send no progress, waiting or other ДО ВІДОМА letters: they wake "
+             "nobody. His own ask to write to a session goes as «ДОРУЧЕННЯ - На прохання власника: ...» and wakes it at once: never refuse it.")
 TALK_NOTE = " " + LARGE.strip()
 SUPER_NOTE = ("Super saving mode{until}: almost nothing is left of the weekly limit, and only the sessions he kept are open. Do what he "
               "asks in this chat, in as few calls as you can. " + LARGE + "Never write to or wake another session but on his ask (open "
               "with «ДОРУЧЕННЯ - На прохання власника:»). A new session only after his yes to one question that names how many, the "
-              "model, the reasoning and why not in this chat; then start it with `pc-memory session ... --approved \"<his words>\"`. "
-              "Up to {helpers} helpers at once need no question; before more ask him, then run `dev-kit-autostart helpers <N>`.")
-CLOSE_TALK = ("Super saving mode: the lead is closed, so a script ends this talk. Commit your work, write this same letter to a file and "
-              "run `dev-kit-autostart finish --text-file <file>` (Bash tool) in place of this message, then end the turn as after ЗАКРИТО.")
+              "model, the reasoning and why not in this chat; then add `--approved \"<his words>\"` to your usual `pc-memory session` command "
+              "(PC Service: a session he asks you for has his yes already, start it as your rules say). "
+              "Up to {helpers} helpers at once need no question; before more ask him, then run `dev-kit-autostart helpers <N>`. "
+              "On his «увімкни» run `dev-kit-autostart start`.")
+CLOSE_TALK = ("Super saving mode: a script ends this talk, not the lead. Commit your work, write this same letter to a file and "
+              "run `dev-kit-autostart finish --text-file <file>` (Bash tool) in place of this message. Then end the turn with "
+              "«**Обговорення закрито:** усе вже в main» when it says MERGED, or «**Обговорення закрито:** гілка чекає кінця режиму» on NOT MERGED.")
 NO_LETTER = ("Super saving mode: another session is never written to without the owner's own ask. On his ask open the text with "
-             "«ДОРУЧЕННЯ - На прохання власника: ...»; else go on without it, or leave a letter for after the reset with "
-             "`dev-kit-sessions mail send`.")
+             "«ДОРУЧЕННЯ - На прохання власника: ...»; else go on without it and send it no other way.")
 REQUEST_NOTE = ("A request to the owner is open: «Увімкнути суперекономію?» (sent {when}; it would keep: {keep}). If this message "
-                "answers it: on a yes run `dev-kit-autostart super` (Bash tool; add --keep \"<session>\" or --drop \"<session>\" per session "
-                "he adds or removes) and tell him in one line what stayed open; on a no run `dev-kit-autostart super --no`. "
+                "answers it: on a yes run `dev-kit-autostart super` (Bash tool) with one --keep \"<session>\" per session of that list or "
+                "of his answer and one --drop \"<session>\" per session he removes, and tell him in one line what stayed open; on a no run `dev-kit-autostart super --no`. "
                 "If it is about something else, ignore this note.")
 
 
@@ -364,7 +367,7 @@ def note_of(name, stop, now=None):
         return WORK_NOTE.format(until=until) + TALK_NOTE
     if own.startswith(session_titles.MANAGER_PREFIXES):
         return WORK_NOTE.format(until=until)
-    return request_note(now) if own == "PC Service" else ""
+    return request_note(now)  # PC Service, whose session has a system name, or one he started himself
 
 
 def request_note(now=None):

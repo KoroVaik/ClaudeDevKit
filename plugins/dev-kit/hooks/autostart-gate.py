@@ -180,6 +180,17 @@ def saving(out, name, stop):
         work = own.startswith(session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES)
         text = SAVING_WORK if work else SAVING if own.startswith("L: ") and autostart.kept(name, stop) else ""
         note = text.format(until=f" until {autostart.clock(stop['until'])}" if stop["until"] else "")
+    return noted(out, note)
+
+
+def asked(out, name):
+    """`out` with what a lead does with the answer to an open request for the super mode; he may have switched the saving mode off."""
+    import saving_modes
+    import session_titles
+    return noted(out, saving_modes.request_note()) if session_titles.bare(name).startswith(session_titles.LEAD_PREFIXES) else out
+
+
+def noted(out, note):
     if not note:
         return out
     more = ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext")
@@ -228,7 +239,7 @@ def handle(call, now=None):
             if out:
                 return out
             compact_pause.clear(marker[0])
-        return give(autostart.take_held(session, name), False)
+        return asked(give(autostart.take_held(session, name), False), name)
     kind = kind_of(prompt, transcript, now)
     kept = autostart.kept(name, stop)
     if not kind or autostart.turn_allowed("peer" if kind == "watcher" else kind, name, prompt.strip(), stop):
@@ -242,7 +253,8 @@ def handle(call, now=None):
         # Letters come only with his words: a bare command of the app (`/clear`) would lose them.
         letters = his and not prompt.strip().startswith("/")
         rows = autostart.take_held(session, name, pause_only="peers" if letters else True) if marker or letters else []
-        return saving(give(rows, False, NOW_HEAD), name, his)
+        # In the saving mode a lead a letter woke is told too: else it would go on to its next work by itself.
+        return saving(give(rows, False, NOW_HEAD), name, his or (stop if kind and stop["mode"] == autostart.SAVING else None))
     if not MOVE_ASK.search(prompt[:600]):
         autostart.hold_message(session, name, kind, prompt)
     return {"decision": "block", "reason": "Автоматику зупинено (dev-kit-autostart): хід не почато."}
