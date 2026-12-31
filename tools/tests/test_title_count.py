@@ -1024,6 +1024,19 @@ class SweepTests(Base):
         self.says(TWO)
         self.process(since=90, **prompt)
         self.assertEqual(self.mark(), "3!")
+        self.job(inFlight={"tasks": 1, "kinds": ["local_bash"]}, fan=[{"id": "b1", "kind": "shell", "label": "npm run dev"}])
+        self.assertEqual(self.mark(), "3!")  # a dev server beside it
+
+    # protects: Edge - a hook between two checks wrote «(1!>)», or kept the mark of a prompt already answered
+    def test_a_hook_keeps_the_mark_of_a_prompt_only_while_it_stands(self):
+        self.says("Готово.")
+        self.process(since=90, status="waiting", waitingFor="permission prompt", sessionId="s-1")
+        self.assertEqual(self.mark(), "1!")
+        call = {"hook_event_name": "Stop", "session_id": "s-1", "transcript_path": str(self.transcript), "last_assistant_message": "Готово.",
+                "background_tasks": [{"type": "subagent", "status": "running", "description": "x"}]}
+        self.assertEqual(title_count.handle(call, start=lambda *a: None), "1!")
+        self.process(status="busy", sessionId="s-1")
+        self.assertEqual(title_count.handle(call, start=lambda *a: None), ">")
 
     def test_timer_alone_is_not_work(self):
         # Rule ("`>` comes after about 10 seconds"): L: Job stood with an hourly timer only and showed «(>)»; a helper or

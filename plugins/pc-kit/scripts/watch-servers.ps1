@@ -2644,7 +2644,8 @@ function Invoke-MemoryPush {
 # held-<short id>-<start>, so each prompt is pushed once and none at night. One whose prompt is over before it went is
 # dropped (HELD-OVER <id>). Python runs only while the session list shows such a prompt.
 function Invoke-HeldPush {
-    $waiting = @(@($wakePending) | Where-Object { $_ -and ([string]@($_.EventKeys)[0]) -clike 'push|held-*' -and -not (Test-PhoneInFlight $_) })
+    # One a relay may still push is left alone; past its next try it would go to another relay, so it is judged again.
+    $waiting = @(@($wakePending) | Where-Object { $_ -and $_.Cause -ceq 'held' -and (-not (Test-PhoneInFlight $_) -or (Get-Now) -ge $_.NextTry) })
     $now = @{}
     if (@($agents | Where-Object { $_.id -and $_.pid -and $_.waitingFor -ceq 'permission prompt' }).Count) {
         New-Item -ItemType Directory -Force (Join-Path $StateDir 'wake') | Out-Null
@@ -2662,7 +2663,7 @@ function Invoke-HeldPush {
     }
     foreach ($id in $now.Keys) {
         if ($wakeState.PushSent.ContainsKey($id) -or ($wakePending | Where-Object { $_.EventKeys -ccontains "push|$id" })) { continue }
-        $item = New-WakeItem 'phone' 'phone' 'queued'
+        $item = New-WakeItem 'phone' 'phone' 'held'  # its own cause: work stands on it, so the saving mode lets it through
         $item.Kinds = @('held'); $item.Text = Get-PhoneText '' @($now[$id]); $item.Expires = (Get-Now) + 86400; $item.EventKeys = @("push|$id")
         $item.Marks = @(@{ Project = ''; Kind = 'queued'; Id = $id; Key = ''; Tool = 'push' })
         Add-PendingItem $item
@@ -3995,7 +3996,7 @@ function Invoke-WakePass {
             }
             if (-not $wakePending.Contains($item)) { continue }
             if (Test-SendHeld $item) { Write-Decision $item.Target 'send' 'full_stop' '' -Extra @{ evt = $item.Id } -Gap $DecisionGapSec; continue }
-            if ($item.Cause -cin 'queued', 'memory' -and -not (Test-QueuedPushDue $item)) { continue }
+            if ($item.Cause -cin 'queued', 'memory', 'held' -and -not (Test-QueuedPushDue $item)) { continue }
             if ($item.Kind -eq 'phone') { Send-PhoneItem $item $targets $handled; continue }
             if ($item.TakenAt) { Invoke-EventOutcome $item $targets $handled; continue }  # holds up no later message
             $isid = [string]$targets[$item.Target].SessionId

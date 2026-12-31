@@ -92,6 +92,7 @@ class HeldPromptTests(unittest.TestCase):
     # protects: Bug - a talk whose helper stood on a prompt asked the owner for an answer nobody waited for
     def test_a_talk_sends_no_push_of_its_own_while_it_stands_on_a_prompt(self):
         self.stand(5)
+        self.assertEqual((True, False), (held_prompt.stands(SID, time.time()), held_prompt.stands("other", time.time())))
         folder, sent, slept = self_push.root(), [], []
         since = time.time() - 6 * 3600
         self_push.save(folder, SID, {"name": NAME, "since": since, "sent": 0})
@@ -106,7 +107,6 @@ class HeldPromptTests(unittest.TestCase):
             return True
         self_push.wait(folder, SID, sleep=sleep, sender=sender)
         self.assertEqual(([0], 1), (slept, len(sent)))
-        self.assertTrue(held_prompt.stands("other", time.time()) is False)
 
 
 if __name__ == "__main__":

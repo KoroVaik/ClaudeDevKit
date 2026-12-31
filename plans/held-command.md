@@ -1,6 +1,6 @@
 # A command held for permission stops a session unseen
 
-Status: agreed as a defect 2026-12-31 (found by the Lead from the owner's phone shot), part 1 (the hook) done, part 2 (the watcher) in work.
+Status: agreed as a defect 2026-12-31 (found by the Lead from the owner's phone shot), part 1 (the hook) in main; part 2 (the watcher) built, in checks; the Lead's rule on a `held:` line is open (below).
 
 ## Owner's words
 
@@ -39,6 +39,17 @@ No live session of the owner is touched, and no test push reaches him.
 - For part 2, live probe (a background session, its helper's prompt): `claude agents --json` and `~/.claude/sessions/<pid>.json` give `status: waiting`, `waitingFor: permission prompt`; the job's `state.json` gives `tempo: blocked`,
   `needs: approve Bash: <command>`. The process entry's `statusUpdatedAt` is the start of the wait.
 
+- Part 2 built: `held_prompt.py` reads the state; `sessions.py check` gives the Lead `held: <name> | <id> | <N> min, approve Bash: <command>`; `Invoke-HeldPush` of the watcher pushes the owner once per prompt after 3 minutes (not at night);
+  the title shows `(1!)` after a minute; a talk sends no push of its own meanwhile, nor when it said «Чекаю на тебе (0): нічого» while its helper works (that was the false push of 08:05).
+- A commit message in a heredoc (`git commit -F -`, `-m "$(cat <<'EOF'`) is moved too, also when it names `rm`: git only stores it.
+
+## Open: what the Lead does on a `held:` line
+
+The rule edit was dropped after two rejects of the approver, so the Lead gets the line with no bullet on it in "Event lines". Draft: show a Manager with one as `чекає на тебе`, reason «дозволити або відхилити команду»; a talk stays in
+«Відкриті розмови»; before a later status run `dev-kit-sessions held`, a session it no longer lists is shown by its state; no push of its own (the watcher's `phone push request` comes to a Lead); never answer the prompt or get the same
+command run another way. What the approver wants beside it: the exception also in the definition of `чекає на тебе` ("Only for a session whose question stands in the Lead's queue"), in the rule that a message with no question says nothing
+waits on the owner (both in `project-lead/SKILL.md`), in `pushes.md` "Phone push", and in `docs/features/lead-messages-to-the-owner.md` (the two rules that repeat these).
+
 ## Success criterion
 
 The recorded command, sent through the real hook in a headless `bypassPermissions` run, is not held, while `rm` cases held before still are. In a throwaway background session a held command is reported by the watcher within a few minutes (dry run of
@@ -46,4 +57,4 @@ the push). Tests for both.
 
 ## Spend
 
-Not started.
+Spend: see the last line of the Manager's report.

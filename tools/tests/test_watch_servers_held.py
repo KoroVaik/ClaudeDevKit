@@ -60,6 +60,23 @@ class HeldPushTest(WatchServersWakeHarness):
         self.assertEqual(1, len(self.pushes()), log)
         self.assertTrue([line for line in log if line.startswith(f"HELD-OVER held-{TASK[:8]}-")], log)
 
+    # protects: Edge - a request the relay did not take went to another relay after the owner had answered the prompt
+    def test_a_push_not_taken_is_dropped_once_the_prompt_is_over(self):
+        self.wake_plan(deliver=False)
+        self.stand(5)
+        self.run_watch(1, *DAY)
+        self.assertEqual(1, len(self.wakes()))
+        self.stand(None)
+        log = self.run_watch(2, *DAY, "-WakeConfirmSec", "0")
+        self.assertEqual(1, len(self.wakes()), log)
+
+    # protects: Rule - the saving mode holds reminders, not what work stands on
+    def test_the_saving_mode_lets_the_push_through(self):
+        (self.state / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": None, "keep": [], "mode": "saving"}), encoding="utf-8")
+        self.stand(5)
+        log = self.run_watch(2, *DAY)
+        self.assertEqual(1, len(self.pushes()), log)
+
     # protects: Flow
     def test_the_lead_gets_the_event_line(self):
         self.stand(5)

@@ -210,7 +210,7 @@ def mark_of(record):
     count, held = count_of(record), bool(record.get("held"))
     shown = (0 if count["hidden"] else count["n"]) + held
     number = f"{shown}{'!' if held or count['urgent'] else ''}" if shown else ""
-    return number + (">" if record.get("work") else "") or "Z"
+    return number + (">" if record.get("work") and not held else "") or "Z"
 
 
 def show(record, now):
@@ -878,6 +878,8 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
             record.update(result, transcript=str(path), seen=None)
         record.update(count_of(record), name=job["name"], job=job["job"])
         record.pop("implied", None)
+        if record.get("held") and not held_prompt.stands(session, now):
+            record.update(held=None, freed=now)
         changed = count_of(record) != before
         if name == "UserPromptSubmit":  # any prompt, another session's letter too, starts a turn
             record["turn"] = turn = now
@@ -963,12 +965,12 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
         record.update(count_of(record), name=job["name"], job=job["job"])
         record.pop("implied", None)
         record.setdefault("set", None)
+        start = held_prompt.since(process)  # before a standing server makes the entry idle below
         if (process and process.get("status") != "busy" and job["tasks"] > 0
                 and standing_runs.only_stands(job["data"], path, now)):
             # Only a server or the like runs, so the session stands: its status is "shell" for that alone.
             job, process = dict(job, tasks=0), dict(process, status="idle")
         record["down"] = None if process or hold else record.get("down") or now
-        start = held_prompt.since(process)
         held = start if start and now - start >= held_prompt.TITLE_SEC and not record.get("buttons") else None
         if held or record.get("held"):
             record.update(held=held, freed=None if held else now)
