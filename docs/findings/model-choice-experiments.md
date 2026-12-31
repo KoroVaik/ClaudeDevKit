@@ -26,6 +26,26 @@ Results that set a helper's model, reasoning level and start text. The rules the
 - Consequence: the `dev-kit:coder` experiment is decided; `plugins/dev-kit/agents/coder.md` sets Opus with low
   reasoning.
 
+## Rule reviewer: Sonnet high stays
+
+Ten past briefs of 2026-12-30 were run again on 2026-12-31 at their old commits, once at medium and once at high (Sonnet 5.6). Two
+reviewers on Opus compared each pair and the first run's answer without knowing which was which. A problem counts when a later
+commit fixed it or the text plainly shows it.
+
+| | Medium | High again |
+|---|---|---|
+| Confirmed problems found, of 94 | 45 | 59 |
+| Of them critical or important, of 49 | 29 | 33 |
+| Critical, of 4 | 3 | 4 |
+| False problems | 4 | 5 |
+| Units, ten runs | 2.19M | 2.75M |
+
+- Claim: medium costs about 20% less and finds about 24% fewer confirmed problems. It missed a critical one that high found:
+  a merge condition in parentheses that the script would have ignored.
+- Claim: the gain would be about 26M units in four weeks (20% of 131M in 495 runs), about 0.6% of the limit a week.
+- Limit: one run per setting and brief. Two runs at high differ a lot too, so one review never finds everything: high again found 59 of the 94.
+- Consequence: `rules-kit:rule-reviewer` keeps high reasoning.
+
 ## Narrow helpers: the settings line only
 
 Half of the runs of the helpers with a fixed output got agent-kit's settings line and its helper rules on start

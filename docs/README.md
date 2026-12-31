@@ -14,5 +14,5 @@
   [Repo checks](tech/repo-checks.md), [API spend](tech/api-spend.md), [Store of records](tech/record-store.md)
 - Findings: [Plugins similar to dev-kit](findings/similar-plugins.md), [Token units and the weekly limit](findings/token-weights-and-weekly-limit.md), [When a custom compact pays back](findings/custom-compact-payback.md),
   [What upkeep costs](findings/upkeep-cost.md), [What each part of the retro costs and gives](findings/retro-parts-cost-and-yield.md),
-  [Idle wakes of PC Service and the leads](findings/idle-wake-cost.md), [Model choice experiments](findings/model-choice-experiments.md)
+  [Idle wakes of PC Service and the leads](findings/idle-wake-cost.md), [Model choice experiments](findings/model-choice-experiments.md), [Claude Code's prompt audit on our rules](findings/prompt-audit-of-the-rules.md)
 - Status: [PROGRESS.md](../PROGRESS.md); agreed tasks and defects: [BACKLOG.md](../BACKLOG.md); ideas: [IDEAS.md](../IDEAS.md); work in flight: [plans](../plans/)

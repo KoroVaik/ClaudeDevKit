@@ -23,4 +23,9 @@ For each trial a table of what was found and what it cost, and either the change
 
 ## State
 
-Not started.
+Done, 2026-12-31. Branch `c/old-rules`.
+
+- Trial 1: 9 findings, 2 accepted by the approver and fixed (agent-kit 0.2.87), 5 right but not worth it, 2 wrong for us. Under 3, so it stops: [the finding](../docs/findings/prompt-audit-of-the-rules.md).
+- Trial 2: medium misses confirmed problems (45 against 59 for a second run at high) for 20% less; `rules-kit:rule-reviewer` keeps high: [the finding](../docs/findings/model-choice-experiments.md), "Rule reviewer: Sonnet high stays".
+- After the merge (step 7 of `rules-kit:edit-rules`): record the rule edit for the retro's check, `rules-kit change --project . --file plugins/agent-kit/docs/process-mistakes.md --commit <hash of "the edit for a mistake you noticed yourself" on main>`.
+- Spend: ~0.8% of the weekly limit, estimate; API: 0 USD.

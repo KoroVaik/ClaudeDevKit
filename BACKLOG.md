@@ -5,10 +5,6 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Try Claude Code's own `/doctor prompt-audit` (it only reads) on `plugins/agent-kit/rules.md`: count the findings the approver accepts; go on to the other rule files only if some are worth it. Edits go
-  through the approver. From the trial of the search for useful practice, 2026-12-31. [The trial run](plans/discuss-useful-ideas.md)
-- [ ] Try medium reasoning for `rules-kit:rule-reviewer`: 10 past briefs again at medium, the findings compared with those of the first run; under 1% of the spend to gain, so only if nothing is missed.
-  [The trial run](plans/discuss-useful-ideas.md)
 - [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests. Not settled by 2026-12-25, when the week stood at
   98-99%: about an hour later Claude's own count fell to 84%, so the rest of that week proves nothing. [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
 - [ ] Check live: at a forced move of a busy session the new session gets the owner's later messages verbatim. The rest is seen: on 2026-12-27 a busy talk was moved 35 s
