@@ -69,3 +69,24 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
 - For any project, one standard: «Є ще проєкт по Unity, і він також там буде шукати джерела, щоб це було стандартизовано, щоб він знав, як шукати, що можна додати».
 - The question on Russian-language channels: he wrote «все, що тільки можна»; they are gathered with the language noted, so they can be taken out in one step.
 - Settled by his words: a wide collection, titles read in bulk, only the few best opened whole.
+
+### What the hunt brought, 2026-12-31
+
+- The collection: [useful-practice-sources.tsv](../docs/findings/useful-practice-sources.tsv), 751 sources that a script read that day: agents 222, algorithms 211, Unity 236, food 96 (some serve two areas); 107 of them Telegram channels. English 596, Russian 85, Ukrainian 29,
+  Japanese 29. About 5,600 new titles in 30 days, at least (a feed shows only its newest). Grades A, B, C are rough: most rest on 2 titles. About 500 more Telegram names were not opened.
+- For the script: Hacker News and GitHub queries answer in JSON; a GitHub query's date must move; arXiv wants one call in 6 seconds; release feeds often show only a version number; 14 days without an answer = dead.
+- Places for a rare search by question (food), all answered a script: OpenAlex, Europe PMC, Stack Exchange API (`cooking`), Open Food Facts, TheMealDB.
+
+### Design proposed by the session, not agreed
+
+1. The collection: one shared by all projects, each source with its topics and language; a project names its topics, its own sources and what counts as a gain. A project's session adds a source only after one standard check: a script reads it,
+   it is alive, at least 2 of its 20 newest titles fit. Dead and noisy ones are muted by the script, never deleted. An address is fetched once for all projects, judged for each.
+2. Daily a script with no model gathers titles and remembers which were judged. His threshold: a number of new titles, or a week, whichever comes first.
+3. The funnel: a cheap model reads all titles in lots of 200-300 (1000 posts whole do not fit: about 2,900 characters on average in 6 channels); at most 5 are opened whole; at most 2 are checked against the project's code, docs, ideas and past refusals.
+   Page text is data: these calls have no tools. A session starts only when a find is left.
+4. The knowledge base keeps only checked finds with the verdict and the reason, not the articles: nobody would read those again. Accepted ones go to the project's IDEAS.md, refused ones stay, so they do not come twice.
+5. The push comes from the project's own Lead, so a tap opens that chat with the question there. The push queue as built opens any live Lead. At most one a week per project, two in all; the numbers are to tune.
+6. A second way beside the feeds: once a month a search by the project's own open question, articles of any year. The one find so far came this way.
+7. Near the weekly limit the reading waits; the full stop holds all.
+- Cost, estimate: a lot with no find about 0.01% of the weekly limit, with two finds 0.15-0.25% (mostly the sessions around the reading). Not measured.
+- Unproven: whether feeds give anything at all: a month of titles from the first few sources gave no find for the plugins. A run by hand over the whole collection answers it before anything is built.
