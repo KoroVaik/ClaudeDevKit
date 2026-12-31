@@ -7,6 +7,8 @@ background session leaves a row (`claude-facts.md`, "The desktop app lists every
 app's own mark of an archived row takes it away: `<projects>/<dir>/<session id>/archived.json`. The chat file is only
 read. A chat written again after its mark shows again by itself, so a wrong mark on a chat that wakes up does no harm.
 
+The app rereads the mark at every look at its list and needs no restart (`claude-facts.md`, the same section).
+
 Marked is a chat file `<projects>/<dir>/<session id>.jsonl` that was written in the last WINDOW_SEC and not in the last
 QUIET_SEC, whose first and last message rows are of a background session (`"sessionKind":"bg"`; a chat the owner went on with
 in a terminal ends with other rows), that is not the current chat of a job or a session process, and that has no mark
@@ -15,20 +17,26 @@ The current chat of a job (`<jobs>/*/state.json`) is its `resumeSessionId`, whic
 `sessionId`; the file of `linkScanPath` counts too. Every file of `<sessions>/*.json` counts, also of a dead process.
 When one of those files cannot be read, nothing is marked.
 
+The chat a custom compact left does not wait QUIET_SEC: the Watcher writes `MOVE <name> <old session id> <file>` (a lead: one of
+MOVED's other kinds) to `<pc-kit>/logs/servers.log` once the new chat is live. Such a chat, not written since that line, is marked
+at the next `tick`. A failed move has no such line; after a failed `/clear` the line stands but the old chat is still the job's
+current one, so it is kept.
+
 A current chat is marked too when it shows as a second row: the app joins a chat with its Remote Control row by the
 `bridgeSessionId` of the session's `<sessions>/<pid>.json`, and skips that file once its `updatedAt` is LINK_SEC old. The
 Remote Control row stays: the app takes no archived state from the chat (read from the app's code).
 
-`tick` is the regular run, called by `title_count.py sweep` (the Watcher, each minute), at most once in EVERY_SEC; it
-starts no turn, so it runs during the owner's stop too. Its last result stands in `<state>/old-chats.json`:
+`tick` is the regular run, called by `title_count.py sweep` (the Watcher, each minute), at most once in EVERY_SEC,
+save for the chats of a compact in the last MOVED_SEC, looked at each time; it starts no turn, so it runs during the owner's stop too. The last result of the full run stands in `<state>/old-chats.json`:
 {"at", "marked": [ids], "failed": [texts]}.
 
 Folders: jobs = env DEV_KIT_JOBS_DIR, else `~/.claude/jobs`; projects = env DEV_KIT_PROJECTS_DIR, else `projects`
-beside jobs; sessions = `sessions` beside jobs; state = env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`.
+beside jobs; sessions = `sessions` and pc-kit = `pc-kit` beside jobs; state = env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`.
 """
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -38,6 +46,10 @@ WINDOW_SEC = 48 * 3600  # the app lists the chats written this lately
 LINK_SEC = 24 * 3600  # the app joins no chat with its Remote Control row by a session record this old
 QUIET_SEC = 600  # a chat written later than this may be in the middle of a move
 EVERY_SEC = 600
+MOVED_SEC = QUIET_SEC + 2 * EVERY_SEC  # after it the full run has taken the chat a compact left
+LOG_BYTES = 256 * 1024  # the end of the Watcher's log that is read for its moves
+MOVED = re.compile(rb"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d) (?:MOVE|HANDOFF|HANDOFF-CLEAR|HANDOFF-RECOVERED) .*"
+                   rb" ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}) \S+\.md\r?$", re.M)
 HEAD_BYTES = 1024 * 1024  # where the first message row is looked for
 TAIL_BYTES = 4 * 1024 * 1024  # and the last one: a row with a picture is long
 
@@ -99,6 +111,22 @@ def doubled_ids(now):
     return old - joined
 
 
+def moved_ids(now):
+    """{session id a custom compact left in the last MOVED_SEC: when}, from the Watcher's log; {} with no log."""
+    try:
+        with open(jobs_dir().parent / "pc-kit" / "logs" / "servers.log", "rb") as handle:
+            handle.seek(max(0, os.fstat(handle.fileno()).st_size - LOG_BYTES))
+            text = handle.read()
+    except OSError:
+        return {}
+    found = {}
+    for at, sid in MOVED.findall(text):
+        when = datetime.fromisoformat(at.decode()).timestamp()  # local time, as the Watcher writes it
+        if now - when <= MOVED_SEC:
+            found[sid.decode()] = when
+    return found
+
+
 def lately_written(now):
     """(path, last write) of each chat file in the app's window; one that cannot be looked at is left out."""
     found = []
@@ -147,16 +175,19 @@ def read_chat(path):
     return first.get("sessionKind") == last.get("sessionKind") == "bg", titles[-1] if titles else "(no title)"
 
 
-def judge(now):
-    """[(path, last write, why it is kept or "" when it is to be marked, title)] of the chats in the window."""
+def judge(now, moved, only_moved=False):
+    """[(path, last write, why it is kept or "" when it is to be marked, title)] of the chats in the window; `moved` as
+    `moved_ids` gives it, with `only_moved` no other chat is looked at."""
     current, out = current_ids(), []
     current -= doubled_ids(now)
     for path, written in lately_written(now):
+        if only_moved and path.stem not in moved:
+            continue
         title = ""
         try:
             if path.stem in current:
                 why = "current"
-            elif now - written < QUIET_SEC:
+            elif now - written < QUIET_SEC and written >= moved.get(path.stem, 0) + 1:  # the log has whole seconds
                 why = "written just now"
             elif is_marked(path, written):
                 why = "marked already"
@@ -180,11 +211,15 @@ def mark(path, written):
     return True
 
 
-def run(now=None):
-    """Mark the old chats; returns (the ids marked, what failed)."""
+def run(now=None, only_moved=False):
+    """Mark the old chats, or only those a compact left lately; returns (the ids marked, what failed)."""
     marked, failed = [], []
+    now = time.time() if now is None else now
+    moved = moved_ids(now)
+    if only_moved and not moved:
+        return marked, failed
     try:
-        chats = judge(time.time() if now is None else now)
+        chats = judge(now, moved, only_moved)
     except (OSError, ValueError) as exc:
         return marked, [f"nothing marked: {type(exc).__name__}: {exc}"]
     for path, written, why, _title in chats:
@@ -203,6 +238,7 @@ def tick(now=None):
     now = time.time() if now is None else now
     try:
         if 0 <= now - json.loads(state_file().read_text(encoding="utf-8"))["at"] < EVERY_SEC:
+            run(now, only_moved=True)
             return
     except (OSError, ValueError, KeyError, TypeError):
         pass
@@ -216,7 +252,7 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true", help="write nothing, list the chats")
     if parser.parse_args(argv).dry_run:
         try:
-            chats = judge(time.time())
+            chats = judge(time.time(), moved_ids(time.time()))
         except (OSError, ValueError) as exc:
             print(f"nothing would be marked: {type(exc).__name__}: {exc}")
             return 1

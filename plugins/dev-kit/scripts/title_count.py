@@ -21,7 +21,7 @@ What a talk waits for besides the owner: `talk_state.py`, which calls `compute`.
   once. Env DEV_KIT_HOLD=1 (the watcher's): no session is brought back now, so one that is down is not broken.
   Lines: `TITLE <old> -> <new> <bridge id>`, `TITLE-FAILED <name> <bridge id>: <reason>`;
   nothing when all is right. Exit 1 on a failure. One sweep at a time, ended by its own bound (HARD_SEC).
-  After it the command takes old chats off the desktop app's list (`old_chats.tick`, at most once in 10 minutes).
+  After it the command takes old chats off the desktop app's list (`old_chats.tick`, at most once in 10 minutes; a chat a custom compact left: at the next run).
 
 Only a session whose job (`~/.claude/jobs/*/state.json`) has a `bridgeSessionId` has a counted mark. The name is the
 job's `name` without a mark (`bare`), never the app's title, so a mark is never doubled.

@@ -24,6 +24,16 @@ The new fact goes to the `dev-kit:facts-keeper` helper. No look at the owner's s
 
 A dry replay of this move (old chat, new chat, times) gives the mark at the moment chosen in step 2, and a failed move gives none: tests. The app's behaviour is told with its proof in the app's code.
 
+## Result (2026-12-31)
+
+- The app's code (desktop app 20.10192.1.0): it lists the chat files anew and reads each `archived.json` from disk at every look at its list, so a
+  mark needs no restart; a mark written before the first look makes the row come as archived. How often the page looks is in the site's code: not known.
+  Only a message a person typed after the mark brings the row back. Places in the code: `claude-facts.md`, "The desktop app lists every chat file of the last 48 hours".
+- `old_chats.py` marks the chat a compact left at the Watcher's next minute check, by the `MOVE` / `HANDOFF*` line of `servers.log`. A failed
+  move, a move whose `/clear` failed, and a chat written after the line get no early mark. `watch-servers.ps1` is not changed.
+- Checked: tests with this move's times; a read-only look at the real files less than 10 minutes after the move (the old rule still kept it) picked exactly this old chat.
+- Not checked: that the row goes on the owner's screen with no restart (only he sees it).
+
 ## Spend
 
-Not started.
+Spend: <0.1% of the weekly limit, estimate; API: 0 USD

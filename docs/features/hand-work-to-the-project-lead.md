@@ -214,7 +214,7 @@ Remote Control row and shows both, so the chat's own row is taken away the same 
 - You agree an idea in a «Discuss:» chat, try the built result there and ask for a change: all of it happens in that chat, and no second session with you opens.
 - A second session already works on the same task: the Lead does not start another one.
 - A check that used throwaway sessions is over: the phone list holds none of their lines.
-- A session moved by a custom compact shows once in the desktop app's list after the app's next start, with its current chat.
+- A session moved by a custom compact shows once in the desktop app's list, with its current chat: the old one goes within about two minutes, with no restart of the app. A move that failed hides nothing.
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
