@@ -21,6 +21,13 @@
 - A title `Do: X` and a title `Interaction: X`, each with and without a mark such as `(1!) `, are treated the same by every script that matches titles: a test shows it for each plugin.
 - No live rule or doc still tells an agent to name a new session `Interaction:`.
 
+## Result
+
+- Rule text, docs and every script that matches titles take «Do:»; «Interaction:» counts the same. `tools/tests/test_do_prefix.py` checks both, with and without marks, in dev-kit, rules-kit, spend-kit and pc-kit (Python and the watcher's pattern).
+- Marks before a title were not dropped in the retro, the re-ask signs, the memory rank and the watcher's talk pattern: now they are.
+- The rule edit is approved by `rules-kit:approver`. After the merge the Lead runs `rules-kit change` (step 7 of `rules-kit:edit-rules`).
+- The owner's global rules and docs do not name the old prefix (only past entries of `rules-kit/notes.md` do). Other projects: only Prishch, `PROGRESS.md:44` («an «Interaction:» session» still to come), and the live chat's name in `plans/live-points.md` and `plans/pimple-web-game.md`.
+
 ## Spend
 
-Not started.
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
