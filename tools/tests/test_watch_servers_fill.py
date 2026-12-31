@@ -150,7 +150,7 @@ class WatchServersFillTest(WatchServersWakeHarness):
         self.run_watch(1)
         with open(self.task_transcript, "a", encoding="utf-8") as out:
             out.write(json.dumps({"type": "assistant", "message": {"role": "assistant", "content": [
-                {"type": "text", "text": "**Кінець розмови:** готово. Це все, що хотів обговорити?"}]}}, ensure_ascii=False) + "\n")
+                {"type": "text", "text": "$\\color{D9A05B}{\\bullet}$ **Кінець розмови:** готово. Це все, що хотів обговорити?"}]}}, ensure_ascii=False) + "\n")
         (self.bin / "talk.txt").write_text("free\n", encoding="utf-8")
         (self.bin / "check.txt").write_text("", encoding="utf-8")
         log = self.run_watch(1)
