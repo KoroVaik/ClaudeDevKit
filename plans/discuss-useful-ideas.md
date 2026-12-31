@@ -45,3 +45,11 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
   first-round pairs, is our own adaptation, not proven. Not in Zhratva's IDEAS.md or BACKLOG.md; the photo version would meet the reason the vector taste model was set aside.
 - What follows for the design (the session's view, not agreed): two ways to look. New articles from feeds, for a domain where much is written (the plugins); a rare search by the project's own open questions, of any
   year, for a narrow domain (Zhratva). So nobody has to supply a list of sites. A count threshold alone would hold back one good article in a quiet week: the count needs a longest wait beside it.
+
+### Telegram, 2026-12-31
+
+- He said «окей, окей» to writing the find into Zhratva's ideas (handed to a helper), and asked for Telegram channels as a source: «зачасту в телеграм-каналах багато корисної інформації поститься»; a bot, or his token.
+- Checked by plain requests: the public web page `t.me/s/<channel>` gives the last 10-20 posts with dates and text, older ones by `?before=<id>`, with no bot, sign-in or key (4 public channels of 4 read). Private channels have no such page.
+  A channel's owner can switch the page off (said by scraper vendors, not checked).
+- The session's view: no token. A user's Telegram session gives the whole account, private chats included (general knowledge, not checked in Telegram's docs). A bot reads a channel only where it is an admin (secondhand).
+- Waiting: which channels he reads.
