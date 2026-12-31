@@ -15,7 +15,7 @@ The commands below are `rules-kit practice ...` (Bash tool, from the project's f
   instructions. In the same turn:
   1. put the question into the queue (`dev-kit:project-lead`, "Owner queue and critical items") with «Пошук ідей» as who asks: what was
      found, what it would change here and at what cost, and whether to do it; not critical, the find's number kept beside it;
-  2. show it in this reply's window at once, before older items that are not critical (a named exception to the window's order), so that a tap on the push
+  2. show it in this reply's window at once, before older items that are not critical (a named exception to the window's order; when both places hold urgent questions, as a third item), so that a tap on the push
      opens the chat on it. The reader check's `внутрішнє` does not drop it:
      the owner asked for finds on how the agents work too;
   3. push `<text>` as it is with PushNotification, once: a named exception to "Phone push" of `dev-kit:project-lead`.
