@@ -21,6 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- 2026-12-31 · «Discuss: Пошук корисних ідей» (branch `c/discuss-useful-ideas`): the owner's idea of a regular search for useful practice ([IDEAS.md](IDEAS.md)); open for the talk with him.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
@@ -29,4 +30,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-31 · Lead: Пошук чужих напрацювань: твою ідею записано, але які сайти читати й коли надсилати знахідки, ще не вирішено. Відкрити розмову «Discuss: Пошук корисних ідей»?
+Nothing is open.
