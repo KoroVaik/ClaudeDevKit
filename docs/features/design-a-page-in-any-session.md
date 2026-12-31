@@ -13,7 +13,7 @@ Before drawing, the session writes down who opens the page, when, and the questi
 find. A page it finds weak is redrawn first; what is still weak after two redraws (and one short fix of trifles) is named under the picture.
 
 ### Every part is checked before you see it
-The judge goes over every part of the picture: one that does not say what it shows, is not needed, or is cut at the edge is fixed first, unless you agreed to it. Your silence about it is no
+The judge goes over every part of the picture: one that does not say what it shows, can be taken for something else, is not needed, or is cut at the edge is fixed first, unless you agreed to it. Your silence about it is no
 agreement. A part added after the judge's look sends the page to a new judge. Why: in the first two rounds you found an arrow, a cut photo and an unclear chart yourself.
 
 ### Different things look different
