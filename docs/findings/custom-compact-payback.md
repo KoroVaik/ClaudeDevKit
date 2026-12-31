@@ -21,3 +21,33 @@ Measured 2026-12-30 from the store of records: the 279 moves of 2026-11-23 to 20
 - Weak spots: where the save could not be told from the load of older notes, the last 4 calls of the old chat stand for it. What was
   read again after the first 5 calls, or lost, is not counted, so the real gain is smaller. Whether the weekly limit weighs
   cache reads this way is not known.
+
+## Why some sessions compact too often, and the limit that costs least
+
+Measured 2026-12-31 from the transcripts of 96 moves of 2026-11-07 to 2026-12-31 whose old and new chat were both found (a move is matched by its handoff
+file's name). Asked by the owner's remark that «Interaction: Розробка додавання точок» compacts too often.
+
+| Chats after a move | n | At the start | First reply | Work read in, share of the growth | Of the work read: word for word in the old chat too |
+|---|---|---|---|---|---|
+| all | 96 | 79k | 132k | 37% (rules 14%, handoff 6%, own output 26%, messages and hooks 11%) | 29% |
+| Leads | 26 | 104k | 144k | 27% (rules 28%) | 21% |
+| Managers | 13 | 70k | 137k | 48% | 31% |
+| that session | 15 | 75k | 137k (last three: 219-296k) | 49-50% | 29% |
+
+- Cause: the session itself reads code, plans and logs, mostly in its first 40 calls. About 70% of what it reads the old chat had not read, so it is new
+  reading, not repeats. Of the repeats a half to two thirds is in files the new chat does not edit: about 15 thousand tokens a chat in that session,
+  the most a better handoff could spare. Code copied into the handoff would fill the context just the same.
+- The size at which a compact costs least depends on what the reload costs. Model, per chat: 0.1 of the context per call, plus the reload (the first 10, 20 or 30 calls beyond
+  their cache reads, and 60 thousand units for the save) spread over the calls until the limit, with the chat's own growth per call. Cost against today's 33%, and the calls between two compacts:
+
+| Chats | 33% | 40% | 45% | 50% |
+|---|---|---|---|---|
+| over 200k after 20 calls (21) | 1.00, 40 calls | 0.88, 69 | 0.88, 87 | 0.91, 112 |
+| the same without that session (12) | 1.00, 46 | 0.96, 79 | 0.98, 103 | 1.02, 125 |
+| that session (14) | 1.00, 37 | 0.86, 60 | 0.86, 76 | 0.88, 91 |
+| under 200k after 20 calls (56) | 1.00, 81 | 1.05, 120 | 1.11, 146 | 1.18, 172 |
+
+- Claim: 33% is right for most sessions; for one that holds over 200k after its first 20 calls, 45% costs no more and gives about twice the calls between compacts.
+  With the reload taken as 10 or 30 calls the first row at 45% reads 0.96 and 0.82, the last 1.15 and 1.10: the order holds.
+- Weak spots: a model, not a trial; growth beyond 33% is taken as before it; the units are the weights above; whether a session works worse with
+  450 thousand tokens in view is not measured; a wake after the cache expired costs more in a larger context.
