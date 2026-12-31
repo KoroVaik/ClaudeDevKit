@@ -88,6 +88,7 @@ Each picture stands right under the text it belongs to: text, its picture, the n
 the answer, the question and the count line. Only pictures you compare as one set go together and, unless the set is one of several items, need no line over them: their captions name the
 subject, their conclusion stands below. A text over a picture is
 the first thing of the turn or one line of at most 90 characters; the rest stands in the last text, which makes sense alone.
+A single picture with no text over it is held back once, before it reaches you, until the session writes its line.
 Why: owner, 2026-12-27, on a lesson in this order: «це в рази зручніше читати». No line over a set: of 12 sets sent on 2026-12-30 under a rule that
 asked for one, 11 had none, and he never remarked on it, while he asks for less text around pictures. The limit: a longer text written after a tool call reaches no app
 (tested 2026-12-30: up to 106 characters kept, from 125 lost; `plugins/dev-kit/claude-facts.md`).
@@ -207,5 +208,5 @@ desktop app and the phone, and on the desktop its font has serifs. Sessions on o
 - `plugins/dev-kit/scripts/unchanged_line.py`, `plugins/dev-kit/scripts/self_push.py`, `plugins/dev-kit/scripts/sessions.py`,
   `plugins/dev-kit/scripts/session_mailbox.py` (printed lines)
 - `plugins/agent-kit/scripts/question_count.py`, `plugins/agent-kit/hooks/mistake-form.py`,
-  `plugins/agent-kit/hooks/word-caps.py`, `plugins/agent-kit/hooks/question-line.py`, `plugins/agent-kit/hooks/step-notes.py`,
+  `plugins/agent-kit/hooks/word-caps.py`, `plugins/agent-kit/hooks/question-line.py`, `plugins/agent-kit/hooks/step-notes.py`, `plugins/agent-kit/hooks/picture-text.py`,
   `plugins/dev-kit/hooks/lead-reply-form.py`, `plugins/rules-kit/scripts/talk.py` (they read these forms)

@@ -270,6 +270,14 @@ asterisks taken off; a plain line is bold black; a `<u>` line (the old form with
 shrinks, then a picture under 640 px gets a 640 px strip, and only then a phrase is cut. On a web-kit pair the text is
 1-1.25x the pair's label size, which `pair.mjs` writes into the PNG (`pair-label-px`).
 
+## Text over a picture (agent-kit, PreToolUse on `SendUserFile`)
+
+`plugins/agent-kit/hooks/picture-text.py` denies, once per turn, a single picture with no text over it in its turn: the picture has not
+reached the user yet, so he sees it once. It lets go a set (another picture in the same turn or the same message, a numbered caption), a helper's
+send, a session that asks the user nothing, and the second try. The host writes the message to the transcript about 0.1-0.4 s after the hook starts
+(2026-12-31, Claude Code 2.1.358), so the hook waits for its own call, and before a denial 2.5 s more for a second picture of
+the set. The rule the user sees: [One look for service lines](../features/one-look-for-service-lines.md).
+
 ## Named headless shot (web-kit, PreToolUse on the headless `browser_take_screenshot`)
 
 `plugins/web-kit/hooks/no-named-shot.py` denies a headless screenshot with a `filename`: such a shot returns no picture, and
