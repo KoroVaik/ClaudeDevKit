@@ -101,3 +101,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   then 63 of 740, YouTube addresses among them, cause not checked) answer again; if not, find the cause. [Find useful practice](docs/features/find-useful-practice.md)
 - [ ] Check live (dev-kit 0.1.391, pc-kit 0.1.134 or later): at the next real permission prompt in a background session the owner's phone gets one push after about 3 minutes and the title shows
   `(1!)`; not tried: two helpers of one session on prompts at once. [Push fewer times](docs/features/fewer-pushes.md)
+- [ ] Check live with the owner (dev-kit 0.1.392 or later): after a custom compact the old chat's row leaves the desktop app's list within about two minutes with no app restart; first look: the row of
+  «Discuss: Меню на кілька днів», hidden since the move of 2026-12-31, 12:25. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
