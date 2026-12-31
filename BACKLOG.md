@@ -85,7 +85,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   answered in the new chat ([plans/compact-process.md](plans/compact-process.md)). The notice as the last line is seen (`de040bc0`, 2026-12-30, 23:22 and 23:36), but he wrote nothing there then.
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Look at the end of the first full rounds by `design-kit` («Discuss: Моніторинг Claude», «Discuss: Меню на кілька днів»); neither was over on 2026-12-31. The facts so far:
-  [plans/checks-by-records.md](plans/checks-by-records.md), «The design-kit rounds». Then ask the owner whether this way also replaces the mockups of web projects (`web-kit:design-screen`, stage 1); he was
+  [plans/checks-by-records.md](plans/checks-by-records.md), «The design-kit rounds». Rounds with design-kit 0.1.2 or later also show whether he still finds a flaw the judge passed, and whether the stricter judge asks for
+  needless redraws ([plans/judge-misses.md](plans/judge-misses.md)). Then ask the owner whether this way also replaces the mockups of web projects (`web-kit:design-screen`, stage 1); he was
   not asked it. [Design a page in any session](docs/features/design-a-page-in-any-session.md)
 - [ ] Check live (pc-kit 0.1.131 or later), after the next real restart of the PC: the sessions cut in their work go on by themselves (ERROR-RESUME lines with `cut:` in `servers.log`), the
   finished ones stay silent, and about 5 minutes later the phone lists one PC Service (SERVICE-EMPTY-ARCHIVED). [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
