@@ -25,4 +25,13 @@ the name may change).
 
 ## Talk so far
 
-Nothing yet.
+2026-12-31, the owner confirmed the reading («Ну да») and said how he sees it:
+- Cheap: with known sources a plain script counts new articles; only past some threshold a session starts, on a cheap model.
+- A find must really bring something: a new approach, another architecture, a real gain («реально щось, що користь може принести, вплинути»).
+- Before a push the find is checked against the project, at least basically: code, architecture, docs.
+- The push is short: what was found, that it might be built, «що ти думаєш». No link to the article («мабуть, навіть не треба ніяких лінків»).
+- Rare pushes; how rare is tuned by trying («Там уже будемо тестувати»).
+- Open, in his words the hardest: «я не знаю просто, де брати джерела».
+
+Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News search, simonwillison.net, latent.space, dev.to, GitHub search, arXiv, eugeneyan.com. Reddit refused all three (404, 429).
+A trial by hand runs: one search for the plugins, one for Zhratva's taste question.
