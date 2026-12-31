@@ -162,11 +162,14 @@ same week waits; a new project turns the search on by its profile section, a hun
 ## Built, 2026-12-31 (branch `c/useful-practice`)
 
 - Points 1-9 and 11 are built: [the feature](../docs/features/find-useful-practice.md). ClaudeDevKit is switched on by its profile.
-- Left, point 10: Zhratva and Prishch (their profiles, the schedule line, their questions files), after the Lead's yes.
+- Point 10 is done: Zhratva and Prishch are switched on in their local main (not pushed, as their push rules say), with 5 and 3 open questions. Two of Prishch's questions were refused twice by the approver (one is answered on
+  its physics branch, one described the hair wrongly) and dropped; its Lead adds others.
+- Their first runs, 2026-12-31, by hand: 0 fails in both; each searched one question, opened 15 articles, 0 passed, so no find waits and no push goes out. Of 507 and then 740 sources 27 and then 63 did not answer, YouTube addresses among
+  them; the cause is not checked (ClaudeDevKit's round at night had none), and the script tries them again.
 - Differs from the plan: no check session. The script itself makes the check, one call that can only read files; so the Lead is woken only by a find, and nothing has to be started, registered or closed.
   Reading outside the project's folder was refused to it in a trial. The finds are kept outside the repositories (`~/.claude/rules-kit/practice/`), so the script never dirties a checkout.
 - The first real run, 2026-12-31: 425 sources in 2 minutes, none failed; about 4,400 titles in 11 calls, 15 articles opened, 1 passed (find 19: a test on 42 tasks shows a detailed process for agents costs more for the same quality). It waits for the merge:
   the first hourly run in the daytime after it wakes the Lead with it. The verdicts of the trial are in the finds files, so its 45 articles do not come again.
-- Not checked live: the wake of the Lead and the push itself (no real push in a test).
+- The wake of the Lead worked live on 2026-12-31 at 08:27 with find 19 (the Lead's word). Not checked live: a wake of L: Zhratva or L: Prishch, since no find has passed there.
 
-Spend: ~1.3% of the weekly limit, estimate (the talk, the hunt and the trial 0.8%, the build 0.5%); API: 0 USD.
+Spend: ~1.6% of the weekly limit, estimate (the talk, the hunt and the trial 0.8%, the build 0.5%, the two projects 0.3%, their first runs not counted); API: 0 USD.
