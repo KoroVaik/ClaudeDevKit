@@ -5,7 +5,7 @@ Read on demand from agent-kit's rules ("Process mistakes") and from its puzzled-
 - A process mistake (pointed out or noticed) is fixed in the rules. Launch a read-only reviewer helper on a cheap model
   with the mistake, what you did, the rule you think applied and the rule files in force (host instructions that pulled
   the other way included). It returns the cause and the exact edit. Fix your own work at once. When the user pointed the mistake out, show
-  the cause in that same reply and start the rule edit at once; for a mistake you noticed yourself, at the end of the task. The edit goes
+  the cause in that same reply and start the rule edit at once; for a mistake you noticed yourself, in the turn whose reply admits it, else at the end of the task. The edit goes
   the way of the rules' "Rule edits": the approver, not the user, says yes, and the user sees one plain line on what is
   different now (never the wording; the exact text only on request). A session that asks the user nothing sends its lead the
   cause and each rule idea instead, in the same turn for both kinds of mistake, and its reply takes the form the rules set for it ("Process mistakes"); the lead edits. A rule-edit procedure the session's rules name
