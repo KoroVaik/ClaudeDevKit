@@ -593,7 +593,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
   How long such a prompt stands in a background session: see "An rm with a variable path asks for permission even in bypassPermissions".
 - Workaround: agent-kit's `windows-traps.py` hook (0.2.88) moves such a body to a file in `bypassPermissions` sessions; else write the file with the Write tool.
 - App: Bash tool, permission modes | Claude Code: 2.1.358
-- Seen: 2026-12-31 (2.1.358) | live headless runs `claude -p --model haiku --setting-sources project --permission-mode bypassPermissions`, a PreToolUse hook swapping the command in, one command per run, Windows | ClaudeDevKit, task held-command (`plans/held-command.md`)
+- Seen: 2026-12-31 (2.1.358) | live headless runs `claude -p --model haiku --setting-sources project --permission-mode bypassPermissions`, a PreToolUse hook swapping the command in, one command per run, Windows | ClaudeDevKit, task held-command (`plans/held-command.md` (deleted, in commit fd85f29e))
 - Re-check: a headless run as above with a quoted heredoc holding `$$('.x')` and an `rm` of a literal path outside it (starts a session) | owner-only
 - Status: checked (2026-12-31)
 
