@@ -44,7 +44,7 @@ at its own end, numbered through the reply. One topic, or related questions answ
 the topic is one grey line. The numbering through topics is on trial.
 
 ### The language of a session's chat
-A session made to talk with the owner (Lead, «Discuss:», «Design:», «Interaction:», one he started himself) follows his chat rules from its
+A session made to talk with the owner (Lead, «Discuss:», «Design:», «Do:», one he started himself) follows his chat rules from its
 first message, also when he has typed nothing yet. A session that works alone («M:», «Retro:», «Docs:») writes its chat in
 English, fixed lines included, until he types there himself; then it follows his chat rules. Letters between sessions do not change.
 Why: owner, 2026-12-25: «вони зобов'язані там всередині робити роботу англійською. Бо це системні, типу як сабагенти.»

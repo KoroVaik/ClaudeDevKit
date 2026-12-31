@@ -135,7 +135,7 @@ OVER needed), with `handoff save --file <file> --pause`, and ends its turn with 
 until the owner's message, a letter or an event, which starts the move and is handled right after it (`dev-kit:manager`, "A task from the
 project lead"). The Lead refuses only when
 the move would lose work or a decision the handoff cannot carry, with `dev-kit-sessions handoff refuse --reason
-"<that reason>"`; the refusal is reported to the plugin retro as critical. Its Manager, «Discuss:» and «Interaction:» sessions get the
+"<that reason>"`; the refusal is reported to the plugin retro as critical. Its Manager, «Discuss:» and «Do:» sessions get the
 same ask with their own `--session <id>` and pause the same way; the event line `move failed: <name> | <file>` (the
 session stopped and did not come back; one that is live again goes on in its old chat by itself: nothing to do) has the Lead start a fresh one from that handoff as in "Refresh an overfull
 Manager" step 2, with no owner ask.
@@ -148,7 +148,7 @@ and end its turn. When the line names the Lead itself, it does the same with its
 
 ## A full talk session moves itself
 
-A «Discuss:», «Design:» or «Interaction:» session past the fill limit gets the watcher's line `FILL self: ...` itself (again after 10% of its window more with no move), held
+A «Discuss:», «Design:» or «Do:» session past the fill limit gets the watcher's line `FILL self: ...` itself (again after 10% of its window more with no move), held
 while the owner talks in it. It does what the line says, with `--go`: it moves at once, with no pause (`dev-kit:manager`, "A task from the
 project lead"), and the watcher moves it once its turn is over and no helper runs. A talk at its end is not moved (same section, the notice of a compact). The Lead gets no line and does nothing, unless the
 move fails or waits 15 minutes: then the `move failed:` or `move waits:` line reaches it ("Move ask"). Why: the Lead only passed the notice on, a needless wake and message.

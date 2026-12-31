@@ -85,7 +85,7 @@ The limit is a third of the window. A chat that already holds over 200 thousand 
 in view, has 40% instead; a script counts it, and when it cannot, a third stands. It is a trial. Why: owner, 2026-12-31: «цій сесії здається надто
 часто компакт робиться»; at a third such a chat was moved again after about 40 answers, at 40% after about 69 for no more of the weekly limit
 ([measured](../findings/custom-compact-payback.md)).
-A «Discuss:», «Design:» or «Interaction:» session whose context passes its limit is told so itself, not
+A «Discuss:», «Design:» or «Do:» session whose context passes its limit is told so itself, not
 while the owner talks in it, and again after 10% of the window more if it did not move; it starts no new helper and moves at once when its turn is over, with no pause; its Lead gets no message about it. A Manager past
 the same limit is told itself to save its notes at the next step's end and to send its Lead the file's name; the Lead is
 woken only by that answer and starts a fresh one. A talk at its end gets no such notice ("A compact in a talk"). Why: retro findings of 2026-12-10 and 2026-12-24: the Lead only passed
@@ -167,7 +167,7 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A session whose turn is over and that only keeps a server running gets no 50-minute ask, but its go moves it like an idle one; its fresh context names that server.
 - A session with a running helper is not moved on a watcher's ask; after 15 minutes its Lead gets one line about it.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
-- A «Discuss:», «Design:» or «Interaction:» session passes the limit of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice.
+- A «Discuss:», «Design:» or «Do:» session passes the limit of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice.
 - A chat that holds 230 thousand tokens after its first 20 answers since a move is asked to move at 40% of its window; one that holds 150 thousand, or a new session, at a third.
 - A Manager passes the limit of its context: it saves its notes and its Lead gets one letter with the file's name, then starts the fresh one.
 - Every reply between the decision to compact and the compact ends with the notice, a reply without it is sent back by a hook.

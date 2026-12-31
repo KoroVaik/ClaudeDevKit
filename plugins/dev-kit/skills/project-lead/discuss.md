@@ -160,10 +160,10 @@ a `ВЛАСНИК ВІДПОВІВ` with his words and closes again on a new «�
 
 ## Change a session's kind
 
-Hand steps, a build or a screen are no reason to change the kind: they belong to the talk. An «Interaction:» session that turns into an idea goes on in the
+Hand steps, a build or a screen are no reason to change the kind: they belong to the talk. A «Do:» session that turns into an idea goes on in the
 same chat, by "The talk", "Build in the talk" and "The end of the talk": it gives the test's result, as far as it got, to its Manager, if any,
 and sends the Lead `ДО ВІДОМА` «Далі розмова про ідею: <тема>»; from then on it holds no Manager's merge, ends with `ЗАКРИТО`, and every rule and message kind for a «Discuss:» session holds for it, whatever its name. A new chat is opened only on the owner's word for a
-«Design:» session («переробимо це в Design») or from one to a «Discuss:» or «Interaction:», and, with no word of his, for an «Interaction:» session on Sonnet that turned into an
+«Design:» session («переробимо це в Design») or from one to a «Discuss:» or «Do:», and, with no word of his, for a «Do:» session on Sonnet that turned into an
 idea (it becomes a «Discuss:»). Nobody asks him again. The kind then never changes in place: a fresh session loads a handoff and the old one closes. Why: the new
 kind needs its own folder, model and rules, and a resumed session goes back to its old folder.
 

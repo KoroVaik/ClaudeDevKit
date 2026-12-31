@@ -5,7 +5,7 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 [Hand work to the project lead](../features/hand-work-to-the-project-lead.md) and
 [Take over a session I started](../features/take-over-a-session-i-started.md); the rules for the Lead itself are in
 `plugins/dev-kit/skills/project-lead/SKILL.md`, which holds the rules used on most turns and points to the
-other files of its folder for the rare steps (restarts, «Discuss:» and «Interaction:» sessions, pushes, limits,
+other files of its folder for the rare steps (restarts, «Discuss:» and «Do:» sessions, pushes, limits,
 hard bans, takeovers and others): each is read only when its pointer says, so every Lead message carries less text.
 
 ## Sessions: `dev-kit-sessions`
@@ -15,7 +15,7 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   feature, section "No two sessions on the same task").
 - `check` is one round of the watch, run by the watcher each minute for each lead: one line per event
   not delivered yet (gone, finished, limited, stale, fill, restart, missed, handoff, held), marks nothing. The watcher sends the
-  lines (a `fill` line of a «Discuss:», «Design:» or «Interaction:» session or of a Manager goes to that session instead, a Manager's as the order to save a handoff) to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
+  lines (a `fill` line of a «Discuss:», «Design:» or «Do:» session or of a Manager goes to that session instead, a Manager's as the order to save a handoff) to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
   (`delivered.json`, `limits.json`, `stale.json` or the restart file beside the registry). When the Lead wakes: [Lead keeps running](../features/lead-keeps-running.md),
   section "The Lead wakes only when needed".
 - `held` prints the background sessions that stand on Claude Code's permission prompt, with the text of the owner's push; the watcher runs it only while

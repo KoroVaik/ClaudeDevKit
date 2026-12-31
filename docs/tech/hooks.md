@@ -151,7 +151,7 @@ repairs the title. Each mark the app got is a line with its reason in `title-cou
 
 ## Self-push (dev-kit, Stop and UserPromptSubmit)
 
-`plugins/dev-kit/hooks/self-push.py` runs only in a talk session («Discuss:», «Design:», «Interaction:»): Stop stores the wait
+`plugins/dev-kit/hooks/self-push.py` runs only in a talk session («Discuss:», «Design:», «Do:»): Stop stores the wait
 with the reply's question and starts a detached waiter when none is alive (`plugins/dev-kit/scripts/self_push.py`); an owner
 message clears the wait. A talk with no question open to the owner (`talk_state.py`) gets no wait, nor does one whose count line says it works on. It prints nothing and never blocks. The rule the user sees:
 [Push fewer times](../features/fewer-pushes.md).
