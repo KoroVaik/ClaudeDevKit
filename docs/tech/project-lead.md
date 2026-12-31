@@ -21,7 +21,7 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line «**Готово:** роботу завершено», stops on the usage limit, or has waited
   a push moment of `scripts/push_schedule.py` since its last reply (the moments: [Push fewer times](../features/fewer-pushes.md)).
-- `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear` (`save --pause`: the move waits for the
+- `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|line|request|status|clear` (`line`: a Lead's warning with the size of its context; `save --pause`: the move waits for the
   session's next message, status `paused <file> <age>`)
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`); `save --session <id>` refuses an id no running session has. `restart request --version V --clean` asks for a move to a clean context (a release marked
