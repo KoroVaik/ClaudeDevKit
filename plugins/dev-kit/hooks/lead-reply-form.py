@@ -60,6 +60,7 @@ ONE_LINERS = (
     "**Тест пушу:**",  # push test readiness step
     "Пуш «Тест",  # push test result question
     "**Перезапуск:**",  # restart lines
+    "**Компакт:** ", "**Compact:** ",  # the Lead's warning before its compact (compact_talk.lead_lines)
     "**Обговорення закрито:**",
     "**Пауза:** ",  # the last line of a paused session (compact_pause.PAUSE_LINE)
     "**Злито:** ",  # the one-line merge note of a ГОТОВО during the owner's talk (project-lead "Wake-up")

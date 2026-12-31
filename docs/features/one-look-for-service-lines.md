@@ -139,8 +139,9 @@ asked for one, 11 had none, and he never remarked on it, while he asks for less 
 | nothing waits | `grey(Чекаю на тебе (0): нічого)`, after a postponed question, or while the thing asked about is being redone |
 | nothing changed | `grey(Без змін: з 14:05)` (no time when there is none), `grey(Без змін: нічого не чекає на тебе)` |
 | push sent | `grey(Пуш: надіслано (14:05))` |
-| restart | `grey(Перезапуск: кастомний компакт (30 с))` |
-| compact soon, the very last line | `**Кастомний компакт:** за хвилину`, while own work holds it `**Кастомний компакт:** після цієї роботи` |
+| restart of a Lead for an update | `grey(Перезапуск: оновлення (30 с))` |
+| a Lead's compact | `grey(Компакт: 345 тис. токенів (30 с))` |
+| compact soon, the very last line | `**Кастомний компакт:** за хвилину, зайнято 345 тис. токенів`, while own work holds it `**Кастомний компакт:** після цієї роботи, зайнято 345 тис. токенів` |
 | session paused | `**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)`, the one line in capitals; the dot lines stand above it while a question is open ([A paused session](catch-wasted-work.md)) |
 | open a session | `**Відкрий:** «Discuss: Меню» - там обговориш усе по задачі` |
 | session closed | `**Сесію закрито:** далі можна <крок>` |

@@ -105,8 +105,9 @@ something that changed the work.
 
 ### A compact in a talk
 From the moment a session decides to compact until its chat is cleared, the very last line of every reply is
-«**Кастомний компакт:** за хвилину», below the count line and the grey lines; while the session's own helper still works,
-«**Кастомний компакт:** після цієї роботи». The compact comes by itself, with no wait for your message. A message you write after
+«**Кастомний компакт:** за хвилину, зайнято 345 тис. токенів», below the count line and the grey lines; while the session's own helper still works,
+«**Кастомний компакт:** після цієї роботи, зайнято 345 тис. токенів». The figure is the context at that moment (left out only when it cannot be read). Why: owner, 2026-12-31: «буде вказувать скіки зайнято токенів на той
+момент, щоб розуміть що воно там компактить взагалі». The compact comes by itself, with no wait for your message. A message you write after
 the notice is answered at once in the old chat (a Lead keeps its own line: [The Lead keeps running](lead-keeps-running.md)); the compact waits until you had the time to read the answer (20 to 60 seconds, by its
 length), and the new chat gets your message and the answer word for word. A message that comes while the chat is being cleared is
 answered in the new chat, quoted, as after a pause. A question that was open is asked again there in full. A compact you asked for
@@ -151,6 +152,7 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - After a pause or a forced move the first text quotes your message, and later texts keep the quote until it is answered.
 - A session that pauses with a question open ends with its count line and then the pause line, and its title still counts the question; with none open it ends with the pause line alone.
 - A paused talk's due reminder push comes to the phone and starts no turn in the paused session.
+- The notice of a compact names the size of the context now, in thousands of tokens; a reply whose figure is a little off is not sent back.
 - A session just moved by a custom compact that stays idle is not asked to move again.
 - An idle session of 140 thousand tokens gets no ask and no pause line, however much it grew; one of 160 thousand that grew gets the ask.
 - A session whose turn is over and that only keeps a server running gets no 50-minute ask, but its go moves it like an idle one; its fresh context names that server.

@@ -1572,7 +1572,7 @@ class SessionsTestCase(unittest.TestCase):
         sid = "aaaa1111-2222-3333-4444-555566667777"
         self.live_list(sid)
         self.assertEqual((0, "none\n"), self.run_main("handoff", "status", "--session", sid))
-        self.assertEqual((0, "handoff saved: m-1.md\n" + sessions.GO_NOTE + "\n"),
+        self.assertEqual((0, "handoff saved: m-1.md\n" + sessions.GO_NOTE.format(*sessions.compact_talk.SOON) + "\n"),
                          self.run_main("handoff", "save", "--session", sid, "--file", "m-1.md", "--go"))
         self.assertRegex(self.run_main("handoff", "status", "--session", sid)[1], r"^go m-1\.md \d+\n$")
         self.assertEqual("none\n", self.run_main("handoff", "status")[1], "the lead's marker is its own")

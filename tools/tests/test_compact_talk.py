@@ -183,10 +183,10 @@ class StateTests(unittest.TestCase):
         self.assertNotIn("do not write the handoff again", letter)
 
     # protects: Rule
-    def test_the_notice_fits_a_phone_and_stands_under_the_count_line(self):
+    def test_the_notice_stands_under_the_count_line(self):
         import unchanged_line
-        for line in compact_talk.SOON + compact_talk.LATER:
-            self.assertLessEqual(len(line.replace("*", "")), 36, line)
+        for line in compact_talk.SOON + compact_talk.LATER + compact_talk.sized(compact_talk.SOON, 345) + compact_talk.sized(compact_talk.LATER, 345):
+            self.assertTrue(unchanged_line.is_pause("текст\n\n" + line))
             self.assertTrue(unchanged_line.question_count.is_paused("текст\n\n" + line))
             text = f"$\\color{{D9A05B}}{{\\bullet}}$ **Меню:** є два види. Беремо перший?\n\n{line}"
             self.assertEqual(1, unchanged_line.question_count.count_line(text).n)
@@ -205,6 +205,51 @@ class StateTests(unittest.TestCase):
         self.assertIsNone(self.stop("Відповідь."), "a Lead's line: it has its own warning")
         self.rows(reply(NOW, FILL), result(NOW))
         self.assertIsNone(self.stop("Відповідь."), "a quote of the line is no ask")
+
+    # protects: Rule
+    def test_the_notice_names_the_size_of_the_context_now(self):
+        def used(tokens):
+            row = reply(NOW, "x")
+            row["message"].update(role="assistant", model="claude-opus-5-6", usage={
+                "input_tokens": 400, "cache_creation_input_tokens": 5000, "cache_read_input_tokens": tokens - 5400, "output_tokens": 9000})
+            return row
+        path = self.go()
+        self.rows(used(344_700))
+        line, english = compact_talk.sized(compact_talk.SOON, 345)
+        self.assertEqual("**Кастомний компакт:** за хвилину, зайнято 345 тис. токенів", line)
+        self.assertEqual("**Custom compact:** in a minute, 345k tokens in use", english)
+        self.assertIn(line, json.dumps(self.prompt("а що далі?"), ensure_ascii=False))
+        for text, good in ((line, True), (english, True), (line.replace("345", "330"), True), (line.replace("345", "200"), False),
+                           (SOON, False), (compact_talk.sized(compact_talk.LATER, 345)[0], False), (line + " і ще", False)):
+            with self.subTest(text):
+                out = self.stop("Відповідь.\n\n" + text)
+                self.assertEqual(good, out is None)
+                if out:
+                    self.assertIn(line, out["reason"])
+        path.unlink()
+        self.rows(used(340_000), {"type": "user", "timestamp": stamp(NOW), "message": {"content": FILL}}, used(352_000))
+        later = "**Кастомний компакт:** після цієї роботи, зайнято 352 тис. токенів"
+        self.assertIn(later, self.stop("Помічник ще працює.")["reason"])
+        self.assertIsNone(self.stop("Помічник ще працює.\n\n" + later))
+
+    # protects: Rule
+    def test_a_leads_warning_names_the_size_and_is_no_running_work(self):
+        import unchanged_line
+        count = unchanged_line.question_count
+        for size in (345, 1000, None):
+            for line in compact_talk.lead_lines(size):
+                with self.subTest(line):
+                    inner = count.GREY_RE.match(line).group(1)
+                    self.assertLessEqual(len(inner), 36)
+                    self.assertIsNone(count.RUNS_RE.match(inner))
+                    self.assertTrue(count.is_service(line))
+        self.assertIn("{Компакт: 345 тис. токенів (30 с)}", compact_talk.lead_lines(345)[0])
+        self.rows({"type": "assistant", "message": {"usage": {"input_tokens": 344_700}}})
+        out = io.StringIO()
+        with mock.patch.object(sessions, "find_transcript", return_value=self.transcript), contextlib.redirect_stdout(out), \
+                mock.patch.object(sys, "argv", ["sessions.py", "handoff", "line"]):
+            self.assertEqual(0, sessions.main())
+        self.assertEqual("\n".join(compact_talk.lead_lines(345)), out.getvalue().strip())
 
     # protects: Bug
     def test_the_notice_is_asked_twice_at_most_and_not_with_no_watcher(self):

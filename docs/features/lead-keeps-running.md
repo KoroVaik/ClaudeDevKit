@@ -41,7 +41,7 @@ and costs the Lead and every task session a turn. Your own message typed during 
 ### The Lead moves itself by a custom compact
 When the Lead's own context is a third full, the watcher tells it so (again after 10% of the window more) and the Lead saves its notes and the watcher moves it by a custom compact, the
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
-silently; when the Lead is in a talk with you, it writes «Перезапуск: кастомний компакт (30 с)» at a
+silently; when the Lead is in a talk with you, it writes «Компакт: 345 тис. токенів (30 с)», the size of its context now, at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
 any time ([what "quiet" means](start-leads-at-logon-and-heal-them.md), «A lead on an old version is restarted when the update allows»); you type nothing else. It stays the same session
 in the phone app. If a move breaks off halfway (it hangs or fails), the watcher stops the Lead once more and starts
@@ -66,7 +66,7 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 
 ## Acceptance criteria
 - A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself; a repeat that does reach the Lead twice is handled once.
-- The Lead's context is a third full: it moves by a custom compact with no question to you and no push; in a talk with you it warns 30 seconds ahead.
+- The Lead's context is a third full: it moves by a custom compact with no question to you and no push; in a talk with you it warns 30 seconds ahead, with the size of its context.
 - Nothing needs the Lead for a long time: 50 minutes after its own last work (a message held back meanwhile does not restart the count) it gets at most one кастомний компакт per stretch of growth (none under 150 thousand tokens), which starts only with the next message, letter or event; never an hourly ping, also while a task session works.
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
 

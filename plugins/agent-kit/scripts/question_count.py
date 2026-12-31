@@ -67,9 +67,9 @@ _LINE_WHOLE_RE = re.compile(r"так чи ні|yes or no|підтверджен�
 # Lines that say nothing about the questions: a launch, a status, the news of a helper or a session, no change, a push, a merge
 # note, a restart, where to go on, a pause. A reply of only such lines leaves the count as it is.
 SERVICE_RE = re.compile(
-    r"^\*\*(?:Помічник|Запущено|Працює|Без змін|Пуш|Злито|Перезапуск|Відкрий|Пауза|Кастомний компакт"
+    r"^\*\*(?:Помічник|Запущено|Працює|Без змін|Пуш|Злито|Перезапуск|Компакт|Відкрий|Пауза|Кастомний компакт"
     r"|Правило змінено|Правило не змінено|Повернуто|Rule changed|Rule not changed|Undone"
-    r"|Helper|Launched|Working|No change|Push|Merged|Restart|Open|Pause|Custom compact):\*\*"
+    r"|Helper|Launched|Working|No change|Push|Merged|Restart|Compact|Open|Pause|Custom compact):\*\*"
     r"|^\*\*(?:Готово|Проблема|Done|Problem):\*\* (?:[a-z][a-z0-9:-]*(?: \([^()]*\))?|Lead|\[?«[^»]+»(?:\]\([^()]*\))?) - "
     r"|^(?:помічник|сесія|helper|session): .+ · (?:модель|model): "
     r"|^Без змін(?: з \d{2}:\d{2})?\.")
@@ -89,8 +89,8 @@ FIXED_LABELS = ("Виріши", "Decide", *WORDS_LABELS, *ACT_LABELS, "Чека�
                 "Працюю далі, коли зможеш", "Still working, when you can")
 # What stands in a grey line whose work goes on: the older labels, or no label and a time at the end, «(1 хв)», «(Fable, 9 хв)»,
 # «(2 год: <чому>)». A line with one of the other labels tells of something finished, whatever time it holds.
-_GREY_DONE = (r"(?:Готово|Не вийшло|Без змін|Злито|Не злито|Перезапуск|Пуш|Дрібниця|Проблема|Запущено|Відкрий|Пауза|Чекаю на тебе(?: \(\d+!?\))?"
-              r"|Done|Failed|No change|Merged|Not merged|Restart|Push|Trifle|Problem|Launched|Open|Pause|Waiting on you(?: \(\d+!?\))?):")
+_GREY_DONE = (r"(?:Готово|Не вийшло|Без змін|Злито|Не злито|Перезапуск|Компакт|Пуш|Дрібниця|Проблема|Запущено|Відкрий|Пауза|Чекаю на тебе(?: \(\d+!?\))?"
+              r"|Done|Failed|No change|Merged|Not merged|Restart|Compact|Push|Trifle|Problem|Launched|Open|Pause|Waiting on you(?: \(\d+!?\))?):")
 RUNS = (r"(?:(?:Працює|Помічник|Working|Helper):[^\n]*|(?!" + _GREY_DONE + r")[^\n]*"
         r"\((?:[^()\n]*[,\s])?~?\d+(?:[.,-]\d+)?\s*(?:с|сек|хв|год|s|sec|min|h)\b[^()\n]*\))")
 RUNS_RE = re.compile("^" + RUNS + r"\s*$")

@@ -1,8 +1,8 @@
 """The custom compact of a session the owner talks with (docs/features/catch-wasted-work.md, "A compact in a talk").
 
 Three parts. The notice: from the moment a session decides to compact until it happens, the last line of every reply is one
-of SOON (a go marker stands) or LATER (its `FILL self:` came, but its own helper or run holds the save); the hook
-`hooks/compact-notice.py` asks for it. The gate (`wait`): the Watcher stops the session only when his last message is
+of SOON (a go marker stands) or LATER (its `FILL self:` came, but its own helper or run holds the save) with the size of the
+context now (`sized`); the hook `hooks/compact-notice.py` gives the line and asks for it. A Lead's own warning: `lead_lines`. The gate (`wait`): the Watcher stops the session only when his last message is
 answered and he had the time to read the reply. The carry-over (`carry`): what was said after the handoff was written goes
 into the new chat word for word, answered messages apart from the open ones.
 A message that comes between the stop and the load is held by `hooks/autostart-gate.py`: right before the stop the Watcher
@@ -16,10 +16,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script's own folder out
 import compact_pause  # noqa: E402
 import session_mailbox as mailbox  # noqa: E402
+from session_transcripts import last_usage  # noqa: E402
 
 SOON = ("**Кастомний компакт:** за хвилину", "**Custom compact:** in a minute")
 LATER = ("**Кастомний компакт:** після цієї роботи", "**Custom compact:** after this work")
 NOTICE_RE = re.compile(r"^\*\*(?:Кастомний компакт|Custom compact):\*\* ")
+SIZES = (", зайнято {} тис. токенів", ", {}k tokens in use")
+SIZE_RE = re.compile(r"(?:, зайнято (\d+) тис\. токенів|, (\d+)k tokens in use)\.?$")
+SIZE_SLACK = 50  # thousand tokens the figure of a reply may differ from the size now: it grows within one turn
+LEAD_LINES = ("Компакт: {} тис. токенів (30 с)", "Compact: {}k tokens (30 s)")
+LEAD_NO_SIZE = ("Компакт: за 30 с", "Compact: in 30 s")
 READ_MIN, READ_MAX = mailbox.TALK_AFTER_REPLY, 60  # seconds a reply stays on the screen before the chat is cleared
 WORDS_PER_S = 3
 FILL = b"FILL self: "
@@ -46,6 +52,34 @@ DONE_HEAD = ("=== ALREADY ANSWERED IN THE OLD CHAT (do not answer these again; h
 def last_line(text):
     lines = [line.strip() for line in str(text or "").splitlines() if line.strip()]
     return lines[-1] if lines else ""
+
+
+def size(transcript):
+    """The context of the session now in thousands of tokens, counted as `dev-kit-sessions fill` does; None when unknown."""
+    try:
+        usage = last_usage(Path(transcript)) if transcript else None
+    except OSError:
+        return None
+    return round(usage[0] / 1000) if usage else None
+
+
+def sized(lines, thousands):
+    """SOON or LATER with the size, or as they are when it is unknown."""
+    return lines if thousands is None else tuple(line + tail.format(thousands) for line, tail in zip(lines, SIZES))
+
+
+def is_notice(line, lines, thousands):
+    """Whether `line` is one of `lines` (SOON or LATER) with about the size now; with the size unknown any or no figure will do."""
+    found = SIZE_RE.search(line)
+    if (line[:found.start()] if found else line) not in lines:
+        return False
+    return thousands is None or bool(found) and abs(int(found.group(1) or found.group(2)) - thousands) <= SIZE_SLACK
+
+
+def lead_lines(thousands):
+    """The grey line a Lead warns the owner with 30 seconds before its compact, in Ukrainian and in English."""
+    texts = LEAD_NO_SIZE if thousands is None else tuple(line.format(thousands) for line in LEAD_LINES)
+    return tuple("$\\color{5F6875}{\\small\\textsf{" + text + "}}$" for text in texts)
 
 
 def without_notice(text):

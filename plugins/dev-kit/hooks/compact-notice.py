@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 MAX_BACK = 2
 TAIL_BYTES = 60_000
 MARK = "Compact notice hook:"
-BACK = (MARK + " this chat is about to be cleared by the custom compact, and your reply does not end with the notice. The owner "
+BACK = (MARK + " this chat is about to be cleared by the custom compact, and your reply does not end with the notice as it must be now. The owner "
         "already saw the reply: do not repeat it. Send only this line (and what another hook asks for now, above it): {line}")
 SOON_NOTE = ("The custom compact of this chat comes by itself once this message is answered and read. Answer it here as usual{keep}. Work of more than about "
              "a minute is not started here: say in one line that you do it right after the compact. The very last line of the reply, "
@@ -77,16 +77,20 @@ def handle(call):
             lines = compact_talk.LATER  # the line itself: not in the transcript yet
         if not lines:
             return None
-        note = (SOON_NOTE.format(line=named(lines), keep=kept(prompt)) if lines is compact_talk.SOON
-                else LATER_NOTE.format(line=named(lines), soon=named(compact_talk.SOON)))
+        size = compact_talk.size(transcript)
+        line, soon = named(compact_talk.sized(lines, size)), named(compact_talk.sized(compact_talk.SOON, size))
+        note = SOON_NOTE.format(line=line, keep=kept(prompt)) if lines is compact_talk.SOON else LATER_NOTE.format(line=line, soon=soon)
         return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": note}}
     text = call.get("last_assistant_message")
     if not isinstance(text, str) or not text.strip() or text.strip() == "No response requested.":
         return None
     lines = compact_talk.due(session, transcript)
-    if not lines or compact_talk.last_line(text) in lines or sent_back(transcript) >= MAX_BACK:
+    if not lines:
         return None
-    return {"decision": "block", "reason": BACK.format(line=named(lines))}
+    size = compact_talk.size(transcript)
+    if compact_talk.is_notice(compact_talk.last_line(text), lines, size) or sent_back(transcript) >= MAX_BACK:
+        return None
+    return {"decision": "block", "reason": BACK.format(line=named(compact_talk.sized(lines, size)))}
 
 
 def main():

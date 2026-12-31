@@ -19,7 +19,7 @@ full their context is.
     dev-kit-sessions stopped --id <id> [--id <id> ...]
     dev-kit-sessions turn --id <id> --evt <event id> [--push-text <text>]
     dev-kit-sessions restart request --version <V> [--clean] | ready [--version <V>] | status | clear
-    dev-kit-sessions handoff save --file <name.md> [--go | --pause] | go | request | status | clear  [--session <id>]
+    dev-kit-sessions handoff save --file <name.md> [--go | --pause] | go | line | request | status | clear  [--session <id>]
     dev-kit-sessions handoff refuse --reason "<text>" [--session <id>]
     dev-kit-sessions rekey --old <session id> --new <session id>
     dev-kit-sessions unchanged [--self <id>]
@@ -222,7 +222,8 @@ hyphen, starting with a letter or digit, else exit 1; `--go` sets `go_at` to now
 wrote its 30-second warning just before; exit 1 when nothing is saved); `request` (the watcher, for a lead that is not
 quiet) sets `asked` and prints `handoff asked: NAME`, or `handoff already asked: NAME` when it was set before (exit 1
 when nothing is saved); `status` prints `none`, `saved NAME <seconds>` (since the save) or `go NAME <seconds>` (since
-`go_at`, else since the save); `clear` removes the file (fine when absent).
+`go_at`, else since the save); `clear` removes the file (fine when absent). `line` prints the line a lead warns the owner with
+right before its `go`, with the size of its own context now, in Ukrainian and under it in English; it reads no marker.
 `save --pause` (the watcher's idle ask) leaves the session paused until its next message (compact_pause.py): the marker gets
 `"go": false, "paused": true, "paused_at": <epoch>, "session": <env CLAUDE_CODE_SESSION_ID>`, and the command prints the
 text the session ends with: the pause line, above it the count line while a question to the owner is open
@@ -2088,7 +2089,7 @@ def needs_project(args):
     (`mail read`) would say `no letters` of the wrong mailbox. Not `archive`: it writes no state, and pc-kit's
     service_session.py runs `archive --bridge` from any folder."""
     if args.action == "handoff":
-        return args.handoff_action not in ("status", "ready", "carry")
+        return args.handoff_action not in ("status", "line", "ready", "carry")
     if args.action == "restart":
         return args.restart_action != "status"
     if args.action == "mail":
@@ -2100,7 +2101,13 @@ def needs_project(args):
 GO_NOTE = ("the move starts within about a minute (a message of the owner that comes first is answered here, the move waits; "
            "a compact he asked for himself does not wait): "
            "end your turn now with no more calls; a pending move is not a failure. Until the move the very last line of every reply, "
-           f"below the count line and grey lines, is «{compact_talk.SOON[0]}» (in an English chat «{compact_talk.SOON[1]}»)")
+           "below the count line and grey lines, is «{}» (in an English chat «{}»)")
+
+
+def go_note(own, session):
+    """GO_NOTE with the notice line of the session that moves: the caller, or the one it saved the marker for."""
+    moves = own if own_marker(own, session) else session
+    return GO_NOTE.format(*compact_talk.sized(compact_talk.SOON, compact_talk.size(find_transcript(moves))))
 
 
 # A Lead has its own warning line, not the notice.
@@ -2255,6 +2262,10 @@ def cmd_handoff(args, path, records):
         args.session = found or args.session
     if args.handoff_action == "refuse":
         return cmd_refuse(args, path)
+    if args.handoff_action == "line":
+        moves = args.session or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
+        print("\n".join(compact_talk.lead_lines(compact_talk.size(find_transcript(moves)))))
+        return 0
     target = path.with_name(handoff_file_name(args.session))
     saved = read_handoff(path, args.session)
     if args.handoff_action in ("ready", "stopping", "unstop", "carry"):
@@ -2290,7 +2301,7 @@ def cmd_handoff(args, path, records):
         if pause:
             print(pause_note(args.session))
         elif go and (args.session or args.pause):  # a Lead's own --go has its own warning flow
-            print(GO_NOTE if args.session else LEAD_GO_NOTE)
+            print(go_note(own, args.session) if args.session else LEAD_GO_NOTE)
             if args.pause:
                 print(PAUSE_OFF_NOTE)
     elif args.handoff_action in ("go", "request"):
@@ -2298,12 +2309,12 @@ def cmd_handoff(args, path, records):
             print("dev-kit-sessions: no handoff is saved", file=sys.stderr)
             return 1
         if args.handoff_action == "go":
+            own = os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
             if saved.get("paused"):
                 saved = compact_pause.woken(saved, time.time())
             else:
                 saved["go"] = True
                 saved["go_at"] = time.time()
-                own = os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
                 if own_marker(own, args.session):
                     saved["session"] = own
             save(target, saved)
@@ -2311,7 +2322,7 @@ def cmd_handoff(args, path, records):
                  marker_session=args.session or None, file=saved["file"])
             print(f"handoff go: {saved['file']}")
             if args.session:  # not the Lead: its move has its own warning flow
-                print(GO_NOTE)
+                print(go_note(own, args.session))
         elif saved.get("asked"):
             print(f"handoff already asked: {saved['file']}")
         else:
@@ -3447,7 +3458,7 @@ def main(argv=None):
     handoff_when.add_argument("--pause", action="store_true", help="stand paused: the next message starts the move")
     handoff_refuse = handoff_sub.add_parser("refuse", help="refuse the move with a reason (logged, reported as critical)")
     handoff_refuse.add_argument("--reason", required=True, help="why the move would lose work or a decision")
-    for action in ("go", "request", "status", "clear"):
+    for action in ("go", "line", "request", "status", "clear"):
         handoff_sub.add_parser(action)
     for action in ("ready", "stopping", "unstop", "carry"):  # the Watcher's
         step = handoff_sub.add_parser(action)
