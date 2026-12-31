@@ -90,3 +90,17 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
 7. Near the weekly limit the reading waits; the full stop holds all.
 - Cost, estimate: a lot with no find about 0.01% of the weekly limit, with two finds 0.15-0.25% (mostly the sessions around the reading). Not measured.
 - Unproven: whether feeds give anything at all: a month of titles from the first few sources gave no find for the plugins. A run by hand over the whole collection answers it before anything is built.
+
+### The trial run, 2026-12-31 (his «Так»)
+
+- A script read the whole collection in 5 minutes: 1 source of 751 failed; 6,545 titles without repeats in 30 days (agents 3,029, Unity 1,594, algorithms 1,531, food 480).
+- Two cheap models read all titles in lots of about 400, with no tools: Sonnet and Haiku, 17 calls each, about 0.7M tokens in each, no call failed. 200 picks in all, 71 by both. 45 were chosen for opening, 42 could be read.
+- After the check against each project: ClaudeDevKit 2 finds and one thing to check, Zhratva 0 of 14, the Unity game 0 of 13. Of the three useful ones Sonnet picked all, Haiku two: titles go to Sonnet.
+  1. Claude Code's own `/doctor prompt-audit`: finds rules written for older models, dead paths and contradictions, changes nothing by itself. Evidence: the seller's toy test, about 23% cheaper; one user got 15 findings, no saving measured. Ours: no run found in the
+     records. Cheapest test: on `plugins/agent-kit/rules.md` only, count the findings the approver accepts.
+  2. Lower reasoning for `rules-kit:rule-reviewer`: a seller's test shows Sonnet 5.6 reviews almost as well at low (70.3% against 71.6%). Ours: under 1% of the spend to gain, not worth a push alone. Test: 10 past briefs at medium.
+  3. To check: prompt suggestions (the grey guess of the next message) are an extra request on the session's model, counted in the limit. Not switched off in his settings. Ceiling by the records since 2026-12-22 about 12% of the spend; the real share is not measured and is
+     lower (skipped on a cold cache, rarer when unused); whether background sessions make them is not known. Fix: `"promptSuggestionEnabled": false`; the loss is the grey hint. His settings: his yes.
+- A side find for Zhratva: the last pick of a tournament deletes the saved picks (`LunchTournament.cs:125-137`), so the test in its new idea must rebuild the pairs from the ranking (28 of 36). To pass on.
+- What it says of the design: feeds pay for ClaudeDevKit. For a narrow project a month of feeds gave nothing, the search by its own question gave one find: there the question search goes first, the feeds are read rarely. The project check is what keeps pushes rare: of 45
+  good-looking titles 3 were left.
