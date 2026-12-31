@@ -57,9 +57,9 @@ examples, one judge run (a second only for a part added or given another meaning
 - He asks to improve the page and names no remark: first write into `brief.md`, marked as yours, what that page rests on. A flaw in such a part is fixed by making it
   better or quieter, not by removing it; one dropped anyway is named in the line on what changed. Why: a round of fixes took out the signs that made a page clear.
 - The same flaw elsewhere on the page and on its sibling pages is fixed in the same round.
-- `page-drawer` makes the next version; a fresh `page-judge` gets his words verbatim, the shot he spoke about and the new one, and says whether
-  the thing he complained of is gone, and whether anything agreed, or that the page rests on, was lost. A fail goes back to the drawer with the cause, at most two
-  redraws; what is still weak is named in the caption.
+- A fresh `page-drawer` makes the next version from his words, `brief.md` with the reasons of earlier fixes, and the last version's files; only redraws in the round
+  resume it (a resumed one pays for every shot it opened). A fresh `page-judge` gets his words verbatim, the shot he spoke about and the new one: is what he complained
+  of gone, was anything agreed, or that the page rests on, lost? A fail goes back to the drawer with the cause, at most two redraws; what is still weak is named in the caption.
 - Send one picture, the best answer to his remarks, and one line on what changed. No question under a change he asked for, the next step included (an exception
   to the common rule on ending with one). A remark on the idea gets one redrawn page; several variants again only when he asks or refuses everything shown.
 - One page at a time. Work from big to small (idea, parts and words, states, colours and sizes), but these are your steps, not approvals he gives.
