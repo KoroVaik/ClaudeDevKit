@@ -55,3 +55,8 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
 - Waiting: which channels he reads.
 - He showed «KAGANOVSKY: все про AI» and its group «KAGANOVSKY AI: Chat», and asked to read the channel without joining. The address is `kgnvsk_ai` (found by search, his screenshot's post of 30 December is there):
   its posts were read by script from the public page, no sign-in. The group's address is not found; groups are not read this way (general knowledge).
+- He asked for research channels too: «Не обов'язково тільки АІ, а щось по алгоритмам, [...] те, що вірогідно може десь бути корисне». Probed 23 by script, 2026-12-31. Alive and on topic: `RecSysChannel` (reviews of recommender papers, fits Zhratva),
+  `inforetriever` (recommenders, fewer posts), `gonzo_ML` (reviews of ML papers), `llm_under_hood` (cases of building with LLMs, fits the plugins), `hacker_news_feed` (top of Hacker News). All but the last are in Russian, two of the
+  four by people of Yandex: he has not said if that suits him. No live Ukrainian or English channel of reviews found in two searches. Noise or dead: `eboutdatascience`, `algorithmica` (trading), `DeepLearning_ai`, `bytebytego` (ends 2023),
+  `ai_machinelearning_big_data` (adverts).
+- He asked if up to 1000 articles can go into one session at once. The session's view: titles and first lines of 1000, yes; full texts, no: a funnel (all titles, then the few best opened whole, then a check against the project).
