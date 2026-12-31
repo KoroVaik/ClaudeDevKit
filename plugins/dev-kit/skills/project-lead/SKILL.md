@@ -742,8 +742,8 @@ Event lines:
   No text. Each push is reported once.
 - `held: <name> | <id> | <N> min, approve Bash: <command>`: the session, mostly its helper, stands on Claude Code's own permission prompt, which only the
   owner answers; each prompt is reported once. A Manager: write the line «- **Чекає на тебе:** «<name>» - дозволити або відхилити команду» at once. A
-  «Discuss:», «Design:», «Do:» or taken-over session: no text, it stands in «Відкриті розмови» as any that waits on him. Before each later status message
-  run `dev-kit-sessions held`: a session it no longer lists is shown by its state again. Send no push of your own ([pushes.md](pushes.md), "Phone push").
+  «Discuss:», «Design:», «Do:» or taken-over session: no text, it stands in «Відкриті розмови» as any that waits on him. Before each later status message, the
+  start status included, run `dev-kit-sessions held`: a Manager it lists keeps this line, one it no longer lists is shown by its state again. Send no push of your own ([pushes.md](pushes.md), "Phone push").
   Never answer the prompt or get the same command run another way.
 - `missed: <name> | <id> | <detail>`: a Manager's `ПРОГРЕС` is overdue by its work time (night included; each due
   time is reported once), and it showed no activity or this is the third miss in a row (an active one's first two misses are not

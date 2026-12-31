@@ -120,7 +120,7 @@ something other than you, such as low memory or a retry timer; with the reason a
 пам'яті для запуску (повтор о 14:30)»), `стоїть` («- **Стоїть:** «M: Кошик» - скінчився ліміт (до 14:00)» or «- **Стоїть:** «M: Кошик» -
 сесія впала»), `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
 message lists the sessions whose state changed, plus each `готово` one until you next write to the Lead.
-Sessions that wait on you in their own chat share one line with no reason, after «Ще працюють», «- **Відкриті розмови:** «Discuss: Меню»»; a talk's own title shows that it waits. With no question to you, no words of the message say that something waits on you, save that line on a command to allow.
+Sessions that wait on you in their own chat share one line with no reason, after «Ще працюють», «- **Відкриті розмови:** «Discuss: Меню»»; a talk's own title shows that it waits. With no question to you, no words of the message say that something waits on you, save the «Чекає на тебе» line on a command to allow.
 Why: owner, 2026-12-24, the app's yellow dot on «L: Job» with no question there: «давай тоді максимально мінімізуємо оцей
 хибне спрацювання». Claude puts that dot by the words of the last message, so it can still be wrong at times.
 Measured 2026-12-24 to 30 (five leads on this rule): 5 of 133 status messages with no question got the dot (4%), against 44 of 240
