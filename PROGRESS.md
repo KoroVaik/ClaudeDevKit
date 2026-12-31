@@ -21,7 +21,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-31, 08:35 · The regular search for useful practice works for ClaudeDevKit ([feature](docs/features/find-useful-practice.md)); its first find woke the Lead at 08:27 and was pushed. «M: Пошук корисних ідей» turns the search on for Zhratva and Prishch (agreed with the owner), in the worktree `useful-practice`.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)

@@ -95,3 +95,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)
 - [ ] Check the trial limit of 40% for chats with a heavy reload after 10 compacts of such chats (dev-kit 0.1.390 or later): the cost per call and the calls between compacts against those at 33%
   ([the finding](docs/findings/custom-compact-payback.md)), the owner's remarks on them and their mistakes. Worse: back to 33% (`HEAVY_LIMIT` in `sessions.py`). [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Check live, at the next rounds of the search for useful practice: a find wakes L: Zhratva or L: Prishch (none has passed there yet), and the sources that did not answer on 2026-12-31 (27 of 507,
+  then 63 of 740, YouTube addresses among them, cause not checked) answer again; if not, find the cause. [Find useful practice](docs/features/find-useful-practice.md)
