@@ -50,3 +50,5 @@ His words, 03:01, with a shot of «Discuss: Пошук корисних ідей
 - MOVE idle, by figures of 117 such questions since November: 107 were answered within 50 minutes, 10 were not. A late «Так» on a cold cache costs about twice the context (419 thousand units at 222 thousand tokens, some 700 at 346); a pause costs
   129 for the notes and about 184 for the first 8 calls of the new chat, 313 together. So it pays above some 160 thousand tokens when the answer does come late; of the 10, at least 3 did in the same chat, and 4 were moved.
   So an `asked` talk is still paused at 50 minutes (its chat stays readable), a `closed` one is not: no answer is awaited there.
+
+Scripts of the measurements, for the backlog check of the trial (from `plans/compact-size/`; state files go to a scratch folder): `scan_moves.py <s.pkl>` (chats of 9 days), then `reread_and_cost.py <s.pkl> <this folder> <r.pkl>`, then `limit_table.py <r.pkl>`; `late_yes.py` alone (4 min, in the background).
