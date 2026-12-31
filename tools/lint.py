@@ -15,7 +15,10 @@ import migrations  # noqa: E402  the migrations list is validated by the code th
 import scheduled_wakes  # noqa: E402  the schedule lines are validated by the code that reads them
 import run_app  # noqa: E402  the run-app and stop-app lists are validated by the code that runs them
 sys.path.append(str(Path(__file__).resolve().parent.parent / "plugins" / RULES_PLUGIN / "scripts"))
-import practice_sources  # noqa: E402  the useful-practice section is validated by the code that reads it
+try:
+    import practice_sources  # the useful-practice section is validated by the code that reads it
+except ModuleNotFoundError:  # a marketplace without the rules plugin
+    practice_sources = None
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REFERENCE = re.compile(r"^([\w-]+):([\w.-]+)$")
 SEPARATOR = re.compile(r"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")
@@ -540,7 +543,7 @@ def check_profile(root, plugins, core_slots, profile, findings):
         findings.error(where, f"documentation section: {message}")
     for line in scheduled_wakes.parse(text)[1]:
         findings.error(where, f"schedule section: bad line: {line}")
-    for message in practice_sources.profile_errors(text):
+    for message in practice_sources.profile_errors(text) if practice_sources else []:
         findings.error(where, f"useful-practice section: {message}")
     for heading in headings(text):
         if heading not in PROFILE_SECTIONS_SKIPPED and not role_exists(root, plugins, heading):
