@@ -8,6 +8,7 @@ into the new chat word for word, answered messages apart from the open ones.
 A message that comes between the stop and the load is held by `hooks/autostart-gate.py`: right before the stop the Watcher
 turns the marker into a woken one (`stopping`), as if a pause ended (compact_pause.py), and `unstop` takes it back.
 Standard library only: hooks import this at every prompt."""
+import json
 import re
 import sys
 import time
@@ -26,6 +27,9 @@ SIZE_RE = re.compile(r"(?:, зайнято (\d+) тис\. токенів|, (\d+)
 SIZE_SLACK = 50  # thousand tokens the figure of a reply may differ from the size now: it grows within one turn
 LEAD_LINES = ("Компакт: {} тис. токенів (30 с)", "Compact: {}k tokens (30 s)")
 LEAD_NO_SIZE = ("Компакт: за 30 с", "Compact: in 30 s")
+CLOSE_ASK_RE = re.compile(r"Це все, що хотів обговорити\?|Закриваємо\?")  # project-lead's discuss.md and interaction.md
+CLOSED_RE = re.compile(r"^\*\*(?:Обговорення закрито|Сесію закрито|Session closed):\*\* ", re.M)
+HANDED_RE = re.compile(r"(?:Готово: Lead зіллє роботу|Done: Lead merges, closes)")  # a Manager's line after its whole ГОТОВО, never after a part
 READ_MIN, READ_MAX = mailbox.TALK_AFTER_REPLY, 60  # seconds a reply stays on the screen before the chat is cleared
 WORDS_PER_S = 3
 FILL = b"FILL self: "
@@ -80,6 +84,41 @@ def lead_lines(thousands):
     """The grey line a Lead warns the owner with 30 seconds before its compact, in Ukrainian and in English."""
     texts = LEAD_NO_SIZE if thousands is None else tuple(line.format(thousands) for line in LEAD_LINES)
     return tuple("$\\color{5F6875}{\\small\\textsf{" + text + "}}$" for text in texts)
+
+
+def text_end(text):
+    """What a reply says of the end of its talk: 'asked' (its one question is whether the talk ends), 'closed' (the talk or a
+    Manager's task is over and only the Lead's merge is ahead), 'same' (it says nothing new: a service line, or the count line
+    of the one question above), '' (the talk goes on)."""
+    from unchanged_line import question_count
+    if not hasattr(question_count, "shown"):  # no agent-kit
+        return ""
+    text = without_notice(text)
+    if CLOSED_RE.search(question_count.old_form(text)) or HANDED_RE.search(text):
+        return "closed"
+    questions = question_count.shown(text)[0]
+    count = question_count.count_line(text)
+    if any(CLOSE_ASK_RE.search(question) for question in questions):
+        return "asked" if len(questions) == 1 and (count is None or count.n == 1) else ""
+    if count is not None:
+        return "same" if count.n == 1 and not questions else ""
+    return "same" if not text or text == "No response requested." or question_count.is_service(text) else ""
+
+
+def ended(rows):
+    """'asked', 'closed' or '' for a chat whose transcript entries come newest first: nothing is worth a compact once the talk
+    waits only for his «так» to its end, or for the Lead's merge. A message of his after that, or an order of the Lead, opens it again."""
+    for entry in rows:
+        if entry.get("isSidechain"):
+            continue
+        if entry.get("type") == "assistant":
+            state = text_end(mailbox._reply_text(entry))
+            if state != "same":
+                return state
+        elif mailbox._owner_text(entry) or not mailbox._has(entry, "tool_result") and any(
+                "Не зливаю" not in rest[:40] for rest in json.dumps(entry, ensure_ascii=False).split("ВКАЗІВКА - ")[1:]):
+            return ""
+    return ""
 
 
 def without_notice(text):

@@ -3609,6 +3609,9 @@ function Invoke-TaskMoveAsks($Targets) {
             continue
         }
         if (Get-TaskMarker $x) { Write-Decision $x.Name 'move_ask' 'marker_exists' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
+        # Closed: no message comes, so a pause would only cost. One that waits for his yes is paused: a late yes on a cold cache costs more
+        # (docs/findings/custom-compact-payback.md, "A talk that waits only for its end").
+        if ((Get-TalkEnd $tsid) -ceq 'closed') { Write-Decision $x.Name 'move_ask' 'talk_closed' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
         $item = New-WakeItem $x.Name 'task' 'move'
         $item.Lines = @(Get-MoveLine ([string]$x.Record.worktree) ([string]$x.Entry.sessionId)); $item.Kinds = @('move')
         Add-PendingItem $item
@@ -3643,7 +3646,15 @@ function Invoke-SessionFillAsks($Targets, $Fills) {
     }
 }
 
-# Whether the fill ask $Item may still go (a repeated send too): the session is the same one and has saved no handoff since. Else it
+# How the chat of a session ends (`sessions.py ended`: compact_talk.py): 'asked' (only the owner's yes to the end of the talk is open),
+# 'closed' (over, or a Manager's work handed in), else '' (a failed call too).
+function Get-TalkEnd([string]$SessionId) {
+    $r = Invoke-Sessions @('ended', '--id', $SessionId)
+    if ($r.Code -eq 0 -and $r.Out.Trim() -cmatch '^(asked|closed)$') { return $Matches[1] }
+    return ''
+}
+
+# Whether the fill ask $Item may still go (a repeated send too): the session is the same one, has saved no handoff since and its talk is not at its end. Else it
 # is dropped; `check` prints the line again while it still holds.
 function Test-FillAskStillDue($Item, $T) {
     $why = ''
@@ -3651,6 +3662,7 @@ function Test-FillAskStillDue($Item, $T) {
     else {
         $x = Get-RegistrySessions | Where-Object { [string]$_.Entry.sessionId -ceq [string]$T.SessionId } | Select-Object -First 1
         if ($x -and (Get-TaskMarker $x)) { $why = 'handoff saved' }
+        elseif (Get-TalkEnd ([string]$T.SessionId)) { $why = 'talk ended' }
     }
     if (-not $why) { return $true }
     Remove-WakeItem $Item $why

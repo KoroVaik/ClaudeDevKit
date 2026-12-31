@@ -233,7 +233,7 @@ text the session ends with: the pause line, above it the count line while a ques
 with no `--pause` ends the pause.
 
 `handoff ready|stopping --id <session id>` is the Watcher's look right before it stops a session to move it
-(compact_talk.py): `wait <seconds> unanswered` (his last message has no answer yet), `wait <seconds> reading` (he reads the
+(compact_talk.py): `wait <seconds> unanswered` (his last message has no answer yet), `wait 0 ended` (the talk is at its end, compact_talk.ended: the marker and the `fill` mark are removed, no move comes), `wait <seconds> reading` (he reads the
 reply), else `ready`; `stopping --name N` then also turns the marker into a woken one, so a message that comes during the move
 is held and answered in the new chat; `--force` skips the look. `unstop` takes that back (`unstopped`; `held` when a message
 is held already: the marker stays and the move goes on). `carry --id I --since <epoch> [--cut]` prints what was said
@@ -1150,6 +1150,19 @@ def fill_limit(transcript, tokens, window, limit=FILL_LIMIT):
     return HEAVY_LIMIT if loaded is not None and loaded > HEAVY_TOKENS else limit
 
 
+def talk_end(transcript):
+    """How the chat of a transcript ends: 'asked', 'closed' (compact_talk.ended), or '' when it goes on or cannot be read."""
+    try:
+        return compact_talk.ended(itertools.islice(tail_entries(transcript, attachments=True), ANSWER_ENTRIES)) if transcript else ""
+    except OSError:
+        return ""
+
+
+def cmd_ended(args, path, records):
+    print(talk_end(find_transcript(args.id)) or "open")
+    return 0
+
+
 def cmd_fill_self(args):
     own = args.self or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
     if not own:
@@ -1209,7 +1222,8 @@ def cmd_fill(args, path, records):
         tokens, model = usage
         window = args.window or window_for(model)
         percent = tokens / window
-        flag = " OVER" if percent >= fill_limit(transcript, tokens, window, args.limit) else ""
+        over = percent >= fill_limit(transcript, tokens, window, args.limit)
+        flag = " OVER" if over and not talk_end(transcript) else ""
         if args.over_only and not flag:
             continue
         print(f"{record['name']} | {record['id']} | {tokens} tokens | window {window} | {percent:.0%}{flag}")
@@ -2244,6 +2258,15 @@ def cmd_move_step(args, target, saved):
             print("unstopped")
         return 0
     woken = compact_pause.state_of(saved) == "woken" and not compact_talk.began(saved)  # a message waits for this move
+    if not (woken or getattr(args, "force", False)) and target.stem != "handoff" and talk_end(transcript):
+        # The go came before the talk's end: nothing is left to move for. New work of his is told of the limit again.
+        target.unlink(missing_ok=True)
+        marks = read_map(target.with_name(DELIVERED))
+        for sid in {args.id, str(saved.get("session") or ""), target.stem.removeprefix("handoff-")}:
+            if isinstance(marks.get(sid), dict) and marks[sid].pop("fill", None):
+                write_map(target.with_name(DELIVERED), marks)
+        print("wait 0 ended")
+        return 0
     if not (woken or getattr(args, "force", False)):
         left, why = compact_talk.wait(itertools.islice(rows(), ANSWER_ENTRIES), at)
         if why:
@@ -2602,7 +2625,7 @@ def cmd_check(args, path, records):
                             fill_limit(transcript, usage[0], window, args.fill_limit))
         if low is not None:
             lowered[wanted] = f"fill:{low}"
-        if due:
+        if due and not talk_end(transcript):  # a talk at its end is not moved for one «так»
             lines.append(event_line("fill", record.get("name"), wanted, f"{usage[0] / window:.0%} of {window}", "fill"))
     if lowered:
         known = read_map(path.with_name(DELIVERED))  # read anew: a mark may have come since
@@ -3504,6 +3527,8 @@ def main(argv=None):
     owner_wrote.add_argument("--since", type=float, required=True, help="epoch seconds")
     sub.add_parser("now", help="the local time HH:MM for the first title of a Lead message")
     unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
+    ended = sub.add_parser("ended", help="whether a chat is at its end: asked (only his yes to the end is open), closed, or open")
+    ended.add_argument("--id", required=True, help="the full session id")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")
     quiet.add_argument("--id", required=True, help="the full session id")
     quiet.add_argument("--minutes", type=float, default=QUIET_MINUTES,
@@ -3571,7 +3596,7 @@ def main(argv=None):
             return cmd_estimate_basis(args)
         if args.action == "owner-wrote":
             return cmd_owner_wrote(args)
-        stateless = args.action in ("limited", "stopped", "turn", "size", "release", "quiet", "unchanged", "now", "schedule")  # no project state: transcripts or a file
+        stateless = args.action in ("limited", "stopped", "turn", "size", "release", "quiet", "ended", "unchanged", "now", "schedule")  # no project state: transcripts or a file
         project = (args.project or ".") if stateless else project_of(args)
         if project is None and needs_project(args):
             print(f"dev-kit-sessions: {args.project or os.getcwd()!r} is in the Claude folder or in no repository, not in a "
@@ -3588,7 +3613,7 @@ def main(argv=None):
         return {"add": cmd_add, "end": cmd_end, "archive": cmd_archive, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
                 "others": cmd_others, "state": cmd_state, "answers": cmd_answers, "watch": cmd_watch, "check": cmd_check, "mark": cmd_mark,
                 "size": cmd_size, "limited": cmd_limited, "stopped": cmd_stopped, "turn": cmd_turn, "release": cmd_release,
-                "quiet": cmd_quiet, "unchanged": cmd_unchanged, "now": cmd_now, "mail": cmd_mail, "schedule": cmd_schedule}[args.action](args, path, records)
+                "quiet": cmd_quiet, "ended": cmd_ended, "unchanged": cmd_unchanged, "now": cmd_now, "mail": cmd_mail, "schedule": cmd_schedule}[args.action](args, path, records)
     except Unreadable as exc:
         print(f"dev-kit-sessions: {exc}", file=sys.stderr)
         return 2

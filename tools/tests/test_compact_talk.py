@@ -232,6 +232,49 @@ class StateTests(unittest.TestCase):
         self.assertIn(later, self.stop("Помічник ще працює.")["reason"])
         self.assertIsNone(self.stop("Помічник ще працює.\n\n" + later))
 
+    END = "$\\color{D9A05B}{\\bullet}$ **Кінець розмови:** усе готово. Це все, що хотів обговорити?"
+    COUNT = "$\\color{D9A05B}{\\bullet}$ **Чекаю на тебе (%d):** кінець розмови"
+    HANDED = "**Done:** x.\n\n$\\color{5F6875}{\\small\\textsf{Done: Lead merges, closes (by 14:05)}}$"
+
+    # protects: Rule
+    def test_a_talk_that_waits_only_for_its_end_is_at_its_end(self):
+        # Owner, 2026-12-31: «Компактить немає сенсу вже дефакто завершену розмову».
+        def peer(at, text):
+            return {"type": "user", "timestamp": stamp(at), "origin": {"kind": "peer", "body": text}, "message": {"content": text}}
+        ask, end = owner(NOW - 100, "роби"), reply(NOW - 90, "**Готово:** злито.\n\n" + self.END)
+        check = self.END.replace("Це все, що хотів обговорити?", "Закриваємо?")
+        for state, rows in (
+                ("asked", [ask, end]), ("asked", [ask, reply(NOW - 90, check)]),
+                ("asked", [ask, reply(NOW - 90, "**Питання:**\n\n1. Це все, що хотів обговорити?\n\n**Чекаю на тебе (1):** кінець розмови - так чи ні?")]),
+                ("asked", [ask, end, peer(NOW - 80, "ДО ВІДОМА - x"), reply(NOW - 70, self.COUNT % 1), reply(NOW - 60, "No response requested.")]),
+                ("asked", [ask, reply(NOW - 90, self.END + "\n\n" + SOON)]),
+                ("closed", [ask, end, owner(NOW - 50, "Так."), reply(NOW - 40, "**Обговорення закрито:** решту вливає Lead")]),
+                ("closed", [ask, reply(NOW - 90, self.HANDED)]),
+                ("closed", [ask, reply(NOW - 90, self.HANDED), peer(NOW - 80, "ВКАЗІВКА - Не зливаю: брудна копія")]),
+                ("", [ask, reply(NOW - 90, self.HANDED), peer(NOW - 80, "ВКАЗІВКА - частина 3")]),
+                ("", [ask, end, owner(NOW - 50, "Зроби ще одне")]), ("", [ask, end, queued(NOW - 50, "ще одне")]),
+                ("", [ask, end, owner(NOW - 50, "Зроби ще одне"), reply(NOW - 40, self.COUNT % 1)]),
+                ("", [ask, reply(NOW - 90, self.END + "\n\n" + self.COUNT % 2)]),
+                ("", [ask, reply(NOW - 90, "$\\color{D9A05B}{\\bullet}$ **1. Меню:** два види. Перший?\n\n" + self.END.replace("**Кін", "**2. Кін"))]),
+                ("", [ask, reply(NOW - 90, "Відповідь.")]), ("", [])):
+            with self.subTest(state=state, rows=[row["type"] for row in rows], last=str(rows[-1:])[-90:]):
+                self.assertEqual(state, compact_talk.ended(newest_first(*rows)))
+
+    # protects: Rule
+    def test_a_go_given_before_the_end_of_the_talk_is_dropped_and_the_limit_counts_anew(self):
+        path = self.go()
+        marks = self.project / sessions.DELIVERED
+        marks.write_text(json.dumps({SID: {"fill": "fill:346000", "gone": "x"}}), encoding="utf-8")
+        at = time.time()
+        self.rows(owner(at - 900, "так"), reply(at - 800, self.END))
+        self.assertIsNone(self.stop(self.END), "the question of the end needs no notice")
+        self.assertEqual("wait 0 ended", self.step("stopping"))
+        self.assertFalse(path.exists())
+        self.assertEqual({SID: {"gone": "x"}}, json.loads(marks.read_text(encoding="utf-8")))
+        self.go()
+        self.rows(owner(at - 900, "так"), reply(at - 800, self.END), owner(at - 700, "ще"), reply(at - 600, "Зроблено."))
+        self.assertEqual("ready", self.step("stopping"), "new work: the move goes on")
+
     # protects: Rule
     def test_a_leads_warning_names_the_size_and_is_no_running_work(self):
         import unchanged_line

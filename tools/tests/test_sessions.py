@@ -151,6 +151,26 @@ class SessionsTestCase(unittest.TestCase):
         chat(load, 214000, 340000)
         self.assertIn("OVER", self.run_main("fill", "--limit", "0.3")[1], "a limit given by hand stands")
 
+    # protects: Rule
+    def test_a_talk_at_its_end_is_not_told_of_its_fill(self):
+        # Owner, 2026-12-31: a talk got the compact 20 s after it asked «Це все, що хотів обговорити?».
+        self.add("a1")
+        self.live_list("a1")
+        def chat(*texts):
+            rows = []
+            for kind, text in texts:
+                row = self.assistant(0, 0, 340000, model="claude-opus-5-6") if kind == "a" else {"type": "user", "origin": {"kind": "human"}, "message": {}}
+                row["message"]["content"] = [{"type": "text", "text": text}]
+                rows.append(row)
+            self.transcript("a1", rows)
+        end = ("a", "$\\color{D9A05B}{\\bullet}$ **Кінець розмови:** готово. Це все, що хотів обговорити?")
+        for texts, told, word in (([("u", "роби"), end], False, "asked"), ([end, ("u", "ще одне"), ("a", "Зроблено.")], True, "open")):
+            with self.subTest(word):
+                chat(*texts)
+                self.assertEqual(told, "fill | " in self.run_main("check", "--id", "a1")[1])
+                self.assertEqual(told, "OVER" in self.run_main("fill")[1])
+                self.assertEqual((0, word + "\n"), self.run_main("ended", "--id", "a1"))
+
     def test_fill_one_million_model(self):
         self.add("a1")
         self.transcript("a1", [self.assistant(0, 0, 300000, model="claude-opus-4-6[1m]")])

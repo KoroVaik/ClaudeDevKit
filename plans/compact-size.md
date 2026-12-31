@@ -39,3 +39,14 @@ Part 1: tests pass and a real or replayed notice of each kind shows the right fi
   thousand tokens a chat at most (not proved, so not built). Sending the reading to a helper cannot be replayed: agent-kit's rule already asks it over 100 lines, and the session did not follow it.
 - Proposed: a session that holds over 200 thousand tokens after its first 20 calls since a move gets the limit 45% in place of 33%. The Lead said yes to 40%, as a trial (2026-12-31); it comes on the branch `c/compact-size-2`.
 - Spend: ~0.2% of the weekly limit, estimate; API: 0 USD.
+
+## Part 3: no compact of a talk at its end (from the Lead, 2026-12-31)
+
+His words, 03:01, with a shot of «Discuss: Пошук корисних ідей»: «Компактить немає сенсу вже дефакто завершену розмову». That talk asked «Це все, що хотів обговорити?» at 02:57:33, got `FILL self` 20 s later and was cleared at 02:58 (346 thousand tokens).
+
+- The sign is read by script from the last reply (`compact_talk.ended`): `asked` (the one open question is «Це все, що хотів обговорити?» or «Закриваємо?»), `closed` («Обговорення закрито», «Сесію закрито», a Manager's line «Lead merges, closes» after its whole `ГОТОВО`).
+  His next message or a `ВКАЗІВКА` of the Lead (but «Не зливаю») opens the talk again, and the usual limit holds.
+- FILL: `check` gives no line, a held one is dropped at delivery. A `--go` given before the end is dropped with its marker and its `fill` mark. A compact he asked for himself still runs.
+- MOVE idle, by figures of 117 such questions since November: 107 were answered within 50 minutes, 10 were not. A late «Так» on a cold cache costs about twice the context (419 thousand units at 222 thousand tokens, some 700 at 346); a pause costs
+  129 for the notes and about 184 for the first 8 calls of the new chat, 313 together. So it pays above some 160 thousand tokens when the answer does come late; of the 10, at least 3 did in the same chat, and 4 were moved.
+  So an `asked` talk is still paused at 50 minutes (its chat stays readable), a `closed` one is not: no answer is awaited there.

@@ -14,9 +14,11 @@ TAIL_BYTES = 60_000
 MARK = "Compact notice hook:"
 BACK = (MARK + " this chat is about to be cleared by the custom compact, and your reply does not end with the notice as it must be now. The owner "
         "already saw the reply: do not repeat it. Send only this line (and what another hook asks for now, above it): {line}")
+END_NOTE = ("A reply that asks only whether the talk ends, or says it is closed or handed in, goes without the line: no compact comes then, "
+            "and no handoff is saved for it.")
 SOON_NOTE = ("The custom compact of this chat comes by itself once this message is answered and read. Answer it here as usual{keep}. Work of more than about "
              "a minute is not started here: say in one line that you do it right after the compact. The very last line of the reply, "
-             "below the count line and grey lines: {line}")
+             "below the count line and grey lines: {line}. " + END_NOTE)
 KEPT = "; the new chat gets the message and your reply word for word, so do not write the handoff again"
 OTHER_KEPT = (", then add what it says, what you did and what is left to do to the saved handoff file: the Watcher brings only the "
               "owner's own messages into the new chat")
@@ -24,7 +26,7 @@ OTHER_KEPT = (", then add what it says, what you did and what is left to do to t
 NOT_HIS = ("<cross-session-message", "Another Claude session sent a message", "[EVT-", "[SELF-PUSH]", "Scheduled wake ",
            "<task-notification", "<system-reminder", "<agent-message", "[SYSTEM NOTIFICATION")
 LATER_NOTE = ("Until the custom compact asked for by the `FILL self:` line happens, the very last line of every reply, below the count "
-              "line and grey lines, is: {line} (after `handoff save --go`: {soon})")
+              "line and grey lines, is: {line} (after `handoff save --go`: {soon}). " + END_NOTE)
 
 
 def named(lines):
@@ -84,6 +86,8 @@ def handle(call):
     text = call.get("last_assistant_message")
     if not isinstance(text, str) or not text.strip() or text.strip() == "No response requested.":
         return None
+    if compact_talk.text_end(text) in ("asked", "closed"):
+        return None  # the end of the talk: the compact is dropped
     lines = compact_talk.due(session, transcript)
     if not lines:
         return None
