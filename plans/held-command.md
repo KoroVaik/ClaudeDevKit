@@ -1,0 +1,40 @@
+# A command held for permission stops a session unseen
+
+Status: agreed as a defect 2026-12-31 (found by the Lead from the owner's phone shot), not started.
+
+## Owner's words
+
+2026-12-31, 11:20, with a phone shot of «Discuss: Моніторинг Claude» (MyLife) asking «Claude хоче виконати команду» with «Дозволити один раз» / «Відхилити»: «Перевір чого вилізло це».
+
+## What was found (checked)
+
+- The session runs in `bypassPermissions`. Its helper `design-kit:page-drawer` sent a Bash command at 03:05:39 local time; the result came at 11:16:59, after the owner allowed it: 8 h 11 min of standing.
+  Record: `~/.claude/projects/C--Users-korov-MyRepositories-MyLife--claude-worktrees-claude-monitor/8fff4eb6-86eb-4184-b20a-24d489681f84/subagents/agent-a558d475f0d81c10e.jsonl`, 02:05:39Z.
+- The command: a quoted heredoc (`<<'EOF'`) of about 6900 characters of JS (backticks, `${...}`, backslashes) written to a file, then `node ... && rm <literal absolute path>`. Claude Code 2.1.358 cannot read it surely and asks in any mode.
+- Replayed headless (haiku, `bypassPermissions`, only a hook that swaps the command in): the raw command and a cut one (only the heredoc and an `rm`) are refused with "This command could not be checked for dangerous rm operations: the
+  shell may read it differently than it was parsed"; the raw one with its `rm` taken out is refused too ("can't be sure it read this command the way the shell will"). With a one-line body, with 8000 characters of plain text, and with the same
+  body whose backticks, backslashes and `$` were replaced, it runs. So the signs in the body are the cause, not the length and not the `rm` alone. Variants and outputs: `C:/Users/korov/.claude/jobs/e173b177/tmp/hold/`
+  (`*.cmd`, `*.out`, `swap.py`, `proj/`). Which sign exactly: not found yet.
+- Two minutes earlier the same helper sent a like command of 12900 characters and it ran: `plugins/agent-kit/hooks/windows-traps.py` moves a quoted heredoc body into a file, but only over `HEREDOC_LIMIT = 7000`. The held one was just under it.
+- Nobody was told: the watcher and the session tools know no permission prompt (no mention in `plugins/pc-kit/scripts` or `plugins/dev-kit/scripts`), the title showed `(>)` as if it worked, and the self-push at 08:05 asked for «відповідь (5 год)»,
+  which no question waited for. On 2.1.336 such a prompt timed out by itself after about 2 minutes (`plugins/dev-kit/claude-facts.md`, "An rm with a variable path asks for permission even in bypassPermissions"); here it did not.
+
+## What to do
+
+1. Find the smallest body that is held (cheap headless runs as above), then make the hook move every quoted heredoc body that would be held, whatever its length, as it moves long ones now: only in `bypassPermissions`, and never a body a shell
+   runs. This must not loosen the guard: a dangerous `rm` outside the body is still held, and `variable-rm.py` works as before. If the only way would loosen it, ask the Lead.
+2. A session that stands on a permission prompt, its own or a helper's, is noticed within a few minutes: find where the state shows (`claude agents --json`, `state.json`, the transcript, the daemon log; a throwaway background session can hold such
+   a prompt), then the watcher tells it. The owner gets one push that names what waits (a command to allow in <session>), the title does not show `(>)`, and no push asks for an answer nobody waits for. Its lead is told as for a stuck session. Fit it into
+   the existing pushes and marks ([Push fewer times](../docs/features/fewer-pushes.md), [Session titles show open questions](../docs/features/session-titles-show-state.md)).
+3. Bring the facts file up to date through `dev-kit:facts-keeper`: this hold, and that the prompt no longer times out by itself.
+
+No live session of the owner is touched, and no test push reaches him.
+
+## Success criterion
+
+The recorded command, sent through the real hook in a headless `bypassPermissions` run, is not held, while `rm` cases held before still are. In a throwaway background session a held command is reported by the watcher within a few minutes (dry run of
+the push). Tests for both.
+
+## Spend
+
+Not started.

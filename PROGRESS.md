@@ -21,6 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- 2026-12-31 · «M: Запит дозволу вночі»: a helper's harmless command stood 8 hours on a permission prompt and nobody was told ([plan](plans/held-command.md)).
 - 2026-12-31 · «M: Ціна нашого процесу» compares today's full process with a light path on about 10 finished medium tasks ([plan](plans/process-cost.md)); agreed with the owner, it changes no rule.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
