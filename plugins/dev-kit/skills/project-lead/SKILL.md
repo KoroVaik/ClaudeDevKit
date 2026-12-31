@@ -780,7 +780,8 @@ when it needs the handshake of "Restart for a plugin update". No message to the 
 On an owner message or a Manager report run `dev-kit-sessions fill` and, for the Lead itself, `dev-kit-sessions fill --self`
 (an OVER line starts "Restart the Lead"; the watcher's `FILL self: ...` line does the same, so a missed run costs nothing).
 
-The fill limit is 0.33 (a third of the context window; owner, 2026-11-23: less spend on long sessions). The script takes the window from the Manager's model as Claude Code runs it
+The fill limit is 0.33 (a third of the context window; owner, 2026-11-23: less spend on long sessions), or 0.40 for a chat that held over 200 thousand tokens
+after its first 20 answers since a move; the script counts which (`docs/findings/custom-compact-payback.md` of the plugin repo). The script takes the window from the Manager's model as Claude Code runs it
 (`plugins/dev-kit/claude-facts.md`, "Context window by model"); `--window` overrides it. For each
 line marked OVER of a Manager, do nothing while its handoff file name has not come: the watcher sent it the order; still OVER with no
 file name at its next report, send the order yourself. An OVER line of a «Discuss:», «Design:» or «Interaction:» session needs nothing from the

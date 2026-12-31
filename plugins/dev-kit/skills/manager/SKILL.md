@@ -110,8 +110,8 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   that handoff, and it answers the message in the same turn. Why: a session moved in advance paid for a new start and went
   cold again before anyone wrote. A refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
-  «Discuss:», «Design:» or «Interaction:» session does the same; on a `FILL self: ...` line (its context passed a third
-  of its window) it saves with `--go` and moves at once. A Manager gets `FILL save: ...` from the watcher instead and does what it
+  «Discuss:», «Design:» or «Interaction:» session does the same; on a `FILL self: ...` line (its context passed
+  the fill limit) it saves with `--go` and moves at once. A Manager gets `FILL save: ...` from the watcher instead and does what it
   says as its Lead's order: it saves with no `handoff save` and sends the Lead the file name; the Lead starts the fresh Manager. Why:
   `docs/features/catch-wasted-work.md` of the plugin repo.
   `--go` also ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
