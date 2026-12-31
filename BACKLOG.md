@@ -5,6 +5,8 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
+- [ ] Write into the Lead's rules what it does on a `held:` line (a session stands on a permission prompt): the draft was rejected twice because other places clash with it; the draft and all
+  the places to change together: [plans/held-command.md](plans/held-command.md), «Open». [Push fewer times](docs/features/fewer-pushes.md)
 - [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests. Not settled by 2026-12-25, when the week stood at
   98-99%: about an hour later Claude's own count fell to 84%, so the rest of that week proves nothing. [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
 - [ ] Check live: at a forced move of a busy session the new session gets the owner's later messages verbatim. The rest is seen: on 2026-12-27 a busy talk was moved 35 s
@@ -97,3 +99,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   ([the finding](docs/findings/custom-compact-payback.md)), the owner's remarks on them and their mistakes. Worse: back to 33% (`HEAVY_LIMIT` in `sessions.py`). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live, at the next rounds of the search for useful practice: a find wakes L: Zhratva or L: Prishch (none has passed there yet), and the sources that did not answer on 2026-12-31 (27 of 507,
   then 63 of 740, YouTube addresses among them, cause not checked) answer again; if not, find the cause. [Find useful practice](docs/features/find-useful-practice.md)
+- [ ] Check live (dev-kit 0.1.391, pc-kit 0.1.134 or later): at the next real permission prompt in a background session the owner's phone gets one push after about 3 minutes and the title shows
+  `(1!)`; not tried: two helpers of one session on prompts at once. [Push fewer times](docs/features/fewer-pushes.md)
