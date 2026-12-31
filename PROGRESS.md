@@ -22,6 +22,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## In flight
 
 - 2026-12-31 · A hand step of the owner («Можна зробити»), by 2027-01-05: sign in to Claude on the PC again, the file «Claude sign-in» in the folder «Claude» on the desktop; the sign-in ends on 2027-01-09. Done when `claude auth status` shows a later `loginExpiresAt`; then the file is deleted. A one-shot reminder is set for 2027-01-05, 12:07.
+- 2026-12-31 · «M: Коротша назва Do»: new sessions for work by hand with the owner are titled «Do: ...» in place of «Interaction: ...» ([plan](plans/do-prefix.md)).
 - 2026-12-31 · «M: Ціна нашого процесу» compares today's full process with a light path on about 10 finished medium tasks ([plan](plans/process-cost.md)); agreed with the owner, it changes no rule.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
@@ -31,4 +32,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-31 · «Lead»: Коротша назва: «Interaction:» з'їдає 12 знаків назви, «Do:» - лише 3. Називати нові такі сесії «Do: ...»?
+Nothing is open.
