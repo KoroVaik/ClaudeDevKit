@@ -35,7 +35,7 @@ agreed) and either ideas for variants or the owner's remarks on a version. Write
 
 - One self-contained HTML file per variant, `v<n>/<variant>.html`: styles inside, no outside files, fonts or scripts it needs to be read, with
   `<meta name="viewport" content="width=device-width, initial-scale=1">` (without it a phone shot comes out tiny). All variants show the same data.
-- The page's first question is answered at a glance, without reading: one thing leads, by size and place. Weight follows importance; two halves never compete.
+- The page's first question is answered at a glance, without reading: one thing leads, by size and place. Weight follows importance; two halves never compete. Items of one kind look the same unless the page says why one differs; rank alone is no reason.
 - One accent, colour only by meaning, and a word with every colour. Few text sizes. Gaps inside a group are clearly smaller than gaps between groups.
 - Groups of different meaning are told apart at first glance by form or surface, not by a heading alone.
 - Nothing touches or leaves the edge of the screen while the rest keeps a margin: it reads as a cut page.
