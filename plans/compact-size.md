@@ -37,8 +37,9 @@ Part 1: tests pass and a real or replayed notice of each kind shows the right fi
 - Part 1 built: `compact_talk.sized` and `is_notice` (the hook gives the figure; up to 50 thousand off is let through), `dev-kit-sessions handoff line` for a Lead's own line. The rule edit is approved.
 - Part 2 measured: [the finding](../docs/findings/custom-compact-payback.md), "Why some sessions compact too often". The cause is new reading of code by the session itself; repeats are 29% of it, and a better handoff could spare about 15
   thousand tokens a chat at most (not proved, so not built). Sending the reading to a helper cannot be replayed: agent-kit's rule already asks it over 100 lines, and the session did not follow it.
-- Proposed: a session that holds over 200 thousand tokens after its first 20 calls since a move gets the limit 45% in place of 33%. The Lead said yes to 40%, as a trial (2026-12-31); it comes on the branch `c/compact-size-2`.
-- Spend: ~0.2% of the weekly limit, estimate; API: 0 USD.
+- Proposed: a session that holds over 200 thousand tokens after its first 20 calls since a move gets the limit 45% in place of 33%. The Lead said yes to 40%, as a trial (2026-12-31). Built; this file and its scripts stay until the check of the trial in the backlog.
+- Part 3 built. The rule edit is approved (a first reject found that the end of a talk dropped the owner's own compact, and that a Manager told «Не зливаю» counted as working; both mended).
+- Spend: ~0.4% of the weekly limit, estimate; API: 0 USD.
 
 ## Part 3: no compact of a talk at its end (from the Lead, 2026-12-31)
 
@@ -46,7 +47,7 @@ His words, 03:01, with a shot of «Discuss: Пошук корисних ідей
 
 - The sign is read by script from the last reply (`compact_talk.ended`): `asked` (the one open question is «Це все, що хотів обговорити?» or «Закриваємо?»), `closed` («Обговорення закрито», «Сесію закрито», a Manager's line «Lead merges, closes» after its whole `ГОТОВО`).
   His next message or a `ВКАЗІВКА` of the Lead (but «Не зливаю») opens the talk again, and the usual limit holds.
-- FILL: `check` gives no line, a held one is dropped at delivery. A `--go` given before the end is dropped with its marker and its `fill` mark. A compact he asked for himself still runs.
+- FILL: `check` gives no line, a held one is dropped at delivery. A `--go` given before the end is dropped with its marker and its `fill` mark. A compact he asked for himself still runs: only a go that answers an ask of the Watcher is dropped (`--by-watcher`).
 - MOVE idle, by figures of 117 such questions since November: 107 were answered within 50 minutes, 10 were not. A late «Так» on a cold cache costs about twice the context (419 thousand units at 222 thousand tokens, some 700 at 346); a pause costs
   129 for the notes and about 184 for the first 8 calls of the new chat, 313 together. So it pays above some 160 thousand tokens when the answer does come late; of the 10, at least 3 did in the same chat, and 4 were moved.
   So an `asked` talk is still paused at 50 minutes (its chat stays readable), a `closed` one is not: no answer is awaited there.
