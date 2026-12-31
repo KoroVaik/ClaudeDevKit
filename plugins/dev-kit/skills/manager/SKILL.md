@@ -120,7 +120,7 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   session that kept polling after `--go` held off the move and told the owner the compact failed.
   The notice of a compact (not a Lead's: it has its own line, `dev-kit:project-lead`, "Restart the Lead"): from its `FILL self:` line or its own `--go` until the chat is cleared, the very last line of every reply, below the count
   line and the grey lines, is «**Кастомний компакт:** за хвилину, зайнято 345 тис. токенів» («**Custom compact:** in a minute, 345k tokens in use»), and while its own helper or run still holds
-  the save, «**Кастомний компакт:** після цієї роботи, зайнято 345 тис. токенів» («**Custom compact:** after this work, 345k tokens in use»). The hook `hooks/compact-notice.py` gives the line with the real figure (never guess it) and sends back a reply without it. A message the
+  the save, «**Кастомний компакт:** після цієї роботи, зайнято 345 тис. токенів» («**Custom compact:** after this work, 345k tokens in use»). The hook `hooks/compact-notice.py` gives the line with the real figure (never guess it; never shorten the line, also under a long reply) and sends back a reply without it. A message the
   owner writes after it is answered in the old chat; the move waits until he has read the answer (20-60 s by its length; a compact he asked for himself does not wait) and brings both into the new
   chat. Why: a notice above the count line went unseen, and an answer vanished 15 s after it came.
 - A send to the Lead that fails, a SendMessage with any error (the known ones: `plugins/dev-kit/claude-facts.md`, "A send to a
