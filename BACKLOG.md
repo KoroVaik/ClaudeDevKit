@@ -5,8 +5,6 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Write into the Lead's rules what it does on a `held:` line (a session stands on a permission prompt): the draft was rejected twice because other places clash with it; the draft and all
-  the places to change together: [plans/held-command.md](plans/held-command.md), «Open». [Push fewer times](docs/features/fewer-pushes.md)
 - [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests. Not settled by 2026-12-25, when the week stood at
   98-99%: about an hour later Claude's own count fell to 84%, so the rest of that week proves nothing. [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
 - [ ] Check live: at a forced move of a busy session the new session gets the owner's later messages verbatim. The rest is seen: on 2026-12-27 a busy talk was moved 35 s
