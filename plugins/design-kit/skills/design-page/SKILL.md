@@ -46,7 +46,7 @@ For a redesign, also list what the present page tells and lets him do: a part yo
    one question that takes your variant.
 
 A quick request («накидай швидко», a tiny popup): the purpose comes from his words, your assumption is told in one line, two variants, no search for
-examples, one judge run, no second redraw.
+examples, one judge run (a second only for a part added after it), no second redraw.
 
 ## 3. After each answer
 
