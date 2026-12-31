@@ -28,6 +28,8 @@
      "guard": "rules-kit/scripts/retro_daily.py#autostart_stopped", "sites": []},
     {"id": "claude-rumours", "kind": "auto", "title": "Чутки про Claude за тиждень, один пуш", "when": "щонеділі о 12:00",
      "guard": "rules-kit/scripts/claude_benefits.py#autostart_stopped", "sites": []},
+    {"id": "useful-practice", "kind": "auto", "title": "Пошук корисних ідей для проєктів", "when": "раз на тиждень чи на місяць, як сказано в проєкті",
+     "guard": "rules-kit/scripts/practice.py#autostart_stopped", "sites": []},
     {"id": "self-push", "kind": "auto", "title": "Нагадування розмов про питання без відповіді", "when": "через 5 годин, далі щодня",
      "guard": "dev-kit/scripts/self_push.py#autostart.stopped", "sites": ["dev-kit/scripts/self_push.py#print#1"]},
     {"id": "session-timers", "kind": "auto", "title": "Таймери всередині сесій", "when": "за своїм розкладом",

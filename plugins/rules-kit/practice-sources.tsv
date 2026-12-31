@@ -1,0 +1,752 @@
+state	topics	kind	address	title	language	grade	added	why
+on	agents	newsletter	https://addyo.substack.com/feed	Elevate	en	A	2026-12-31	Handing over bigger work, testing, verification, auditing agent files
+on	agents	newsletter	https://agenticcoding.substack.com/feed	Agentic Coding with Discipline and Skill	en	A	2026-12-31	Claude Code tips and orchestration patterns; rare posts
+on	agents	blog	https://blog.fsck.com/feed/feed.xml	Massively Parallel Procrastination	en	A	2026-12-31	Author of superpowers: model choice, skills, daily agent work
+on	agents	blog	https://blog.sshh.io/feed	Shrivu’s Substack	en	A	2026-12-31	Deep essays on harness, software factories, agent security
+on	agents	blog	https://boristane.com/rss.xml	Boris Tane	en	A	2026-12-31	How he uses Claude Code, outcome driven development
+on	agents	blog	https://codewithandrea.com/rss.xml	Code With Andrea	en	A	2026-12-31	Agent docs audit, rules into lints, parallel agents
+on	agents	tag	https://dev.to/feed/tag/codingagents	DEV Community: codingagents	en	A	2026-12-31	Long runs, benchmarks on own code, safe autonomy
+on	agents	tag	https://dev.to/feed/tag/evals	DEV Community: evals	en	A	2026-12-31	Small eval sets, prompt regression, benchmark audits
+on	agents	newsletter	https://every.to/source-code/feed	Source Code	en	A	2026-12-31	Team that ships with agents tells what changed
+on	agents	arxiv	https://export.arxiv.org/api/query?search_query=ti:%22coding+agent%22+OR+ti:%22coding+agents%22&sortBy=submittedDate&sortOrder=descending&max_results=50	arXiv Query: search_query=ti:"coding agent" OR ti:"coding agents"&id_l	en	A	2026-12-31	Coding agents in title: benchmarks and empirical studies
+on	agents	blog	https://ghuntley.com/rss/	Geoffrey Huntley	en	A	2026-12-31	Agent loops, automatic verification, monthly state of agentic coding
+on	agents	releases	https://github.com/OthmanAdi/planning-with-files/releases.atom	Release notes from planning-with-files	en	A	2026-12-31	Release titles say which context problem was fixed
+on	agents	commits	https://github.com/mattpocock/skills/commits/main.atom	Recent Commits to skills:main	en	A	2026-12-31	Why skill wording changes, readable commit titles
+on	agents	commits	https://github.com/trailofbits/skills/commits/main.atom	Recent Commits to skills:main	en	A	2026-12-31	New security skills by a serious team
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=%22agent+skills%22&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E2	Hacker News titles: "agent skills"	en	A	2026-12-31	Skill safety, pinning, API description trouble
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=%22claude+code%22&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E10	Hacker News titles: "claude code"	en	A	2026-12-31	User reports on compaction, moves away, plugins
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=%22code+review%22+AI&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E5	Hacker News titles: "code review" AI	en	A	2026-12-31	Review as bottleneck, what replaces it
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=%22prompt+caching%22&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E2	Hacker News titles: "prompt caching"	en	A	2026-12-31	Cost lost to broken prompt cache
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=AGENTS.md&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E2	Hacker News titles: AGENTS.md	en	A	2026-12-31	Studies of rule files; low volume
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=subagents&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E2	Hacker News titles: subagents	en	A	2026-12-31	When parallel subagents pay off
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=tokens+agent&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E3	Hacker News titles: tokens agent	en	A	2026-12-31	Measured token waste and savings; low volume
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=worktree&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E2	Hacker News titles: worktree	en	A	2026-12-31	Parallel worktrees and their tools
+on	agents	tag	https://medium.com/feed/tag/agent-skills	Agent Skills on Medium	en	A	2026-12-31	Which skills stayed, corrections counted, test-first proof
+on	agents	tag	https://medium.com/feed/tag/context-engineering	Context Engineering on Medium	en	A	2026-12-31	Context budget, bloated instruction files
+on	agents	newsletter	https://newsletter.getdx.com/feed	Engineering Enablement	en	A	2026-12-31	Measured effect of agents on engineering teams
+on	agents	blog	https://obryant.dev/feed.xml	Jacob O'Bryant	en	A	2026-12-31	Honest measured experience: small software factory, 2x gain
+on	agents	blog	https://paddo.dev/rss.xml	Emergent Minds | paddo.dev	en	A	2026-12-31	Tests Claude Code features himself: advisor, skills malware, costs
+on	agents	tag	https://qiita.com/tags/claudecode/feed	ClaudeCodeタグが付けられた新着記事 - Qiita	ja	A	2026-12-31	Ninety-run subagent test, hook failure settings
+on	agents	vendor blog	https://quesma.com/rss.xml	Quesma Blog	en	A	2026-12-31	Own benchmarks of token savers and plan prices
+on	agents	blog	https://simonwillison.net/tags/coding-agents.atom	Simon Willison's Weblog: coding-agents	en	A	2026-12-31	Daily practitioner notes and links on coding agents only
+on	agents	newsletter	https://www.aiengineering.report/feed	AI Engineering Report	en	A	2026-12-31	Making Claude Code check its work; rare posts
+on	agents	newsletter	https://www.aitidbits.ai/feed	AI Tidbits	en	A	2026-12-31	Artifact-driven development, Claude Code usage; rare posts
+on	agents	blog	https://www.dbreunig.com/feed.xml	Drew Breunig	en	A	2026-12-31	Context engineering, context inertia, system prompt analysis
+on	agents	newsletter	https://www.decodingai.com/feed	Decoding AI Magazine	en	A	2026-12-31	Failure patterns in traces, software factory cost, long-running agents
+on	agents	newsletter	https://www.ignorance.ai/feed	Artificial Ignorance	en	A	2026-12-31	Harness engineering playbook, loops, agentic primitives
+on	agents	newsletter	https://www.theaithinker.com/feed	The AI Thinker	en	A	2026-12-31	Agents grill you first, review of agent-written code
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC08YjBHjjPFu8T1KbHGomnQ	Owain Lewis - 100x	en	A	2026-12-31	Deleted skills, reviewing AI code, full workflows
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC4wbCxRPSrkbp5BNsNczbIQ	ZazenCodes	en	A	2026-12-31	Shows own ship and review commands in Claude Code
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCLA7cJBnqr0nLF2bQBD9uUg	Ray Amjad	en	A	2026-12-31	Verification layer, subagent rules, Claude Code mods
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA	AI Engineer	en	A	2026-12-31	Conference talks on review rules, checks, agent failures
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCMwVTLZIRRUyyVrkjDpn4pA	Cole Medin	en	A	2026-12-31	Team use of agents, reliability, several models
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCRYY7IEbkHLH_ScJCu9eWDQ	How I AI	en	A	2026-12-31	Practitioners show skills and workflows on screen
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCVhQ2NnY5Rskt6UjCUkJ_DA	ArjanCodes	en	A	2026-12-31	Context rot, multi-agent cost, who checks tests
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC__dUuqF5w4OnbW221JxmKg	Hamel Husain	en	A	2026-12-31	Short answers on evals, traces, graders
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCswG6FSbgZjbWtdf_hMLaow	Matt Pocock	en	A	2026-12-31	Skills author ships real features; rare videos
+on	agents	tag	https://zenn.dev/topics/claudecode/feed	Zennの「Claude Code」のフィード	ja	A	2026-12-31	Measured experiments with subagents, rules and skills
+on	agents	tag	https://zenn.dev/topics/codingagent/feed	Zennの「Coding agent」のフィード	ja	A	2026-12-31	Harness, tickets for agents, skills safety checklist
+on	agents	telegram	tg:ai_driven	AI-Driven Development. Родион Мостовой	ru	A	2026-12-31	Model behaviour in coding, own agent team setup
+on	agents	telegram	tg:aisechub	AISecHub	en	A	2026-12-31	AI security research, agent break-ins, reverse engineering write-ups
+on	agents	telegram	tg:blog_sb	Сергей Баранов: Technical Leadership, ИТ-стратегия, Архитектура, SDLC,	ru	A	2026-12-31	Context engineering theses, architecture with agents
+on	agents	telegram	tg:book_cube	Книжный куб	ru	A	2026-12-31	Reviews of papers and talks on AI in development
+on	agents	telegram	tg:catops	CatOps	en	A	2026-12-31	Infrastructure incidents, digest, book notes by Ukrainian engineers
+on	agents	telegram	tg:dailyclaudetips	Claude Code Daily	en	A	2026-12-31	One practical Claude Code tip a day
+on	agents	telegram	tg:devdigest_ua	devdigest // ua	uk	A	2026-12-31	Links to practical .NET articles, short and regular
+on	agents	telegram	tg:etechlead	Этихлид	ru	A	2026-12-31	Long posts: multi-agent limits, onboarding agents to big code
+on	agents	telegram	tg:it_architecture_rss	IT-architecture RSS	en	A	2026-12-31	Gathers architecture blogs: Tidy First, Thoughtworks and others
+on	agents	telegram	tg:jabascript	Жабаскрипт (веде Віктор Турський)	uk	A	2026-12-31	Author's own agent tools and open-source releases, with reasons
+on	agents	telegram	tg:llm_under_hood	LLM под капотом	ru	A	2026-12-31	Real company cases, agent building and measured results
+on	agents	telegram	tg:mamkin_architect	Мамкін Архітектор	uk	A	2026-12-31	Databases, OpenTelemetry, home automation: engineering stories with detail
+on	agents	telegram	tg:max_about_ai	Max: AI, Engineering and Startups	ru	A	2026-12-31	Agent skills, review of results, AI in teams
+on	agents	telegram	tg:nobilix	Refat Talks: Tech & AI	ru	A	2026-12-31	Agent engineering notes and a weekly reading digest
+on	agents	telegram	tg:oestick	AI и грабли	ru	A	2026-12-31	Automation cases from own use, model use notes
+on	agents	telegram	tg:okmlai	OK ML	ru	A	2026-12-31	Agent swarm weaknesses, ML tools and repositories
+on	agents	telegram	tg:robofuture	RoboFuture | Константин Крестников	ru	A	2026-12-31	Running many projects with agents, method videos
+on	agents	telegram	tg:sergeinotevskii	AI да парень! / Sergei Notevskii	ru	A	2026-12-31	KV and prefix cache handbook, token cost, inference talks
+on	agents	telegram	tg:simple_it_channel	айти канал	ru	A	2026-12-31	Terminal and agent tools compared, own setup described
+on	agents	telegram	tg:system_design	System Design	ru	A	2026-12-31	Design breakdowns: Slack, Shopify, Temporal, agent services
+on	agents	telegram	tg:the_ai_architect	Тимур Хахалев про AI Coding	ru	A	2026-12-31	Daily coding-agent practice, tips, talks to watch
+on	agents	telegram	tg:thedevs	The Devs	en	A	2026-12-31	Picked articles on coding, engines, LLM-era practice
+on	agents	telegram	tg:thisnotes	this->notes.	ru	A	2026-12-31	C++ and performance notes with explained causes
+on	agents	blog	https://alexop.dev/rss.xml	alexop.dev	en	B	2026-12-31	Developer's own agent workflows mixed with frontend posts
+on	agents	blog	https://allaboutcoding.ghinda.com/rss.xml	All about coding	en	B	2026-12-31	Ruby developer compares Codex, Claude, superpowers
+on	agents	github-search	https://api.github.com/search/repositories?q=topic:claude-code-hooks%20stars:%3E10%20created:%3E2026-12-01&sort=stars&per_page=100	New repos: topic:claude-code-hooks stars:>10	en	B	2026-12-31	New hooks projects; few, on topic
+on	agents	github-search	https://api.github.com/search/repositories?q=topic:claude-code-plugin%20stars:%3E50%20created:%3E2026-12-01&sort=stars&per_page=100	New repos: topic:claude-code-plugin stars:>50	en	B	2026-12-31	New plugins; replace date by 30 days back
+on	agents	github-search	https://api.github.com/search/repositories?q=topic:context-engineering%20stars:%3E50%20created:%3E2026-12-01&sort=stars&per_page=100	New repos: topic:context-engineering stars:>50	en	B	2026-12-31	New memory and context tools
+on	agents	vendor blog	https://arize.com/feed/	Arize AI	en	B	2026-12-31	Coding harness internals, eval case stories
+on	agents	vendor blog	https://armature.tech/feed.xml	Armature blog and research	en	B	2026-12-31	Measured tool choice of agents over 17k runs
+on	agents	blog	https://blog.antonio.cx/rss	antonio's blog	en	B	2026-12-31	Agents without credentials; rare posts
+on	agents	vendor blog	https://blog.exe.dev/atom.xml	exe.dev	en	B	2026-12-31	Self-healing browser tests, writing only with agents
+on	agents	newsletter	https://blog.lai.so/rss/	laiso	ja	B	2026-12-31	Plugins compared in Claude Code workflow; weekly notes
+on	agents	blog	https://blog.owulveryck.info/index.xml	Unladen swallow - Olivier Wulveryck	en	B	2026-12-31	Critique of skills and MCP scaling in agentic SDLC
+on	agents	vendor blog	https://blog.trailofbits.com/index.xml	The Trail of Bits Blog	en	B	2026-12-31	Security firm that works with own Claude skills
+on	agents	vendor blog	https://crystl.dev/rss.xml	crystl Blog	en	B	2026-12-31	Many Claude Code sessions, tmux, two accounts
+on	agents	tag	https://dev.to/feed/tag/claudecode	DEV Community: claudecode	en	B	2026-12-31	Daily user reports: SSH, MCP bloat, self-review failure
+on	agents	tag	https://dev.to/feed/tag/contextengineering	DEV Community: contextengineering	en	B	2026-12-31	Context and retrieval practice, mixed languages
+on	agents	newsletter	https://distantprovince.substack.com/feed	Distant Province	en	B	2026-12-31	Sharp essays on agentic coding mistakes; rare
+on	agents	blog	https://embracethered.com/blog/index.xml	Embrace The Red	en	B	2026-12-31	Real attacks on coding agents, prompt injection
+on	agents	arxiv	https://export.arxiv.org/api/query?search_query=all:%22agent+skills%22&sortBy=submittedDate&sortOrder=descending&max_results=50	arXiv Query: search_query=all:"agent skills"&id_list=&start=0&max_resu	en	B	2026-12-31	Studies of agent skills, malicious skill detection
+on	agents	arxiv	https://export.arxiv.org/api/query?search_query=all:%22context+engineering%22&sortBy=submittedDate&sortOrder=descending&max_results=50	arXiv Query: search_query=all:"context engineering"&id_list=&start=0&m	en	B	2026-12-31	Harness evolution, context against prompting techniques
+on	agents	releases	https://github.com/DietrichGebert/ponytail/releases.atom	Release notes from ponytail	en	B	2026-12-31	Skill for writing less code
+on	agents	releases	https://github.com/EveryInc/compound-engineering-plugin/releases.atom	Release notes from compound-engineering-plugin	en	B	2026-12-31	Compound engineering plugin; titles are versions
+on	agents	releases	https://github.com/Fission-AI/OpenSpec/releases.atom	Release notes from OpenSpec	en	B	2026-12-31	Spec-driven workflow; titles are versions
+on	agents	releases	https://github.com/JuliusBrussee/caveman/releases.atom	Release notes from caveman	en	B	2026-12-31	Shorter answers for token savings
+on	agents	releases	https://github.com/LeoBernazzoli/co-op/releases.atom	Release notes from co-op	en	B	2026-12-31	Catches merge conflicts between parallel agents early
+on	agents	releases	https://github.com/Yeachan-Heo/oh-my-claudecode/releases.atom	Release notes from oh-my-claudecode	en	B	2026-12-31	Multi-agent teams for Claude Code; frequent versions
+on	agents	releases	https://github.com/aannoo/hcom/releases.atom	Release notes from hcom	en	B	2026-12-31	Messages between agent sessions; close to dev-kit
+on	agents	releases	https://github.com/addyosmani/agent-skills/releases.atom	Release notes from agent-skills	en	B	2026-12-31	Engineering skills set; titles are versions
+on	agents	releases	https://github.com/bmad-code-org/BMAD-METHOD/releases.atom	Release notes from BMAD-METHOD	en	B	2026-12-31	Method changes named in titles
+on	agents	releases	https://github.com/duriantaco/skylos/releases.atom	Release notes from skylos	en	B	2026-12-31	Gate that checks what agents changed
+on	agents	releases	https://github.com/earendil-works/pi/releases.atom	Release notes from pi	en	B	2026-12-31	Minimal harness many practitioners copy ideas from
+on	agents	releases	https://github.com/garrytan/gstack/releases.atom	Release notes from gstack	en	B	2026-12-31	Review, QA and command guard; frequent versions
+on	agents	releases	https://github.com/gastownhall/beads/releases.atom	Release notes from beads	en	B	2026-12-31	Task memory for coding agents
+on	agents	releases	https://github.com/github/spec-kit/releases.atom	Release notes from spec-kit	en	B	2026-12-31	Spec-driven toolkit; titles are versions
+on	agents	releases	https://github.com/google/elephant-goldfish-model/releases.atom	Release notes from elephant-goldfish-model	en	B	2026-12-31	Google plugin for design and review with agents
+on	agents	releases	https://github.com/harbor-framework/harbor/releases.atom	Release notes from harbor	en	B	2026-12-31	Framework for evaluating agents
+on	agents	releases	https://github.com/headroomlabs-ai/headroom/releases.atom	Release notes from headroom	en	B	2026-12-31	Compresses tool output to save tokens
+on	agents	releases	https://github.com/mksglu/context-mode/releases.atom	Release notes from context-mode	en	B	2026-12-31	Keeps tool output out of context
+on	agents	releases	https://github.com/obra/superpowers/releases.atom	Release notes from superpowers	en	B	2026-12-31	Leading skills plugin; read notes, titles are versions
+on	agents	releases	https://github.com/open-gsd/gsd-core/releases.atom	Release notes from gsd-core	en	B	2026-12-31	Plan-to-verified-ship workflow; titles are versions
+on	agents	releases	https://github.com/revfactory/harness/releases.atom	Release notes from harness	ko	B	2026-12-31	Designs agent teams; tracks review results
+on	agents	releases	https://github.com/thedotmack/claude-mem/releases.atom	Release notes from claude-mem	en	B	2026-12-31	Memory across sessions; frequent versions
+on	agents	commits	https://github.com/wshobson/agents/commits/main.atom	Recent Commits to agents:main	en	B	2026-12-31	Large plugin market; commits tell cross-tool facts
+on	agents	search feed	https://habr.com/ru/rss/search/?q=%22AI-%D0%B0%D0%B3%D0%B5%D0%BD%D1%82%D1%8B%22&order_by=date&target_type=posts&hl=ru	Результаты поиска по запросу «"AI-агенты"»	ru	B	2026-12-31	Company cases of AI agents, some marketing
+on	agents	blog	https://harper.blog/index.xml	Home on Harper Reed's Blog	en	B	2026-12-31	Personal agent workflow, containment; rare posts
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=%22coding+agent%22&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E5	Hacker News titles: "coding agent"	en	B	2026-12-31	New tools and practice posts, many launches
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=%22coding+agents%22&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E5	Hacker News titles: "coding agents"	en	B	2026-12-31	Orchestration, studies and launches
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=%22context+engineering%22&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E2	Hacker News titles: "context engineering"	en	B	2026-12-31	Rare but on topic
+on	agents	hn-query	https://hn.algolia.com/api/v1/search_by_date?query=harness&tags=story&restrictSearchableAttributes=title&typoTolerance=false&hitsPerPage=50&numericFilters=points%3E5	Hacker News titles: harness	en	B	2026-12-31	Harness building; some unrelated launches
+on	agents	blog	https://kau.sh/feed.xml	Kaushik Gopal's Website	en	B	2026-12-31	Loop engineering, code mode, AI-native company; mixed topics
+on	agents	newsletter	https://latent.space/feed	Latent Space	en	B	2026-12-31	AI engineer interviews; daily model news too
+on	agents	news site	https://leaddev.com/feed	LeadDev	en	B	2026-12-31	AI review misses, burnout, team practice
+on	agents	blog	https://leehanchung.github.io/feed.xml	Han, Not Solo	en	B	2026-12-31	MCP and skills internals; rare posts
+on	agents	blog	https://lethain.com/feeds.xml	Irrational Exuberance	en	B	2026-12-31	Engineering leadership, measuring performance with AI
+on	agents	forum	https://lobste.rs/t/vibecoding.rss	Lobsters: vibecoding - Using AI/LLM, coding tools. Don't also tag with	en	B	2026-12-31	Vetted links on AI coding tools; low volume
+on	agents	blog	https://lucumr.pocoo.org/feed.atom	Armin Ronacher's Thoughts and Writings	en	B	2026-12-31	Armin Ronacher on agents and languages; low volume
+on	agents	tag	https://medium.com/feed/tag/agentic-coding	Agentic Coding on Medium	en	B	2026-12-31	Reviewing agents, harness of subagents; uneven quality
+on	agents	tag	https://medium.com/feed/tag/claude-code	Claude Code on Medium	en	B	2026-12-31	Personal setups and skill checks; uneven quality
+on	agents	tag	https://medium.com/feed/tag/spec-driven-development	Spec Driven Development on Medium	en	B	2026-12-31	Proof for risky steps, spec ROI; seen two titles
+on	agents	blog	https://minimaxir.com/index.xml	Max Woolf's Blog	en	B	2026-12-31	Measured experiments with agents optimising Rust code
+on	agents	blog	https://mitchellh.com/feed.xml	Mitchell Hashimoto	en	B	2026-12-31	Terminal tooling for agents; rare posts
+on	agents	newsletter	https://nlp.elvissaravia.com/feed	AI Newsletter	en	B	2026-12-31	Weekly digest of agent papers; half model news
+on	agents	tag	https://qiita.com/tags/agentskills/feed	AgentSkillsタグが付けられた新着記事 - Qiita	ja	B	2026-12-31	Skills and AGENTS.md in practice; four items only
+on	agents	newsletter	https://refactoring.fm/feed	Refactoring	en	B	2026-12-31	Engineering team practice; AI in CI, reviews, previews
+on	agents	blog	https://sankalp.bearblog.dev/feed/	sankalp's blog	en	B	2026-12-31	Codex auto-research and Claude Code experience; rare
+on	agents	blog	https://scottspence.com/rss.xml	Scott Spence's Blog	en	B	2026-12-31	Builds his own harness, code mode, Claude Code hooks
+on	agents	blog	https://stackoverflow.blog/feed/	Stack Overflow Blog	en	B	2026-12-31	Shared AI coding guidelines, guardrails, developer survey
+on	agents	blog	https://steve-yegge.medium.com/feed	Stories by Steve Yegge on Medium	en	B	2026-12-31	Author of beads and Gas Town; orchestration essays
+on	agents	vendor blog	https://tessl.io/feed	Tessl - All Content	en	B	2026-12-31	Skills, specs and agent ROI; event adverts mixed
+on	agents	news site	https://thenewstack.io/category/ai-engineering/feed/	AI Engineering Archives - The New Stack	en	B	2026-12-31	Case stories with numbers on agents in production
+on	agents	blog	https://www.aihero.dev/rss.xml	AI Hero RSS Feed	en	B	2026-12-31	Matt Pocock's skills and AI coding lessons; many course pages
+on	agents	blog	https://www.chrismdp.com/feed.xml	Chris Parsons	en	B	2026-12-31	Consultant's practice of AI delivery in teams
+on	agents	vendor blog	https://www.coderabbit.ai/feed	CodeRabbit Blog	en	B	2026-12-31	Risk-based auto-approval, agents grading themselves; vendor view
+on	agents	vendor blog	https://www.docker.com/feed/	Docker	en	B	2026-12-31	Running Claude Code unattended in sandboxes
+on	agents	vendor blog	https://www.langchain.com/blog/rss.xml	LangChain Blog	en	B	2026-12-31	Eval skills from traces, coding agents; vendor pitch mixed in
+on	agents	newsletter	https://www.oneusefulthing.org/feed	One Useful Thing	en	B	2026-12-31	Work with agents from user's side, organisation gap
+on	agents	blog	https://www.oreilly.com/radar/feed/	Radar	en	B	2026-12-31	Agent architecture and auditing agent files among AI essays
+on	agents	blog	https://www.philschmid.de/rss	philschmid.de - RSS feed	en	B	2026-12-31	Context engineering, one-tool agents; Gemini-leaning
+on	agents	vendor blog	https://www.qodo.ai/feed/	Qodo	en	B	2026-12-31	Review measurements, context harm, timeouts; vendor view
+on	agents	blog	https://www.vincentschmalbach.com/feed/	Vincent Schmalbach	en	B	2026-12-31	Stop-hook loops, prompt cache, Claude Code cost; also general ops
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCC-lyoTfSrcJzA1ab3APAgw	LangChain	en	B	2026-12-31	Trace mining, agent evals; product videos
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCKW92i7iQFuNILqQOUOCrFw	John Lindquist	en	B	2026-12-31	Codex setup and automation tips; rare videos
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCPbwhExawYrn9xxI21TFfyw	The Pragmatic Engineer	en	B	2026-12-31	Interviews on review and on-call with agents
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCSxPE9PHHxQUEt6ajGmQyMA	Brian Casel	en	B	2026-12-31	Solo builder: no plan mode, cloud agents, trust
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC_x36zCEGilGpB1m-V4gmjg	IndyDevDan	en	B	2026-12-31	Builds software factories with agents; model comparisons too
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCa5y2OkGXKQgE3vUrquHUcw	BMad Code	en	B	2026-12-31	BMad method author; team practice and own promotion
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCkQX1tChV7Z7l1LFF4L9j_g	InfoQ	en	B	2026-12-31	Conference talks, some on multi-agent coding
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCt9WqM6o0y5YGqQm1nffFWQ	Boundary	en	B	2026-12-31	Working engineers' AI coding habits, UI tests
+on	agents	telegram	tg:agi_and_rl	Агенты ИИ | AGI_and_RL	ru	B	2026-12-31	Author's local research agent, updates
+on	agents	telegram	tg:aostrikov_ai_agents	Остриков пилит агентов	ru	B	2026-12-31	Agent building, software factories; many event posts
+on	agents	telegram	tg:claude_security	Claude Security	ru	B	2026-12-31	Series on agent attack types; quiet since September
+on	agents	telegram	tg:countwithsasha	Поляков считает: AI, код и кейсы	ru	B	2026-12-31	AI coding cases and model trials
+on	agents	telegram	tg:cpplastic	Сіпласпластик	uk	B	2026-12-31	C++ and languages, compilers, readability studies; personal notes too
+on	agents	telegram	tg:csharpproglib	Библиотека шарписта | C#, F#, .NET, ASP.NET	ru	B	2026-12-31	C# questions and tips, with promotion
+on	agents	telegram	tg:deksden_notes	DEKSDEN notes	ru	B	2026-12-31	Own tests of worker models, development flow; limit-reset noise
+on	agents	telegram	tg:devshive	Devs Hive	uk	B	2026-12-31	System design lessons, message brokers, architecture; some course promotion
+on	agents	telegram	tg:dotnetru	DotNetRu	ru	B	2026-12-31	.NET podcast topics: runtime async, telemetry
+on	agents	telegram	tg:dou_tech	DOU #tech	uk	B	2026-12-31	Articles by Ukrainian engineers, mixed with surveys and raffles
+on	agents	telegram	tg:emacsway_log	emacsway-log: Technical Leadership, Management, Software Architecture,	ru	B	2026-12-31	Technical leadership, domain design, theory; long and dense
+on	agents	telegram	tg:evilfreelancer	Pavel Zloi	ru	B	2026-12-31	Own open-source LLM tools; jokes and reposts
+on	agents	telegram	tg:full_of_hatred	✙rozho)))k✙🇺🇦	uk	B	2026-12-31	Opinions on developer work with AI, plus personal posts
+on	agents	telegram	tg:hacker_news_feed	Hacker News	en	B	2026-12-31	Hacker News posts past a score, wide mix
+on	agents	telegram	tg:hyzyla_blog	Євгеній Гизила	uk	B	2026-12-31	Web developer's own tools for agents, Postgres notes; rare
+on	agents	telegram	tg:it_arch	Архитектура ИТ-решений	ru	B	2026-12-31	Architecture knowledge formats and tools, some links
+on	agents	telegram	tg:itextrapolation	Єкстраполяція AI	uk	B	2026-12-31	AI studies retold with comments; few posts
+on	agents	telegram	tg:kgnvsk_ai	KAGANOVSKY: все про AI	uk	B	2026-12-31	Agent tools and own trials, mixed with new-model news
+on	agents	telegram	tg:neuraldeep	Валера Ковальский	ru	B	2026-12-31	Local models, autonomous development; event posts too
+on	agents	telegram	tg:programmingmentor	Programming Mentor	uk	B	2026-12-31	How the engineer's role changes, software factories; opinion heavy
+on	agents	telegram	tg:pythontrendingweekly	Python + AI 分享频道	zh	B	2026-12-31	New agent and Python projects, many unseen elsewhere
+on	agents	telegram	tg:thirdwavedev	Розробка третьої хвилі	uk	B	2026-12-31	Compares agent harnesses and hosting from own use; jokes too
+on	agents	telegram	tg:zen_of_python	Zen of Python	ru	B	2026-12-31	Short Python explanations and tools
+on	agents	vendor blog	https://ampcode.com/news.rss	Amp News	en	C	2026-12-31	Ideas for agent product features, short notes
+on	agents	github-search	https://api.github.com/search/repositories?q=claude%20code%20in:name%2Cdescription%2Ctopics%20stars:%3E200%20created:%3E2026-12-01&sort=stars&per_page=100	New repos: claude code in:name,description,topics stars:>200	en	C	2026-12-31	All new popular repos; much hype
+on	agents	github-search	https://api.github.com/search/repositories?q=topic:agent-skills%20stars:%3E200%20created:%3E2026-12-01&sort=stars&per_page=100	New repos: topic:agent-skills stars:>200	en	C	2026-12-31	New skills; many are media generators
+on	agents	blog	https://azukiazusa.dev/rss.xml	azukiazusa のテックブログ2	ja	C	2026-12-31	Careful hands-on tries of new agent and web tools
+on	agents	vendor blog	https://blog.kilo.ai/feed	Kilo Blog	en	C	2026-12-31	Cheap model policies; many promotions
+on	agents	vendor blog	https://blog.sentry.io/feed.xml	Sentry Blog	en	C	2026-12-31	Debugging agents from conversation to trace, now and then
+on	agents	tag	https://dev.to/feed/tag/agentskills	DEV Community: agentskills	en	C	2026-12-31	Skills posts, but several adverts
+on	agents	vendor blog	https://devin.ai/rss.xml	Devin Blog	en	C	2026-12-31	Outcomes and budgets ideas; mostly releases
+on	agents	tag	https://dou.ua/lenta/tags/AI/feed/	Статті на DOU на тему «AI»	uk	C	2026-12-31	Ukrainian companies' AI use; mixed with news
+on	agents	forum	https://feeds.feedburner.com/geeknews-feed	GeekNews - 개발/기술/스타트업 뉴스 서비스	ko	C	2026-12-31	Korean picks of developer links; wide topics
+on	agents	releases	https://github.com/EL4CTEO/fast-anything/releases.atom	Release notes from fast-anything	en	C	2026-12-31	Speed-finding skill; titles are versions
+on	agents	releases	https://github.com/UKGovernmentBEIS/inspect_ai/releases.atom	Release notes from inspect_ai	en	C	2026-12-31	Eval framework; titles are versions
+on	agents	releases	https://github.com/ccusage/ccusage/releases.atom	Release notes from ccusage	en	C	2026-12-31	Usage counter for Claude Code logs
+on	agents	releases	https://github.com/getagentseal/codeburn/releases.atom	Release notes from codeburn	en	C	2026-12-31	Token cost tracker across tools
+on	agents	commits	https://github.com/hesreallyhim/awesome-claude-code/commits/main.atom	Recent Commits to awesome-claude-code:main	en	C	2026-12-31	New list entries, buried under ticker commits
+on	agents	commits	https://github.com/karanb192/awesome-claude-code-mods/commits/main.atom	Recent Commits to awesome-claude-code-mods:main	en	C	2026-12-31	Catalogue of Claude Code mods with access notes
+on	agents	releases	https://github.com/promptfoo/promptfoo/releases.atom	Release notes from promptfoo	en	C	2026-12-31	Prompt and agent tests; titles are versions
+on	agents	search feed	https://habr.com/ru/rss/search/?q=%22claude+code%22&order_by=date&target_type=posts&hl=ru	Результаты поиска по запросу «"claude code"»	ru	C	2026-12-31	Loose match; many unrelated posts
+on	agents	newsletter	https://natesnewsletter.substack.com/feed	Nate’s Substack	en	C	2026-12-31	Work checklists and skills; mostly general business
+on	agents	newsletter	https://simonw.substack.com/feed	Simon Willison’s Newsletter	en	C	2026-12-31	Digest of the same blog; use when skipping feed
+on	agents	vendor blog	https://www.comet.com/site/feed/	Comet	en	C	2026-12-31	LLM judge false positives; heavy product promotion
+on	agents	blog	https://www.freecodecamp.org/news/tag/ai-agents/rss/	ai agents - freeCodeCamp.org	en	C	2026-12-31	Tutorials on building agents
+on	agents	blog	https://www.stephanmiller.com/atom.xml	Stephan Miller	en	C	2026-12-31	Loops and tools tried; frequent model news
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCBX__dPYqDFqAN4QcWbnUbw	Ras Mic	en	C	2026-12-31	Verification loop now and then; model hype
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCelfWQr9sXVMTvBzviPGlFw	AI LABS	en	C	2026-12-31	Claude Code setups and repos; loud headlines
+on	agents	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCnpBg7yqNauHtlNSpOl5-cg	Peter Yang	en	C	2026-12-31	Claude Code guides among model tests
+on	agents	telegram	tg:ai_dou	DOU | AI	uk	C	2026-12-31	Ukrainian AI news and local company cases from DOU
+on	agents	telegram	tg:ai_for_devs	AI for Devs	ru	C	2026-12-31	Developer AI news, coding-agent security findings
+on	agents	telegram	tg:cgevent	Метаверсище и ИИще	ru	C	2026-12-31	Generated video and 3D tools, unmatched there; much news
+on	agents	telegram	tg:denissexy	Denis Sexy IT 🤖	ru	C	2026-12-31	Prompts and home experiments among news and memes
+on	agents	telegram	tg:fwdays	Fwdays	uk	C	2026-12-31	Ukrainian conference talks and podcast announcements
+on	agents	telegram	tg:highloadtoday	Highload - медіа для розробників	uk	C	2026-12-31	Ukrainian developer news; mostly news, few methods
+on	agents	telegram	tg:hn_best_comments	HN Best Comments	en	C	2026-12-31	Best Hacker News comments, often on politics
+on	agents	telegram	tg:systemdesignquiz	System Design | Вопросы на собеседовании	ru	C	2026-12-31	Daily short quiz questions on system design
+on	agents,algorithms	blog	https://eugeneyan.com/rss/	Eugene Yan	en	A	2026-12-31	Lessons from real evals and working with AI
+on	agents,algorithms	blog	https://hamel.dev/index.xml	Hamel's Blog	en	A	2026-12-31	Hands-on evals: decision models, error analysis, eval skills
+on	agents,algorithms	news site	https://feed.infoq.com/ai-ml-data-eng/	InfoQ - AI, ML & Data Engineering	en	B	2026-12-31	Conference reports on agents in engineering
+on	agents,algorithms	blog	https://martinfowler.com/feed.atom	Martin Fowler	en	B	2026-12-31	Tests as data, engineering practice with AI, Fragments
+on	agents,algorithms	newsletter	https://newsletter.pragmaticengineer.com/feed	The Pragmatic Engineer	en	B	2026-12-31	How companies build with agents; partly general industry
+on	agents,algorithms	blog	https://simonwillison.net/atom/everything/	Simon Willison's Weblog	en	B	2026-12-31	Full feed: more tools and quotes, more noise
+on	agents,algorithms	blog	https://www.seangoedecke.com/rss.xml	seangoedecke.com RSS feed	en	B	2026-12-31	Software factories and AI use from a working engineer
+on	agents,algorithms	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCs_tLP3AiwYKwdUHpltJPuA	GOTO Conferences	en	C	2026-12-31	Engineering talks, few on agents
+on	algorithms	blog	https://blog.analytics-toolkit.com/feed/	In-Depth Articles on Statistics and Online A/B Testing | Analytics-Too	en	A	2026-12-31	Statistics of A/B tests, power, peeking; low volume
+on	algorithms	blog	https://booking.ai/feed	Booking.com ML & DS Blog - Medium	en	A	2026-12-31	Experiment design, best arm identification, applied ML
+on	algorithms	blog	https://brooker.co.za/blog/rss.xml	Marc Brooker's Blog	en	A	2026-12-31	Queues, tail latency, correctness, small decision models
+on	algorithms	journal	https://dl.acm.org/action/showFeed?type=etoc&feed=rss&jc=tors	Association for Computing Machinery: ACM Transactions on Recommender S	en	A	2026-12-31	ACM Transactions on Recommender Systems: peer-reviewed titles
+on	algorithms	blog	https://dtunkelang.medium.com/feed	Stories by Daniel Tunkelang on Medium	en	A	2026-12-31	Query understanding and retrieval models by a veteran
+on	algorithms	blog	https://engineering.grab.com/feed.xml	Grab Tech	en	A	2026-12-31	Simulation-first experiments, safe rollouts, small mobile payloads
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=all:%22preference%20elicitation%22+AND+(cat:cs.IR+OR+cat:cs.LG+OR+cat:cs.AI+OR+cat:cs.HC)	arXiv: all:"preference elicitation"+AND+(cat:cs.IR+OR+cat:cs.LG+OR+cat:cs.AI+OR+cat:cs.HC)	en	A	2026-12-31	Asking users the right questions to learn taste
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=cat:cs.IR+AND+abs:%22cold-start%22	arXiv: cat:cs.IR+AND+abs:"cold-start"	en	A	2026-12-31	Recommending with little history
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=cat:cs.IR+AND+abs:%22conversational%20recommender%22	arXiv: cat:cs.IR+AND+abs:"conversational recommender"	en	A	2026-12-31	Recommending through dialogue
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=cat:cs.IR+AND+abs:%22online%20A%2FB%22	arXiv: cat:cs.IR+AND+abs:"online A/B"	en	A	2026-12-31	Recommendation methods proven by live tests
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=cat:stat.ME+AND+abs:%22A%2FB%20testing%22	arXiv: cat:stat.ME+AND+abs:"A/B testing"	en	A	2026-12-31	Statistics of A/B tests, peeking, switchback designs
+on	algorithms	blog	https://habr.com/ru/rss/companies/ozontech/articles/	Ozon Tech - Команда разработки ведущего e‑com в России с 9 февраля 199	ru	A	2026-12-31	Shop: testing ad algorithms, push interest prediction, Postgres scheduling
+on	algorithms	blog	https://habr.com/ru/rss/companies/vk/articles/	VK - Строим Интернет с 15 октября 1998 г. / Статьи	ru	A	2026-12-31	Feed ranking, CatBoost before neural models, small parameter effects
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=bm25&numericFilters=points%3E1	Hacker News: bm25#1	en	A	2026-12-31	Small and embedded search engines with measurements
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=full-text%20search&numericFilters=points%3E4	Hacker News: full-text search#4	en	A	2026-12-31	Text search engines and Postgres search
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=sqlite&numericFilters=points%3E19	Hacker News: sqlite#19	en	A	2026-12-31	SQLite practice, well-voted articles
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=vector%20search&numericFilters=points%3E4	Hacker News: vector search#4	en	A	2026-12-31	Vector search practice, tuning stories
+on	algorithms	blog	https://juanitorduz.github.io/index.xml	Dr. Juan Camilo Orduz	en	A	2026-12-31	Worked Bayesian and forecasting examples with code
+on	algorithms	forum	https://lobste.rs/t/compsci.rss	Lobsters: compsci - Other computer science/programming	en	A	2026-12-31	Curated papers and algorithm articles
+on	algorithms	forum	https://lobste.rs/t/databases.rss	Lobsters: databases - Databases (SQL, NoSQL)	en	A	2026-12-31	Curated database and query optimisation articles
+on	algorithms	blog	https://medium.com/feed/@Pinterest_Engineering	Stories by Pinterest Engineering on Medium	en	A	2026-12-31	Retrieval, embeddings, large scale A/B tests; superset of team blog
+on	algorithms	blog	https://medium.com/feed/airbnb-engineering	The Airbnb Tech Blog - Medium	en	A	2026-12-31	Search training, personalization without identity, systems practice
+on	algorithms	blog	https://medium.com/feed/myntra-engineering	Myntra Engineering - Medium	en	A	2026-12-31	Shopper intent, ad ranking, occasion-based suggestions, load tests
+on	algorithms	tag	https://medium.com/feed/tag/recommender-systems	Recommender Systems on Medium	en	A	2026-12-31	Small projects, ranking data lessons, missing ratings
+on	algorithms	blog	https://netflixtechblog.com/feed	Netflix TechBlog - Medium	en	A	2026-12-31	Generative recommendation, discovery, uplift measurement at Netflix
+on	algorithms	blog	https://opensourceconnections.com/feed/	OpenSource Connections	en	A	2026-12-31	Search quality: interleaving, nDCG, learning to rank
+on	algorithms	newsletter	https://recsys.substack.com/feed	Top Information Retrieval Papers of the Week	en	A	2026-12-31	Weekly digest of best retrieval and recommendation papers
+on	algorithms	newsletter	https://recsysml.substack.com/feed	RecsysML + LLMs	en	A	2026-12-31	Ranking architecture, quantization, attribution; dedicated recommender newsletter
+on	algorithms	blog	https://research.atspotify.com/feed	Spotify Research	en	A	2026-12-31	User taste profiles, conversational and causal recommendation research
+on	algorithms	arxiv	https://rss.arxiv.org/rss/cs.IR	cs.IR updates on arXiv.org	en	A	2026-12-31	All new retrieval and recommendation papers, daily
+on	algorithms	blog	https://softwaredoug.com/feed.xml	Doug Turnbull	en	A	2026-12-31	Search relevance craft: golden sets, rerankers, small fixes
+on	algorithms	blog	https://turbopuffer.com/blog/rss.xml	turbopuffer Blog	en	A	2026-12-31	Search engine internals, vector and text query speed
+on	algorithms	blog	https://www.paradedb.com/feed.xml	ParadeDB	en	A	2026-12-31	Text and vector search inside Postgres, real benchmarks
+on	algorithms	blog	https://www.pymc-labs.com/rss.xml	PyMC Labs Blog	en	A	2026-12-31	Bayesian ranking, ordinal ratings, exploration versus exploitation
+on	algorithms	tag	https://zenn.dev/topics/recommendation/feed	Zennの「recommendation」のフィード	ja	A	2026-12-31	Personal recommender with LLM, two-tower, restaurant suggestions
+on	algorithms	telegram	tg:cpu_design	Записки CPU designer'a	ru	A	2026-12-31	Processor design, Hot Chips slides and videos
+on	algorithms	telegram	tg:gonzo_ml	gonzo-обзоры ML статей	ru	A	2026-12-31	Deep paper reviews, almost daily
+on	algorithms	telegram	tg:gpgpu_ru	GPGPU Russia	ru	A	2026-12-31	GPU and system programming talks, slides
+on	algorithms	telegram	tg:inforetriever	Information Retriever	ru	A	2026-12-31	Search and ranking practitioner, conference notes; rare
+on	algorithms	telegram	tg:j_links	Just links	en	A	2026-12-31	Daily links to new papers: ML, maths, physics
+on	algorithms	telegram	tg:lvneuroexperience	neuroexperience	uk	A	2026-12-31	Training own small models from zero, step by step
+on	algorithms	telegram	tg:mlunderhood	ML Underhood	ru	A	2026-12-31	ML engineering, benchmarks, conference paper digests
+on	algorithms	telegram	tg:nlpwanderer	NLP Wanderer	ru	A	2026-12-31	Inference optimisation contests, language model practice
+on	algorithms	telegram	tg:parallelcode	🚀 Параллельный код || Оптимизация || GPGPU || SIMD	ru	A	2026-12-31	Peak-performance C++ and parallel code; rare
+on	algorithms	telegram	tg:partially_unsupervised	partially unsupervised	ru	A	2026-12-31	Working ML engineer: small devices, contests, tools
+on	algorithms	telegram	tg:pseudolabeling	Запрети мне псевдолейблить	ru	A	2026-12-31	Kaggle practice and what wins, theory links
+on	algorithms	telegram	tg:quant_prune_distill	КПД	ru	A	2026-12-31	Model compression papers: method, experiments, criticism
+on	algorithms	telegram	tg:recsyschannel	Рекомендательная [RecSys Channel]	ru	A	2026-12-31	Clear reviews of recommender papers, by Yandex engineers
+on	algorithms	telegram	tg:redrecsys	Red RecSys	ru	A	2026-12-31	Recommender practice, generative retrieval; rare
+on	algorithms	telegram	tg:reliable_ml	Reliable ML	ru	A	2026-12-31	Causal inference, ML in business, talk recordings
+on	algorithms	telegram	tg:senior_augur	Старший Авгур	ru	A	2026-12-31	Own language model research and open projects
+on	algorithms	telegram	tg:speechinfo	Speech Info	ru	A	2026-12-31	Speech model paper reviews
+on	algorithms	telegram	tg:unilecs	UniLecs | Программирование	ru	A	2026-12-31	Algorithm puzzles with solutions, now interactive
+on	algorithms	telegram	tg:wazowskirecommends	Wazowski Recommends	ru	A	2026-12-31	Recommender scaling from a leading practitioner; rare
+on	algorithms	telegram	tg:yandexresearch	Yandex Research	ru	A	2026-12-31	New papers, tabular models, reading group
+on	algorithms	blog	https://11011110.github.io/blog/feed.xml	11011110	en	B	2026-12-31	Graph algorithms and geometry research notes, link lists
+on	algorithms	newsletter	https://blog.bytebytego.com/feed	ByteByteGo Newsletter	en	B	2026-12-31	How companies rank stores and ads, simply explained
+on	algorithms	blog	https://blog.vespa.ai/feed.xml	Vespa Blog	en	B	2026-12-31	Retrieval quality and ranking engine; vendor news mixed
+on	algorithms	newsletter	https://datascienceweekly.substack.com/feed	Data Science Weekly Newsletter	en	B	2026-12-31	Weekly links; titles say nothing, read inside
+on	algorithms	tag	https://dev.to/feed/tag/localfirst	DEV Community: localfirst	en	B	2026-12-31	Small local-first apps by their makers
+on	algorithms	tag	https://dev.to/feed/tag/recommendation	DEV Community: recommendation	en	B	2026-12-31	Thompson sampling, engagement metrics; low volume, spam
+on	algorithms	blog	https://duckdb.org/feed.xml	DuckDB	en	B	2026-12-31	Embedded analytics database; real use cases, vendor
+on	algorithms	blog	https://eli.thegreenplace.net/feeds/all.atom.xml	Eli Bendersky's website	en	B	2026-12-31	Clear maths and algorithm notes
+on	algorithms	blog	https://eng.lyft.com/feed	Lyft Engineering - Medium	en	B	2026-12-31	Marketplace trade-offs, causality, forecasting; many reposted old talks
+on	algorithms	blog	https://engineering.atspotify.com/feed	Spotify Engineering	en	B	2026-12-31	Offline evals and recommendation practice; some company news
+on	algorithms	blog	https://engineering.fb.com/feed/	Engineering at Meta	en	B	2026-12-31	Large scale systems; ads and ranking now and then
+on	algorithms	blog	https://engineering.mercari.com/en/blog/feed.xml	Mercari Engineering blog	en	B	2026-12-31	Item-to-query recommendation, reranking; mixed platform posts
+on	algorithms	blog	https://engineering.zalando.com/atom.xml	Zalando Engineering Blog	en	B	2026-12-31	Shop engineering; architecture choices with reasons
+on	algorithms	blog	https://entropicthoughts.com/feed.xml	Entropic Thoughts	en	B	2026-12-31	Practical statistics and thresholds; mixed tooling notes
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=abs:%22dueling%20bandits%22	arXiv: abs:"dueling bandits"	en	B	2026-12-31	Learning from pairwise choices; theory heavy
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=abs:%22pairwise%20comparisons%22+AND+abs:ranking	arXiv: abs:"pairwise comparisons"+AND+abs:ranking	en	B	2026-12-31	Ranking from comparisons; many LLM evaluation papers
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=cat:cs.IR+AND+abs:%22contextual%20bandit%22	arXiv: cat:cs.IR+AND+abs:"contextual bandit"	en	B	2026-12-31	Exploration in recommendation; few papers
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=cat:cs.IR+AND+abs:diversity+AND+abs:reranking	arXiv: cat:cs.IR+AND+abs:diversity+AND+abs:reranking	en	B	2026-12-31	Variety in ranked lists; many LLM reranking papers
+on	algorithms	blog	https://feed.infoq.com/architecture-design/	InfoQ - Architecture & Design	en	B	2026-12-31	Short company architecture cases; many news items
+on	algorithms	releases	https://github.com/bayesianbandits/bayesianbandits/releases.atom	Release notes from bayesianbandits	en	B	2026-12-31	Small bandit library releases
+on	algorithms	releases	https://github.com/gorse-io/gorse/releases.atom	Release notes from gorse	en	B	2026-12-31	Open source recommender engine for small teams
+on	algorithms	releases	https://github.com/huggingface/sentence-transformers/releases.atom	Release notes from sentence-transformers	en	B	2026-12-31	Embedding and reranker library; releases explain methods
+on	algorithms	releases	https://github.com/lenskit/lkpy/releases.atom	Release notes from lkpy	en	B	2026-12-31	Recommender experiments toolkit releases
+on	algorithms	releases	https://github.com/lucasmaystre/choix/releases.atom	Release notes from choix	en	B	2026-12-31	Ranking from pairwise choices library; fits two-person choice
+on	algorithms	releases	https://github.com/volotat/Anagnorisis/releases.atom	Release notes from Anagnorisis	en	B	2026-12-31	Local personal recommendation engine, working example
+on	algorithms	blog	https://habr.com/ru/rss/companies/avito/articles/	AvitoTech - У нас живут ваши объявления с 2007 год / Статьи	ru	B	2026-12-31	Marketplace: skill evals, image models, offline tests; mixed
+on	algorithms	blog	https://habr.com/ru/rss/companies/yandex/articles/	Яндекс - Как мы делаем Яндекс с 23 сентября 1997 г. / Статьи	ru	B	2026-12-31	Speech, search and ML engineering; mixed company posts
+on	algorithms	tag	https://habr.com/ru/rss/hubs/algorithms/articles/	Все статьи подряд / Алгоритмы / Хабр	ru	B	2026-12-31	Algorithms hub; broad, needs title filter
+on	algorithms	tag	https://habr.com/ru/rss/hubs/machine_learning/articles/	Все статьи подряд / Машинное обучение / Хабр	ru	B	2026-12-31	Large ML hub; busy, needs title filter
+on	algorithms	tag	https://habr.com/ru/rss/hubs/search_technologies/articles/	Все статьи подряд / Поисковые технологии / Хабр	ru	B	2026-12-31	Search and retrieval hub with SEO noise
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=bayesian&numericFilters=points%3E9	Hacker News: bayesian#9	en	B	2026-12-31	Applied Bayesian articles with votes
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=bloom%20filter&numericFilters=points%3E2	Hacker News: bloom filter#2	en	B	2026-12-31	Probabilistic filters explained
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=crdt&numericFilters=points%3E4	Hacker News: crdt#4	en	B	2026-12-31	Sync between devices without conflicts
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=data%20structure&numericFilters=points%3E9	Hacker News: data structure#9	en	B	2026-12-31	Data structure articles with votes
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=hybrid%20search&numericFilters=points%3E2	Hacker News: hybrid search#2	en	B	2026-12-31	Search projects; few off-topic hits
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=local-first&numericFilters=points%3E9	Hacker News: local-first#9	en	B	2026-12-31	Local-first apps; many AI agent tools
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=recommendation%20engine	Hacker News: recommendation engine	en	B	2026-12-31	Personal and local recommendation projects
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=recommender%20system	Hacker News: recommender system	en	B	2026-12-31	Recommender posts on Hacker News; about one a month
+on	algorithms	newsletter	https://januverma.substack.com/feed	Incomplete Distillation	en	B	2026-12-31	User profiles for recommendation; also coffee and physics
+on	algorithms	blog	https://jina.ai/feed.rss	Jina AI	en	B	2026-12-31	Embeddings and rerankers; model launches with methods
+on	algorithms	forum	https://lobste.rs/t/performance.rss	Lobsters: performance - Performance and optimization	en	B	2026-12-31	Curated performance articles
+on	algorithms	forum	https://lobste.rs/t/practices.rss	Lobsters: practices - Development and team practices	en	B	2026-12-31	Curated development practice, some debates
+on	algorithms	blog	https://machinelearning.apple.com/rss.xml	Apple Machine Learning Research	en	B	2026-12-31	Personalization and retrieval papers among general ML
+on	algorithms	blog	https://matklad.github.io/feed.xml	matklad	en	B	2026-12-31	Code structure and design advice, some essays
+on	algorithms	blog	https://medium.com/feed/daangn	당근 기술 블로그 - Medium	ko/en	B	2026-12-31	Local marketplace data engineering, detailed write-ups in both languages
+on	algorithms	blog	https://medium.com/feed/expedia-group-tech	Expedia Group Tech Blog - Medium	en	B	2026-12-31	Diversity by maximal marginal relevance, ranking; many agent posts
+on	algorithms	blog	https://medium.com/feed/musinsa-tech	MUSINSA techblog - 무신사 테크 블로그 - Medium	ko	B	2026-12-31	Fashion shop: search from behaviour, ML serving
+on	algorithms	tag	https://medium.com/feed/tag/ab-testing	Ab Testing on Medium	en	B	2026-12-31	Worked A/B mistakes next to marketing posts
+on	algorithms	tag	https://medium.com/feed/tag/collaborative-filtering	Collaborative Filtering on Medium	en	B	2026-12-31	Simple baselines versus fancy recommenders; low volume
+on	algorithms	tag	https://medium.com/feed/tag/elo-rating	Elo Rating on Medium	en	B	2026-12-31	Tuned Elo series; low volume
+on	algorithms	tag	https://medium.com/feed/tag/information-retrieval	Information Retrieval on Medium	en	B	2026-12-31	Hybrid search measured, golden sets; RAG heavy
+on	algorithms	tag	https://medium.com/feed/tag/learning-to-rank	Learning To Rank on Medium	en	B	2026-12-31	Few posts, but on ranking
+on	algorithms	tag	https://medium.com/feed/tag/recommendation-system	Recommendation System on Medium	en	B	2026-12-31	Simple scoring series; other posts of varied quality
+on	algorithms	blog	https://medium.com/feed/thumbtack-engineering	Thumbtack Engineering - Medium	en	B	2026-12-31	Category recommender, pricing changes, vector platform
+on	algorithms	blog	https://medium.engineering/feed	Medium Engineering - Medium	en	B	2026-12-31	Explaining recommendations, text classification; small product team
+on	algorithms	blog	https://muratbuffalo.blogspot.com/feeds/posts/default	Metadata	en	B	2026-12-31	Reads systems papers; strong on verification
+on	algorithms	newsletter	https://newsletter.systemdesign.one/feed	The System Design Newsletter	en	B	2026-12-31	System design explainers for generalists
+on	algorithms	blog	https://notes.eatonphil.com/rss.xml	Notes on software development	en	B	2026-12-31	Database internals comparisons and tests
+on	algorithms	blog	https://qdrant.tech/blog/index.xml	Qdrant Blog on Qdrant - Vector Search Engine	en	B	2026-12-31	Vector search, reranking, benchmarks; vendor view
+on	algorithms	tag	https://qiita.com/tags/recommendation/feed	Recommendationタグが付けられた新着記事 - Qiita	ja	B	2026-12-31	Series reading recommender papers and company posts
+on	algorithms	blog	https://recommender-systems.com/feed/	RS_c	en	B	2026-12-31	Field hub: new papers digest, reproducibility, calls for papers
+on	algorithms	blog	https://research.google/blog/rss/	The latest research from Google	en	B	2026-12-31	Applied research news; few directly usable methods
+on	algorithms	blog	https://sease.io/feed	Sease	en	B	2026-12-31	Search consultants: embeddings series; many event posts
+on	algorithms	blog	https://shopify.engineering/blog.atom	Shopify Engineering	en	B	2026-12-31	Performance and rewrites at shop scale
+on	algorithms	blog	https://statmodeling.stat.columbia.edu/feed/	Statistical Modeling, Causal Inference, and Social Science	en	B	2026-12-31	Critical statistics, surveys, causal claims; busy
+on	algorithms	blog	https://tech.meituan.com/rss.xml	美团 · 技术团队	zh	B	2026-12-31	Food delivery giant: agent evaluation, search operations; dates missing
+on	algorithms	blog	https://techblog.lycorp.co.jp/en/feed/index.xml	LY Corporation Tech Blog	en	B	2026-12-31	Text similarity filters, moderation, app size
+on	algorithms	blog	https://techblog.woowahan.com/feed/	우아한형제들 기술블로그	ko	B	2026-12-31	Food delivery engineering; now mostly AI workflow and databases
+on	algorithms	blog	https://towardsdatascience.com/feed/	Towards Data Science	en	B	2026-12-31	Many applied ML write-ups; needs title filter
+on	algorithms	blog	https://vickiboykis.com/index.xml	✰Vicki Boykis✰	en	B	2026-12-31	Retrieval and ranking with small tools; essays mixed
+on	algorithms	blog	https://www.amazon.science/index.rss	Amazon Science homepage	en	B	2026-12-31	Applied research; personalization and forecasting among LLM news
+on	algorithms	newsletter	https://www.argmin.net/feed	arg min	en	B	2026-12-31	Critical essays on evaluation and optimization
+on	algorithms	blog	https://www.elastic.co/search-labs/rss/feed.xml	Elasticsearch Labs	en	B	2026-12-31	Elastic: relevance methods among product features
+on	algorithms	blog	https://www.inkandswitch.com/index.xml	Ink & Switch	en	B	2026-12-31	Research on local-first and personal software
+on	algorithms	blog	https://www.jeremykun.com/index.xml	Math ∩ Programming	en	B	2026-12-31	Mathematics turned into working programs, algorithms
+on	algorithms	blog	https://www.johndcook.com/blog/feed/	John D. Cook	en	B	2026-12-31	Short applied maths and probability notes
+on	algorithms	newsletter	https://www.localfirstnews.com/rss/	Local-First News	en	B	2026-12-31	Weekly local-first links; titles are only dates
+on	algorithms	newsletter	https://www.mlwhiz.com/feed	MLWhiz: Recs|ML|GenAI	en	B	2026-12-31	Weekly recommender digest mixed with LLM courses
+on	algorithms	blog	https://www.scattered-thoughts.net/atom.xml	Scattered Thoughts	en	B	2026-12-31	Data structures and databases, deep notes
+on	algorithms	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC3RKA4vunFAfrfxiJhPEplw	CodeOpinion	en	B	2026-12-31	Software architecture decisions, short videos
+on	algorithms	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCtYLUTtgS3k1Fg4y5tAhLbw	StatQuest with Josh Starmer	en	B	2026-12-31	Statistics and ML methods explained plainly
+on	algorithms	telegram	tg:abstractdl	AbstractDL	ru	B	2026-12-31	Author's evolving-agent research, paper opinions
+on	algorithms	telegram	tg:adel_and_ml	Адель и МЛь	ru	B	2026-12-31	Inference speed contest wins, study notes
+on	algorithms	telegram	tg:boris_again	Борис опять	ru	B	2026-12-31	Weekly AI digest, agent and evaluation practice
+on	algorithms	telegram	tg:datastorieslanguages	Data, Stories and Languages	ru	B	2026-12-31	Paper and tool reviews by data scientist
+on	algorithms	telegram	tg:dealerai	Dealer.AI	ru	B	2026-12-31	Paper explanations; many jokes and pinned notices
+on	algorithms	telegram	tg:knowledge_accumulator	Knowledge Accumulator	ru	B	2026-12-31	Critical reviews of ML papers, plus opinion
+on	algorithms	telegram	tg:opendatascience	Data Science by ODS.ai 🦜	ru	B	2026-12-31	Community projects and data science digests
+on	algorithms	telegram	tg:recsys_themes	RecSys Themes	ru	B	2026-12-31	Recommender conference broadcasts and notes; rare
+on	algorithms	telegram	tg:seeallochnaya	Сиолошная	ru	B	2026-12-31	Careful reading of lab reports and research
+on	algorithms	telegram	tg:tech_priestess	Техножрица 👩‍💻👩‍🏫👩‍🔧	ru	B	2026-12-31	ML theory and papers with sharp comments
+on	algorithms	newsletter	https://buttondown.com/hillelwayne/rss	Computer Things	en	C	2026-12-31	Formal methods and software thinking
+on	algorithms	newsletter	https://causalinf.substack.com/feed	Scott's Mixtape Substack	en	C	2026-12-31	Causal inference newsletter; much personal reflection
+on	algorithms	blog	https://confidence.spotify.com/feed.xml	Blog | Confidence by Spotify	en	C	2026-12-31	Experiment platform; product news with occasional method post
+on	algorithms	forum	https://cs.stackexchange.com/feeds/tag/algorithms	Active questions tagged algorithms - Computer Science Stack Exchange	en	C	2026-12-31	Algorithm questions; mostly study tasks
+on	algorithms	blog	https://deliveroo.engineering/feed.xml	deliveroo.engineering	en	C	2026-12-31	Food delivery; mostly careers and platform posts
+on	algorithms	tag	https://dev.to/feed/tag/abtesting	DEV Community: abtesting	en	C	2026-12-31	Mostly thumbnail tests
+on	algorithms	blog	https://devblog.kogan.com/blog?format=rss	Kogan.com Dev Blog	en	C	2026-12-31	Shop engineering; a search post now and then
+on	algorithms	blog	https://eng.snap.com/feed	eng-blog	en	C	2026-12-31	Huge-scale recommendation; mostly agents and hardware
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=cat:cs.HC+AND+abs:recommender	arXiv: cat:cs.HC+AND+abs:recommender	en	C	2026-12-31	User side of recommenders; query matches loosely
+on	algorithms	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=cat:cs.IR+AND+abs:%22hybrid%20retrieval%22	arXiv: cat:cs.IR+AND+abs:"hybrid retrieval"	en	C	2026-12-31	Mostly RAG, few general lessons
+on	algorithms	releases	https://github.com/huggingface/transformers.js/releases.atom	Release notes from transformers.js	en	C	2026-12-31	Models in browser; releases only
+on	algorithms	releases	https://github.com/meta/Ax/releases.atom	Release notes from Ax	en	C	2026-12-31	Adaptive experiments library releases
+on	algorithms	releases	https://github.com/online-ml/river/releases.atom	Release notes from river	en	C	2026-12-31	Online learning library releases
+on	algorithms	releases	https://github.com/open-spaced-repetition/py-fsrs/releases.atom	Release notes from py-fsrs	en	C	2026-12-31	Scheduling algorithm fitted to personal history
+on	algorithms	github	https://github.com/pgvector/pgvector/tags.atom	Tags from pgvector	en	C	2026-12-31	Vector search in Postgres; tags only
+on	algorithms	releases	https://github.com/sb-ai-lab/RePlay/releases.atom	Release notes from RePlay	en	C	2026-12-31	Recommender framework releases
+on	algorithms	commits	https://github.com/xai-org/x-algorithm/commits.atom	Recent Commits to x-algorithm:main	en	C	2026-12-31	Real feed ranking code; commit titles say nothing
+on	algorithms	blog	https://habr.com/ru/rss/companies/X5Tech/articles/	X5 Tech - Всё о технологиях в ритейле с 2006 год / Статьи	ru	C	2026-12-31	Grocery retail technology; mostly culture posts
+on	algorithms	tag	https://habr.com/ru/rss/hubs/data_mining/articles/	Все статьи подряд / Data Mining / Хабр	ru	C	2026-12-31	Data analysis projects; many off-topic
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=a/b%20testing&numericFilters=points%3E4	Hacker News: a/b testing#4	en	C	2026-12-31	Rare; half are news of tests
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=software%20architecture&numericFilters=points%3E4	Hacker News: software architecture#4	en	C	2026-12-31	Architecture debates
+on	algorithms	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=spaced%20repetition&numericFilters=points%3E4	Hacker News: spaced repetition#4	en	C	2026-12-31	Learning apps; scheduling ideas
+on	algorithms	blog	https://huggingface.co/blog/feed.xml	Hugging Face - Blog	en	C	2026-12-31	Model news; small on-device models occasionally
+on	algorithms	blog	https://koaning.io/feed.xml	koaning.io - Recent Posts	en	C	2026-12-31	Small experiments and demos; mostly short notes
+on	algorithms	blog	https://lambda.blinkit.com/feed	Lambda by Blinkit - Medium	en	C	2026-12-31	Fast grocery delivery; search and data engineering
+on	algorithms	blog	https://machinelearningmastery.com/feed/	MachineLearningMastery.com	en	C	2026-12-31	Tutorials; now mostly agents and LLM
+on	algorithms	tag	https://medium.com/feed/tag/bayesian-statistics	Bayesian Statistics on Medium	en	C	2026-12-31	Mixed quality Bayesian explanations
+on	algorithms	tag	https://medium.com/feed/tag/data-structures	Data Structures on Medium	en	C	2026-12-31	Mostly interview questions; rare good algorithm posts
+on	algorithms	tag	https://medium.com/feed/tag/personalization	Personalization on Medium	en	C	2026-12-31	One useful scoring series, otherwise marketing
+on	algorithms	tag	https://medium.com/feed/tag/vector-search	Vector Search on Medium	en	C	2026-12-31	Hybrid retrieval cases among RAG repeats
+on	algorithms	blog	https://medium.com/feed/walmartglobaltech	Walmart Global Tech Blog - Medium	en	C	2026-12-31	Retail engineering; mostly cloud cost and data platform
+on	algorithms	blog	https://oliveyoung.tech/rss.xml	Olive Young Tech Blog	ko	C	2026-12-31	Beauty shop: search query redesign, settlement systems
+on	algorithms	blog	https://planetscale.com/blog/feed.atom	Blog - PlanetScale	en	C	2026-12-31	Database internals now and then; product news
+on	algorithms	newsletter	https://postgresweekly.com/rss/	Postgres Weekly	en	C	2026-12-31	Weekly Postgres links; digest titles
+on	algorithms	newsletter	https://programmingdigest.net/newsletters.rss	Programming Digest	en	C	2026-12-31	Weekly hand-picked articles; few titles
+on	algorithms	arxiv	https://rss.arxiv.org/rss/cs.DS	cs.DS updates on arXiv.org	en	C	2026-12-31	Data structures theory; rarely applicable
+on	algorithms	forum	https://softwareengineering.stackexchange.com/feeds	Recent Questions - Software Engineering Stack Exchange	en	C	2026-12-31	Architecture questions; low volume
+on	algorithms	forum	https://stats.stackexchange.com/feeds/tag/ranking	Active questions tagged ranking - Cross Validated	en	C	2026-12-31	Questions on ranking metrics; rare
+on	algorithms	blog	https://techblog.zozo.com/feed	ZOZO TECH BLOG	ja	C	2026-12-31	Fashion shop: impressions measurement, search, replacement projects
+on	algorithms	blog	https://toss.tech/rss.xml	토스 기술 블로그, 토스 테크	ko	C	2026-12-31	Fintech engineering; OCR and data platform
+on	algorithms	blog	https://weaviate.io/blog/rss.xml	Weaviate Blog	en	C	2026-12-31	Vector database vendor; releases and podcast recap
+on	algorithms	blog	https://www.allthingsdistributed.com/atom.xml	All Things Distributed	en	C	2026-12-31	AWS essays; few posts
+on	algorithms	blog	https://www.convert.com/blog/feed/	Convert Blog: Learn A/B Testing, Optimization & Marketing	en	C	2026-12-31	A/B testing vendor; growth marketing
+on	algorithms	blog	https://www.etsy.com/codeascraft/rss	Etsy Engineering | Code as Craft	en	C	2026-12-31	Marketplace engineering; lately AI tooling
+on	algorithms	blog	https://www.meilisearch.com/feed.xml	Meilisearch Blog	en	C	2026-12-31	Small-app search engine; mostly buying guides
+on	algorithms	blog	https://www.quantamagazine.org/feed/	Quanta Magazine	en	C	2026-12-31	Science journalism on mathematics and computing
+on	algorithms	blog	https://www.searchhub.io/feed.xml	searchHub Blog	de/en	C	2026-12-31	Shop search practice; half seasonal marketing
+on	algorithms	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCHnBsf2rH-K7pn09rb3qvkA	CMU Database Group	en	C	2026-12-31	Database research talks
+on	algorithms	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCZgt6AzoyjslHTC9dz0UoTw	ByteByteGo	en	C	2026-12-31	Short system explainers; repeats newsletter
+on	algorithms	telegram	tg:algoses	Алгоритмы - Собеседования, Олимпиады, ШАД	ru	C	2026-12-31	Interview algorithm tasks among course adverts
+on	algorithms	telegram	tg:codeforces_official	Codeforces Official	en	C	2026-12-31	Contest reminders only; useful as a calendar
+on	algorithms	telegram	tg:datascienceua	Data Science UA	uk	C	2026-12-31	Ukrainian data science events and vacancies, few methods
+on	algorithms,food	blog	https://tech.instacart.com/feed	tech-at-instacart - Medium	en	A	2026-12-31	Grocery: experiments, semantic IDs, retrieval; no post since September
+on	algorithms,food	blog	https://engineering.hellofresh.com/feed	HelloTech - Medium	en	B	2026-12-31	Meal kit menu personalization; otherwise organisation posts
+on	algorithms,food	blog	https://engineeringblog.yelp.com/feed.xml	Yelp Engineering and Product Blog	en	B	2026-12-31	ML ranking on search engine, dish recognition on menus
+on	algorithms,food	blog	https://medium.com/feed/picnic-engineering	Picnic Engineering - Medium	en	B	2026-12-31	Online grocery: recipe work, demand forecast, modular tests
+on	algorithms,unity	blog	https://www.redblobgames.com/blog/posts.xml	Red Blob Games: latest blog posts	en	A	2026-12-31	Interactive algorithm explanations and responsive calculators
+on	food	tag	https://dev.to/feed/tag/cooking	DEV Community: cooking	en	A	2026-12-31	Recipe engine bugs, ingredient matching, fridge apps
+on	food	tag	https://dev.to/feed/tag/pwa	DEV Community: pwa	en	A	2026-12-31	Makers' lessons: caching, offline, family sync
+on	food	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=(abs:food+OR+abs:culinary+OR+abs:cooking)+AND+(abs:recommendation+OR+abs:recipe+OR+abs:recipes)+AND+(cat:cs.IR+OR+cat:cs.CL+OR+cat:cs.HC+OR+cat:cs.LG+OR+cat:cs.AI+OR+cat:cs.CY)	arXiv: (abs:food+OR+abs:culinary+OR+abs:cooking)+AND+(abs:recommendation+OR+abs:recipe+OR+abs:recipes)+AND+(cat:cs.IR+OR+cat:cs.CL+OR+cat:cs.HC+OR+cat:cs.LG+OR+cat:cs.AI+OR+cat:cs.CY)	en	A	2026-12-31	Broad food and recipe papers in computing; five monthly
+on	food	releases	https://github.com/MadeInPierre/cuicuit/releases.atom	Release notes from cuicuit	en	A	2026-12-31	Meal planning with almost no planning; close idea
+on	food	releases	https://github.com/TandoorRecipes/recipes/releases.atom	Release notes from recipes	en	A	2026-12-31	Recipe manager with meal planning; release notes
+on	food	releases	https://github.com/TomBursch/kitchenowl/releases.atom	Release notes from kitchenowl	en	A	2026-12-31	Shared family shopping list, recipes, planning
+on	food	github	https://github.com/cooklang/spec/discussions.atom	Recent discussions in cooklang/spec	en	A	2026-12-31	Debates on how to model recipes
+on	food	releases	https://github.com/hhursev/recipe-scrapers/releases.atom	Release notes from recipe-scrapers	en	A	2026-12-31	Recipe import from sites; format changes
+on	food	releases	https://github.com/mealie-recipes/mealie/releases.atom	Release notes from mealie	en	A	2026-12-31	Leading recipe manager; what users get next
+on	food	releases	https://github.com/merran-app/merran/releases.atom	Release notes from merran	en	A	2026-12-31	Household weekly meal planner, early stage
+on	food	releases	https://github.com/norish-recipes/norish/releases.atom	Release notes from norish	en	A	2026-12-31	Realtime shared recipe app for family; very active
+on	food	commits	https://github.com/recipeyak/recipeyak/commits.atom	Recent Commits to recipeyak:main	en	A	2026-12-31	Automates meal selection and lists; commits readable
+on	food	releases	https://github.com/strangetom/ingredient-parser/releases.atom	Release notes from ingredient-parser	en	A	2026-12-31	Parses ingredient lines into data
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=meal	Hacker News Show HN: meal	en	A	2026-12-31	Launches of meal planners and trackers
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=pwa&numericFilters=points%3E4	Hacker News: pwa#4	en	A	2026-12-31	Personal web apps on phones, voted
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=recipe%20manager	Hacker News: recipe manager	en	A	2026-12-31	Recipe manager launches, precise; seven a year
+on	food	journal	https://onlinelibrary.wiley.com/feed/1745459x/most-recent	Wiley: Journal of Sensory Studies: Table of Contents	en	A	2026-12-31	Journal of Sensory Studies: perception and preference
+on	food	journal	https://rss.sciencedirect.com/publication/science/09503293	ScienceDirect Publication: Food Quality and Preference	en	A	2026-12-31	Food Quality and Preference: choice, boredom, flavour; no dates
+on	food	blog	https://webkit.org/feed/	WebKit	en	A	2026-12-31	What iPhone web apps can do now
+on	food	blog	https://www.smashingmagazine.com/feed/	Articles on Smashing Magazine - For Web Designers And Developers	en	A	2026-12-31	Interface practice; recommendations users can own
+on	food	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCDq5v10l4wkV5-ZBIJJFbzQ	Ethan Chlebowski	en	A	2026-12-31	Tests cooking and flavour claims by experiment
+on	food	blog	https://blog.openfoodfacts.org/en/feed	Open Food Facts blog	en	B	2026-12-31	Open food data: recipe score, new explorer
+on	food	forum	https://cooking.stackexchange.com/feeds	Recent Questions - Seasoned Advice	en	B	2026-12-31	Real cook questions; substitutions and technique
+on	food	forum	https://cooking.stackexchange.com/feeds/tag/flavor	Active questions tagged flavor - Seasoned Advice	en	B	2026-12-31	Flavour questions; very few
+on	food	blog	https://cooklang.org/blog/index.xml	Cooklang Blog on Cooklang	en	B	2026-12-31	Recipe format comparisons, app reviews; own marketing
+on	food	tag	https://dev.to/feed/tag/webpush	DEV Community: webpush	en	B	2026-12-31	Push on iPhone web apps; few posts
+on	food	blog	https://developer.chrome.com/static/blog/feed.xml	developer.chrome.com: Blog	en	B	2026-12-31	New browser features for web apps
+on	food	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=(abs:flavor+OR+abs:flavour+OR+abs:taste)+AND+(abs:food+OR+abs:ingredients)+AND+(cat:cs.%2A+OR+cat:physics.soc-ph+OR+cat:q-bio.%2A)	arXiv: (abs:flavor+OR+abs:flavour+OR+abs:taste)+AND+(abs:food+OR+abs:ingredients)+AND+(cat:cs.*+OR+cat:physics.soc-ph+OR+cat:q-bio.*)	en	B	2026-12-31	Taste and flavour modelling; about one monthly
+on	food	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=abs:%22choice%20overload%22	arXiv: abs:"choice overload"	en	B	2026-12-31	Too many options; four papers a year
+on	food	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=abs:%22group%20recommender%22+OR+abs:%22group%20recommendation%22+OR+abs:%22recommendation%20for%20groups%22	arXiv: abs:"group recommender"+OR+abs:"group recommendation"+OR+abs:"recommendation for groups"	en	B	2026-12-31	Choosing together; some false matches
+on	food	arxiv	https://export.arxiv.org/api/query?sortBy=submittedDate&sortOrder=descending&max_results=50&search_query=abs:%22meal%20planning%22	arXiv: abs:"meal planning"	en	B	2026-12-31	Meal planning methods; five a year
+on	food	newsletter	https://frontendfoc.us/rss/	Frontend Focus	en	B	2026-12-31	Weekly front-end links; few titles
+on	food	commits	https://github.com/Anduin2017/HowToCook/commits.atom	Recent Commits to HowToCook:master	zh	B	2026-12-31	Structured open recipes; clear cooking steps format
+on	food	releases	https://github.com/Logarex/AvoCook/releases.atom	Release notes from AvoCook	en	B	2026-12-31	Phone recipe notebook; shared meal planning features
+on	food	releases	https://github.com/cooklang/cookcli/releases.atom	Release notes from cookcli	en	B	2026-12-31	Recipe text format tool; frequent releases
+on	food	releases	https://github.com/grocy/grocy/releases.atom	Release notes from grocy	en	B	2026-12-31	Household stock and recipes by what is home
+on	food	releases	https://github.com/jt196/vanilla-cookbook/releases.atom	Release notes from vanilla-cookbook	en	B	2026-12-31	Simple recipe manager; feature releases
+on	food	releases	https://github.com/julianpoy/RecipeSage/releases.atom	Release notes from RecipeSage	en	B	2026-12-31	Shared recipe web app, installs on phone
+on	food	releases	https://github.com/karlomikus/bar-assistant/releases.atom	Release notes from bar-assistant	en	B	2026-12-31	Same problem for drinks: match by ingredients at home
+on	food	commits	https://github.com/openfoodfacts/openfoodfacts-ai/commits.atom	Recent Commits to openfoodfacts-ai:develop	en	B	2026-12-31	Product and ingredient extraction experiments
+on	food	releases	https://github.com/openfoodfacts/openfoodfacts-server/releases.atom	Release notes from openfoodfacts-server	en	B	2026-12-31	Main open food database; data and API changes
+on	food	commits	https://github.com/openfoodfacts/recipe-estimator/commits/main.atom	Recent Commits to recipe-estimator:main	en	B	2026-12-31	Estimates ingredient amounts from labels
+on	food	releases	https://github.com/thekannen/CookDex/releases.atom	Release notes from CookDex	en	B	2026-12-31	Cleans up a recipe library; duplicates and tags
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=couples	Hacker News Show HN: couples	en	B	2026-12-31	Apps for two people; sharing without server
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=food	Hacker News Show HN: food	en	B	2026-12-31	Food journals and scanners by makers
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=pwa	Hacker News Show HN: pwa	en	B	2026-12-31	Small web apps including a tasting journal
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=cooklang	Hacker News: cooklang	en	B	2026-12-31	Recipe markup news; four a year
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=decision%20fatigue	Hacker News: decision fatigue	en	B	2026-12-31	Choice fatigue; one dinner decider seen
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=meal%20planning	Hacker News: meal planning	en	B	2026-12-31	Meal planner launches; six a year
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=progressive%20web%20app&numericFilters=points%3E2	Hacker News: progressive web app#2	en	B	2026-12-31	Web app case stories; two a year
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=recipe%20app	Hacker News: recipe app	en	B	2026-12-31	Recipe app launches; nine a year
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=what%20to%20cook	Hacker News: what to cook	en	B	2026-12-31	Dinner decider apps; three a year
+on	food	blog	https://infrequently.org/feed/	Infrequently Noted	en	B	2026-12-31	Web versus native on phones, architecture
+on	food	blog	https://ishadeed.com/feed.xml	Ahmad Shadeed	en	B	2026-12-31	Hands-on interface and CSS design
+on	food	tag	https://medium.com/feed/tag/decision-fatigue	Decision Fatigue on Medium	en	B	2026-12-31	Deciding dinner daily; mostly self-help
+on	food	tag	https://medium.com/feed/tag/progressive-web-app	Progressive Web App on Medium	en	B	2026-12-31	Offline caching and home screen lessons; some adverts
+on	food	journal	https://rss.sciencedirect.com/publication/science/01956663	ScienceDirect Publication: Appetite	en	B	2026-12-31	Appetite: eating behaviour research; no dates
+on	food	journal	https://rss.sciencedirect.com/publication/science/1878450X	ScienceDirect Publication: International Journal of Gastronomy and Foo	en	B	2026-12-31	Gastronomy and food science journal; no dates
+on	food	newsletter	https://selfh.st/rss/	selfh.st	en	B	2026-12-31	Weekly new self-hosted apps; read inside
+on	food	blog	https://web.dev/static/blog/feed.xml	web.dev: Blog	en	B	2026-12-31	Monthly summary of new web platform features
+on	food	blog	https://www.compoundchem.com/category/food-chemistry/feed/	Compound Interest: Food Chemistry	en	B	2026-12-31	Chemistry of dishes and taste, pictures
+on	food	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCA0g3liRXdpqyhxiQiE55tA	MinuteFood	en	B	2026-12-31	Short food science explanations
+on	food	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCqqJQ_cXSat0KIAVfIfKkVA	J. Kenji López-Alt	en	B	2026-12-31	Technique explained by a food science writer
+on	food	tag	https://zenn.dev/topics/pwa/feed	Zennの「PWA」のフィード	ja	B	2026-12-31	Solo-built web apps, UI mistakes, design notes
+on	food	telegram	tg:kulinarni_reseptu	Кулінарні рецепти	uk	B	2026-12-31	Snack and salad recipes with exact amounts
+on	food	telegram	tg:retsepty	Кулінарні рецепти	uk	B	2026-12-31	Daily recipes with exact amounts, no method theory
+on	food	blog	https://css-tricks.com/feed/	CSS-Tricks	en	C	2026-12-31	CSS techniques
+on	food	tag	https://dev.to/feed/tag/foodtech	DEV Community: foodtech	en	C	2026-12-31	Kitchen tools and nutrition calculators
+on	food	tag	https://dev.to/feed/tag/nutrition	DEV Community: nutrition	en	C	2026-12-31	Nutrition calculators in browser; much promotion
+on	food	tag	https://dev.to/feed/tag/recipes	DEV Community: recipes	en	C	2026-12-31	Recipe hosting among plain recipes
+on	food	releases	https://github.com/CodeWithCJ/SparkyFitness/releases.atom	Release notes from SparkyFitness	en	C	2026-12-31	Nutrition tracker with family use
+on	food	releases	https://github.com/alexbates/Tamari/releases.atom	Release notes from Tamari	en	C	2026-12-31	Recipe manager with small release flow
+on	food	releases	https://github.com/cooklang/cooklang-rs/releases.atom	Release notes from cooklang-rs	en	C	2026-12-31	Recipe format parser internals
+on	food	releases	https://github.com/donetick/donetick/releases.atom	Release notes from donetick	en	C	2026-12-31	Shared household chores app; beta release noise
+on	food	releases	https://github.com/kcal-app/kcal/releases.atom	Release notes from kcal	en	C	2026-12-31	Food journal; rare releases
+on	food	releases	https://github.com/kitshn-app/kitshn/releases.atom	Release notes from kitshn	en	C	2026-12-31	Phone client for Tandoor
+on	food	releases	https://github.com/nextcloud/cookbook/releases.atom	Release notes from cookbook	en	C	2026-12-31	Recipe manager; slow maintenance releases
+on	food	releases	https://github.com/reaper47/recipya/releases.atom	Release notes from recipya	en	C	2026-12-31	Family recipe manager; nightly tag noise
+on	food	releases	https://github.com/simonoppowa/OpenNutriTracker/releases.atom	Release notes from OpenNutriTracker	en	C	2026-12-31	Open nutrition tracker on phone
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=family%20app	Hacker News Show HN: family app	en	C	2026-12-31	Family apps; loose matches
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=open%20food%20facts	Hacker News: open food facts	en	C	2026-12-31	Food data news; two a year
+on	food	hn-query	https://hn.algolia.com/api/v1/search_by_date?tags=story&typoTolerance=false&restrictSearchableAttributes=title&hitsPerPage=50&query=pantry	Hacker News: pantry	en	C	2026-12-31	Pantry apps among unrelated names
+on	food	blog	https://macwright.com/rss.xml	macwright.com	en	C	2026-12-31	Small personal software, essays
+on	food	tag	https://medium.com/feed/tag/meal-planning	Meal Planning on Medium	en	C	2026-12-31	Dinner systems among diet adverts
+on	food	tag	https://medium.com/feed/tag/meal-planning-app	Meal Planning App on Medium	en	C	2026-12-31	Rivals news: Mealime closed; mostly adverts
+on	food	tag	https://medium.com/feed/tag/recipe-app	Recipe App on Medium	en	C	2026-12-31	App comparisons; useful for rivals only
+on	food	blog	https://pudding.cool/rss.xml	The Pudding	en	C	2026-12-31	Visual data stories; rare food ones
+on	food	blog	https://tech.every.tv/feed	every Tech Blog	ja	C	2026-12-31	Company of recipe video app; general engineering now
+on	food	blog	https://techlife.cookpad.com/feed	クックパッド開発者ブログ	ja	C	2026-12-31	Cookpad engineers; recipe app, rare posts
+on	food	blog	https://thespoon.tech/feed/	The Spoon	en	C	2026-12-31	Food technology business news; kitchen products
+on	food	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC9_p50tH3WmMslWRWKnM7dQ	Adam Ragusea	en	C	2026-12-31	Cooking methods and reasons; seasonal
+on	food,unity	blog	https://www.nngroup.com/feed/rss/	NN/g latest articles and announcements	en	C	2026-12-31	Usability research; titles now lists and jobs
+on	unity	blog	http://lousodrome.net/blog/light/feed/	Light is beautiful	en	A	2026-12-31	Real-time OpenPBR in production, rendering link notes
+on	unity	blog	https://agraphicsguynotes.com/index.xml	A Graphics Guy's Note	en	A	2026-12-31	UV derivatives, job system, renderer internals
+on	unity	blog	https://aras-p.info/atom.xml	Aras' website	en	A	2026-12-31	Shader and CPU optimisation by a former Unity engineer
+on	unity	blog	https://blog.maximeheckel.com/rss.xml	Maxime Heckel's Blog	en	A	2026-12-31	Deep shader articles on lighting and motion
+on	unity	blog	https://blog.s-schoener.com/feed.xml	Sebastian Schöner	en	A	2026-12-31	Unity internals: jobs, Mono codegen, a profiler of his own
+on	unity	blog	https://blog.simonrodriguez.fr/feed.xml	Renderistically	en	A	2026-12-31	Frame analyses of shipped games
+on	unity	blog	https://blog.uwa4d.com/feed	UWA问答 | 博客 | 游戏及VR应用性能优化记录分享 | 侑虎科技	zh	A	2026-12-31	Unity mobile performance cases with numbers
+on	unity	blog	https://blog.voxagon.se/feed.xml	Voxagon Blog	en	A	2026-12-31	Solo physics game author, engine and AI coding
+on	unity	blog	https://box2d.org/posts/index.xml	Posts on Box2D	en	A	2026-12-31	Physics engine author on contacts, SIMD, determinism
+on	unity	blog	https://danielilett.com/feed.xml	Daniel Ilett	en	A	2026-12-31	Unity 6 shader graphs and tutorials, step by step
+on	unity	blog	https://dimforge.com/blog/rss.xml	Dimforge Blog	en	A	2026-12-31	Rapier soft bodies and GPU physics, technical reports
+on	unity	blog	https://erfan-ahmadi.github.io/rss.xml	Erfan Ahmadi	en	A	2026-12-31	GPU memory ordering, shader templates, clear explanations
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=(abs:%22game+development%22+OR+abs:%22game+engine%22)+AND+(abs:agent+OR+abs:LLM)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	A	2026-12-31	Benchmarks of coding agents building games
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=abs:%22vertex+block+descent%22+OR+abs:%22position+based+dynamics%22+OR+abs:%22extended+position-based+dynamics%22+OR+abs:XPBD&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	A	2026-12-31	XPBD, vertex block descent, tissue and cutting simulation
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=all:%22pseudo-haptic%22+OR+all:%22pseudo-haptics%22&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	A	2026-12-31	Feeling of resistance through visuals only, no device
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.GR+AND+(abs:%22contact+simulation%22+OR+abs:%22frictional+contact%22+OR+abs:%22incremental+potential+contact%22)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	A	2026-12-31	Contact and friction solvers, IPC on GPU
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.GR+AND+(abs:%22subsurface+scattering%22+OR+abs:%22skin+rendering%22+OR+abs:%22human+skin%22)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	A	2026-12-31	Skin scattering and skin appearance models
+on	unity	commits	https://github.com/Serion89/gamedev/commits.atom	Recent Commits to gamedev:main	en	A	2026-12-31	Skill for look, motion, sound, frame time
+on	unity	commits	https://github.com/Unity-Technologies/skills/commits.atom	Recent Commits to skills:main	en	A	2026-12-31	Official agent skills: profiler captures, URP migration
+on	unity	commits	https://github.com/wjsekrud/MallangPhysics/commits.atom	Recent Commits to MallangPhysics:main	en	A	2026-12-31	Hands squeezing soft bodies, Unity URP beta
+on	unity	blog	https://gpfault.net/rss.xml	General Protection Fault	en	A	2026-12-31	Roughness and spherical harmonics explained for programmers
+on	unity	blog	https://graphics-programming.org/blog/rss.xml	Graphics Programming Discord Blog	en	A	2026-12-31	Long guides: BRDF from scratch, virtual shadow maps
+on	unity	tag	https://habr.com/ru/rss/hubs/unity/articles/all/	Все статьи подряд / Unity / Хабр	ru	A	2026-12-31	Unity developers' own cases, agents building games
+on	unity	blog	https://howtomarketagame.com/feed/	How To Market A Game	en	A	2026-12-31	Data on Steam wishlists and launches for solo developers
+on	unity	blog	https://jason.today/rss.xml	Jason's Homepage	en	A	2026-12-31	Radiance cascades and sweeping, interactive articles
+on	unity	paper	https://jcgt.org/feed.xml	Journal of Computer Graphics Techniques	en	A	2026-12-31	Short practical graphics papers, often with shader code
+on	unity	blog	https://kan-kikuchi.hatenablog.com/feed	(:3[kanのメモ帳]	ja	A	2026-12-31	Solo developer; new Unity features one by one
+on	unity	blog	https://learning.unity3d.jp/feed/	Unity Learning Materials	ja	A	2026-12-31	Unity Japan talks: automatic profiling, CLI Loop
+on	unity	blog	https://light11.hatenadiary.com/feed	LIGHT11	ja	A	2026-12-31	Unity 7, MethodReload, agent and CLI practice
+on	unity	blog	https://lisyarus.github.io/blog/feed.xml	lisyarus blog	en	A	2026-12-31	Sampling, rendering and simulation explained by a solo developer
+on	unity	blog	https://marcofuga.ro/feed.xml	Marco Fugaro	en	A	2026-12-31	Soft shadows and indirect light in WebGPU, few posts
+on	unity	blog	https://metalbyexample.com/feed/	Metal by Example	en	A	2026-12-31	Metal rendering methods, useful for iPhone GPUs
+on	unity	tag	https://qiita.com/tags/burst/feed	burstタグが付けられた新着記事 - Qiita	ja	A	2026-12-31	Burst and animation speed comparisons
+on	unity	tag	https://qiita.com/tags/shader/feed	Shaderタグが付けられた新着記事 - Qiita	ja	A	2026-12-31	Unity effects of breaking and splashing, shader lessons
+on	unity	tag	https://qiita.com/tags/urp/feed	URPタグが付けられた新着記事 - Qiita	ja	A	2026-12-31	New SSAO method in URP, HLSL noise set
+on	unity	blog	https://real-mrbeam.github.io/feed	peterstrahle.dev - blog	en	A	2026-12-31	Engine rendering fixes, UDIM atlases, Nanite details
+on	unity	blog	https://suvitruf.ru/rss.xml	Gamedev suffering	ru	A	2026-12-31	Weekly gamedev digest: articles, Unity, graphics
+on	unity	blog	https://thegamedev.guru/blog/rss/	TheGameDev.Guru	en	A	2026-12-31	Unity performance on mobile: PSO, on-tile post-processing, shader variants
+on	unity	blog	https://theorangeduck.com/feeds/pages	theorangeduck.com latest pages	en	A	2026-12-31	Collisions, springs, character motion; feed has no dates
+on	unity	blog	https://unity.com/blog/rss/engine-platform	Unity Blog RSS Feed	en	A	2026-12-31	Official engine posts: Unity CLI, MethodReload, Claude Code plugin
+on	unity	blog	https://wcandillon.dev/rss.xml	wcandillon.dev - Articles	en	A	2026-12-31	GPU on phones: frame pacing, WebGPU, device fleet
+on	unity	blog	https://webgpufundamentals.org/atom.xml	webgpufundamentals	en	A	2026-12-31	Clear lessons on post-processing and GPU basics
+on	unity	blog	https://www.audiokinetic.com/en/rss-feed/?lang=en_US	Audiokinetic Blog	en	A	2026-12-31	Game sound methods from real projects, creature sounds
+on	unity	blog	https://www.jacktollenaar.top/feed	Jack Tollenaar - Articles	en	A	2026-12-31	Mesh seam blending, radiance cascades; practical tricks
+on	unity	blog	https://www.jendrikillner.com/index.xml	Jendrik Illner - 3D Programmer on Jendrik Illner - 3D Programmer	en	A	2026-12-31	Weekly digest of graphics articles; covers dozens of small blogs
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCMAU6mx40NWsQuYmxAzPcHA	git-amend	en	A	2026-12-31	git-amend: advanced Unity code patterns
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCQG40havu4kNpB4pxUDQhYQ	Acerola	en	A	2026-12-31	Acerola: deep shader and post-processing breakdowns
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCR35rzd4LLomtQout93gi0w	Game Dev Guide	en	A	2026-12-31	Game Dev Guide: texture masks, controls and design feedback
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCfN1Ke_8H3hjy4L6qS_JwkA	Graphics Programming Conference	en	A	2026-12-31	Mobile GPU, render threads, material tricks from engineers
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCmtyQOKKmrMVaKuRXz02jbQ	Sebastian Lague	en	A	2026-12-31	Sebastian Lague: simulations and rendering in Unity, rare
+on	unity	tag	https://zenn.dev/topics/shader/feed	Zennの「shader」のフィード	ja	A	2026-12-31	Measured shader and lighting problems
+on	unity	tag	https://zenn.dev/topics/unity/feed	Zennの「Unity」のフィード	ja	A	2026-12-31	Developers' concrete Unity problems and fixes
+on	unity	tag	https://zenn.dev/topics/urp/feed	Zennの「URP」のフィード	ja	A	2026-12-31	URP depth, RenderGraph bandwidth, Forward+ explained
+on	unity	blog	https://zeux.io/feed/	zeux.io	en	A	2026-12-31	Mesh and GPU optimisation by the meshoptimizer author
+on	unity	telegram	tg:cg_frog	CG Frog	uk	A	2026-12-31	Concept art lessons: composition checklists, contests
+on	unity	telegram	tg:easy_dev_math	Dev Math	ru	A	2026-12-31	Balance maths and tutorials for games; quiet since October
+on	unity	telegram	tg:gamedesigner_notes	Game Designer Notes	uk	A	2026-12-31	Close study of mechanics in known games
+on	unity	telegram	tg:gamedesignercompendium	Конспект геймдизайнера [GD compendium]	uk	A	2026-12-31	Design methods, GDC talk notes, puzzle and randomness theory
+on	unity	telegram	tg:gamedev_suffering	Gamedev suffering	ru	A	2026-12-31	Weekly game development digest, 307 issues
+on	unity	telegram	tg:gamedevporn	Game Dev Porn	ru	A	2026-12-31	Rare notes on procedural generation, networking, own game
+on	unity	telegram	tg:indieua	Геймдев за Кавою - Поради для інді-розробників 🇺🇦	uk	A	2026-12-31	Indie developer's own releases, positioning advice, podcast
+on	unity	telegram	tg:logofalprog	Log of Alprog	ru	A	2026-12-31	Building an own engine, coordinate and asset choices
+on	unity	telegram	tg:pcgamemarketing	Паша про вишлисты	ru	A	2026-12-31	Steam wishlists and China market from practice
+on	unity	telegram	tg:progamedev	Разработка игр 🍄	ru	A	2026-12-31	Character control, design schemes, developer talks
+on	unity	telegram	tg:unity_news	Unity Новости	ru	A	2026-12-31	Unity releases, shader and rendering lessons daily
+on	unity	telegram	tg:unsafecsharp	Unity: Всё, что вы не знали о разработке	ru	A	2026-12-31	Unity and C# internals, performance, own engine
+on	unity	blog	http://feeds.feedburner.com/frozenfractal/blog/	Frozen Fractal : Development blog	en	B	2026-12-31	Long-running solo devlog, procedural sky and sailing
+on	unity	blog	http://richg42.blogspot.com/feeds/posts/default	Richard Geldreich's Blog	en	B	2026-12-31	Texture compression (ASTC, supercompressed) in depth
+on	unity	blog	https://80.lv/feed	80 Level	en	B	2026-12-31	Artists' breakdowns of materials, skin, hair
+on	unity	blog	https://andrew-helmer.github.io/feed.xml	Helmer’s Blog	en	B	2026-12-31	Sampling sequences and spherical harmonics maths
+on	unity	blog	https://asawicki.info/news_rss.php	Adam Sawicki - Homepage	en	B	2026-12-31	GPU programmer; graphics posts mixed with essays
+on	unity	blog	https://bkaradzic.github.io/index.xml	Home on Branimir Karadžić's Home Page	en	B	2026-12-31	Shader compiler survey, GPU memory; bgfx author
+on	unity	blog	https://blog.demofox.org/feed/	The blog at the bottom of the sea	en	B	2026-12-31	Noise and sampling, now mostly machine learning
+on	unity	blog	https://blog.gingerbeardman.com/feed.xml	Get Info	en	B	2026-12-31	Solo developer, game design postmortems, ports
+on	unity	blog	https://blog.yiningkarlli.com/feeds/posts/default/	Code & Visuals	en	B	2026-12-31	Film rendering by a Disney engineer
+on	unity	blog	https://brashandplucky.com/feed.xml	Chema Guerra	en	B	2026-12-31	Procedural trees and beam-based deformable cars
+on	unity	blog	https://catlikecoding.com/godot/feed.atom	Catlike Coding Godot Engine Tutorials	en	B	2026-12-31	Unity classic, now Godot GPU patterns; ideas transfer
+on	unity	blog	https://code.blender.org/feed/	Blender Developers Blog	en	B	2026-12-31	EEVEE material and light design by its developers
+on	unity	blog	https://cqegbert.substack.com/feed	Cameron Egbert	en	B	2026-12-31	Graphics engineer on shader optimisation, rare posts
+on	unity	blog	https://critpoints.net/feed/	Celia Wagar's CritPoints	en	B	2026-12-31	Deep design essays on decisions and skill
+on	unity	tag	https://dev.to/feed/tag/hlsl	DEV Community: hlsl	en	B	2026-12-31	Path tracer series, few posts
+on	unity	tag	https://dev.to/feed/tag/unity3d	DEV Community: unity3d	en	B	2026-12-31	Unity 6 URP practice mixed with asset adverts
+on	unity	blog	https://developer.android.com/static/blog/atom.xml	Android Developers' Blog	en	B	2026-12-31	Android performance and platform changes
+on	unity	blog	https://developers.meta.com/horizon/blog/rss/	Meta Horizon Developer Blog	en	B	2026-12-31	Agents driving Unity builds; mostly VR
+on	unity	paper	https://dl.acm.org/action/showFeed?type=etoc&feed=rss&jc=tog	Association for Computing Machinery: ACM Transactions on Graphics: Tab	en	B	2026-12-31	Main graphics journal: simulation and rendering
+on	unity	blog	https://elmseedbug35.pages.dev/feed.xml	elmseedbug35’s blog	en	B	2026-12-31	Tiled deferred on limited hardware, new blog
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=abs:%22soft+tissue%22+AND+(abs:simulation+OR+abs:%22finite+element%22)+AND+(abs:real-time+OR+abs:GPU)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Real-time soft tissue, from surgery simulators
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.GR+AND+(abs:%22real-time%22+AND+abs:simulation+AND+abs:GPU)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Real-time GPU simulation, few items
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.GR+AND+(abs:%22soft+body%22+OR+abs:deformable+OR+abs:hyperelastic+OR+abs:elastodynamics)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Deformable bodies query; some off-topic Gaussian work
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.GR+AND+(abs:fluid+OR+abs:viscous+OR+abs:viscoelastic+OR+abs:SPH)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Viscous and other fluid simulation
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.GR+AND+(abs:mobile+OR+abs:%22real-time+rendering%22)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Real-time and mobile rendering
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.GR+AND+(abs:shader+OR+abs:%22BRDF%22+OR+abs:%22physically+based+rendering%22)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Shaders, BRDF and physically based rendering
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.HC+AND+(abs:%22game+design%22+OR+abs:%22player+experience%22)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Player experience studies
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.HC+AND+(abs:%22touchscreen%22+OR+abs:%22touch+input%22)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Touch input studies
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.HC+AND+(abs:haptic+OR+abs:vibrotactile)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Haptics studies; many need special devices
+on	unity	arxiv	https://export.arxiv.org/api/query?search_query=cat:cs.SD+AND+(abs:%22physically+based+sound%22+OR+abs:%22contact+sound%22+OR+abs:%22sound+synthesis%22+OR+abs:foley)&sortBy=submittedDate&sortOrder=descending&max_results=30	arXiv query	en	B	2026-12-31	Contact sound, foley and sound synthesis
+on	unity	forum	https://gamedev.net/feed/	GameDev.net	en	B	2026-12-31	Developer blogs, questions and adverts together
+on	unity	blog	https://gamedevjs.com/feed/	Gamedev.js	en	B	2026-12-31	Web game weekly links, phone browser crash stories
+on	unity	blog	https://gamemakers.jp/feed/	ゲームメーカーズ	ja	B	2026-12-31	Lecture reports and article picks, also news
+on	unity	blog	https://gamesbymason.com/feed.xml	Games by Mason Blog	en	B	2026-12-31	Solo engine and game devlog with postmortems
+on	unity	releases	https://github.com/AkiKurisu/IllusionRP/releases.atom	Release notes from IllusionRP	en	B	2026-12-31	URP plugin with screen-space lighting; version titles
+on	unity	releases	https://github.com/CoplayDev/unity-mcp/releases.atom	Release notes from unity-mcp	en	B	2026-12-31	Most used Unity bridge for agents; version titles
+on	unity	releases	https://github.com/InteractiveComputerGraphics/SPlisHSPlasH/releases.atom	Release notes from SPlisHSPlasH	en	B	2026-12-31	Particle fluids incl. viscous and elastic
+on	unity	releases	https://github.com/NVIDIA/warp/releases.atom	Release notes from warp	en	B	2026-12-31	GPU simulation library with soft body examples
+on	unity	commits	https://github.com/gamedev-skills/awesome-gamedev-agent-skills/commits.atom	Recent Commits to awesome-gamedev-agent-skills:main	en	B	2026-12-31	Game skills for agents; commits noisy
+on	unity	releases	https://github.com/hatayama/unity-cli-loop/releases.atom	Release notes from unity-cli-loop	en	B	2026-12-31	Agent drives Unity from editor to play mode
+on	unity	releases	https://github.com/ipc-sim/ipc-toolkit/releases.atom	Release notes from ipc-toolkit	en	B	2026-12-31	Contact library without interpenetration
+on	unity	releases	https://github.com/jrouwe/JoltPhysics/releases.atom	Release notes from JoltPhysics	en	B	2026-12-31	Game physics engine with soft bodies
+on	unity	commits	https://github.com/matthias-research/pages/commits.atom	Recent Commits to pages:master	en	B	2026-12-31	Ten Minute Physics source; unclear commit titles
+on	unity	releases	https://github.com/newton-physics/newton/releases.atom	Release notes from newton	en	B	2026-12-31	GPU physics engine with deformables; version titles
+on	unity	releases	https://github.com/nowsprinting/unity-coding-skills/releases.atom	Release notes from unity-coding-skills	en	B	2026-12-31	Test-first Unity skills for Claude Code
+on	unity	releases	https://github.com/spiriMirror/libuipc/releases.atom	Release notes from libuipc	en	B	2026-12-31	Contact and deformables on GPU, version titles
+on	unity	blog	https://gmtk.substack.com/feed	Game Maker's Toolkit on Substack	en	B	2026-12-31	Design thinking and own game's story, rare
+on	unity	blog	https://gpuopen.com/feed.xml	AMD GPUOpen	en	B	2026-12-31	AMD graphics methods and tools, some Unity plugins
+on	unity	tag	https://habr.com/ru/rss/hubs/gamedev/articles/all/	Все статьи подряд / Разработка игр / Хабр	ru	B	2026-12-31	Developers' stories mixed with news
+on	unity	tag	https://habr.com/ru/rss/hubs/webgl/articles/all/	Все статьи подряд / WebGL / Хабр	ru	B	2026-12-31	Agents and own 3D engines, first-hand
+on	unity	hn-query	https://hnrss.org/newest?q=shader&points=10	Hacker News - Newest: "shader"	en	B	2026-12-31	Shader stories with votes; service often down
+on	unity	forum	https://lobste.rs/t/graphics,games.rss	Lobsters: games - Game design and study graphics - Graphics programmin	en	B	2026-12-31	Picked links on graphics and games
+on	unity	blog	https://logicalbeat.co.jp/blog/feed/	ブログ - 株式会社ロジカルビート	ja	B	2026-12-31	Studio notes, mostly Unreal, some Unity MCP
+on	unity	blog	https://marc-b-reynolds.github.io/feed.xml	MBR	en	B	2026-12-31	Low-level float and quaternion maths tricks
+on	unity	tag	https://medium.com/feed/tag/computer-graphics	Computer Graphics on Medium	en	B	2026-12-31	Graphics methods for the web and games
+on	unity	tag	https://medium.com/feed/tag/game-audio	Game Audio on Medium	en	B	2026-12-31	Developers' own sound tools and mistakes
+on	unity	tag	https://medium.com/feed/tag/shaders	Shaders on Medium	en	B	2026-12-31	Metaballs in mobile interface, shader recipes
+on	unity	blog	https://naavik.co/feed/	Naavik	en	B	2026-12-31	Mobile game economy and hybridcasual analysis
+on	unity	blog	https://newsletter.gamediscover.co/feed	The GameDiscoverCo newsletter	en	B	2026-12-31	Discovery and sales data for PC games
+on	unity	paper	https://onlinelibrary.wiley.com/feed/14678659/most-recent	Wiley: Computer Graphics Forum: Table of Contents	en	B	2026-12-31	Eurographics journal, 60 papers a month
+on	unity	releases	https://openupm.com/feeds/updates/rss	OpenUPM Recent Updates	en	B	2026-12-31	Every new Unity open package release, short titles
+on	unity	tag	https://qiita.com/tags/unity/feed	Unityタグが付けられた新着記事 - Qiita	ja	B	2026-12-31	Broad Unity posts; feed holds four items
+on	unity	tag	https://qiita.com/tags/unity6/feed	Unity6タグが付けられた新着記事 - Qiita	ja	B	2026-12-31	Unity 6 upgrade errors and fixes
+on	unity	forum	https://realtimevfx.com/latest.rss	Real Time VFX - Latest topics	en	B	2026-12-31	Effects artists' sketches and questions
+on	unity	blog	https://research.nvidia.com/labs/rtr/index.xml	NVIDIA Real-Time Graphics Research	en	B	2026-12-31	New real-time rendering research, few items
+on	unity	arxiv	https://rss.arxiv.org/rss/cs.GR	cs.GR updates on arXiv.org	en	B	2026-12-31	Daily graphics papers; many about generated worlds
+on	unity	paper	https://studios.disneyresearch.com/feed/	Disney Research Studios	en	B	2026-12-31	Faces, animation and deformation research
+on	unity	blog	https://tympanus.net/codrops/feed/	Codrops	en	B	2026-12-31	Web shader and motion effects with source
+on	unity	releases	https://unity.com/releases/editor/lts-releases.xml	Latest Unity LTS Releases	en	B	2026-12-31	Unity long-support versions
+on	unity	blog	https://www.4rknova.com/feed.xml	4rknova.com	en	B	2026-12-31	Graphics and maths experiments with code
+on	unity	blog	https://www.aiandgames.com/feed	AI and Games	en	B	2026-12-31	Game AI analysis; newest are year awards
+on	unity	blog	https://www.asoundeffect.com/feed/	A Sound Effect	en	B	2026-12-31	Sound team interviews mixed with library sales
+on	unity	blog	https://www.boristhebrave.com/feed/	BorisTheBrave.Com	en	B	2026-12-31	Procedural generation in known games
+on	unity	blog	https://www.factorio.com/blog/rss	Factorio Blog	en	B	2026-12-31	Studio notes on performance and design, rare now
+on	unity	blog	https://www.gameeconomistconsulting.com/blog/feed.xml	Blog · Game Economist Consulting	en	B	2026-12-31	Game economy design essays
+on	unity	blog	https://www.gamemakers.com/feed	GameMakers	en	B	2026-12-31	Building games with AI, mobile market
+on	unity	blog	https://www.gridsagegames.com/blog/feed/	Grid Sage Games	en	B	2026-12-31	Solo developer's yearly numbers and process
+on	unity	blog	https://www.jonolick.com/2/feed	Jon Olick - Home	en	B	2026-12-31	ASTC size reduction, single-file libraries
+on	unity	blog	https://www.ludicon.com/castano/blog/feed/	Ignacio Castaño	en	B	2026-12-31	Real-time texture compression on mobile GPUs
+on	unity	blog	https://www.sebaslab.com/feed/	Seba's Lab	en	B	2026-12-31	Unity code architecture, multithreaded tasks, ECS on GPU
+on	unity	blog	https://www.tobias-franke.eu/rss/index.xml	Tobias Alexander Franke	en	B	2026-12-31	Rendering research: order-independent transparency
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC0JB7TSe49lg56u6qH8y_MQ	GDC Festival of Gaming	en	B	2026-12-31	GDC talks mixed with clips
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC7M-Wz4zK8oikt6ATcoTwBA	Freya Holmér	en	B	2026-12-31	Freya Holmer: game maths, talks with engine coders
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC9v7V5PKy-FeB9iVY2T5mMA	Indie Game Clinic	en	B	2026-12-31	Indie Game Clinic: design breakdowns of small games
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCFR-QlAx0qFHN9-QmcrpHnQ	Pezzza's Work	en	B	2026-12-31	Pezzza: physics simulation experiments
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCG08EqOAXJk_YXPDsAvReSg	Unity	en	B	2026-12-31	Unity official: tutorials mixed with promotion
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCHUgO0pyXWkGnQUYp5JgoUg	BiteMe Games	en	B	2026-12-31	BiteMe Games: small studio, marketing with numbers
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCMwLVepB4YOgpyo48iyg7HA	Vercidium	en	B	2026-12-31	Vercidium: ray-traced audio, engine optimisation
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCNOVwMpD-5A1xzcQGbIHNeA	Design Doc	en	B	2026-12-31	Design Doc: design pattern essays
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCTae2p-IAVwF40wOVXBCvRA	Airwiggles	en	B	2026-12-31	Airwiggles: game sound design community
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCWu6SQmC6nAZ-reuj3lF2eQ	Entagma	en	B	2026-12-31	Entagma: procedural and simulation methods in Houdini
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCX4VrxYV1G9m7s5b5HbYuPw	Turbo Makes Games	en	B	2026-12-31	Turbo Makes Games: Unity ECS and CoreCLR practice
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC_p_9arduPuxM8DHTGIuSOg	Jonas Tyroller	en	B	2026-12-31	Jonas Tyroller: solo design process, rare
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCbaxUExGKrH2zxY4AkY9wCg	ACMSIGGRAPH	en	B	2026-12-31	SIGGRAPH talks and trailers
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCdmAhiG8HQDlz8uyekw4ENw	Inigo Quilez	en	B	2026-12-31	Inigo Quilez: shader maths, short clips
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCiUnPc7oiZ4wve3aJxO3PKw	Luke Muscat	en	B	2026-12-31	Luke Muscat: designer of touch hits, rare
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UClgoE54W_4rX7jzZGiCmrXw	Daniel Ilett	en	B	2026-12-31	Daniel Ilett: short free Unity shaders
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCnWm6pMD38R1E2vCAByGb6w	LlamAcademy	en	B	2026-12-31	LlamAcademy: Unity systems in a remake series
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCoG9TB1eL6dm9eNbLFueHBQ	Ben Cloward	en	B	2026-12-31	Ben Cloward: shader lessons, now Unreal Substrate
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCqJ-Xo29CKyLTjn6z2XwYAw	Game Maker's Toolkit	en	B	2026-12-31	Game Maker's Toolkit: design analysis, rare
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCtb1s859RTxx-RIgFs5ZVQA	Gabriel Aguiar Prod.	en	B	2026-12-31	Gabriel Aguiar: Unity effects in short clips
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCuvSqzfO_LV_QzHdmEj84SQ	Kaze Emanuar	en	B	2026-12-31	Kaze: extreme optimisation on weak hardware
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCuv_-Z-CrnYup-N_dVpdCYg	Audiokinetic	en	B	2026-12-31	Audiokinetic: interactive sound sessions
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCxO_ya-RmAXCXJCU54AxYFw	New Frame Plus	en	B	2026-12-31	New Frame Plus: animation feel breakdowns
+on	unity	blog	https://xandev.blog.br/rss.xml	Render Notes	en	B	2026-12-31	Frame analysis of a Unity game, single post seen
+on	unity	tag	https://zenn.dev/topics/computeshader/feed	Zennの「computeshader」のフィード	ja	B	2026-12-31	Compute shader lessons in Unity, few
+on	unity	telegram	tg:dev_game	Григорий Дядиченко	ru	B	2026-12-31	Unity developer's blog, much complaint
+on	unity	telegram	tg:gamedev_dou	GameDev DOU	uk	B	2026-12-31	Developer articles, effects, tools; industry news too
+on	unity	telegram	tg:imakeindiegames	марево розробки ігор	uk	B	2026-12-31	Indie designer's diary, market talks
+on	unity	telegram	tg:nerdcampfire	Nerd Campfire	uk	B	2026-12-31	Reviews of game design ideas and odd indie games
+on	unity	telegram	tg:snclab	SnC Museum Lab	uk	B	2026-12-31	Game history and old hardware repair, rare long reads
+on	unity	blog	http://feeds2.feedburner.com/cgchannel/nHpU	CG Channel	en	C	2026-12-31	3D tool releases, few methods
+on	unity	forum	https://computergraphics.stackexchange.com/feeds	Recent Questions - Computer Graphics Stack Exchange	en	C	2026-12-31	Rare graphics questions
+on	unity	blog	https://creator.game.cyberagent.co.jp/feed	CyberAgent	ja	C	2026-12-31	Studio events, rare graphics articles
+on	unity	tag	https://dev.to/feed/tag/graphics	DEV Community: graphics	en	C	2026-12-31	Mixed; rare pressure-solver debugging stories
+on	unity	tag	https://dev.to/feed/tag/shaders	DEV Community: shaders	en	C	2026-12-31	Few authors repeat retro shader packs
+on	unity	blog	https://devblogs.microsoft.com/directx/feed/	DirectX Developer Blog	en	C	2026-12-31	Shader model and DirectX news, PC only
+on	unity	blog	https://developer.apple.com/news/rss/	Latest News - Apple Developer	en	C	2026-12-31	Apple rules and dates; some game stories
+on	unity	forum	https://discourse.threejs.org/latest.rss	three.js forum - Latest topics	en	C	2026-12-31	Web 3D projects, adverts included
+on	unity	blog	https://easel.games/blog/rss.xml	Easel Blog	en	C	2026-12-31	Game engine author's log, netcode
+on	unity	forum	https://forum.babylonjs.com/latest.rss	Babylon.js - Latest topics	en	C	2026-12-31	Web 3D performance questions
+on	unity	forum	https://forums.polycount.com/posts.rss	polycount - Latest posts	en	C	2026-12-31	Game artists' work in progress
+on	unity	blog	https://gamedev.dou.ua/feed/	DOU Gamedev	uk	C	2026-12-31	Ukrainian industry news, some developer articles
+on	unity	forum	https://gamedev.stackexchange.com/feeds	Recent Questions - Game Development Stack Exchange	en	C	2026-12-31	Few beginner questions
+on	unity	blog	https://gamedevreports.substack.com/feed	GameDev Reports - powered by Mellow	en	C	2026-12-31	Short digests of market reports
+on	unity	blog	https://gamefromscratch.com/feed/	GameFromScratch.com	en	C	2026-12-31	New tools and free asset news, all engines
+on	unity	releases	https://github.com/Cysharp/UniTask/releases.atom	Release notes from UniTask	en	C	2026-12-31	Async library for Unity; version titles
+on	unity	commits	https://github.com/DeGGeD/ShaderStory/commits.atom	Recent Commits to ShaderStory:main	en	C	2026-12-31	Unity shader tutorials; weak commit titles
+on	unity	releases	https://github.com/Genesis-Embodied-AI/genesis-world/releases.atom	Release notes from genesis-world	en	C	2026-12-31	Multi-material simulator for robots
+on	unity	releases	https://github.com/IvanMurzak/Unity-MCP/releases.atom	Release notes from Unity-MCP	en	C	2026-12-31	Second Unity bridge; many package version lines
+on	unity	commits	https://github.com/KhronosGroup/Vulkan-Samples/commits.atom	Recent Commits to Vulkan-Samples:main	en	C	2026-12-31	Mobile GPU best-practice samples, commit level
+on	unity	commits	https://github.com/Unity-Technologies/Graphics/commits.atom	Recent Commits to Graphics:master	en	C	2026-12-31	URP source; bulk merges hide details
+on	unity	commits	https://github.com/Unity-Technologies/UnityCsReference/commits.atom	Recent Commits to UnityCsReference:master	en	C	2026-12-31	New Unity versions' C# source
+on	unity	commits	https://github.com/android/games-samples/commits.atom	Recent Commits to games-samples:main	en	C	2026-12-31	Android frame pacing and thermal samples
+on	unity	releases	https://github.com/baldurk/renderdoc/releases.atom	Release notes from renderdoc	en	C	2026-12-31	Frame debugger releases, also Android
+on	unity	commits	https://github.com/cnlohr/shadertrixx/commits.atom	Recent Commits to shadertrixx:main	en	C	2026-12-31	Unity shader tricks notes, small changes
+on	unity	releases	https://github.com/dimforge/rapier/releases.atom	Release notes from rapier	en	C	2026-12-31	Physics engine with soft bodies; version titles
+on	unity	commits	https://github.com/erincatto/box3d/commits.atom	Recent Commits to box3d:main	en	C	2026-12-31	New 3D physics engine, commit level
+on	unity	releases	https://github.com/google-deepmind/mujoco/releases.atom	Release notes from mujoco	en	C	2026-12-31	Contact physics engine; robots first
+on	unity	commits	https://github.com/insthync/awesome-unity3d/commits.atom	Recent Commits to awesome-unity3d:master	en	C	2026-12-31	New entries of a live Unity package list
+on	unity	releases	https://github.com/isuzu-shiranui/UnityMCP/releases.atom	Release notes from UnityMCP	en	C	2026-12-31	Unity editor serves MCP itself; version titles
+on	unity	commits	https://github.com/jiaozi158/UnitySSPathTracingURP/commits.atom	Recent Commits to UnitySSPathTracingURP:main	en	C	2026-12-31	Screen-space path tracing in URP
+on	unity	github	https://github.com/keijiro.atom	GitHub Public Timeline Feed	en	C	2026-12-31	Activity of a noted Unity effects author
+on	unity	commits	https://github.com/mtamiolakis/QuantaPhysics/commits.atom	Recent Commits to QuantaPhysics:main	en	C	2026-12-31	XPBD soft body engine in C++, young
+on	unity	releases	https://github.com/niqibiao/unity-cli-skill/releases.atom	Release notes from unity-cli-skill	en	C	2026-12-31	Agent commands and C# console for Unity
+on	unity	releases	https://github.com/tsyk5/MobileHapticFeedback/releases.atom	Release notes from MobileHapticFeedback	en	C	2026-12-31	Unity haptics plugin for iOS and Android
+on	unity	releases	https://github.com/ugurarsen/NativeHaptics/releases.atom	Release notes from NativeHaptics	en	C	2026-12-31	Unity haptics without dependencies, one release
+on	unity	releases	https://github.com/zeux/meshoptimizer/releases.atom	Release notes from meshoptimizer	en	C	2026-12-31	Mesh simplification library; version titles
+on	unity	tag	https://habr.com/ru/rss/hubs/3d_graphics/articles/all/	Все статьи подряд / 3D-графика / Хабр	ru	C	2026-12-31	Blender and agents, many translations
+on	unity	tag	https://medium.com/feed/tag/asmr	Asmr on Medium	en	C	2026-12-31	ASMR trends, only tag feed on it
+on	unity	tag	https://medium.com/feed/tag/haptics	Haptics on Medium	en	C	2026-12-31	Core Haptics facts among product talk
+on	unity	blog	https://mobilegamer.biz/feed/	Mobilegamer.biz	en	C	2026-12-31	Mobile industry news and developer opinions
+on	unity	tag	https://note.com/hashtag/unity/rss	#Unityタグ	ja	C	2026-12-31	Diaries and asset adverts, rare practice
+on	unity	blog	https://panoskarabelas.com/index.xml	Panos Karabelas	en	C	2026-12-31	Engine author; newest posts are about old games
+on	unity	blog	https://techblog.sega.jp/feed	SEGA TECH Blog	ja	C	2026-12-31	Rare studio tech posts
+on	unity	releases	https://unity.com/releases/editor/beta-releases.xml	Latest Unity Beta Releases	en	C	2026-12-31	Unity 7 beta versions
+on	unity	blog	https://www.derek-lieu.com/blog?format=rss	Blog - Derek Lieu Creative - Game Trailer Editor	en	C	2026-12-31	Game trailer editing craft, nobody else covers
+on	unity	blog	https://www.designer-notes.com/feed/	DESIGNER NOTES	en	C	2026-12-31	Designer interviews, audio first
+on	unity	blog	https://www.gamedeveloper.com/rss.xml	gamedeveloper	en	C	2026-12-31	Industry news with rare postmortems
+on	unity	blog	https://www.khronos.org/feeds/news_feed	News	en	C	2026-12-31	Vulkan releases that reach Android drivers later
+on	unity	blog	https://www.lunarg.com/feed/	LunarG	en	C	2026-12-31	Vulkan SDK and validation tool releases
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UC8NR-dRm6d7dbT9pjnVqcOQ	Sasquatch B Studios	en	C	2026-12-31	Sasquatch B: Unity effects, now asset sales
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCASOkSclENSWAyIovnY8Wdw	NVIDIA Game Developer	en	C	2026-12-31	Game graphics tools, PC cards only
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCFK6NCbuCIVzA6Yj1G_ZqCg	Code Monkey	en	C	2026-12-31	Code Monkey: Unity tips, much sales talk
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCLyVUwlB_Hahir_VsKkGPIA	Mix and Jam	en	C	2026-12-31	Mix and Jam: game feel remakes, now short clips
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg	Two Minute Papers	en	C	2026-12-31	Paper news, once simulation, now mostly AI
+on	unity	youtube	https://www.youtube.com/feeds/videos.xml?channel_id=UChkC4u4KdnIDFh9hPqExLDg	Low Level Game Dev	en	C	2026-12-31	Low Level Game Dev: mostly motivation and C++
+on	unity	telegram	tg:gamedev	GameDev Pulse	en	C	2026-12-31	Game news channel, met by chance
