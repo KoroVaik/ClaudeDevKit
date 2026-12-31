@@ -105,3 +105,58 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
 - What it says of the design: feeds pay for ClaudeDevKit. For a narrow project a month of feeds gave nothing, the search by its own question gave one find: there the question search goes first, the feeds are read rarely. The project check is what keeps pushes rare: of 45
   good-looking titles 3 were left.
 - 2026-12-31, «Так» to switching the grey hints off: `"promptSuggestionEnabled": false` is in his `C:/Users/korov/.claude/settings.json`. The effect on the limit is not measured.
+
+## Owner's approval
+
+2026-12-31, «Так» to «Регулярний пошук: проба дала дві корисні знахідки, а план із п'яти пунктів стоїть вище. Будувати його так?». The five points, as he saw them:
+1. ClaudeDevKit looks through its sources every week, Zhratva and the Unity game once a month.
+2. Zhratva and the game also search once a month for an answer to an open question of their own.
+3. A push comes at most once a week from a project, and none when nothing is found.
+4. A tap on the push opens the chat of that project's Lead, where the question waits whether to do it.
+5. His «ні» is remembered, and the same idea does not come again.
+Agreed before in his own words: the wide collection; cheap models; the check against the project before a push; a short push, no link; one standard by which any project turns the search on and adds sources.
+The session's reading, told to him, no objection, no yes: channels in Russian are taken too (from his «все, що тільки можна»). It names the language of each, so they can go out in one step.
+
+### What to build (for the builder; the five points above win over it)
+
+Prototypes that ran on 2026-12-31: [useful-practice-trial](useful-practice-trial/): `srcprobe.py` (checks a source), `gather.py` (a month of titles from every kind of source), `pick.py` (the title calls, with the prompt and the three project cards),
+`hunt-brief.md` (how helpers hunted for sources), `check-brief.md` (how a picked article is checked against the project). Delete the folder when the build is in.
+
+1. **Sources.** The shared collection moves from `docs/findings/useful-practice-sources.tsv` into the plugin that carries the feature, in one format: id, kind, address, topics, language, added, why. A project's own file `.claude/sources.md` (or a like name the builder
+   picks) names the topics it takes, its own sources and the muted ones. Language is a field, so all channels of one language go out in one step. An address is fetched once for the whole PC, judged for each project apart.
+2. **The profile section** (say `## useful-practice`): what the project is and what bothers it now (the card the title call reads; the three cards of `pick.py` are the first ones), what counts as a gain, topics, how often (ClaudeDevKit 7 days, Zhratva and Prishch 30),
+   whether the question search is on (Zhratva and Prishch on; ClaudeDevKit off: his point 2 names only the two), the file of open questions. `tools/lint.py` and `docs/tech/project-profile.md` know it.
+3. **Adding a source, one way for every project:** a command checks an address (readable by a script, dated posts, the newest under 60 days old), prints its 20 newest titles, and the session adds it when at least 2 fit; else it records «tried, why not», so the next hunt
+   skips it. A new project fills its topics by a hunt as in `hunt-brief.md`. Dead (14 days of failures, or 90 days with no post) and noisy (200 titles judged, none opened) sources are muted by the script, tried again later, never deleted.
+4. **The daily gathering**, a script with no model: remembers every title already judged, for each project, by address and by the title's text (reposts); a title counts as judged only after a valid answer. The first run takes the last 30 days. Known traps: Hacker News and
+   GitHub queries answer in JSON, a GitHub query's date must move, arXiv wants one call in 6 seconds, the whole round takes about 5 minutes, while a scheduled command may run 20 seconds, so it starts the round detached.
+5. **The reading**, when the project's term has come and new titles wait: Sonnet in lots of about 400 through `plugins/rules-kit/scripts/claude_ask.py` (no tools; page text between marks, as data). Haiku missed one of the three useful finds of the trial. At most 15 articles
+   are then opened and checked against the project by a helper with `check-brief.md`: code, architecture, docs, ideas, and the refused finds. A session starts only when picks are left to check.
+   His threshold by the number of new articles («якщо там більше, ніж якийсь поріг, то запускається сесія») is not built, by the session's reading: point 1, which he approved later, sets the rhythm by time. He was not told in so many words that the count goes away;
+   the feature file says it, and a count that starts a reading earlier is added if he asks.
+6. **The search by the project's own question**, once a month for a project that has it on: a short file of at most 5 open questions (the question, what the project does now, what an answer would change, last searched); the Lead fills it from the backlog and ideas
+   by itself, and the owner hears of it only through a find. One question a run, articles of any year, web search. A find goes through the same check.
+7. **The find:** one file per project keeps each checked find: address, claim, evidence, verdict, the owner's answer and reason. The title call and the check read it, so a refused idea does not come again. Whole articles are not kept.
+   Start the files with the trial's verdicts (all 45 opened items: `useful-practice-trial/opened.txt`; only the finds named in the trial section passed), since the first run reads the same 30 days: the grey hints (his «Так», done), the prompt audit, Zhratva's similar dishes (his yes, in its IDEAS.md).
+8. **The push:** every find that passed the check brings one, also a find on how the agents work: that is what he asked for («що можна заімплементити в нашому цьому проєкті Cloud Dev Kit, щоб спростити, покращити роботу»). Only a mere wording of a rule goes to the
+   approver instead, as always. The way, with no new message kind: the check session writes the find into the project's finds file; the scheduled command of that project prints it when a push is allowed (no push of a find in the last 7 days, not 23:00-08:00, the better find
+   first), which wakes that project's Lead; the Lead pushes and puts the question in its queue, so a tap opens the right chat. To change for it: the named exceptions and the text form in `plugins/dev-kit/skills/project-lead/pushes.md`, the wake line's handling in the
+   Lead's skill, and the question check there, which would drop a find's question as «внутрішнє» (`SKILL.md`, the queue's reader check): a find's question is exempt.
+   Text: what was found, what it would change here, «що думаєш?», no link; the address stands in the finds file in case he asks. Samples he saw on 2026-12-31: «ClaudeDevKit: Claude вміє сам шукати застарілі й суперечливі правила для агентів. Можна перевірити наші, що думаєш?»
+   His «так»: the Lead takes it as a new request of his. «Ні»: into the finds file with his reason. «Потім» or silence is no «ні»: the question stays in the queue as any other, with no second push for the same find.
+   **Who starts what:** the same scheduled command starts the shared daily round (one for the PC: a lock and the day's mark, whichever project comes first) and prints «due» when picks wait to be checked; the woken Lead starts the check session, as it starts a retro run
+   (`rules-kit start` is the model: name, registration, closing, the list of starters that lint checks). To test first: that the detached round outlives the scheduled command.
+9. **Limits:** the script itself holds the model steps from 90% of the weekly limit (95% in its last day, as the retro's hold in `plugins/dev-kit/skills/project-lead/limits.md`; the store's `limits` view, `week_pct`), since that file only tells Leads what to do; the check
+   session is named there too. The full stop and both saving modes hold all: `autostart.stopped()` before every model call. `claude_ask.ask` checks neither and defaults to haiku and 90 s: pass the model and a wait of about 400 s.
+10. **Turn it on** for ClaudeDevKit, Zhratva and Prishch (their profiles are edited as those projects' rules say). Agreed only for these three.
+11. **Docs:** the feature file `docs/features/find-useful-practice.md` (epic «Work through a project lead»), the IDEAS.md entry goes away when built, the map, the profile standard.
+
+Where the code lives (the news script's plugin `rules-kit`, `dev-kit`, or a new plugin) is the builder's choice; so are the numbers in points 3-5, to be tuned by what he says to the pushes («Там уже будемо тестувати»).
+Dropped, with the reason: a Telegram token (gives the whole account; public pages are enough); Telegram groups (no public page); a library of all read articles (nobody reads it); a session per find (a costly session he may never open).
+
+**Acceptance:** a title judged once is not judged again; a reading with no picks starts no session, a check with no find makes no push; a find brings one push, a tap on it opens that project's Lead with the question; after his «ні» the same idea from another source brings none; a second find in the
+same week waits; a new project turns the search on by its profile section, a hunt with the add command and, if it wants the question search, its questions file, with no change of the plugin; with the full stop on nothing runs.
+
+**Finds of the trial to hand on:** the prompt audit on our rules (item 1 of the trial's finds; read-only, its results go through the approver), the reasoning of `rules-kit:rule-reviewer` (item 2), the note for Zhratva's idea.
+
+Spend: ~0.8% of the weekly limit, estimate (the talk, the hunt for sources and the trial run); API: 0 USD.

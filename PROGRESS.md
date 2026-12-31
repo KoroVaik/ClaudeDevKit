@@ -21,7 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-31 · «Discuss: Пошук корисних ідей» (branch `c/discuss-useful-ideas`): the owner's idea of a regular search for useful practice ([IDEAS.md](IDEAS.md)); open for the talk with him.
+- 2026-12-31 · The regular search for useful practice, agreed with the owner on 2026-12-31 in «Discuss: Пошук корисних ідей»: the plan is ready to build ([plans/discuss-useful-ideas.md](plans/discuss-useful-ideas.md), «What to build»); next, a Manager builds it.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
