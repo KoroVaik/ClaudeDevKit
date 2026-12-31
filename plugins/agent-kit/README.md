@@ -54,7 +54,7 @@ A list replaces the list of an earlier file. While the user file has no `values`
 machine hygiene, and pointers to the on-demand docs in `docs/` (git, plans, process mistakes, browsers, Windows tools,
 helpers on the costliest models). Numbers and labels in it are placeholders of `values.json`. At every session start
 and helper start the settings-line hook gives the rules with the merged values filled in: a session gets every section,
-a helper only the sections marked for all agents, and Windows-only sections are left out elsewhere. Set `rules` to
+a helper only the sections marked for all agents (a narrow one none: `narrow_helpers` above), and Windows-only sections are left out elsewhere. Set `rules` to
 `false` to get only the settings line (for users who keep their own rules).
 
 ## Word caps and long commands
