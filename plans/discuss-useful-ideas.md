@@ -60,3 +60,12 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
   four by people of Yandex: he has not said if that suits him. No live Ukrainian or English channel of reviews found in two searches. Noise or dead: `eboutdatascience`, `algorithmica` (trading), `DeepLearning_ai`, `bytebytego` (ends 2023),
   `ai_machinelearning_big_data` (adverts).
 - He asked if up to 1000 articles can go into one session at once. The session's view: titles and first lines of 1000, yes; full texts, no: a funnel (all titles, then the few best opened whole, then a check against the project).
+
+### The big hunt for sources, asked by him 2026-12-31
+
+- His words: «Запусти тоді саба, або декілька сабів [...] нехай вони, як саранча, облазять все, що тільки можна. І шукають, на що можна [...] взяти до уваги, додати в наш збірник, де це можна автоматично робити». «по тайтлам можна напхати туди
+  цілу купу статей, тому ми нічого не втрачаємо, назбиравши цілу купу джерел».
+- They also think how to organise it: «нехай подумають теж, як краще це все організувати. І буде в нас своя база знань, своє нове джерело новин».
+- For any project, one standard: «Є ще проєкт по Unity, і він також там буде шукати джерела, щоб це було стандартизовано, щоб він знав, як шукати, що можна додати».
+- The question on Russian-language channels: he wrote «все, що тільки можна»; they are gathered with the language noted, so they can be taken out in one step.
+- Settled by his words: a wide collection, titles read in bulk, only the few best opened whole.
