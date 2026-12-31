@@ -260,7 +260,7 @@ def merge(a, b):
 def corrections(result, skip_first):
     """The owner messages of a window that are a re-ask (`packets.reask`, the same check as the sign `owner
     correction` of `parts`), `(line, text)` each. `skip_first`: the first owner message of the file is another
-    session's brief (an `M:`, `Discuss:` or `Interaction:` session). Messages a resumed session copied (older than the last scan) are
+    session's brief (an `M:`, `Discuss:` or `Do:` session). Messages a resumed session copied (older than the last scan) are
     compared with, never counted."""
     owner = result.get("owner", [])
     first = owner[0][0] if owner and result.get("at_start") else None

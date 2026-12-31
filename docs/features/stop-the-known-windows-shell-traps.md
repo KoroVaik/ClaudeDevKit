@@ -36,6 +36,14 @@ in the shell fails with "unexpected EOF while looking for matching quote""). The
 2026-11-20/21 sessions every such failure was over that size, while hundreds of small heredocs and `python -c`
 strings with Cyrillic worked.
 
+### A heredoc Claude Code misreads
+A smaller body with a quoted delimiter that holds `$$(`, `$${` or `$$[` (JavaScript: `$$('.seg')`) goes to a file the same way, with the same
+limits, in a plain command only: `cat` or `tee` writes the body to a file, or `python` or `node` reads it, or it is the message of a `git commit` (`-F -`, or `-m "$(cat <<'EOF'`). Claude Code misreads the command and, beside an `rm`, asks for permission in any mode ([Claude facts](../../plugins/dev-kit/claude-facts.md),
+"A heredoc body with `$$(` beside an rm is held for permission"). Only the body leaves the command; the `rm` and everything else in it is still checked, so
+a dangerous `rm` is held as before. Left as it is, and so still held: a body that names `rm` or `rmdir` itself (save a commit message, which git only stores), and a command whose `rm` takes its
+targets from a variable, `$(...)`, a glob, a file or `xargs`.
+Why: owner, 2026-12-31, on such a prompt on his phone: «Перевір чого вилізло це». A helper's command had stood on it for 8 hours in the night.
+
 ### /tmp inside Python code
 `/tmp` inside Python code (a heredoc fed to `python` or written to a `.py` file, or a `python -c` string) is refused ([Claude facts](../../plugins/dev-kit/claude-facts.md), "Git Bash's `/tmp` and Python's `/tmp` are different folders"). `/tmp` as a plain shell argument passes, since the shell maps it for every program.
 The job folder variable plus a suffix (`os.environ['CLAUDE_JOB_DIR'] + '/tmp/x'`) passes too: it is the job's own folder.
@@ -79,7 +87,9 @@ How the hook works: [hooks](../tech/hooks.md).
 - `cat > run.py <<'PY'` closed by a line `PY`, then `python run.py`: only the last line changes, to `python -X utf8 run.py`.
 - `python -I -X utf8 - <<'EOF'` with Cyrillic in a short body: runs.
 - A `cat > gen.py <<'EOF'` body over 7000 characters in a `bypassPermissions` session: runs, and `gen.py` holds the body unchanged.
-- The same body after `<<EOF` or `bash <<'EOF'`: refused, the reason names the Write tool.
+- `cat > e.mjs <<'EOF'` with `$$('.seg')` in a short body, then `node e.mjs && rm C:/x/e.mjs`, in a `bypassPermissions` session: runs with no permission
+  prompt; with `rm $J/$b` in a loop instead: held or refused as before.
+- The same body over 7000 characters after `<<EOF` or `bash <<'EOF'`: refused, the reason names the Write tool.
 - `open(os.environ['CLAUDE_JOB_DIR'] + '/tmp/x.json')` in a Python heredoc body: runs.
 - `open('/tmp/x.json')` in a Python heredoc body: refused; `npm ci > /tmp/npm.log`: runs.
 - `bash -c "cd /tmp && ls"` and `git commit -F - <<'EOF'` mentioning `/tmp`: run.

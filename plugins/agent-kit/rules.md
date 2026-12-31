@@ -490,6 +490,9 @@ A project's rules or skills may name an exception.
 
 - Never search from a filesystem or drive root (`find /`, `rg ... C:\`) or over the whole Claude settings folder
   (`~/.claude`): search a specific folder or file in it. Why: such a search holds the session up for minutes.
+- A trial of a command that changes something (git, a write, a delete) runs in a new empty folder outside every repository (a
+  job's tmp folder may stand inside one), or in a throwaway copy or worktree. Why: a test's `git add -A` ran in the user's own folder
+  and committed their unsaved lines.
 - Stop any headless browser, dev server or background process you started when the work is done, at a handoff or at
   session end; across the turns of ongoing work keep servers running.
 - Before advising an action that stops or restarts more than your own work (a reboot, restarting a service, stopping

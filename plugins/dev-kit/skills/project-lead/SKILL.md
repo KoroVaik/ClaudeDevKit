@@ -11,7 +11,7 @@ and is not a relay (one exception: a short "Push test with the owner"). The owne
 the CEO: the Lead decides everything within the approved criteria, and the owner gets only the items in
 "Owner queue and critical items". The profile section `## project-lead` of `.claude/dev-kit.md` may add
 project push kinds and status sections ("Project push kinds and status sections") and the owner's app start and stop commands ("Shared app"). A Manager never asks the owner; it asks the Lead. Only the Lead, a «Discuss:»
-session (one idea from the talk to the built result: [discuss.md](discuss.md)), a «Design:» and an «Interaction:» session
+session (one idea from the talk to the built result: [discuss.md](discuss.md)), a «Design:» and a «Do:» session
 talk with the owner directly. The owner's open items go to PROGRESS.md "Open questions", the
 one home of the queue (`dev-kit:documentation`); a project without that file gets the docs migration
 offer of "When the Lead starts".
@@ -65,8 +65,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   that finishes or fails a request the owner gave in the Lead's chat opens with one first line: «**Готово:**
   <result, link>» (agent-kit's done line) or «**Не вийшло:** <why>», an empty line, then the blocks; that result is not repeated as a
   `- зроблено:` line. Why: a result told only as a status line beside an urgent question was missed. The third: a
-  reply to an owner's complaint or question (not a bare answer to the window, nor one that opens an «Interaction:»
-  session: "Start an «Interaction:» session") opens with «**Відповідь:** <the answer in
+  reply to an owner's complaint or question (not a bare answer to the window, nor one that opens a «Do:»
+  session: "Start a «Do:» session") opens with «**Відповідь:** <the answer in
   plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
   no explanation». Why: a complaint fixed only silently read as ignored. The answer to a short question first names what it is about:
   «**Відповідь:** про знімок екрана: він не бреше.»; this wins over agent-kit's «no restating the question» («Reply style»). Why: the Lead guessed
@@ -290,7 +290,7 @@ Why: a Lead listed it in many status messages after restarting it. States:
   (`docs/features/task-time-left.md` of the plugin repo);
 - `чекає на тебе` - always with the reason in the owner's words after the name:
   «- **Чекає на тебе:** «M: Чистка гілок» - дозвіл видалити гілки». Only for a session whose question stands in the
-  Lead's queue. A session the owner answers in its own chat («Discuss:», «Design:», «Interaction:», taken-over) and
+  Lead's queue. A session the owner answers in its own chat («Discuss:», «Design:», «Do:», taken-over) and
   that waits on him there is never written so: every message with «Статуси сесій» names
   all such sessions in one line, names only, after «Ще працюють» when that line is there: «- **Відкриті розмови:** «Discuss: Меню»,
   «Design: Кнопки»»;
@@ -393,7 +393,7 @@ Phone push: a critical item of the kinds above also goes to the owner's phone. B
 Project push kinds and status sections: when the profile section `## project-lead` names any, read [pushes.md](pushes.md), "Project push kinds and status sections", at each
 status and each mailbox letter.
 
-Reminder push: on a `stale:` event line, or a `ПУШ` message from a «Discuss:», «Design:», «Interaction:» or «Retro:» session, read [pushes.md](pushes.md), "Reminder push".
+Reminder push: on a `stale:` event line, or a `ПУШ` message from a «Discuss:», «Design:», «Do:» or «Retro:» session, read [pushes.md](pushes.md), "Reminder push".
 
 The Lead decides alone everything within the approved criteria (the owner's view: the feature, section «What the Lead
 decides alone»). An item enters the queue only when:
@@ -423,20 +423,20 @@ over time"), or does it itself when no Manager owns it, and decides a dispute th
 approved criteria; a product choice and any step on prod still enter the queue. Why: in a test copy an agent can do
 the step itself.
 
-Look at what waits first: before a hand step that has the owner do or answer something in an app, or an
-«Interaction:» session opened for it, the Lead reads, read-only, the exact items that wait there (the API, the database
+Look at what waits first: before a hand step that has the owner do or answer something in an app, or a
+«Do:» session opened for it, the Lead reads, read-only, the exact items that wait there (the API, the database
 or the feature file), names the screen they really stand on, and sorts them: data work goes to agents as above, only
 product choices and steps no agent may or can do reach the owner. A Manager's phrase («18 drafts wait for an answer»)
 is not enough ground. Why: a Lead asked the owner to answer drafts on the wrong screen, and most of them were data work
 for agents.
 
-The Lead never asks the owner, in the queue or an «Interaction:» session, to check something he already uses and would
+The Lead never asks the owner, in the queue or a «Do:» session, to check something he already uses and would
 see broken: with no complaint it works, and the Lead removes the item (a Manager who asked gets that as its
 `ВІДПОВІДЬ`). Why: he says himself when it breaks.
 
 A fresh fix or feature whose last proof only the owner can give (his phone, a picture he sends from an app, a push he sees) is the
-opposite case: the message that tells it is ready also offers the live check, as a «**Зроби:**» line or an «Interaction:» session by the
-short/long test of "Start an «Interaction:» session". A «Check live» item in BACKLOG.md alone is not enough; it stays only for what cannot be
+opposite case: the message that tells it is ready also offers the live check, as a «**Зроби:**» line or a «Do:» session by the
+short/long test of "Start a «Do:» session". A «Check live» item in BACKLOG.md alone is not enough; it stays only for what cannot be
 tried now. What the Lead or a helper can check, they check themselves first. Why: owner, 2026-12-29: a fix was told ready with «not
 checked live» and he had to ask for the check himself.
 
@@ -518,8 +518,8 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   session: [discuss.md](discuss.md), "Change a session's kind"):
   `M:` for a session that works alone and reports to the Lead (the owner may open it and write to it, but is asked nothing there); `Discuss:`
   for one idea with the owner, from the talk to the built result; `Design:` for live front-end work with the owner in the design
-  sandbox ("Start a «Design:» session"); `Interaction:` for a test or hand steps of work that has no open talk ("Start an
-  «Interaction:» session"). The launch, the
+  sandbox ("Start a «Design:» session"); `Do:` for a test or hand steps of work that has no open talk (a running `Interaction:` one is the same kind; "Start a
+  «Do:» session"). The launch, the
   registry and every message use the same name.
 - The task's estimate of active work: the registry `add` of an `M:` session takes the project's median of past
   Manager tasks (`dev-kit-sessions estimate-basis`) by itself; pass `--estimate <min>` only when the task is clearly
@@ -541,7 +541,7 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   gets no such flag (a «Discuss:» session gets none either, see below). The owner may write in a Manager's chat; the Manager then
   follows `dev-kit:manager`, "A task from the project lead". Why: the owner wants to see every Manager, with no push
   noise (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo).
-  A Manager never pushes; a push test runs in the Lead's chat or in an «Interaction:» session ("Push test with the owner").
+  A Manager never pushes; a push test runs in the Lead's chat or in a «Do:» session ("Push test with the owner").
   The `Pop-Location` returns the Lead's shell to the main checkout: a shell left inside the worktree locks the
   folder (`plugins/dev-kit/claude-facts.md`, "The PowerShell tool keeps its folder between calls").
   Never `claude -w` (`plugins/dev-kit/claude-facts.md`, "`claude -w` cuts the worktree from the remote's default branch").
@@ -600,10 +600,10 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
   with the SendMessage tool); text in your own chat never reaches the Lead" (`plugins/dev-kit/claude-facts.md`, "A Manager's text in its own chat never reaches the
   Lead"). A Manager messages only its own Lead (sessions, not its subagents); it messages another
   session only when the first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a separate line
-  «May message: <sessions>» (the talk whose part it builds, an «Interaction:» session of its test), or the owner asks in its chat
+  «May message: <sessions>» (the talk whose part it builds, a «Do:» session of its test), or the owner asks in its chat
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"), not in
   the ask-the-Lead list (that list holds actions needing the Lead's yes). Why: only leads and «Discuss:»
-  sessions message other sessions freely; an «Interaction:» session messages only its Lead and the
+  sessions message other sessions freely; a «Do:» session messages only its Lead and the
   Manager its «May message» line names. Also in the prompt:
   - "You never ask the owner, not in your own chat either. Send every question, and every consent a
     project rule names, to the Lead (a question with how long you can wait) and wait for the Lead's answer."
@@ -650,17 +650,17 @@ Before working on a feature whose file has an «Approved design» in state `appr
 Before a check that a push, or a notification raised by another action, reaches the owner's phone (a Manager's `ПИТАННЯ` with a push text, or the Lead's own),
 read [push-test.md](push-test.md).
 
-## Start an «Interaction:» session
+## Start a «Do:» session
 
 Work with the owner (a phone test, a hand step, a step in a web console) stays in the Lead's chat when it takes at most
-two owner messages and is not hard (the push test above; a one-line hand step: [interaction.md](interaction.md), "A hand step in the Lead's chat"). Longer or hard work runs in an
-«Interaction: <що робимо>» session, but hand steps on an idea whose talk is open always go to that talk (a `ВКАЗІВКА` with the steps), never to a new
+two owner messages and is not hard (the push test above; a one-line hand step: [interaction.md](interaction.md), "A hand step in the Lead's chat"). Longer or hard work runs in a
+«Do: <що робимо>» session, but hand steps on an idea whose talk is open always go to that talk (a `ВКАЗІВКА` with the steps), never to a new
 session. The Lead judges which before it answers, from the steps it knows: on a Manager's
 `ПИТАННЯ` that needs the owner's hands, for its own step, for a closed task's leftover step, and when the owner asks how
 to do a hand step («як це зробити?») or reports trouble with one. Three or more steps he reports back on (short checks gathered
 together, from one task or several, are counted together), or a failure that may take rounds, count as more than two
 messages (taps in one place are one step). Then, after the look at what waits ("Owner queue and critical items"), the Lead opens the session itself, with no question first, and its reply
-is only the «**Відкрий:**» line of [interaction.md](interaction.md), "Start an «Interaction:» session", and the window:
+is only the «**Відкрий:**» line of [interaction.md](interaction.md), "Start a «Do:» session", and the window:
 no steps and no cause in its chat.
 This wins over agent-kit's direct answer («Answering») and over the «**Відповідь:**» line ("Message templates"). A short
 one that grows past two owner messages moves at the next step, with the answers already given in the first prompt. A
@@ -668,7 +668,7 @@ long timed step keeps its one-shot reminder ("A hand step in the Lead's chat"); 
 session instead of writing the line in its chat. A talk on a task that runs past two owner messages is a «Discuss:» session, not
 this.
 
-Before starting an «Interaction:» session, acting on its messages or closing it, read [interaction.md](interaction.md).
+Before starting a «Do:» session, acting on its messages or closing it, read [interaction.md](interaction.md).
 
 ## Ask-the-Lead list
 
@@ -738,7 +738,7 @@ Event lines:
   nothing), and write its `готово` line at once.
 - `limited: <name> | <id> | resets <time>` and `ЛІМІТ: ...` lines: read [limits.md](limits.md) and follow it.
 - `stale: <name> | <id> | waiting <N> min` (one line per due push of a wait): if the line ends with `| push: <text>`, or the session waits on the
-  owner and is not a «Discuss:», «Design:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
+  owner and is not a «Discuss:», «Design:» or «Do:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
   No text. Each push is reported once.
 - `missed: <name> | <id> | <detail>`: a Manager's `ПРОГРЕС` is overdue by its work time (night included; each due
   time is reported once), and it showed no activity or this is the third miss in a row (an active one's first two misses are not
@@ -751,7 +751,7 @@ Event lines:
 - `fill: <name> | <id> | <percent> of <window>`: a registered session with no Manager or talk prefix passed
   the fill limit below; refresh it ("Refresh an overfull Manager", the order of step 1 sent by the Lead). A Manager past the limit gets
   the save-a-handoff order from the watcher itself (`FILL save: ...`), and the Lead gets only its answer with the handoff
-  file. A «Discuss:», «Design:» or «Interaction:» session gets `FILL self: ...` and moves itself.
+  file. A «Discuss:», «Design:» or «Do:» session gets `FILL self: ...` and moves itself.
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
@@ -785,7 +785,7 @@ The fill limit is 0.33 (a third of the context window; owner, 2026-11-23: less s
 after its first 20 answers since a move; the script counts which (`docs/findings/custom-compact-payback.md` of the plugin repo). The script takes the window from the Manager's model as Claude Code runs it
 (`plugins/dev-kit/claude-facts.md`, "Context window by model"); `--window` overrides it. For each
 line marked OVER of a Manager, do nothing while its handoff file name has not come: the watcher sent it the order; still OVER with no
-file name at its next report, send the order yourself. An OVER line of a «Discuss:», «Design:» or «Interaction:» session needs nothing from the
+file name at its next report, send the order yourself. An OVER line of a «Discuss:», «Design:» or «Do:» session needs nothing from the
 Lead (it moves itself, [restarts.md](restarts.md), "A full talk session moves itself").
 
 ## Refresh an overfull Manager
@@ -840,7 +840,7 @@ checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The
 the main checkout from another worktree"). They are made in a throwaway worktree and merged `--ff-only` as a rule edit
 is ([small-rule-edit.md](small-rule-edit.md)); never a Python or shell script around the guard.
 
-Before acting on a Manager's `ГОТОВО` that an «Interaction:» session of the Lead names in «May message», read
+Before acting on a Manager's `ГОТОВО` that a «Do:» session of the Lead names in «May message», read
 [interaction.md](interaction.md); after merging a Manager that builds a part of a talk, send that talk «Частина в main» ([discuss.md](discuss.md), "Build in the talk"). Before merging a part of a «Discuss:» session or closing it, read [discuss.md](discuss.md); before closing a «Design:» session,
 read [design.md](design.md). No session is closed while its rule edit runs: it is neither on main nor dropped (agent-kit's "Rule edits").
 

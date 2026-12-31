@@ -89,7 +89,7 @@ class WatchServersFillTest(WatchServersWakeHarness):
     # protects: Bug
     def test_overfull_talk_session_is_told_itself_once_and_its_lead_nothing(self):
         # Bug: L: Job, 2026-12-10: the fill line of a «Discuss:» session went to the Lead, which only passed it on.
-        for name in ("Discuss: topic", "Design: screen", "Interaction: test"):
+        for name in ("Discuss: topic", "Design: screen", "Do: test", "Interaction: test"):
             with self.subTest(name):
                 self.reset_wakes()
                 (self.bin / "marks.txt").unlink(missing_ok=True)

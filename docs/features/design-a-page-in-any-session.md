@@ -16,6 +16,10 @@ find. A page it finds weak is redrawn first; what is still weak after two redraw
 The judge goes over every part of the picture: one that does not say what it shows, is not needed, or is cut at the edge is fixed first, unless you agreed to it. Your silence about it is no
 agreement. A part added after the judge's look sends the page to a new judge. Why: in the first two rounds you found an arrow, a cut photo and an unclear chart yourself.
 
+### Different things look different
+Groups of different meaning are told apart at first glance by form or surface, not by a heading alone. Why: owner, 2026-12-31: «незрозуміло до одна гріда
+кінчається а інша починається».
+
 ### Several variants first, then one picture per answer
 The first show is 2-3 variants that differ in idea, each its own picture, with advice which to take. After that each answer of yours gets one picture
 with all your remarks handled. Why: owner, 2026-12-30: «щоб декілька варіантів завжди давалось для початкового макапа. А якщо вже просяться правки, то буде

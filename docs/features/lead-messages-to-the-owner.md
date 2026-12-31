@@ -143,7 +143,7 @@ do is told, not asked:
   done; the Lead sees that itself where it can;
 - work here stands until it is done: «● **Зроби:** <what> - <where>», which you answer with «+» or «-», counted as one.
 
-A long or hard step still goes to an «Interaction:» session, and a step with a set time still gets one reminder.
+A long or hard step still goes to a «Do:» session, and a step with a set time still gets one reminder.
 Why: owner, 2026-12-24, on «Відповіси на 4 нові картки в «Перевірці»?»: «Ну, і мені, звісно, що я хочу, але нащо це питати? Можна
 просто сказати мені, дай відповідь там на якісь то питання.»
 
@@ -169,7 +169,7 @@ A reminder push is the one time-based push, for a session that waits on you. Whe
 for which sessions: [Push fewer times](fewer-pushes.md).
 
 ### A push test asks you twice at most
-When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «**Тест пушу:** напиши + і одразу закрий застосунок.
+When a check needs a push on your phone, the Lead (or, for a longer test, a «Do:» session) writes one line: «**Тест пушу:** напиши + і одразу закрий застосунок.
 Через 5 секунд прийде пуш «Тест N · HH:MM».». Your «+» there means "ready". Five seconds later one push comes,
 its text starting with «Тест», and the Lead asks once: «**Тест пушу:** «Тест N» надіслано - прийшов? + або -». Nothing else stops
 during a test. With no answer in 10 minutes nobody asks about that push again; if the check is still needed, it
@@ -208,7 +208,7 @@ message of only such lines has no last line that counts questions.
 - New cards wait for you in «Перевірка» and no session stands on them: you see «**Можна зробити:** ...» in the status list, no question and no number for it in the
   title; once you answered the cards, the line is gone.
 - A task session crashes: you get it at once, also as a push to your phone.
-- A task session waits on your answer for 40 minutes: you get a reminder push from the Lead, another 5 hours later, then daily; a session waiting on the Lead pushes nothing. A «Discuss:», «Design:» or «Interaction:» session pushes itself, a quiet one first after 5 hours; the Lead pushes for it only if that push failed.
+- A task session waits on your answer for 40 minutes: you get a reminder push from the Lead, another 5 hours later, then daily; a session waiting on the Lead pushes nothing. A «Discuss:», «Design:» or «Do:» session pushes itself, a quiet one first after 5 hours; the Lead pushes for it only if that push failed.
 - A second urgent question arrives while one already waits on you: it gets its own push.
 - A check needs a push on your phone: you get one ready line, one push starting «Тест» and one «**Тест пушу:** «Тест N» надіслано - прийшов? + або -»; with no answer in 10 minutes nobody asks about it again.
 - You answer a session's question inside that session: the Lead never asks you the same thing in its own chat.

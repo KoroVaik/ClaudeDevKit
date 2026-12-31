@@ -80,9 +80,9 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
 - It sends a message only to its own Lead (this limits messages to sessions, not to its own subagents). Another session
   only when its first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a line «May message: <sessions>», or
   when the owner asks for it in its chat (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"). A
-  Manager so allowed to message the «Discuss:» talk whose part it builds, or an «Interaction:» session that runs a test or hand
+  Manager so allowed to message the «Discuss:» talk whose part it builds, or a «Do:» session that runs a test or hand
   steps with the owner, follows that session's steps (`ВКАЗІВКА`) as the Lead's and replies to it with a `ВІДПОВІДЬ`
-  (`dev-kit:project-lead`, `discuss.md`, "Build in the talk"; "Start an «Interaction:» session"); while an «Interaction:» test
+  (`dev-kit:project-lead`, `discuss.md`, "Build in the talk"; "Start a «Do:» session"); while a «Do:» test
   runs, it sends the Lead no `ГОТОВО`.
 - Every message to the Lead starts with its kind word (`ГОТОВО`, `ПИТАННЯ`, `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`,
   `ПРОГРЕС`, `ВІДПОВІДЬ`, `ВЛАСНИК ВІДПОВІВ`), as `${CLAUDE_PLUGIN_ROOT}/messages.md` sets; the hook `hooks/message-form.py`
@@ -110,7 +110,7 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   that handoff, and it answers the message in the same turn. Why: a session moved in advance paid for a new start and went
   cold again before anyone wrote. A refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
-  «Discuss:», «Design:» or «Interaction:» session does the same; on a `FILL self: ...` line (its context passed
+  «Discuss:», «Design:» or «Do:» session does the same; on a `FILL self: ...` line (its context passed
   the fill limit) it saves with `--go` and moves at once. A Manager gets `FILL save: ...` from the watcher instead and does what it
   says as its Lead's order: it saves with no `handoff save` and sends the Lead the file name; the Lead starts the fresh Manager. Why:
   `docs/features/catch-wasted-work.md` of the plugin repo.
@@ -138,8 +138,8 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
 - A session named «Discuss: ...» is the exception: it is the one chat of an idea: it talks with the owner directly and builds
   what they agree through helpers, of any size; how it works and ends is in `dev-kit:project-lead`, `discuss.md`. A session named «Design: ...» is one too: it edits the front end live with the owner and merges its own light
   changes, and builds bigger ones as a «Discuss:» does (`dev-kit:project-lead`, "Start a «Design:» session"). A session named
-  «Interaction: ...» is one too: it runs tests and hand steps with the owner, on the model the Lead picks
-  (`dev-kit:project-lead`, "Start an «Interaction:» session").
+  «Do: ...» is one too: it runs tests and hand steps with the owner, on the model the Lead picks
+  (`dev-kit:project-lead`, "Start a «Do:» session").
 - A background session named «Retro: <project>» is started and closed by its Lead, and follows the retro slot's
   skill; it never talks with the owner and sends its Lead only one `ГОТОВО` (never a `ПИТАННЯ`), plus a
   message the owner asks for (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask").

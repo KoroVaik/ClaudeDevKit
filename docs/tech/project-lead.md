@@ -5,7 +5,7 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 [Hand work to the project lead](../features/hand-work-to-the-project-lead.md) and
 [Take over a session I started](../features/take-over-a-session-i-started.md); the rules for the Lead itself are in
 `plugins/dev-kit/skills/project-lead/SKILL.md`, which holds the rules used on most turns and points to the
-other files of its folder for the rare steps (restarts, «Discuss:» and «Interaction:» sessions, pushes, limits,
+other files of its folder for the rare steps (restarts, «Discuss:» and «Do:» sessions, pushes, limits,
 hard bans, takeovers and others): each is read only when its pointer says, so every Lead message carries less text.
 
 ## Sessions: `dev-kit-sessions`
@@ -14,10 +14,12 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   code; the `dev-kit:overlap-checker` agent then compares them with the task (who runs it and when: the
   feature, section "No two sessions on the same task").
 - `check` is one round of the watch, run by the watcher each minute for each lead: one line per event
-  not delivered yet (gone, finished, limited, stale, fill, restart, missed, handoff), marks nothing. The watcher sends the
-  lines (a `fill` line of a «Discuss:», «Design:» or «Interaction:» session or of a Manager goes to that session instead, a Manager's as the order to save a handoff) to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
+  not delivered yet (gone, finished, limited, stale, fill, restart, missed, handoff, held), marks nothing. The watcher sends the
+  lines (a `fill` line of a «Discuss:», «Design:» or «Do:» session or of a Manager goes to that session instead, a Manager's as the order to save a handoff) to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
   (`delivered.json`, `limits.json`, `stale.json` or the restart file beside the registry). When the Lead wakes: [Lead keeps running](../features/lead-keeps-running.md),
   section "The Lead wakes only when needed".
+- `held` prints the background sessions that stand on Claude Code's permission prompt, with the text of the owner's push; the watcher runs it only while
+  the session list shows such a prompt (`Invoke-HeldPush`). What it reads: `plugins/dev-kit/scripts/held_prompt.py`.
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line «**Готово:** роботу завершено», stops on the usage limit, or has waited
   a push moment of `scripts/push_schedule.py` since its last reply (the moments: [Push fewer times](../features/fewer-pushes.md)).
@@ -110,7 +112,7 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
   folders (no Python) and starts the round at once when the stored `next-due` passed or a letter file is newer than
   the round's start. A batch with a `ГОТОВО` skips the 120 s wake cooldown. Each round it runs `mail late` per lead
   project and sends each line to that Manager as a wake item (cause `late`), then `mail late-mark`. While `mail talk` says `talk` it also holds its own non-urgent events (finished,
-  limited, fill, limit notices, retro due) and the fill ask of a talk session or a Manager (cause `fill`); gone, stale, restart, handoff, move and size go at once.
+  limited, fill, limit notices, retro due) and the fill ask of a talk session or a Manager (cause `fill`); gone, stale, held, restart, handoff, move and size go at once.
 - Readers: the retro (`named_send`, `count_messages`), the `answers` relay and `records/transcripts.py` take a
   Bash/PowerShell call holding `mail send` with its echo line as a sent message.
 

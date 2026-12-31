@@ -170,7 +170,7 @@
 #   - Lead events: for each lead of the list with a Path that is live and whose process started on dev-kit
 #     $WakeMinDevKit or later (lead-versions.json; "older" counts as below), `sessions.py --project <Path> check`
 #     (the round's session list passed in env DEV_KIT_AGENTS_JSON) prints the events not delivered yet (gone,
-#     finished, limited, stale, fill, restart, handoff, missed: a Manager's progress report overdue by its work time,
+#     finished, limited, stale, fill, restart, handoff, held: a permission prompt (Invoke-HeldPush pushes it), missed: a Manager's progress report overdue by its work time,
 #     docs/features/task-time-left.md); each becomes a line for that lead (as the old watcher printed
 #     it, `<kind>: <name> | <id> | <detail>`, or `restart requested: <V>` (`<V> clean` for a clean request), or
 #     `handoff requested: <file>`) with a
@@ -283,7 +283,7 @@
 #     fill, limitnote or retrodue, `sessions.py --project <Path> mail talk --id <lead session id>` (at most once per lead
 #     per round); `talk` holds it (kept, sent once the answer is free; other messages of that lead may go meanwhile).
 #     The fill ask of a session the owner talks in ("FILL ask" below) is held by its own talk the same way.
-#     Any other kind (gone, stale, restart, handoff, movefailed, movewaits, missed) goes at once; a failing call counts as free.
+#     Any other kind (gone, stale, held, restart, handoff, movefailed, movewaits, missed) goes at once; a failing call counts as free.
 #     No lead event waits for the night: a `missed` report at 03:00 wakes the lead too (owner, 2026-12-13, point 13).
 #   The lines of one target are merged into one message (`[EVT-<id>] Watcher:`, the lines, one fixed
 #   instruction line; control characters removed, each line cut at 300 characters, at most about 1500 per
@@ -341,7 +341,7 @@
 #   the limit anew after a compaction (Test-FillDue; wake-state.json FillAsked: session id -> epoch, FillTokens: -> its lowest
 #   size since; ids no longer live are dropped, a move gives a new id). For the sessions below `check` keeps the same rule. Logged FILL-ASKED <name> <id> <tokens>. The lead then
 #   saves a handoff (no --go) and the move below runs; so the move no longer depends on its own `fill --self`.
-#   A session the owner talks in ($TalkNamePattern: `Discuss:`, `Design:`, `Interaction:`) and a Manager
+#   A session the owner talks in ($TalkNamePattern: `Discuss:`, `Design:`, `Do:`) and a Manager
 #   ($ManagerNamePattern: `M:`) are told themselves too: the `fill` line that `sessions.py check` prints for one becomes a
 #   message to that session (cause fill, `$TalkFillLine` or `$ManagerFillLine`, Invoke-SessionFillAsks), never a line for
 #   its lead; a Manager answers its lead with the handoff file's name, and the lead starts the fresh one. The `fill:` line
@@ -2639,6 +2639,39 @@ function Invoke-MemoryPush {
     Write-Log "PUSH-QUEUED memory-$($push.id) $($item.Id)"
 }
 
+# The push for a background session that stands on Claude Code's permission prompt, its own or a helper's, for 3 minutes
+# (`sessions.py held`; docs/features/fewer-pushes.md): a phone item like a queued push, with the id
+# held-<short id>-<start>, so each prompt is pushed once and none at night. One whose prompt is over before it went is
+# dropped (HELD-OVER <id>). Python runs only while the session list shows such a prompt.
+function Invoke-HeldPush {
+    # One a relay may still push is left alone; past its next try it would go to another relay, so it is judged again.
+    $waiting = @(@($wakePending) | Where-Object { $_ -and $_.Cause -ceq 'held' -and (-not (Test-PhoneInFlight $_) -or (Get-Now) -ge $_.NextTry) })
+    $now = @{}
+    if (@($agents | Where-Object { $_.id -and $_.pid -and $_.waitingFor -ceq 'permission prompt' }).Count) {
+        New-Item -ItemType Directory -Force (Join-Path $StateDir 'wake') | Out-Null
+        $file = Join-Path $StateDir 'wake\agents.json'
+        [IO.File]::WriteAllText($file, [string]$agentsText, (New-Object System.Text.UTF8Encoding $false))
+        $r = Invoke-Sessions @('held') $file
+        if ($r.Code -ne 0) { Write-WarnOnce 'held prompts' ("held prompt check failed (exit {0}): {1}" -f $r.Code, ($r.Out -replace '\s+', ' ')); return }
+        $warnedOnce.Remove('held prompts')
+        foreach ($line in ($r.Out -split "`r?`n")) { if ($line -cmatch '^(held-[0-9A-Za-z]+-\d+) \| (.+)$') { $now[$Matches[1]] = $Matches[2] } }
+    }
+    foreach ($item in $waiting) {
+        $id = ([string]@($item.EventKeys)[0]).Substring(5)
+        if ($now.ContainsKey($id)) { $item.Text = Get-PhoneText '' @($now[$id]) }
+        else { Write-Log "HELD-OVER $id"; Remove-WakeItem $item 'prompt over' }
+    }
+    foreach ($id in $now.Keys) {
+        if ($wakeState.PushSent.ContainsKey($id) -or ($wakePending | Where-Object { $_.EventKeys -ccontains "push|$id" })) { continue }
+        $item = New-WakeItem 'phone' 'phone' 'held'  # its own cause: work stands on it, so the saving mode lets it through
+        $item.Kinds = @('held'); $item.Text = Get-PhoneText '' @($now[$id]); $item.Expires = (Get-Now) + 86400; $item.EventKeys = @("push|$id")
+        $item.Marks = @(@{ Project = ''; Kind = 'queued'; Id = $id; Key = ''; Tool = 'push' })
+        Add-PendingItem $item
+        $script:wakeDirty = $true
+        Write-Log "PUSH-QUEUED $id $($item.Id)"
+    }
+}
+
 # Whether a queued push may be sent (again) now; one that expired while no session could push it is dropped. One a relay
 # may still push is waited for, at most $PhoneRetrySec s after the send; a request that reached the relay then counts as
 # sent, so the next wording of the same id does not double it.
@@ -3876,7 +3909,7 @@ function Invoke-WakePass {
             $warnedOnce.Remove("check $name")
             foreach ($line in ($r.Out -split "`r?`n")) {
                 $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
-                if ($p.Count -lt 5 -or $p[0] -cnotin @('gone', 'finished', 'limited', 'stale', 'fill', 'restart', 'handoff', 'missed')) { continue }
+                if ($p.Count -lt 5 -or $p[0] -cnotin @('gone', 'finished', 'limited', 'stale', 'fill', 'restart', 'handoff', 'missed', 'held')) { continue }
                 $kind = $p[0]; $key = $p[$p.Count - 1]; $detail = $p[3..($p.Count - 2)] -join ' | '
                 if ($kind -eq 'limited' -and (Test-LimitResuming $p[2])) {  # the watcher wakes it (see the header)
                     Write-Decision $name 'limited_event' 'watcher_resumes' $p[2] -MemoKey "$name|limited_event|$key"
@@ -3939,6 +3972,7 @@ function Invoke-WakePass {
         $savingMode = (Get-AutostartMode) -cin 'saving', 'super' -and -not (Test-Path -LiteralPath $hold)
         if (-not $onHold -or $savingMode) { try { Invoke-PushQueue -SavingOnly:$savingMode } catch { Write-Log "WARN push queue failed: $_" } }
         if (-not (Test-WorkHeld)) { try { Invoke-MemoryPush } catch { Write-WarnOnce 'memory push' "memory push failed: $_" } }
+        if (-not (Test-WorkHeld)) { try { Invoke-HeldPush } catch { Write-WarnOnce 'held push' "held prompt push failed: $_" } }
         # Not on hold: the wake goes once the hold ends (the newest slot only).
         $stopNow = Get-AutostartStop
         if (-not $onHold) { try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" } }
@@ -3962,7 +3996,7 @@ function Invoke-WakePass {
             }
             if (-not $wakePending.Contains($item)) { continue }
             if (Test-SendHeld $item) { Write-Decision $item.Target 'send' 'full_stop' '' -Extra @{ evt = $item.Id } -Gap $DecisionGapSec; continue }
-            if ($item.Cause -cin 'queued', 'memory' -and -not (Test-QueuedPushDue $item)) { continue }
+            if ($item.Cause -cin 'queued', 'memory', 'held' -and -not (Test-QueuedPushDue $item)) { continue }
             if ($item.Kind -eq 'phone') { Send-PhoneItem $item $targets $handled; continue }
             if ($item.TakenAt) { Invoke-EventOutcome $item $targets $handled; continue }  # holds up no later message
             $isid = [string]$targets[$item.Target].SessionId

@@ -76,7 +76,7 @@ def repository(project):
 
 
 def talk_waits(state_dir, name):
-    """Whether a talk or an «Interaction:» session wrote a letter that names this Manager: it may wait for its result."""
+    """Whether a talk or a «Do:» session wrote a letter that names this Manager: it may wait for its result."""
     for path in mailbox.mail_dir(state_dir).glob("*/**/*.json"):
         letter = mailbox._read(path)
         if (letter and session_titles.bare(letter.get("from")).startswith(session_titles.TALK_PREFIXES)

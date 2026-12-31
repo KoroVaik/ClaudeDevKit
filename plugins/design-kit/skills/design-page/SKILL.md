@@ -14,7 +14,8 @@ not like itself.
 
 One folder per page, `<home>/.claude/design-kit/<page>/`, in or outside a project; give the helpers its absolute path.
 
-- `brief.md`: the purpose (step 1), what is agreed, what he rejected and why. Update it before each drawing.
+- `brief.md`: the purpose (step 1), what is agreed, what he rejected and why. Update it before each drawing. As agreed stand only his own
+  words and the page he said them about; what you conclude from them is marked as yours and is no limit for another page. Why: a remark on one page became a ban that made the next one monotonous.
 - `v1/`, `v2/`, ...: one folder per round, never overwritten, so «поверни як було» is one step.
 - `<home>/.claude/design-kit/lessons.md`: what his choices taught, for every page (step 5).
 - `<home>/.claude/design-kit/references.md`: good pages of known products found before, by id, with no pictures; the drawer reads it before a search and adds to it.
@@ -53,9 +54,11 @@ examples, one judge run (a second only for a part added or given another meaning
 - Take all his remarks in the message together and find what they have in common before drawing. A remark often names a symptom: ask what on the page
   makes him say it. When the cause is the idea of the page, the page is redrawn; swapping or recolouring the parts he named is no fix.
 - A remark you disagree with: say so with the reason once, in one sentence, and still draw it when he asked for it.
+- He asks to improve the page and names no remark: first write into `brief.md`, marked as yours, what that page rests on. A flaw in such a part is fixed by making it
+  better or quieter, not by removing it; one dropped anyway is named in the line on what changed. Why: a round of fixes took out the signs that made a page clear.
 - The same flaw elsewhere on the page and on its sibling pages is fixed in the same round.
 - `page-drawer` makes the next version; a fresh `page-judge` gets his words verbatim, the shot he spoke about and the new one, and says whether
-  the thing he complained of is gone, and whether anything agreed was lost. A fail goes back to the drawer with the cause, at most two
+  the thing he complained of is gone, and whether anything agreed, or that the page rests on, was lost. A fail goes back to the drawer with the cause, at most two
   redraws; what is still weak is named in the caption.
 - Send one picture, the best answer to his remarks, and one line on what changed. No question under a change he asked for, the next step included (an exception
   to the common rule on ending with one). A remark on the idea gets one redrawn page; several variants again only when he asks or refuses everything shown.
@@ -66,7 +69,7 @@ examples, one judge run (a second only for a part added or given another meaning
 - Only: the variants (with the present page in a redesign), one picture per answer, a question that needs him, the finished page. No reports of helpers, no checks, no lists of fixes, no file paths.
 - One grey line with the time opens a round, on the whole round («Малюю варіанти (N хв)»); it stands for the launch lines of both helpers (a named exception to
   the common launch line).
-- Obvious flaws (cut or overlapping text, a word nobody uses, a number that contradicts another, uneven gaps, a block stretched over the whole width for
+- Obvious flaws (cut or overlapping text, a word nobody uses, a number that contradicts another, uneven gaps, a block stretched in width or height for
   little content, the same thing told twice) are yours to catch: one that he finds is a failed round.
 - Every picture must be readable on a phone: the whole page at phone width, or the main section of a wide page. A state other than the usual one (empty,
   broken, very long) is checked silently and shown only when it needs his decision.

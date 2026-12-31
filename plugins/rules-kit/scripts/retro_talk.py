@@ -35,7 +35,7 @@ def parse_levels(text):
 
 def talk_kind(title):
     """The session kind of a title (TALK_KINDS, the old prefixes too), or `other`."""
-    title = str(title or "").strip()
+    title = session_titles.bare(title)
     return next((kind for prefixes, kind in TALK_KINDS if title.startswith(prefixes)), "other")
 
 
@@ -163,7 +163,7 @@ def talk_scores_command(directory=None, answers=None, out=None):
     folder = project_folder(project)
     folder.mkdir(parents=True, exist_ok=True)
     history = folder / TALK_HISTORY
-    earlier = read_history(history)
+    earlier = [{**row, "kind": talk_kind(row.get("kind"))} for row in read_history(history)]  # a line may hold a kind's old name
     day, run = today(), now_utc().isoformat()
     rows = []
     for id8, session in sessions.items():

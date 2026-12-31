@@ -123,7 +123,7 @@ EXCEPTIONS = [
     "**Чекаю на тебе:** відповідь на 1 питання (з 14:05)",  # Edge: the transcript dates nothing, so any waiting line passes
     "**Чекаю на тебе:** відповідь на 2 питання (з 14:05)\nПриймаєш мої поради до обох?",
     "**Відкрий:** «Discuss: Нова тема» - там обговориш усе по задачі",
-    "**Відкрий:** «Interaction: Тест входу» - там пройдемо вхід",  # Flow: the launch line of an owner-test session
+    "**Відкрий:** «Do: Тест входу» - там пройдемо вхід",  # Flow: the launch line of an owner-test session
     "**Тест пушу:** напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест 3 · 21:40».",
     "**Злито:** «M: Значок відгуку» - значок у main",  # Rule: the one-line merge note of a ГОТОВО during the owner's talk
     "Пуш «Тест 3» надіслано. Прийшов? + або -",

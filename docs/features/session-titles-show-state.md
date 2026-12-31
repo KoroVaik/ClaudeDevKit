@@ -25,6 +25,9 @@ The mark stands first, in brackets, since the phone cuts a long title at its end
 | `(M) <name>` | you started it yourself; the mark never changes |
 | `<name>` | the script does not follow this session |
 
+A command that waits for your permission for a minute or more counts as one urgent question, and the session then does not work: `(1!)`, never `(>)`
+([Push fewer times](fewer-pushes.md), «A command that waits for your permission»).
+
 `(?)` and `(!?)` stand alone; `(!?)` wins over `(?)`.
 Why: owner, 2026-12-18: «одиничка більш інформативна, ніж знак питання в назві»; «якщо в сесії нічого не чекає, то в
 дужках писати букву Z, типу спить».
@@ -168,6 +171,7 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
   a result with a question: «(1)».
 - A session's process dies and does not come back: after 10 minutes its title starts with «(!?)» ("When `(!?)` shows").
 - A session titled «(2) M: Меню» is restarted: its own name is still «M: Меню» ("It changes by itself").
+- A helper stands on a permission prompt for 2 minutes: the title starts with «(1!)»; within a minute after you allow it, with «(>)» ("The marks").
 - «L: Job» stands with only its hourly timer set: the title starts with «(Z)»; with a helper running beside the timer, with
   «(>)» ("`>` comes after about 10 seconds").
 - A «Discuss:» session with five questions stands while its dev server and a wait for the owner's «Done» run: the title starts

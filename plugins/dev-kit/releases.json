@@ -1,4 +1,7 @@
 {
+  "0.1.393": {"kind": "routine", "date": "2026-12-31", "reason": "sessions for work by hand with the owner are titled «Do: ...» in place of «Interaction: ...»; the old name still counts", "clean": true},
+  "0.1.392": {"kind": "routine", "date": "2026-12-31", "reason": "the row of the old chat leaves the desktop app's list within about two minutes after a custom compact, not after 10 to 20"},
+  "0.1.391": {"kind": "routine", "date": "2026-12-31", "reason": "a session that stands on a permission prompt shows (1!) in its title and is told to its Lead; no push asks for an answer nobody waits for"},
   "0.1.390": {"kind": "routine", "date": "2026-12-31", "reason": "a talk that asked for its end, is closed or is handed in is not compacted at the fill limit; a chat that holds over 200k tokens after its first 20 answers since a move is moved at 40% of its window, not at a third (a trial)"},
   "0.1.389": {"kind": "routine", "date": "2026-12-31", "reason": "a Lead brings the owner a find of the search for useful practice as one push and one question shown at once"},
   "0.1.388": {"kind": "routine", "date": "2026-12-31", "reason": "the notice of a custom compact and a Lead's warning before its own name how many tokens the context holds"},

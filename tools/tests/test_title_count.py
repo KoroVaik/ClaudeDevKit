@@ -276,7 +276,7 @@ class CountTests(unittest.TestCase):
     # protects: Rule - a Lead writes «Відкрий:» alone only when no question is open
     def test_lone_open_line_of_a_lead_means_no_question(self):
         link = "**Відкрий:** [«Discuss: Меню»](https://claude.ai/x) - там обговориш усе по задачі"
-        plain = "**Відкрий:** «Interaction: Вхід» - там пройдемо вхід"
+        plain = "**Відкрий:** «Do: Вхід» - там пройдемо вхід"
         for text, lead, count in (
                 (link, True, 0), (plain, True, 0), ("**Open:** «Discuss: Menu» - talk there", True, 0),
                 ("**Запущено:** «Discuss: Меню» · opus - меню\n\n" + link, True, 0),
@@ -1003,6 +1003,40 @@ class SweepTests(Base):
         self.assertEqual(self.mark(), ">")
         self.error("rate_limit", "You've hit your 5-hour limit", quotaLimits={"status": "rejected"})
         self.assertEqual(self.mark(), "Z")
+
+    # protects: Bug - a talk whose helper stood on a permission prompt for 8 hours showed «(>)»
+    def test_a_permission_prompt_counts_as_an_urgent_question_and_no_work(self):
+        self.owner("Ок")
+        self.says("$\\color{5F6875}{\\small\\textsf{Чекаю на тебе (0): нічого}}$")
+        self.job(inFlight={"tasks": 1, "kinds": ["subagent"]})
+        prompt = {"status": "waiting", "waitingFor": "permission prompt"}
+        self.process(since=20, **prompt)
+        self.assertEqual(self.mark(), ">")  # one just shown may be answered at once
+        self.process(since=90, **prompt)
+        self.assertEqual(self.mark(), "1!")
+        self.process(since=90, status="waiting", waitingFor="input")
+        self.assertEqual(self.mark(), ">")
+        self.process(status="busy", since=60)
+        self.assertEqual(self.mark(), ">")
+        log = (self.folder / "changes.log").read_text(encoding="utf-8")
+        self.assertIn("(>) -> (1!), бо команда чекає твого дозволу", log)
+        self.assertIn("(1!) -> (>), бо команда більше не чекає дозволу", log)
+        self.says(TWO)
+        self.process(since=90, **prompt)
+        self.assertEqual(self.mark(), "3!")
+        self.job(inFlight={"tasks": 1, "kinds": ["local_bash"]}, fan=[{"id": "b1", "kind": "shell", "label": "npm run dev"}])
+        self.assertEqual(self.mark(), "3!")  # a dev server beside it
+
+    # protects: Edge - a hook between two checks wrote «(1!>)», or kept the mark of a prompt already answered
+    def test_a_hook_keeps_the_mark_of_a_prompt_only_while_it_stands(self):
+        self.says("Готово.")
+        self.process(since=90, status="waiting", waitingFor="permission prompt", sessionId="s-1")
+        self.assertEqual(self.mark(), "1!")
+        call = {"hook_event_name": "Stop", "session_id": "s-1", "transcript_path": str(self.transcript), "last_assistant_message": "Готово.",
+                "background_tasks": [{"type": "subagent", "status": "running", "description": "x"}]}
+        self.assertEqual(title_count.handle(call, start=lambda *a: None), "1!")
+        self.process(status="busy", sessionId="s-1")
+        self.assertEqual(title_count.handle(call, start=lambda *a: None), ">")
 
     def test_timer_alone_is_not_work(self):
         # Rule ("`>` comes after about 10 seconds"): L: Job stood with an hourly timer only and showed «(>)»; a helper or

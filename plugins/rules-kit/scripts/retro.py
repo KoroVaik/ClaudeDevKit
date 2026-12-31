@@ -199,7 +199,7 @@ a run never reads itself; their packets' own set is that set; other projects nev
 and writes their packets (`scripts/packets.py`) to `<retro folder>/packets/` (older than SEEN_DAYS days deleted), at
 most `--limit` (PACKETS_MAX) packets that are no re-ask: a packet whose part has the sign `owner correction` (the
 owner re-asked: strong words, a bare «?», «що?» or «ще раз», or a repeated question, `packets.reask`) is always written
-and never counted by the limit; the first owner message of an `M:` / `Discuss:` / `Interaction:` session is the task and stays skipped;
+and never counted by the limit; the first owner message of an `M:` / `Discuss:` / `Do:` session is the task and stays skipped;
 it prints one line per packet `<path> | <session> | <part> lines <a>-<b> | signs: ... | sets: ...` and then the parts
 counted by kind.
 
@@ -356,7 +356,7 @@ of its type; thresholds below):
 - `talk <check>` (not for a subagent's file; `scripts/talk.py`): the replies to the owner that break a talk rule, one
   line per check and window, detail `<set>: <file>:<line> (<section>): x<N>; L<reply line>: <excerpt>` (`talk.HINT_ONLY`: not recorded);
 - `owner correction` (not for a subagent's file): the owner's messages that are a re-ask (`packets.reask`, the same
-  check as the sign of `parts`; the first owner message of an `M:`, `Discuss:` or `Interaction:` session is its brief and left out;
+  check as the sign of `parts`; the first owner message of an `M:`, `Discuss:` or `Do:` session is its brief and left out;
   messages older than the previous scan are compared with, not counted), one line per window, detail `x<N>; L<line>:
   <his words>; ...` (the first QUOTES_MAX, each cut to QUOTE_CHARS, `|` made `/`). Recorded only, never fixed. A
   model's find in his messages comes as the same kind from `message-finds` (see "Messages");
@@ -452,7 +452,7 @@ reading is due (`weekly_due`; `helpers_cursor` and `deep_read_at`, moved by the 
 out, the old titles too) changed since `message_since` (the last reviewed `messages`, `messages_at`, else
 `last_review`, else DUE_DAYS days back): a transcript in `messages_cursor` (`{path: line count}`) from the line after
 its count, another one from the lines dated since that time (a line with no time is read). It collects each owner
-message (`parts.prompt_kind` "owner"; the first one of an `M:`, `Discuss:` or `Interaction:` session is its brief, left out) with the
+message (`parts.prompt_kind` "owner"; the first one of an `M:`, `Discuss:` or `Do:` session is its brief, left out) with the
 session's last text since his previous message (`reply before`, cut to REPLY_CHARS), and each SendMessage call to a
 named session (`to` no bare hex subagent id and no `uds:` pipe; a `message` that is no text is left out) with whether
 it failed (an error result or `"success": false`), and each letter sent by a Bash or PowerShell `mail send` call (its
@@ -494,7 +494,7 @@ owner-batch answers, every line `<ref> | <level>[ | <why>]` with a level of LEVE
 ignored; a ref twice keeps its last line). Per session (the ref's id8) the owner messages are the refs answered; under
 SCORE_MIN_MESSAGES it is not scored, else score = max(1, 10 - points * 10 / messages), one decimal, points high 3,
 medium 2, low 1, hint and none 0. The levels that are improvement signs are IMPROVEMENT_SIGNS, the one place to add a
-criterion. The kind comes from the title prefix (TALK_KINDS: `L:`, `M:`, `Discuss:`, `Design:`, `Interaction:`, `Retro:`,
+criterion. The kind comes from the title prefix (TALK_KINDS: `L:`, `M:`, `Discuss:`, `Design:`, `Do:`, `Retro:`,
 `Docs:`, the old prefixes mapped; else `other`, never picked). Every session gets a line in TALK_HISTORY of the
 project's folder in the retro folder (`{"session", "title", "kind", "date", "run", "score" (null: not scored),
 "messages", "levels": {level: count}}`). Per kind the lowest score under SCORE_MAX is picked (the first on a tie) and
@@ -529,7 +529,7 @@ global set's item in every project's sessions) and never count to the weekly cap
 
 Pick (docs/features/fix-agent-problems-in-the-retro.md, "Whole sessions are read for what could be better"):
 `rules-kit pick` picks the sessions a `rules-kit:talk-reader` reads whole, by counts with no model. Window: since the last weekly reading (`weekly_at`). Candidates: the project's main transcripts changed in it with PICK_MIN_OWNER or more owner messages (as `messages`
-counts them: an `M:` / `Discuss:` / `Interaction:` session's first one is its brief); in the project that reviews
+counts them: an `M:` / `Discuss:` / `Do:` session's first one is its brief); in the project that reviews
 RETRO_SET or DOCS_SET also the «Retro:» / «Docs:» sessions of every project as `parts` takes them, for kind `work`
 only. Counts per session:
 - `ask`: AskUserQuestion calls, plus replies to the owner (the agent texts of a turn the owner opened) that hold a
@@ -724,7 +724,7 @@ IMPROVEMENT_SIGNS = ("hint",)
 OWNER_LEVELS = tuple(level for level in LEVEL_POINTS if level != "none")  # the levels that are finds
 TALK_KINDS = ((session_titles.LEAD_PREFIXES, "L:"), (session_titles.MANAGER_PREFIXES, "M:"),
               (session_titles.DISCUSS_PREFIXES, "Discuss:"), (session_titles.DESIGN_PREFIXES, "Design:"),
-              (session_titles.INTERACTION_PREFIXES, "Interaction:"),
+              (session_titles.INTERACTION_PREFIXES, session_titles.INTERACTION),
               (session_titles.RETRO_PREFIXES, "Retro:"), (session_titles.DOCS_PREFIXES, "Docs:"))
 MTIME_MARGIN_S = 120  # a transcript changed this little before the window still is read (clock and write delays)
 MESSAGE_COUNT = "message_count"  # project state: `{path: [byte offset, count, skipped]}` of the new messages (`due`)
@@ -1578,12 +1578,12 @@ def scan_locked(folder, days, force, out, transcript):
                 line += f" | part: {part.label()} | sets: {', '.join(parts.candidates(part, registry, own))}"
                 route_to(project, session, line, target)
         found = [] if sub else corrections(
-            result, titles.get((project, session), "").strip().startswith(talk.STARTED_BY_SESSION))
+            result, talk.started_by_session(titles.get((project, session), "")))
         if found:
             route(project, session, f"- {project} | {label} | {REASK_SIGN} | {correction_detail(found)}")
             record_corrections(found, name, session, result["times"])
-        title = titles.get((project, session), "").strip()
-        hits = [hit for hit in result["talk"] if not (hit["first_prompt"] and title.startswith(talk.STARTED_BY_SESSION))
+        title = session_titles.bare(titles.get((project, session), ""))
+        hits = [hit for hit in result["talk"] if not (hit["first_prompt"] and talk.started_by_session(title))
                 and (hit["check"] not in talk.DISCUSS_ONLY or title.startswith(talk.DISCUSS_PREFIXES))]
         if hits and not sub:
             refs = refs or talk.rule_refs(registry)
@@ -1925,7 +1925,7 @@ def parts_command(session=None, since=None, limit=None, out=None, directory=None
             found_entries = found_entries if found_entries is not None else parts.read_file(path)
             found = parts.split(found_entries, kind, name if kind == "agent" else "", hooks)
             kinds.update(part.kind for part in found)
-            skip_first = kind == "session" and title.startswith(talk.STARTED_BY_SESSION)
+            skip_first = kind == "session" and talk.started_by_session(title)
             for marks in packets.mark(found_entries, found, registry, own, skip_first):
                 reasked = REASK_SIGN in marks.general  # the owner's re-asks are never dropped
                 if not reasked and capped >= limit:

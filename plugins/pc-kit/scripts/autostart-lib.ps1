@@ -9,8 +9,9 @@ function Get-AutostartFile {
     return Join-Path $dir 'autostart-stop.json'
 }
 
-# The sessions the owner talks in, by name (dev-kit's scripts/session_titles.py, TALK_PREFIXES; the second is the old Ukrainian one).
-$TalkNamePattern = "^(Discuss|$(-join [char[]](0x41E, 0x431, 0x433, 0x43E, 0x432, 0x43E, 0x440, 0x435, 0x43D, 0x43D, 0x44F))|Design|Interaction):"
+# The sessions the owner talks in, by name (dev-kit's scripts/session_titles.py, TALK_PREFIXES; the second and the last
+# are old names), with or without the marks before an app title (its MARK_RE).
+$TalkNamePattern = "^(?:\((?:\d+!?>?|>|Z|\?|!\?|M)\) )*(Discuss|$(-join [char[]](0x41E, 0x431, 0x433, 0x43E, 0x432, 0x43E, 0x440, 0x435, 0x43D, 0x43D, 0x44F))|Design|Do|Interaction):"
 
 # The stop that stands now, @{ Until (epoch s or $null); Keep (names); Mode (stop, saving, super); Since; Restarts (epoch of his
 # yes to restart the leads, 0: none) }, else $null.

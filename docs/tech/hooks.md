@@ -48,7 +48,7 @@ guess beside it. The rule: agent-kit's `rules.md`, "Waits" and "Launch line".
 trap, naming the working form in one line. A Python launch without UTF-8 mode is not denied: the hook returns the command
 with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the session's permission check still applies
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
-bodies, their closing lines and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. In a `bypassPermissions` session a heredoc over 7000 characters with a quoted delimiter goes the same way: its body is written to `heredoc-*.txt` in the job's tmp folder (else `claude-heredocs` in the system's temp folder; deleted after a day) and the opener becomes `< <file>`; an unquoted one, or one on a line that runs a shell, is denied. It reads the shell text with heredoc bodies cut out, so a `python`
+bodies, their closing lines and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. In a `bypassPermissions` session a heredoc over 7000 characters with a quoted delimiter goes the same way: its body is written to `heredoc-*.txt` in the job's `tmp/heredocs` (else `claude-heredocs` in the system's temp folder; deleted after a day) and the opener becomes `< <file>`; an unquoted one, or one on a line that runs a shell, is denied. A smaller body with `$$(`, `$${` or `$$[`, which Claude Code misreads and holds beside an `rm`, goes the same way in the plain shapes of `movable`; any other is left as it is. It reads the shell text with heredoc bodies cut out, so a `python`
 written inside a file body is not a launch. A heredoc body or a `python -c` string counts only for the `/tmp`
 and size checks. The `timeout` utility in command position is denied in both tools, save a leading one in a foreground Bash call, which moves into the call's `timeout` through `updatedInput`. A PowerShell call gets otherwise only two checks: a plugin `bin` command wrapped in `bash -c`, and one run directly; the `timeout` and the direct check read its text with here-strings and quoted strings
 blanked unless a quoted path stands in command position. Any error in the hook lets the command run (no `onFailure: block`), so a hook bug never stops
@@ -151,7 +151,7 @@ repairs the title. Each mark the app got is a line with its reason in `title-cou
 
 ## Self-push (dev-kit, Stop and UserPromptSubmit)
 
-`plugins/dev-kit/hooks/self-push.py` runs only in a talk session («Discuss:», «Design:», «Interaction:»): Stop stores the wait
+`plugins/dev-kit/hooks/self-push.py` runs only in a talk session («Discuss:», «Design:», «Do:»): Stop stores the wait
 with the reply's question and starts a detached waiter when none is alive (`plugins/dev-kit/scripts/self_push.py`); an owner
 message clears the wait. A talk with no question open to the owner (`talk_state.py`) gets no wait, nor does one whose count line says it works on. It prints nothing and never blocks. The rule the user sees:
 [Push fewer times](../features/fewer-pushes.md).

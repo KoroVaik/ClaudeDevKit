@@ -31,4 +31,3 @@ What: an experiment with the fill limit at 0.25 of the window in place of 0.33, 
 Why: the measurement of 2026-12-30 ([findings](docs/findings/custom-compact-payback.md)), asked for by the owner. Its other result, no automatic compact under 150k, he agreed on 2026-12-30.
 Cheapest test: the limit at 0.25 for one kind of session for a week, then the same query. Not measured so far: what was lost or read again after a compact.
 Verdict (2026-12-30): keep as an idea until the 150k floor has run for a week; then ask the owner.
-

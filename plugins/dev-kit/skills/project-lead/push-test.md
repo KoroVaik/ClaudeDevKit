@@ -7,8 +7,8 @@ skill's `SKILL.md`.
 ## Push test with the owner
 
 A check that a push reaches the owner's phone runs in the chat the owner talks in: the Lead's chat for a short
-Manager's test (the readiness «+» and the one result question), an «Interaction:» session for a longer one ("Start an
-«Interaction:» session"), its own chat for a session the owner talks with; the session that runs the steps sends the push.
+Manager's test (the readiness «+» and the one result question), a «Do:» session for a longer one ("Start a
+«Do:» session"), its own chat for a session the owner talks with; the session that runs the steps sends the push.
 A Manager sends the Lead a `ПИТАННЯ` with what is checked and
 the push text; the Lead runs the steps below, sends the push itself (never through a message to PC Service:
 `plugins/dev-kit/claude-facts.md`, "A bypassPermissions sender's message to a Remote Control server's

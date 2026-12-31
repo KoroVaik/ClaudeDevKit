@@ -94,7 +94,7 @@ LOW_SEC = 300  # for this long after a low spell a program nobody uses is freed 
 RANK_OWNER, RANK_RETURN, RANK_NEW, RANK_PROGRAM = 0, 1, 2, 3
 # Sessions where the owner talks, and Leads: a copy of LEAD_PREFIXES and TALK_PREFIXES of dev-kit's
 # scripts/session_titles.py (no plugin imports another's code; test_pc_memory.py compares them).
-OWNER_PREFIXES = ("L:", "P:", "Discuss:", "Обговорення:", "Design:", "Interaction:")
+OWNER_PREFIXES = ("L:", "P:", "Discuss:", "Обговорення:", "Design:", "Do:", "Interaction:")
 ALONE_PREFIXES = ("M:", "C:", "Retro:", "Ретро:", "Docs:", "Документація:")  # sessions that work alone: they end by themselves, nobody writes to them later
 MARK = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # the marks of dev-kit's session_titles.py (its MARK_RE; test_pc_memory.py compares them)
 SENDER = "пам'ять ПК"
@@ -556,7 +556,7 @@ def note_size(state, key, mb):
 # ---- the decision ----
 
 def rank_of(name, owner=False):
-    return RANK_OWNER if owner or str(name).startswith(OWNER_PREFIXES) else RANK_NEW
+    return RANK_OWNER if owner or bare(name).startswith(OWNER_PREFIXES) else RANK_NEW
 
 
 def session_mb(state, rank):

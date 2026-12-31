@@ -9,6 +9,7 @@ import tempfile
 import time
 import unittest
 import unittest.mock
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "scripts"))
@@ -120,6 +121,42 @@ class OldChatsTest(unittest.TestCase):
             self.assertFalse(self.mark_file("two").exists())
         old_chats.tick(time.time() + 601)
         self.assertTrue(self.mark_file("two").exists())
+
+    def moved(self, line, age):
+        log = self.tmp / "pc-kit" / "logs" / "servers.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        at = datetime.fromtimestamp(time.time() - age).isoformat(timespec="seconds")
+        with open(log, "a", encoding="utf-8") as handle:
+            handle.write(f"{at} {line}\n")
+
+    def test_the_chat_a_compact_left_is_marked_at_the_next_minute_check(self):
+        # Flow: a real move (2026-12-31, 12:25:32; the check a minute later): the old row stood beside the new one.
+        old, new, lead = (f"{n}1f08b56-593e-4b0a-adc1-e5464c26b273" for n in "3fa")
+        old_chats.tick()  # the full run was just now, so only the chats of a compact are looked at
+        self.job("8eea1ad6", sessionId="first", resumeSessionId=new, linkScanPath=f"C:\\x\\P\\{new}.jsonl")
+        self.chat(old, age=62)
+        self.chat(new, age=1)
+        self.chat(lead, age=62)
+        self.chat("other", age=HOUR)
+        self.moved(f"MOVE Discuss: Меню на кілька днів {old} 2026-12-31-0423-multi-day-menu.md", 60)
+        self.moved(f"HANDOFF-CLEAR L: Proj {lead} 2026-12-31-0423-lead.md", 60)
+        old_chats.tick()
+        self.assertEqual([True, False, True, False], [self.mark_file(sid).exists() for sid in (old, new, lead, "other")])
+
+    def test_a_failed_move_or_a_chat_that_goes_on_is_not_marked(self):
+        # Edge: the old chat is the live one again; a mark would hide the only row of the session.
+        failed, no_clear, went_on = (f"{n}1f08b56-593e-4b0a-adc1-e5464c26b273" for n in "3fa")
+        old_chats.tick()
+        self.job("j1", sessionId="first", resumeSessionId=no_clear)
+        self.moved("MOVE-FAILED Discuss: A: the load resume failed: exit 1", 60)
+        self.moved(f"MOVE-ASKED Discuss: A {failed} idle 50 min", 60)
+        self.moved("MOVE-FALLBACK Discuss: B the /clear resume failed: exit 1", 62)
+        self.moved(f"MOVE Discuss: B {no_clear} 2026-12-31-0423-b.md", 60)
+        self.moved(f"MOVE Discuss: C {went_on} 2026-12-31-0423-c.md", 60)
+        for sid, age in ((failed, 62), (no_clear, 62), (went_on, 5)):
+            self.chat(sid, age=age)
+        old_chats.tick()
+        self.assertEqual(([], []), old_chats.run())
 
     def test_dry_run_writes_nothing(self):
         # Rule: a look at the real list must not change it.

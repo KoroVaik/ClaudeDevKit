@@ -28,7 +28,7 @@ Watcher then brings the closed sessions back. Messages that were held back are s
 turn, once (letters of other sessions already with your next message during the stop); what the Watcher had not sent yet it sends then. A plain «вимкни все» over a stop with an end time drops the end.
 
 ### Sessions you talk with come back
-A talk with you («Discuss:», «Design:», «Interaction:») and a session PC Service or another session started for you is brought back also during
+A talk with you («Discuss:», «Design:», «Do:») and a session PC Service or another session started for you is brought back also during
 a stop when Claude closes it; a return runs no turn, save one that was cut in the middle of its work.
 A new talk you asked for that waits for memory starts too. Why: owner, 2026-12-29: «ті сесії, з якими
 я спілкуюсь, повинні бути мені доступні».

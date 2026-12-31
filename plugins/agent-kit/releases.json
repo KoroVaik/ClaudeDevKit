@@ -1,4 +1,7 @@
 {
+  "0.2.90": {"kind": "routine", "date": "2026-12-31", "reason": "a commit message written by a heredoc no longer stands on a permission prompt for its words"},
+  "0.2.89": {"kind": "routine", "date": "2026-12-31", "reason": "a trial of a command that changes something runs in an empty folder or a throwaway copy, never in the user's own folder"},
+  "0.2.88": {"kind": "routine", "date": "2026-12-31", "reason": "a command that writes JavaScript with $$( by a heredoc and has an rm beside it no longer stands on a permission prompt"},
   "0.2.86": {"kind": "routine", "date": "2026-12-31", "reason": "a Lead's line on its compact with the tokens counts as a service line, not as running work"},
   "0.2.74": {"kind": "routine", "date": "2026-12-30", "reason": "a cause likely to repeat gets one look at what else came from it before the fix; a session is called the user's chat only when they typed there or it was opened for them"},
   "0.2.71": {"kind": "routine", "date": "2026-12-30", "reason": "the user's own request in any wording is done or recorded, never asked back; a question comes only with a better way, a cost or a real doubt"},

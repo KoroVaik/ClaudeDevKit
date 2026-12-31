@@ -10,15 +10,16 @@ the task sessions, merges their work and tells you the result. You are the CEO a
 ### Roles
 The Lead is one session per project. It starts task sessions (Managers), each in its own worktree, merges their
 finished work into main and tells you the result. It does no task work itself.
-Sessions are titled «L: <project>» (the Lead), «M: <task>» (a Manager), «Discuss: <topic>», «Interaction: <що робимо>»,
+Sessions are titled «L: <project>» (the Lead), «M: <task>» (a Manager), «Discuss: <topic>», «Do: <що робимо>»,
 «Retro: <project>» and «Docs: <project>»; in chat the roles are written «Lead» and «Manager», and a subagent is a «помічник».
 Why: owner, 2026-11-25: «керівник» and «менеджер» read as the same thing («дійсно неймінг кривий»); he picked English
-role words with their first letter as the title prefix.
+role words with their first letter as the title prefix. «Do:» was «Interaction:» until 2026-12-31: owner, he asked for a shorter
+prefix («Окей, нехай do буде»); a session that still has the old name works the same.
 Every Manager shows in the Claude app (phone and desktop) with no phone push, and you may write in its chat: it
 follows your words as an instruction for its task and passes them on to its Lead at once.
 Why: owner «+», 2026-11-24 («Discuss:» on seeing task sessions): he did not see a project's task sessions and wants
 every one, with no push noise.
-A test or hand step with you that takes more than two of your messages, or is hard, runs in an «Interaction:» session
+A test or hand step with you that takes more than two of your messages, or is hard, runs in a «Do:» session
 the Lead opens, not in the Lead's chat; a shorter one stays in the Lead's chat. Short checks gathered together,
 from one task or several, are counted together: three or more steps make a session, and the Lead opens it without asking. The same holds when you ask how to do
 such a step or say it did not work: the Lead opens the session at once and gives no steps in its own chat. The Lead
@@ -96,8 +97,8 @@ closes the chat. When you write «закрийся» yourself, the question is n
 A small build is done at once. A large build after a long talk goes to a new session that works from the written section, a Manager, or a «Discuss:» one when you must judge the parts: the talk
 would be compacted anyway. Before that the section is checked against the talk, so no detail is lost. Why: owner, 2026-12-29: «продовжувати
 будувати тут немає сенсу, бо вона надто величезна [...] А якщо там дій небагато, то можна зробити це прямо зараз, не чекаючи, поки сесія скисне».
-Otherwise a new session with you starts only when the topic changes. Work you need not take part in goes to a Manager. An
-«Interaction:» session is only for steps by hand of work that has no open chat.
+Otherwise a new session with you starts only when the topic changes. Work you need not take part in goes to a Manager. A
+«Do:» session is only for steps by hand of work that has no open chat.
 Why: owner, 2026-12-24, after one idea in Prishch went through three sessions in a day: «Чому в одній сесії не
 спілкуватися постійно, а ти там запускаєш сесії імплементації за потреби і так далі?»; «Тут взагалі має бути такий
 принцип, що зараз ми проговорюємо одну ідею основну, і в ній потрібно вести діалог далі. Зміна сесії має сенс, і то
@@ -106,7 +107,7 @@ Known limits: a long build in a talk costs more of the weekly limit per step tha
 
 ### A session changes its kind
 A new chat for the same idea is opened only to move into or out of a «Design:» session, which works in the project's design sandbox: you
-say so in the chat («давай переробимо це в Design») and nothing more is asked. An «Interaction:» session that turns into
+say so in the chat («давай переробимо це в Design») and nothing more is asked. A «Do:» session that turns into
 an idea goes on in the same chat; only one on the cheaper model (Sonnet) moves to a new «Discuss:» chat. At a move the session
 saves the talk, the Lead opens the new chat that picks it up, and the old chat's last line is the link to it:
 «**Відкрий:** «Design: <тема>» - там продовжимо». The new one says what it continues, asks again a question you had not
@@ -214,7 +215,7 @@ Remote Control row and shows both, so the chat's own row is taken away the same 
 - You agree an idea in a «Discuss:» chat, try the built result there and ask for a change: all of it happens in that chat, and no second session with you opens.
 - A second session already works on the same task: the Lead does not start another one.
 - A check that used throwaway sessions is over: the phone list holds none of their lines.
-- A session moved by a custom compact shows once in the desktop app's list after the app's next start, with its current chat.
+- A session moved by a custom compact shows once in the desktop app's list, with its current chat: the old one goes within about two minutes, with no restart of the app. A move that failed hides nothing.
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
