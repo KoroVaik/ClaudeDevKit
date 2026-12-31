@@ -15,10 +15,11 @@ The commands below are `rules-kit practice ...` (Bash tool, from the project's f
   instructions. In the same turn:
   1. put the question into the queue (`dev-kit:project-lead`, "Owner queue and critical items") with «Пошук ідей» as who asks: what was
      found, what it would change here and at what cost, and whether to do it; not critical, the find's number kept beside it;
-  2. show it in the reply as any question of the queue, so that a tap on the push opens the chat on it. The reader check's `внутрішнє` does not drop it:
+  2. show it in this reply's window at once, before older items that are not critical (a named exception to the window's order), so that a tap on the push
+     opens the chat on it. The reader check's `внутрішнє` does not drop it:
      the owner asked for finds on how the agents work too;
   3. push `<text>` as it is with PushNotification, once: a named exception to "Phone push" of `dev-kit:project-lead`.
-  A find that only words a rule better is neither pushed nor asked: it goes the way of a rule edit, and its answer is recorded as `yes`.
+  A find that only words a rule better is neither pushed nor asked: it goes the way of a rule edit, and nothing is recorded as his answer.
   The script has already kept the pace (at most one find in 7 days, none at 23:00-08:00).
 - The owner asks where it is from: `show` holds the address and the evidence.
 - «так»: `rules-kit practice answer <n> yes`, and the work starts as his own new request.
@@ -47,10 +48,10 @@ Only after the owner's yes for that project.
 
 ## Sources
 
-One way for every project; the file is never edited by hand:
+One way for every project; a source line is never edited by hand:
 - `rules-kit practice source check <address>...`: is it known, can a script read it, how fresh is it, its 20 newest titles;
 - `... source add <address> --fits <N> --topics ... --kind ... --language ... --grade A|B|C --why "..."`: only when at least 2 of the 20 titles fit;
 - `... source tried <address> --why "..."`: looked at and not taken; `... source off <address> --why "..."`: no longer read.
 
 A session of the plugin repo writes the shared file, any other its project's own `.claude/practice-sources.tsv`, whose line wins for that project. All sources of a language go out
-with one line at the top of either file: `# skip languages: ru`. The script itself rests dead and noisy sources and tries them again (`status` lists them).
+with one line written by hand at the top of either file: `# skip languages: ru`. The script itself rests dead and noisy sources and tries them again (`status` lists them).

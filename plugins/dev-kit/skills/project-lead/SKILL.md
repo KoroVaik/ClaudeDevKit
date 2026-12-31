@@ -106,7 +106,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   ("Owner queue and critical items"), or when the recheck of an old question there changes one, or when a mistake's rule-edit question joins it (the sixth
   first line above). A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
   every open one (a critical one that arrives
-  while a window is shown waits for the owner's next answer, then takes place 1); the items the owner
+  while a window is shown waits for the owner's next answer, then takes place 1; a find of the find-practice slot enters
+  at once, by that skill); the items the owner
   answers leave, and the next oldest (critical first) fill the window in the Lead's next message. Every
   Lead message with text ("Exceptions" below aside) repeats the same window, so a bare «так» sent at any moment answers the shown
   items.
