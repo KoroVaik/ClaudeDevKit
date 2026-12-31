@@ -1,0 +1,106 @@
+Skip to main content
+Contact salesTry Claude
+Changelog
+New features and improvements across Claude.
+Filter
+Launch stage
+BetaDeprecatedGenerally available
+Product
+ClaudeClaude CodeClaude DuetClaude Managed AgentsClaude PlatformClaude ScienceClaude SecurityClaude Tag
+Feature
+Admin controlsArtifactsBrowser and computer useCode executionDesignExtended thinkingFast modeMemoryPluginsProjectsSafeguardsSecurity and complianceUsage and billingVoiceWeb search
+Surface
+Claude ConsoleClaude for Google WorkspaceClaude for Microsoft 365Claude in ChromeCLIDesktopIDEMobileSlackWeb
+Model
+Claude FableClaude HaikuClaude MythosClaude OpusClaude Sonnet
+Department
+Data scienceDesignEngineeringFinanceIT and adminsLegalMarketingOperationsSalesSecurity
+Account type
+APIEnterpriseIndividualTeam
+Get updates by RSS
+Copy link
+Dec 22, 2026
+Dec 22, 2026
+Projects can now message each other
+You can now let one project message your other projects, in beta on Pro, Max, and Ultra plans.
+BetaProjectsClaude+2
+Dec 21, 2026
+Dec 21, 2026
+You can now choose a model and effort level in Claude Duet
+Pick a model and effort level for Claude Duet on Pro, Max, and Ultra plans and, where your organization allows it, on Team plans.
+ClaudeClaude DuetIndividual+1
+Dec 21, 2026
+Better time estimates in Claude Opus 5.6 and Claude Sonnet 5.6
+Claude Opus 5.6 and Claude Sonnet 5.6 now give more realistic estimates of how long their own work will take.
+Claude PlatformClaude OpusClaude Sonnet+2
+Dec 21, 2026
+Claude Opus 5.6 and data retention
+How data retention works with Opus 5.6 for businesses. Consumer plans don't change.
+Claude PlatformClaude OpusEngineering+1
+Dec 21, 2026
+Thinking is always on in Claude Sonnet 5.6
+Claude Sonnet 5.6 always has thinking on, so update any requests that skip up-front thinking before you switch.
+Claude PlatformClaude SonnetEngineering+1
+Dec 21, 2026
+Structured outputs change on Claude Opus 5.6 and Claude Sonnet 5.6
+Structured outputs no longer guarantee a schema match on Claude Opus 5.6 and Claude Sonnet 5.6, so update your app before you switch models.
+Claude PlatformClaude OpusClaude Sonnet+2
+Dec 21, 2026
+Thinking summaries no longer stream on Claude Opus 5.6 and Claude Sonnet 5.6
+On Claude Opus 5.6 and Claude Sonnet 5.6, each summary of Claude's thinking now arrives all at once.
+Claude PlatformClaude OpusClaude Sonnet+2
+Dec 21, 2026
+Introducing Claude 3D Builds, now in beta
+Describe an object you want to make, and Claude designs a 3D model you can refine, test, and build.
+BetaClaudeIndividual
+Dec 21, 2026
+Claude Opus 5.6 and Claude Sonnet 5.6
+Claude Opus 5.6 and Claude Sonnet 5.6, smarter models for everyday coding and professional work, are now available.
+Generally availableClaudeClaude Platform+7
+Dec 21, 2026
+Admin API now returns Claude Academy enrollments
+Through the Admin API, eligible Claude Enterprise organizations can now read their current members' Claude Academy enrollments, status, and completion dates for courses that count toward the organization.
+Generally availableAdmin controlsClaude+2
+Dec 21, 2026
+The experimental advisor in Claude Code turns off in January
+Starting January 5, 2027, the experimental advisor feature turns off when you use Claude Code through Anthropic's own API and apps, and for now you can turn it back on with an environment variable.
+DeprecatedClaude CodeIndividual+3
+Dec 19, 2026
+Dec 19, 2026
+Also shipped this week: December 14–18
+Developers can now use the keyboard to select text and open links in Claude Code's fullscreen mode and bring back older messages in VS Code, and admins can set up company sign-in for Claude Code through their LLM gateway.
+Claude
+Dec 18, 2026
+Dec 18, 2026
+Privacy mode for Personal Finance is now available
+You can now open Personal Finance, in beta, without showing your balances to everyone nearby.
+BetaClaudeIndividual
+Dec 18, 2026
+Transfer files with connectors
+Now generally available, you can ask Claude to send your files to supported connected apps and save files from those apps.
+Generally availablePluginsClaude+4
+Dec 18, 2026
+Claude can now see images returned through the MCP connector
+In beta on the Messages API, Claude now gets the actual image when a tool on a remote MCP server returns one, instead of a line of text.
+BetaClaude PlatformEngineering+1
+Dec 18, 2026
+The self-hosted Agent Proxy for Claude Code is now available in beta
+The self-hosted Agent Proxy for Claude Code is now in beta, and it lets sessions on your self-hosted runners use your internal APIs and tools without being given your services' credentials.
+BetaAdmin controlsClaude Code+4
+Dec 18, 2026
+Saved logins for Claude's browser tasks
+You can now save a login once, and on later visits Claude's cloud browser can sign in to that site for you.
+BetaBrowser and computer useClaude+1
+Dec 18, 2026
+Auto mode changes on February 16, 2027
+Update your Claude products and check any gateway you use before February 16, 2027, to keep using auto mode.
+DeprecatedClaude CodeEngineering+1
+Dec 18, 2026
+You can now enter PINs and API keys in a secure form
+During a browser task, you can now enter PINs and API keys in a secure form instead of the chat.
+Browser and computer useClaudeEnterprise+2
+Dec 18, 2026
+Have Claude find verification codes on Team plans
+On Team plans, Claude can now find a two-step verification code during a browser task and fill it once you give your OK.
+Browser and computer useClaudeIndividual+1
+View more
