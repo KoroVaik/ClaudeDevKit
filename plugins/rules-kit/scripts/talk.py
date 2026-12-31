@@ -56,6 +56,13 @@ DISCUSS_PREFIXES = session_titles.DISCUSS_PREFIXES
 QUESTION_WORDS_MAX = 25
 STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES
 EXCERPT_CHARS = 80
+
+
+def started_by_session(title):
+    """Whether another session wrote the first message of a session titled so (marks before the title are dropped)."""
+    return session_titles.bare(title).startswith(STARTED_BY_SESSION)
+
+
 PROBES = {  # check -> (words of the rule line, the section of the fallback); the words match agent-kit's rules.md
     "dash": ("em dash", "No em dash"),
     "long reply": ("at most {{caps.reply_sentences}}", "Reply style"),

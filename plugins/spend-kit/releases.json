@@ -1,4 +1,5 @@
 {
+  "0.1.36": {"kind": "routine", "date": "2026-12-31", "reason": "sessions for work by hand with the owner are titled «Do: ...» in place of «Interaction: ...»; the old name still counts"},
   "0.1.32": {"kind": "routine", "date": "2026-12-24", "reason": "the balance command says whether bonus credit that expires is spent evenly and which side to recommend, the API or the weekly limit"},
   "0.1.31": {"kind": "routine", "date": "2026-12-24", "reason": "the note a script resumes a Lead with is no owner message, so its repeats count as no re-ask"},
   "0.1.26": {"kind": "routine", "date": "2026-12-18", "reason": "the Console sign-in request goes as plain text, not through the question tool"},

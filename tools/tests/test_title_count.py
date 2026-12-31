@@ -276,7 +276,7 @@ class CountTests(unittest.TestCase):
     # protects: Rule - a Lead writes «Відкрий:» alone only when no question is open
     def test_lone_open_line_of_a_lead_means_no_question(self):
         link = "**Відкрий:** [«Discuss: Меню»](https://claude.ai/x) - там обговориш усе по задачі"
-        plain = "**Відкрий:** «Interaction: Вхід» - там пройдемо вхід"
+        plain = "**Відкрий:** «Do: Вхід» - там пройдемо вхід"
         for text, lead, count in (
                 (link, True, 0), (plain, True, 0), ("**Open:** «Discuss: Menu» - talk there", True, 0),
                 ("**Запущено:** «Discuss: Меню» · opus - меню\n\n" + link, True, 0),

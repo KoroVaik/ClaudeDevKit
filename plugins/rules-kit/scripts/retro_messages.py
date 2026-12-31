@@ -222,10 +222,10 @@ def send_failed(block):
 def message_items(entries, title):
     """`(owner, sends)` of one main transcript: each owner message `{"line", "time", "text", "before"}` (`before`: the
     session's last text since his previous message, '' for none) and each named send `{"line", "time", "to", "text",
-    "failed", "wait"}` (`wait`: a `mail send` letter's stated wait, None for a SendMessage). The first owner message of an `M:`, `Discuss:` or `Interaction:` session is another session's brief: left out."""
+    "failed", "wait"}` (`wait`: a `mail send` letter's stated wait, None for a SendMessage). The first owner message of an `M:`, `Discuss:` or `Do:` session is another session's brief: left out."""
     owner, sends = [], []
     reply = ""
-    brief = title.strip().startswith(talk.STARTED_BY_SESSION)
+    brief = talk.started_by_session(title)
     first = True
     pending = {}  # tool_use id -> its send, for the result
     mail = {}  # tool_use id -> `command_letter` of the `mail send` calls whose result is not read yet
@@ -549,7 +549,7 @@ def find_transcript(id8, project, mapper):
 
 def scan_reask_at(entries, title, line):
     """Whether the scan counts the owner message at `line` as a re-ask (`corrections`: the same check and brief)."""
-    skip_first = title.strip().startswith(talk.STARTED_BY_SESSION)
+    skip_first = talk.started_by_session(title)
     owner = [(number, talk.cleaned(parts.text_of((entry.get("message") or {}).get("content"))))
              for number, entry in entries if parts.prompt_kind(entry) == "owner"]
     before = []

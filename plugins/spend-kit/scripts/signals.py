@@ -37,7 +37,8 @@ REPEAT_LOOKBACK = 3
 SAME_TASK_JACCARD = 0.6  # two `Agent` descriptions this alike are the same task
 SAME_PROMPT_JACCARD = 0.6  # ... when their prompts are this alike too
 REPEAT_WINDOW = datetime.timedelta(hours=12)  # a launch this long after the earlier one is a new (daily) run, no repeat
-TASK_PREFIXES = ("M:", "C:", "Discuss:", "Обговорення:", "Design:", "Interaction:")  # a session titled so starts with the task, not a reply
+TITLE_MARKS = re.compile(r"^(?:\((?:\d+!?>?|>|Z|\?|!\?|M)\) )+")  # the marks of dev-kit's session_titles.py (its MARK_RE; test_do_prefix.py compares them)
+TASK_PREFIXES = ("M:", "C:", "Discuss:", "Обговорення:", "Design:", "Do:", "Interaction:")  # a session titled so starts with the task, not a reply
 AGENT_TOOLS = ("Agent", "Task")
 SHELL_TOOLS = ("Bash", "PowerShell")
 CHECK_COMMAND = re.compile(r"test|lint|check|pytest|unittest", re.IGNORECASE)  # a shell command that is a check
@@ -209,8 +210,9 @@ def reask_kind(text, previous_texts):
 
 
 def started_by_task(title):
-    """True for a session whose title says its first message is the task (`M:`, `C:`, `Discuss:`, `Обговорення:`, `Design:`, `Interaction:`)."""
-    return str(title or "").strip().startswith(TASK_PREFIXES)
+    """True for a session whose title says its first message is the task (`M:`, `C:`, `Discuss:`, `Обговорення:`, `Design:`, `Do:`, the
+    old `Interaction:`), with or without the marks before an app title."""
+    return TITLE_MARKS.sub("", str(title or "").strip()).startswith(TASK_PREFIXES)
 
 
 def find_reasks(owners, title=""):
