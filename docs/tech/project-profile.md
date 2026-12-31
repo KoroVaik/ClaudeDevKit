@@ -37,6 +37,11 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
 - `## What a compact keeps: <kind>` - optional, one section per session kind of the project's own (which sessions it
   covers, then 1-3 lines): what a session of that kind must also write into its handoff
   ([feature](../features/catch-wasted-work.md), "Moving by a custom compact").
+- `## useful-practice` - optional, turns on the regular search for useful practice ([feature](../features/find-useful-practice.md)): a `| Setting | Value |` table with
+  `every days` (1-90), `topics` (as in the source files), `question search` (`on` or `off`, the default), and, when they differ from the defaults, `questions`
+  (`.claude/practice-questions.md`) and `sources` (`.claude/practice-sources.tsv`); under it the project card in free text, which the model that reads the titles
+  gets: what the project is, its goal and pains now, what it has already, what counts as a gain, what was set aside. It needs a line in `## schedule` too
+  (skill `rules-kit:useful-practice`, "Turn it on for a project").
 - `## documentation` - table `| Setting | Value |` for the docs check (code folders, scanned folders and single files,
   size limits); the setting names are listed in `plugins/dev-kit/scripts/check_docs.py`.
 - `## check-tests` - optional table `| Setting | Value |` with one setting, `skip-dirs`: folder names the tests check

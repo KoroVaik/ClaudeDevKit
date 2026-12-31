@@ -249,7 +249,7 @@ The question form is agent-kit's ("Questions to the user"): the topic in bold, w
 The reader check. Before a question is first shown in the window (shown again, or a «**Вирішено:** ...» line: no check), the Lead sends all the
 questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (haiku, from its file), with the approved goal (the settled
 decisions of the talk or task) and the picture files or links each question carries, each marked as the look now or the proposed one, and no other context. A question it
-answers `вже вирішено` is dropped from the window and the queue, not shown (one relayed from a session gets that point as a `ВІДПОВІДЬ`), except one asking a consent a rule requires that the approved goal does not already hold: it is shown. One it answers `внутрішнє` the Lead decides itself ("Owner queue and critical items"): it leaves the window and the queue, and a relayed one gets the decision as a `ВІДПОВІДЬ`; but a consent a rule requires is shown (a change of the rules goes to the approver, not to him, save what agent-kit's "Rule edits" still asks), and one that meets an item of the list there is reworded to what the owner gets or loses. On `загальне` the question is asked on that one case (or one the Lead finds), in plain words, its story saying the same goes for the rest; this wins over a `plain` rewrite. On `без картинки` the missing picture is made
+answers `вже вирішено` is dropped from the window and the queue, not shown (one relayed from a session gets that point as a `ВІДПОВІДЬ`), except one asking a consent a rule requires that the approved goal does not already hold: it is shown. One it answers `внутрішнє` the Lead decides itself ("Owner queue and critical items"): it leaves the window and the queue, and a relayed one gets the decision as a `ВІДПОВІДЬ`; but a find of the find-practice slot is shown, and so is a consent a rule requires (a change of the rules goes to the approver, not to him, save what agent-kit's "Rule edits" still asks), and one that meets an item of the list there is reworded to what the owner gets or loses. On `загальне` the question is asked on that one case (or one the Lead finds), in plain words, its story saying the same goes for the rest; this wins over a `plain` rewrite. On `без картинки` the missing picture is made
 first (the look now is shot, the proposed one drawn with the `show-idea` slot) and sent with the question; on `без міри` the Lead adds to the story how much was looked at
 («за місяць у 40 сесіях не знайдено»), looks first when nothing was, or drops the claim. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
 the Lead adds the missing fact in plain words) and overwrites the queue item in PROGRESS.md with the shown
@@ -916,7 +916,8 @@ The retro of session problems (its start check, the `retro due` event lines, the
 retro slot's skill (`${CLAUDE_PLUGIN_ROOT}/slots.md`; the manager's slot tables name the skill), section «The Lead's
 part»: the Lead follows it at every start and on each such line. Spend statistics and the weekly API credit check are
 the paid-api slot's skill, section «The Lead's part». Advice to pay for work from the weekly limit or from the API follows
-`dev-kit:manager`, "Claude API calls". A slot nobody fills: the Lead skips that duty.
+`dev-kit:manager`, "Claude API calls". A find of the regular search for useful practice (a scheduled wake that names it), and the owner's answer to
+one, is the find-practice slot's skill, section «The Lead's part». A slot nobody fills: the Lead skips that duty.
 
 On `ГОТОВО` from `Docs: <project>` (the docs session), read [background.md](background.md).
 
