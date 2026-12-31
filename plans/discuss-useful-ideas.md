@@ -169,4 +169,4 @@ same week waits; a new project turns the search on by its profile section, a hun
   the first hourly run in the daytime after it wakes the Lead with it. The verdicts of the trial are in the finds files, so its 45 articles do not come again.
 - Not checked live: the wake of the Lead and the push itself (no real push in a test).
 
-Spend: ~0.8% of the weekly limit, estimate (the talk, the hunt for sources and the trial run); API: 0 USD.
+Spend: ~1.3% of the weekly limit, estimate (the talk, the hunt and the trial 0.8%, the build 0.5%); API: 0 USD.
