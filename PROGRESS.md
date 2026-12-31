@@ -21,6 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- 2026-12-31, 02:45 · «M: Розмір і частота компакту» (branch `c/compact-size`): the notice of a compact names the tokens in use (owner's request), and why a session fills up again within minutes after it.
 - 2026-12-31 · «Discuss: Пошук корисних ідей» (branch `c/discuss-useful-ideas`): the owner's idea of a regular search for useful practice ([IDEAS.md](IDEAS.md)); open for the talk with him.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
