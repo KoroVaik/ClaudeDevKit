@@ -518,7 +518,7 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   session: [discuss.md](discuss.md), "Change a session's kind"):
   `M:` for a session that works alone and reports to the Lead (the owner may open it and write to it, but is asked nothing there); `Discuss:`
   for one idea with the owner, from the talk to the built result; `Design:` for live front-end work with the owner in the design
-  sandbox ("Start a «Design:» session"); `Do:` for a test or hand steps of work that has no open talk ("Start a
+  sandbox ("Start a «Design:» session"); `Do:` for a test or hand steps of work that has no open talk (a running `Interaction:` one is the same kind; "Start a
   «Do:» session"). The launch, the
   registry and every message use the same name.
 - The task's estimate of active work: the registry `add` of an `M:` session takes the project's median of past
