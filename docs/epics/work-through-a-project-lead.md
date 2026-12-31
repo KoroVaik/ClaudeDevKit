@@ -26,6 +26,7 @@ all your sessions belong to [Run all projects from the phone](run-all-projects-f
 - [The retro finds repeated work across sessions](../features/retro-finds-patterns.md)
 - [Keep Claude app facts](../features/keep-claude-app-facts.md)
 - [Claude updates news](../features/claude-updates-news.md)
+- [Find useful practice](../features/find-useful-practice.md)
 - [Show where the weekly limit went](../features/limit-usage-stats.md)
 - [Catch wasted work](../features/catch-wasted-work.md)
 - [Push fewer times](../features/fewer-pushes.md)
