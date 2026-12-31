@@ -1,7 +1,8 @@
 # agent-kit rules
 
 Maintainer note, not given to agents. `hooks/session-line.py` gives the sections below to agents at every session
-start and helper start, unless the setting `rules` is false. A section is given only to the audience its marker names:
+start and helper start, unless the setting `rules` is false or the helper is a narrow one (`NARROW` there, the setting
+`narrow_helpers`). A section is given only to the audience its marker names:
 `<!-- to: session -->` (sessions only), `<!-- to: all -->` (sessions and helpers), `<!-- to: asking -->` (only sessions that may
 ask the user) or `<!-- to: quiet -->` (only sessions that ask the user nothing, the setting `no_user_title_prefixes`: one short
 section in place of the `asking` ones, so a change there may need one here); `windows` in the marker keeps the section to Windows. Text before the first marker is never given. `{{key.path}}` is replaced by the merged value of
