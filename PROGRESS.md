@@ -31,4 +31,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-31 · «Lead»: **Зроби:** глянь, чи лишився один рядок «Discuss: Меню на кілька днів» - десктопний застосунок Claude, без перезапуску (a «+» closes the BACKLOG.md live check of the old chat's row)
+Nothing is open.
