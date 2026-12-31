@@ -1,6 +1,6 @@
 # Does our full process earn its cost
 
-Status: agreed with the owner 2026-12-31, not started.
+Status: agreed with the owner 2026-12-31, in work.
 
 ## Owner's words
 
@@ -34,6 +34,21 @@ about 34% more (https://www.randalolson.com/2026/12/12/superpowers-plugin-coding
 A finding in `docs/findings/` with the table of pairs, the median cost gap and its spread, the quality differences by name, and what 10 pairs cannot show (a small quality loss, open designs, upkeep over months). It ends with one advice:
 keep the process, or which part to drop for which tasks, and what that would make worse. A result that shows no gap is as good as any other.
 
+## Tasks and method
+
+The ten: accepted tasks of 2026-12-18 to 2026-12-24 that used a helper (a reviewer in each), whose task file still stands in git at the starting commit, that need no owner's data and
+end in code with tests. Zhratva: admin-signin-log (a feature), allergy-general-food, same-variants, neon-awake, photo-review-sources. ClaudeDevKit: mail-wrong-folder, title-idle-shell, pin-started-sessions,
+title-waits-owner, move-with-shell.
+
+- Each run is a headless Opus session at medium effort in its own copy that holds only the history up to the starting commit; the task text is the same, only the paragraph on the way of working differs.
+- Plugins are a fixed copy: today's for Zhratva, those of the starting commit for ClaudeDevKit (today's hold the known result). Hooks and commands that touch other sessions, the store or the app are off in both arms.
+- The light arm still loads the same rules at start, so the gap shows the chains, the helpers and the review, not the weight of the rules.
+- Checked after each pair: reads outside the copy, the known result's own tests, a blind review on Opus of both changes side by side.
+
+After the first pair (allergy-general-food): 1.50M units against 0.82M, 7.7 min against 4.6. The code is nearly the same; the review inside the full run made it better. Mended: the known result's tests name fields of
+that solution, so a failure is read by hand and counts only when the behaviour is wrong; what the helper's review changed is written per task, to tell its gain from the gain of the other steps.
+New estimate: about 3% of the weekly limit in all.
+
 ## Spend
 
-Not started.
+First pair with its review: ~0.2% of the weekly limit, estimate; API: 0 USD.
