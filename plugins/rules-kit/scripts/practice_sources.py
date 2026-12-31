@@ -181,7 +181,13 @@ def open_url(url):
     public_address(url)
     opener = urllib.request.build_opener(_Redirects)
     with opener.open(urllib.request.Request(url, headers={"User-Agent": AGENT}), timeout=TIMEOUT) as response:
-        return response.geturl(), response.headers.get_content_type(), response.read(MAX_BYTES)
+        parts, size, deadline = [], 0, time.monotonic() + 2 * TIMEOUT  # TIMEOUT alone is for each read: a slow server could hold a round
+        while size < MAX_BYTES and (part := response.read1(65536)):
+            parts.append(part)
+            size += len(part)
+            if time.monotonic() > deadline:
+                raise TimeoutError("the page comes too slowly")
+        return response.geturl(), response.headers.get_content_type(), b"".join(parts)
 
 
 def gh_api(path):
@@ -217,8 +223,15 @@ def link_of(entry):
     return next((child.text.strip() for child in links if child.text and child.text.strip()), "")
 
 
-def feed_posts(data):
-    """(feed title, [Post]) of an RSS or Atom page."""
+def absolute(base, link):
+    try:
+        return urllib.parse.urljoin(base, link) if link else ""
+    except ValueError:  # a malformed link of one post
+        return ""
+
+
+def feed_posts(data, base=""):
+    """(feed title, [Post]) of an RSS or Atom page; its relative links are resolved against `base`."""
     root = ElementTree.fromstring(data)
     title, posts = "", []
     for node in root.iter():
@@ -229,7 +242,8 @@ def feed_posts(data):
             fields = {local_name(child): "".join(child.itertext()) for child in node}
             when = fields.get("published") or fields.get("pubDate") or fields.get("date") or fields.get("updated") or ""
             posts.append(Post(parse_date(when), clean(fields.get("title")),
-                              clean(fields.get("description") or fields.get("summary") or fields.get("content"))[:300], link_of(node)))
+                              clean(fields.get("description") or fields.get("summary") or fields.get("content") or fields.get("group"))[:300],
+                              absolute(base, link_of(node))))
     return title, posts
 
 
@@ -242,6 +256,8 @@ def telegram_posts(channel, now, pages=4, get=open_url):
         title = title or clean(found.group(1) if found else "")
         parts = re.split(r'data-post="[^"/]+/(\d+)"', page)
         if len(parts) < 3:
+            if not turn:  # closed, renamed, or the page changed: not a quiet channel
+                raise ValueError("no posts on the public page")
             break
         old = False
         for number, body in zip(parts[1::2], parts[2::2]):
@@ -295,7 +311,8 @@ def read_source(address, now=None):
         return github_posts(address, now)
     if "hn.algolia.com" in address:
         return hacker_news_posts(address, now)
-    return feed_posts(open_url(address)[2])
+    final, _, data = open_url(address)
+    return feed_posts(data, final)
 
 
 def find_feed(address):

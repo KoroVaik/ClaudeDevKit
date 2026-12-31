@@ -72,7 +72,7 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
 
 ### What the hunt brought, 2026-12-31
 
-- The collection: [useful-practice-sources.tsv](../docs/findings/useful-practice-sources.tsv), 751 sources that a script read that day: agents 222, algorithms 211, Unity 236, food 96 (some serve two areas); 107 of them Telegram channels. English 596, Russian 85, Ukrainian 29,
+- The collection: the shared source file (now `plugins/rules-kit/practice-sources.tsv`), 751 sources that a script read that day: agents 222, algorithms 211, Unity 236, food 96 (some serve two areas); 107 of them Telegram channels. English 596, Russian 85, Ukrainian 29,
   Japanese 29. About 5,600 new titles in 30 days, at least (a feed shows only its newest). Grades A, B, C are rough: most rest on 2 titles. About 500 more Telegram names were not opened.
 - For the script: Hacker News and GitHub queries answer in JSON; a GitHub query's date must move; arXiv wants one call in 6 seconds; release feeds often show only a version number; 14 days without an answer = dead.
 - Places for a rare search by question (food), all answered a script: OpenAlex, Europe PMC, Stack Exchange API (`cooking`), Open Food Facts, TheMealDB.
@@ -119,8 +119,8 @@ The session's reading, told to him, no objection, no yes: channels in Russian ar
 
 ### What to build (for the builder; the five points above win over it)
 
-Prototypes that ran on 2026-12-31: [useful-practice-trial](useful-practice-trial/): `srcprobe.py` (checks a source), `gather.py` (a month of titles from every kind of source), `pick.py` (the title calls, with the prompt and the three project cards),
-`hunt-brief.md` (how helpers hunted for sources), `check-brief.md` (how a picked article is checked against the project). Delete the folder when the build is in.
+Prototypes that ran on 2026-12-31 (`useful-practice-trial`, deleted after the build, in git): `srcprobe.py` (checks a source), `gather.py` (a month of titles from every kind of source), `pick.py` (the title calls, with the prompt and the three project cards),
+`hunt-brief.md` (how helpers hunted for sources), `check-brief.md` (how a picked article is checked against the project).
 
 1. **Sources.** The shared collection moves from `docs/findings/useful-practice-sources.tsv` into the plugin that carries the feature, in one format: id, kind, address, topics, language, added, why. A project's own file `.claude/sources.md` (or a like name the builder
    picks) names the topics it takes, its own sources and the muted ones. Language is a field, so all channels of one language go out in one step. An address is fetched once for the whole PC, judged for each project apart.
@@ -158,5 +158,15 @@ Dropped, with the reason: a Telegram token (gives the whole account; public page
 same week waits; a new project turns the search on by its profile section, a hunt with the add command and, if it wants the question search, its questions file, with no change of the plugin; with the full stop on nothing runs.
 
 **Finds of the trial to hand on:** the prompt audit on our rules (item 1 of the trial's finds; read-only, its results go through the approver), the reasoning of `rules-kit:rule-reviewer` (item 2), the note for Zhratva's idea.
+
+## Built, 2026-12-31 (branch `c/useful-practice`)
+
+- Points 1-9 and 11 are built: [the feature](../docs/features/find-useful-practice.md). ClaudeDevKit is switched on by its profile.
+- Left, point 10: Zhratva and Prishch (their profiles, the schedule line, their questions files), after the Lead's yes.
+- Differs from the plan: no check session. The script itself makes the check, one call that can only read files; so the Lead is woken only by a find, and nothing has to be started, registered or closed.
+  Reading outside the project's folder was refused to it in a trial. The finds are kept outside the repositories (`~/.claude/rules-kit/practice/`), so the script never dirties a checkout.
+- The first real run, 2026-12-31: 425 sources in 2 minutes, none failed; about 4,400 titles in 11 calls, 15 articles opened, 1 passed (find 19: a test on 42 tasks shows a detailed process for agents costs more for the same quality). It waits for the merge:
+  the first hourly run in the daytime after it wakes the Lead with it. The verdicts of the trial are in the finds files, so its 45 articles do not come again.
+- Not checked live: the wake of the Lead and the push itself (no real push in a test).
 
 Spend: ~0.8% of the weekly limit, estimate (the talk, the hunt for sources and the trial run); API: 0 USD.

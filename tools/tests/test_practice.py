@@ -142,6 +142,54 @@ class PracticeTest(unittest.TestCase):
         self.round()
         self.assertEqual(self.read, ["https://a/feed"])
 
+    def test_each_issue_of_a_series_with_one_title_is_read(self):
+        self.posts["https://a/feed"] = [("Top AI papers of the week", "https://a/1", 1)]
+        self.round()
+        self.term()
+        self.posts["https://a/feed"].insert(0, ("Top AI papers of the week", "https://a/2", 0))
+        self.round(NOON + 7 * DAY)
+        self.term(NOON + 7 * DAY)
+        self.assertEqual(self.asked[0][1].count("Top AI papers"), 1)
+        self.round(NOON + 8 * DAY)
+        with practice.store() as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM items").fetchone()[0], 2)
+
+    def test_a_malformed_link_or_a_broken_file_of_one_project_stops_nobody(self):
+        self.posts["https://a/feed"] = [("A post with a broken link", "https://[link]/x", 0), ("A good post beside it", "https://a/2", 0)]
+        with practice.store() as conn:
+            other = self.tmp / "Other"
+            (other / ".claude").mkdir(parents=True)
+            (other / ".claude" / "dev-kit.md").write_text(PROFILE.format(search="off"), encoding="utf-8")
+            (other / ".claude" / "practice-sources.tsv").write_text("<<<<<<< HEAD\n", encoding="utf-8")
+            conn.execute("INSERT INTO projects(name, root) VALUES('Other', ?)", (str(other),))
+        self.assertTrue(self.round())
+        self.term()
+        self.assertIn("A good post beside it", self.asked[0][1])
+        with mock.patch("sys.stderr", io.StringIO()):
+            self.assertEqual(practice.due_command(other, io.StringIO(), NOON), 1)
+
+    def test_relative_links_are_resolved(self):
+        page = b"<rss><channel><title>t</title><item><title>x</title><link>/blog/1</link></item></channel></rss>"
+        self.assertEqual(sources.feed_posts(page, "https://site/feed.xml")[1][0].url, "https://site/blog/1")
+
+    def test_an_unreadable_page_costs_no_call_and_leaves_no_find(self):
+        self.posts["https://a/feed"] = [("Learning taste from few answers", "https://a/1", 0)]
+        self.answers["titles"] = self.picks("Learning")
+        self.round()
+
+        def refuse(url):
+            raise OSError("403")
+        self.assertTrue(practice.read_project("Lunch", self.root, sources.read_profile(self.root), ask=self.ask, now=NOON, get=refuse, out=io.StringIO()))
+        self.assertEqual(self.steps(), ["titles"])
+        self.assertEqual(practice.load_finds("Lunch"), [])
+        self.assertFalse(practice.picks_wait("Lunch"))
+
+    def test_a_good_round_by_another_project_clears_the_failures(self):
+        with practice.store() as conn:
+            conn.execute("UPDATE projects SET round_fails=23")
+        self.round()
+        self.assertEqual(practice.project_row("Lunch")["round_fails"], 0)
+
     def test_no_network_marks_nothing(self):
         self.posts = {"https://a/feed": OSError("down"), "https://b/feed": OSError("down")}
         self.assertFalse(self.round())

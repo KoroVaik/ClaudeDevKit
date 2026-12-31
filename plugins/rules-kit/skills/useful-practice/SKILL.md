@@ -25,7 +25,7 @@ The commands below are `rules-kit practice ...` (Bash tool, from the project's f
 - «так»: `rules-kit practice answer <n> yes`, and the work starts as his own new request.
 - «ні»: `rules-kit practice answer <n> no --why "<his words, or «no reason given»>"`; the same idea does not come again. Do not ask him for a reason.
 - «потім» or no answer: nothing to record, the question waits in the queue, with no second push.
-- `schedule: скрипт для ... не спрацював` on this line: `rules-kit practice status` and `work.log` in `~/.claude/rules-kit/practice/` tell why; have it
+- `schedule: скрипт для ... не спрацював` on this line: `rules-kit practice status` and `work-<project>.log` in `~/.claude/rules-kit/practice/` tell why; have it
   fixed as any defect.
 
 ## Open questions
