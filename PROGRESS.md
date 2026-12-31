@@ -22,7 +22,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## In flight
 
 - 2026-12-31, 03:26 · The regular search for useful practice works for ClaudeDevKit ([feature](docs/features/find-useful-practice.md)); its first find wakes the Lead after 08:00. When that wake and push have worked, the Lead starts «M: Пошук корисних ідей» again in the kept worktree `useful-practice` from the handoff `2026-12-31-0326-useful-practice-other-projects.md`, to turn the search on for Zhratva and Prishch (agreed with the owner).
-- 2026-12-31, 02:45 · «M: Розмір і частота компакту» (branch `c/compact-size`): the notice of a compact names the tokens in use (owner's request), and why a session fills up again within minutes after it.
+- 2026-12-31, 03:32 · «M: Перевірка застарілих правил» (branch `c/old-rules`): two small trials from the search for useful practice ([plans/old-rules-trial.md](plans/old-rules-trial.md)).
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
