@@ -150,7 +150,7 @@ and end its turn. When the line names the Lead itself, it does the same with its
 
 A «Discuss:», «Design:» or «Interaction:» session past the fill limit gets the watcher's line `FILL self: ...` itself (again after 10% of its window more with no move), held
 while the owner talks in it. It does what the line says, with `--go`: it moves at once, with no pause (`dev-kit:manager`, "A task from the
-project lead"), and the watcher moves it once its turn is over and no helper runs. The Lead gets no line and does nothing, unless the
+project lead"), and the watcher moves it once its turn is over and no helper runs. A talk at its end is not moved (same section, the notice of a compact). The Lead gets no line and does nothing, unless the
 move fails or waits 15 minutes: then the `move failed:` or `move waits:` line reaches it ("Move ask"). Why: the Lead only passed the notice on, a needless wake and message.
 
 ## Refresh an overfull Manager
