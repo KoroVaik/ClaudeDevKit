@@ -1,6 +1,6 @@
 # Does our full process earn its cost
 
-Status: agreed with the owner 2026-12-31, in work.
+Status: agreed with the owner 2026-12-31, done.
 
 ## Owner's words
 
@@ -49,6 +49,13 @@ After the first pair (allergy-general-food): 1.50M units against 0.82M, 7.7 min 
 that solution, so a failure is read by hand and counts only when the behaviour is wrong; what the helper's review changed is written per task, to tell its gain from the gain of the other steps.
 New estimate: about 3% of the weekly limit in all.
 
+## Result
+
+[The full process against a light path](../docs/findings/full-process-against-light-path.md): the full process costs 1.86 times the light path at the median and leaves no confirmed important problem, the light path one or more in 6 tasks
+of 10. Advice: keep it, the review above all. No rule was changed.
+
+One light run (mail-wrong-folder) failed at its start through a fault of the trial script and was done again with its review. The copies in the temp folder are deleted.
+
 ## Spend
 
-First pair with its review: ~0.2% of the weekly limit, estimate; API: 0 USD.
+~3.9% of the weekly limit, estimate (runs and blind reviews 39M units, this session and its helpers about 5M); API: 0 USD.
