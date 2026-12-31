@@ -21,6 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- 2026-12-31 · «M: Ціна нашого процесу» compares today's full process with a light path on about 10 finished medium tasks ([plan](plans/process-cost.md)); agreed with the owner, it changes no rule.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
@@ -29,4 +30,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-31 · «Пошук ідей» (find 19): Ціна нашого процесу: невідомо, чи окупаються помічники й перевірки в середніх задачах. Переробити 10 готових задач з ними й без них і порівняти (~4% тижневого ліміту)?
+Nothing is open.
