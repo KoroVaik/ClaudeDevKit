@@ -22,7 +22,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## In flight
 
 - 2026-12-31 · A hand step of the owner («Можна зробити»), by 2027-01-05: sign in to Claude on the PC again, the file «Claude sign-in» in the folder «Claude» on the desktop; the sign-in ends on 2027-01-09. Done when `claude auth status` shows a later `loginExpiresAt`; then the file is deleted. A one-shot reminder is set for 2027-01-05, 12:07.
-- 2026-12-31 · «M: Що робить Lead із запитом дозволу»: the Lead's rules say what it does when a session stands on a permission prompt ([plan](plans/held-command.md), «Open»).
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)

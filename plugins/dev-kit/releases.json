@@ -1,4 +1,5 @@
 {
+  "0.1.394": {"kind": "routine", "date": "2026-12-31", "reason": "the Lead shows a Manager that stands on a permission prompt as waiting on the owner, with no push and no question of its own"},
   "0.1.393": {"kind": "routine", "date": "2026-12-31", "reason": "sessions for work by hand with the owner are titled «Do: ...» in place of «Interaction: ...»; the old name still counts", "clean": true},
   "0.1.392": {"kind": "routine", "date": "2026-12-31", "reason": "the row of the old chat leaves the desktop app's list within about two minutes after a custom compact, not after 10 to 20"},
   "0.1.391": {"kind": "routine", "date": "2026-12-31", "reason": "a session that stands on a permission prompt shows (1!) in its title and is told to its Lead; no push asks for an answer nobody waits for"},
