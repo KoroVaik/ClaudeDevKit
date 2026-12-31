@@ -29,4 +29,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-Nothing is open.
+- 2026-12-31 · Lead: Пошук чужих напрацювань: твою ідею записано, але які сайти читати й коли надсилати знахідки, ще не вирішено. Відкрити розмову «Discuss: Пошук корисних ідей»?
