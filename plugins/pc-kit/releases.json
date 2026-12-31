@@ -1,4 +1,5 @@
 {
+  "0.1.134": {"kind": "routine", "date": "2026-12-31", "reason": "the Watcher sends no fill notice to a talk at its end and no idle move ask to a closed one"},
   "0.1.133": {"kind": "routine", "date": "2026-12-31", "reason": "the Watcher asks a chat with a heavy reload to move at 40% of its window, not at a third (a trial)"},
   "0.1.123": {"kind": "routine", "date": "2026-12-30", "reason": "no idle session is asked for a custom compact while its context holds under 150k tokens"},
   "0.1.121": {"kind": "routine", "date": "2026-12-30", "reason": "no reminder push of a benefit the owner already pressed"},

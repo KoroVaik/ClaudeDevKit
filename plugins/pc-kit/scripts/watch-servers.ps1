@@ -199,7 +199,7 @@
 #     (sessions.py logs the refusal in refusals.jsonl and reports it as critical to the retro; the watcher does nothing
 #     for a refusal). Logged: MOVE-ASKED <name> <short id> idle <N> min, then WAKE ... cause=move kinds=move and the
 #     usual WAKE-SENT / WAKE-TAKEN. A session whose name more than one live session has is not asked (a message names
-#     the session): MOVE-SKIPPED <name> <id> once. An unsent ask lapses when the session's transcript gets a row after
+#     the session): MOVE-SKIPPED <name> <id> once. A closed talk is not asked (Get-TalkEnd); one that waits for the owner's yes to its end is. An unsent ask lapses when the session's transcript gets a row after
 #     it (the owner talked with it meanwhile; Test-MoveAskStillDue): MOVE-LAPSED <name> <id>. An ask not taken after $WakeMaxTries sends is dropped, never pushed to
 #     the phone (as the PC Service note). A lead answers the same way, with its own marker. TIMING: the
 #     round is 60 s plus its work, so the ask goes out at 50-51 minutes idle and the session's handoff turn must start
@@ -346,7 +346,7 @@
 #   message to that session (cause fill, `$TalkFillLine` or `$ManagerFillLine`, Invoke-SessionFillAsks), never a line for
 #   its lead; a Manager answers its lead with the handoff file's name, and the lead starts the fresh one. The `fill:` line
 #   of a registry session with any other name still goes to the lead. Held while the owner
-#   talks in it, dropped when it moved or saved a handoff meanwhile, and marked only once taken, so one that is not
+#   talks in it, dropped when it moved or saved a handoff meanwhile or its talk is at its end (Get-TalkEnd), and marked only once taken, so one that is not
 #   taken is queued again, never pushed to the phone. Its own go then waits until it is at rest (Test-WatcherAskedGo, Test-SessionAtRest).
 #   Logged FILL-ASKED <name> <registry id> <percent> of <window>.
 # - Pause: a session that answered the idle move ask (`handoff save --pause`; `handoff status` says `paused <file> <s>`)

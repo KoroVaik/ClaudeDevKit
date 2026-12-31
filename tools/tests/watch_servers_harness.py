@@ -161,6 +161,8 @@ class WatchServersWakeHarness(unittest.TestCase):
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(PLUGINS / "dev-kit" / "scripts", self.plugins / "dev-kit" / "scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(PLUGINS / "agent-kit" / "scripts", self.plugins / "agent-kit" / "scripts",
+                        ignore=shutil.ignore_patterns("__pycache__"))  # question_count.py reads the end of a talk
         shutil.copytree(PLUGINS / "spend-kit" / "scripts", self.plugins / "spend-kit" / "scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))  # the limit notices run its limit_notices.py
         shutil.copy(PLUGINS / "spend-kit" / "slots.md", self.plugins / "spend-kit" / "slots.md")  # found by its slot

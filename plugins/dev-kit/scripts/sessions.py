@@ -27,6 +27,7 @@ full their context is.
     dev-kit-sessions fill --self [<id>] [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions release --from <V|older> --to <V> [--started <ISO time>] [--file <releases.json>]  (prints a `clean` line too)
     dev-kit-sessions quiet --id <session id> [--minutes 5]
+    dev-kit-sessions ended --id <session id>
     dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--next <min>] [--self <id>]
     dev-kit-sessions mail read [--self <id>] | due | ids | done --ids <id,id> | talk --id <session id>
     dev-kit-sessions mail late [--wake-failed <epoch>] [--now <ISO time>] | late-mark --id <sender id> --key <key>
@@ -321,6 +322,10 @@ line, with trailing emphasis marks and spaces removed, ends with `?` or with `?`
 example of the owner's question form); trailing recommendation lines (RECOMMENDATION_LINE: `(бо ...)`,
 `(раджу так, бо ...)`, the old `Рекомендую:`, `Recommend:`, `немає рекомендації`, `no recommendation`, list marks allowed) are skipped first, since a question
 always ends with one; else `quiet`. At most ANSWER_ENTRIES entries are read back from the end. Exit 0.
+
+`ended --id <session id>` tells from the last reply whether a talk is at its end (compact_talk.ended): `asked` (its one open
+question is whether it ends), `closed` (over, or a Manager's whole work handed in), else `open` (an unreadable transcript too).
+`fill` marks no such session OVER and `check` prints no `fill` line for it. Exit 0.
 
 The project of a command (`project_of`): `--project`; without it, for `handoff` and `mail` the folder the session list
 gives for the session (`--session`, `--self`, else env CLAUDE_CODE_SESSION_ID; a repository before a plain folder), else the current folder when it is in a
