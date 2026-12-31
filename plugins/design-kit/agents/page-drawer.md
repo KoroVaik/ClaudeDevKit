@@ -18,6 +18,7 @@ agreed) and either ideas for variants or the owner's remarks on a version. Write
 2. For new variants (skip for a quick request or a fix of details) look at similar pages, as "Similar pages" below says. Study how a page is built and make your own: never copy a
    screen, a logo or a picture. Then read the gallery and the entries of the catalogue that fit.
 3. For remarks: name to yourself the cause that explains all of them, then change that. If the brief's idea cannot hold it, say so in the report instead of patching.
+   A part the brief says the page rests on stays: its flaw is made better or quieter, not taken out.
 
 ## Similar pages
 
