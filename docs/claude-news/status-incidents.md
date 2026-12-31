@@ -1,3 +1,13 @@
+## Some purchases in the Claude iOS app failed or were delayed
+Thu, 31 Dec 2026 19:32:16 +0000
+https://status.claude.com/incidents/69zc2j27fhhf
+Dec 31, 19:32 UTC
+Update - A small share of purchases in the Claude iOS app are still delayed, and we are continuing to work on this. If you were charged and don't see your plan, please don't buy again: go to Settings > Billing > Restore purchases, and try again in a few minutes if the first attempt doesn't work.
+Dec 31, 18:21 UTC
+Update - Purchase failures in the Claude iOS app have stopped, but a small share of new purchases are still delayed, and some customers who were charged are still waiting for their plan. If you were charged and don't see your plan, please don't buy again: reopen the app, then try Settings > Billing > Restore purchases.
+Dec 31, 17:31 UTC
+Monitoring - From about 7:10am PT / 15:10 UTC to 9:10am PT / 17:10 UTC, some purchases in the Claude iOS app failed or were delayed. New purchases have recovered, but some customers who were charged are still waiting for their plan. If you were charged and don't see your plan, please don't buy again: reopen the app, then try Settings > Billing > Restore purchases.
+
 ## Some Claude Code on the web and Claude Cowork sessions unresponsive
 Sun, 27 Dec 2026 13:14:16 +0000
 https://status.claude.com/incidents/vvbkfxvwkx5m
@@ -262,15 +272,3 @@ Nov 8, 08:39 UTC
 Monitoring - A fix has been deployed for Claude Fable 5.1 and we are monitoring for recovery.
 Nov 8, 08:28 UTC
 Investigating - We are investigating elevated errors on requests to Claude Fable 5.1. We will provide an update as soon as possible.
-
-## Elevated errors affecting the Google Calendar connector
-Wed, 28 Oct 2026 20:05:18 +0000
-https://status.claude.com/incidents/phg1y2yh07n2
-Oct 28, 20:05 UTC
-Resolved - The issue affecting the Google Calendar connector on claude.ai, Claude Code, and Claude Cowork has been resolved. Impact occurred from 04:07 PT / 11:07 UTC on October 26 to 11:52 PT / 18:52 UTC on October 28.
-Oct 28, 19:47 UTC
-Monitoring - We are seeing recovery for errors affecting the Google Calendar connector, and error rates have returned to normal levels. We are continuing to monitor with our upstream provider.
-Oct 28, 17:59 UTC
-Update - We are continuing to investigate elevated errors affecting the Google Calendar connector, and are working with our upstream provider. We will provide another update as soon as we have more information.
-Oct 28, 16:19 UTC
-Investigating - We are investigating elevated errors affecting the Google Calendar connector. Some requests to list or search calendar events have been failing since October 26. We will provide an update as soon as possible.
