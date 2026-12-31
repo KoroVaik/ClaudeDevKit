@@ -28,7 +28,8 @@ job's `name` without a mark (`bare`), never the app's title, so a mark is never 
 Every mark the app got, from the sender or the check, is one line with its reason in `changes.log` there (`title_log.py`).
 State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark" (what stands in the brackets), "n", "urgent",
 "advice", "buttons", "hidden" (see `fold`), "waits", "state" (see `talk_state.read`), "shown" (when the hidden number last came back), "work", "broken", "lost"
-(`>`, `!?`, `?`), "turn" (when the running turn began),
+(`>`, `!?`, `?`), "turn" (when the running turn began), "held" (since when it stands on a permission prompt: one urgent
+thing more waits on the owner and it does not work; `held_prompt.py`), "freed" (when that ended),
 "error" (the Claude error the transcript ends with), "down" (since when no process of it was seen),
 "woken" (when the session last woke), "set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
 "was" (the last title known to stand, while "set" is null), "woke" (the mark before a wake), "last", "prompt", "runs" (for the reason: `title_log.py`),
@@ -51,6 +52,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_kit_path  # noqa: E402
+import held_prompt  # noqa: E402
 import session_titles  # noqa: E402
 import standing_runs  # noqa: E402
 import title_log  # noqa: E402
@@ -205,8 +207,9 @@ def mark_of(record):
         return "!?"
     if record.get("lost"):
         return "?"
-    count = count_of(record)
-    number = f"{count['n']}{'!' if count['urgent'] else ''}" if count["n"] and not count["hidden"] else ""
+    count, held = count_of(record), bool(record.get("held"))
+    shown = (0 if count["hidden"] else count["n"]) + held
+    number = f"{shown}{'!' if held or count['urgent'] else ''}" if shown else ""
     return number + (">" if record.get("work") else "") or "Z"
 
 
@@ -921,7 +924,7 @@ def is_broken(job, record, process, known, hold, now, awake=0.0):
 
 def is_working(job, record, process, now, young=False):
     """young = the turn just began or its reply is being written: the process entry may lag, so the sign stays."""
-    if not process or record.get("buttons") or record.get("error"):
+    if not process or record.get("buttons") or record.get("error") or record.get("held"):
         return False
     since = now - (process.get("statusUpdatedAt") or 0) / 1000
     if young or process.get("status") in BUSY and since < WORK_SEC:
@@ -965,9 +968,13 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
             # Only a server or the like runs, so the session stands: its status is "shell" for that alone.
             job, process = dict(job, tasks=0), dict(process, status="idle")
         record["down"] = None if process or hold else record.get("down") or now
+        start = held_prompt.since(process)
+        held = start if start and now - start >= held_prompt.TITLE_SEC and not record.get("buttons") else None
+        if held or record.get("held"):
+            record.update(held=held, freed=None if held else now)
         record["work"] = is_working(job, record, process, now, young)
         # It stands with no word of questions. After an error of Claude the owner's answer is given: it stays hidden.
-        if not (record["work"] or young or record.get("error")):
+        if not (record["work"] or young or record.get("error") or record.get("held")):
             show(record, now)
         if not record["work"]:
             record["runs"] = []

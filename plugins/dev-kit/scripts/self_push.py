@@ -16,7 +16,8 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
   first Stop with a question arms a new one. A question he postponed («(0)») keeps its pushes while nothing else is awaited.
 - A talk whose reply says that the session works on (a grey line with the time left under its dot lines, or the older
   count line «Працюю далі, коли зможеш (N)», agent-kit's rules) has no wait either, nor while a later reply has no count line and the Stop call still names its work (`works` in the
-  record); its first other Stop arms one, with the question kept.
+  record); its first other Stop arms one, with the question kept. So has one that says nothing waits («(0)») while its helper works.
+- While the session stands on a permission prompt (`held_prompt.py`), its due push waits: the watcher pushes for that prompt.
 - UserPromptSubmit of an owner message clears the wait (the marks stay). A message of another session and the
   self-push wake itself are not the owner's and leave it as it is.
 - The waiter (`self_push.py wait --session <id>`) sleeps until the next push moment, reads the record again and, when
@@ -50,6 +51,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import autostart  # noqa: E402
 import compact_pause  # noqa: E402
+import held_prompt  # noqa: E402
 import push_schedule  # noqa: E402
 import session_titles  # noqa: E402
 import talk_state  # noqa: E402
@@ -223,10 +225,10 @@ def asks_nothing(record, name, transcript, event):
 
 
 def works_on(event, before=False, working=False):
-    """Whether the session's own work goes on beside its question: the reply's count line says so, or it has none, the
-    reply `before` said so and the work still runs."""
+    """Whether the session's own work goes on beside its question: the reply's count line says so; or the work runs and the
+    line counts nothing («(0)»), or there is none and the reply `before` said so."""
     line = title_count.question_count.count_line((event or {}).get("text"))
-    return line.works if line else bool(before and working)
+    return line.works or bool(working and not line.n) if line else bool(before and working)
 
 
 def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=None, event=None, working=False):
@@ -439,6 +441,9 @@ def wait(folder, session_id, sleep=time.sleep, clock=time.time, sender=send):
             continue
         # A paused session is not woken for its own push: the Lead sends it (`pause_push`), or it goes after the pause.
         if compact_pause.is_paused(session_id, now, Path(folder).parent) and not compact_pause.is_off(Path(folder).parent):
+            sleep(RECHECK_SEC)
+            continue
+        if held_prompt.stands(session_id, time.time()):
             sleep(RECHECK_SEC)
             continue
         if not path_of(folder, session_id).exists():  # a new id of the talk took the record over: its waiter pushes

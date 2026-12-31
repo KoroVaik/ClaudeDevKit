@@ -1004,6 +1004,27 @@ class SweepTests(Base):
         self.error("rate_limit", "You've hit your 5-hour limit", quotaLimits={"status": "rejected"})
         self.assertEqual(self.mark(), "Z")
 
+    # protects: Bug - a talk whose helper stood on a permission prompt for 8 hours showed «(>)»
+    def test_a_permission_prompt_counts_as_an_urgent_question_and_no_work(self):
+        self.owner("Ок")
+        self.says("$\\color{5F6875}{\\small\\textsf{Чекаю на тебе (0): нічого}}$")
+        self.job(inFlight={"tasks": 1, "kinds": ["subagent"]})
+        prompt = {"status": "waiting", "waitingFor": "permission prompt"}
+        self.process(since=20, **prompt)
+        self.assertEqual(self.mark(), ">")  # one just shown may be answered at once
+        self.process(since=90, **prompt)
+        self.assertEqual(self.mark(), "1!")
+        self.process(since=90, status="waiting", waitingFor="input")
+        self.assertEqual(self.mark(), ">")
+        self.process(status="busy", since=60)
+        self.assertEqual(self.mark(), ">")
+        log = (self.folder / "changes.log").read_text(encoding="utf-8")
+        self.assertIn("(>) -> (1!), бо команда чекає твого дозволу", log)
+        self.assertIn("(1!) -> (>), бо команда більше не чекає дозволу", log)
+        self.says(TWO)
+        self.process(since=90, **prompt)
+        self.assertEqual(self.mark(), "3!")
+
     def test_timer_alone_is_not_work(self):
         # Rule ("`>` comes after about 10 seconds"): L: Job stood with an hourly timer only and showed «(>)»; a helper or
         # command beside the timer is work. The records are those Claude Code 2.1.336 writes; `kinds` names a kind once.

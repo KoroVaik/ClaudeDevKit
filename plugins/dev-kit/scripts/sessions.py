@@ -161,7 +161,9 @@ with `handoff request`, is not `go` and not notified: `handoff | - | - | <file> 
 non-owner record whose report clock ran out: `missed | <name> | <id> | no report for N min of work (last estimate ~M min), no activity
 | <due key>`; key = `start:<add time>` or the id of the last ПРОГРЕС letter, `#m<n>` added for the n-th miss of the same
 silence; delivered when `delivered.json` holds it; a session that shows activity, see shows_activity, is reported only at
-the third miss in a row). For `missed`, `check` runs each clock down by the time its session
+the third miss in a row); `held` (a live session that has stood on Claude Code's permission prompt, its own or a helper's, for
+held_prompt.TELL_SEC: `held | <name> | <id> | <N> min, approve Bash: <command> | <start>`; it is neither stale nor missed
+meanwhile). For `missed`, `check` runs each clock down by the time its session
 worked since the last call (session_works: a busy turn, or idle on its own background run or helper with no ПИТАННЯ,
 ЗАСТРЯГ or ЧЕКАЮ sent last; not while gone, finished, limited or with a saved handoff marker), arms a marked clock again
 and drops the clocks of records no longer active: so it writes `report-clock.json`. `check` never writes LIMITS,
@@ -169,7 +171,7 @@ STALE, the restart file, the handoff file or the delivered marks, save the size 
 delivery after the caller got the message: limited writes LIMITS and stale writes STALE (the same files `watch` keeps),
 restart sets `notified` on the open request when its version is KEY (else prints `not marked restart - ...`, exit 0),
 handoff sets `notified` on the saved handoff when its file is KEY (else `not marked handoff - ...`, exit 0), gone,
-finished, fill and missed write `delivered.json` next to the registry (`{id: {kind: key}}`; for fill `fill:<tokens now>`; ids of ended records are dropped);
+finished, fill, missed and held write `delivered.json` next to the registry (`{id: {kind: key}}`; for fill `fill:<tokens now>`; ids of ended records are dropped);
 it prints `marked <kind> <id>` (`marked restart -`, `marked handoff -`). `check` leaves out what is marked.
 
 `size --id <full session id> ...` prints `<id> | <tokens> | <window> | <model>` for each id that has a transcript (the
@@ -399,6 +401,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dev_kit_state  # noqa: E402
 import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
+import held_prompt  # noqa: E402
 import standing_runs  # noqa: E402  the background commands that are no work
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
 import autostart  # noqa: E402  the owner's full stop
@@ -454,7 +457,7 @@ FILL_LIMIT = 0.33  # a third of the window: past it a long session costs more th
 # (docs/findings/custom-compact-payback.md, a trial since 2026-12-31).
 HEAVY_LIMIT, HEAVY_CALLS, HEAVY_TOKENS = 0.40, 20, 200_000
 FILL_GROW = 0.10  # a session told of its fill is told again after this much more of the window ($FillGrow of the watcher)
-MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed")
+MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed", "held")
 NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ", "ГОТОВО")  # the last message sent was one of these: an idle wait is
 # not work (after ГОТОВО the Manager waits on the merge or a review, IDEAS.md «no `missed` line for a done Manager»)
 ACTIVE_S = 600  # a session with an own or a helper's transcript entry younger than this shows activity (`missed`)
@@ -1788,6 +1791,21 @@ def cmd_limited(args, path, records):
     return 0
 
 
+def cmd_held(args, path, records):
+    """One line per background session that stands on a permission prompt: `held-<short id>-<start> | <the push text>`."""
+    now = time.time()
+    try:
+        agents = agents_list()
+    except RuntimeError as exc:
+        print(f"dev-kit-sessions: the session list could not be read: {exc}", file=sys.stderr)
+        return 3
+    for agent in agents:
+        held = held_prompt.of_agent(agent, now)
+        if held:
+            print(f"held-{agent['id']}-{int(held[0])} | {held_prompt.push_text(agent.get('name'), held[0], now)}")
+    return 0
+
+
 def content_parts(entry, kind):
     """The parts of one type (text, tool_use, tool_result) in a transcript entry's message."""
     content = (entry.get("message") or {}).get("content")
@@ -2610,6 +2628,13 @@ def cmd_check(args, path, records):
         if limits.get(wanted) != key:
             lines.append(event_line("limited", name, wanted, f"resets {reset_text(resets)}", key))
     ended |= {item[1] for item in limited}
+    for name, wanted in watched:
+        held = next(filter(None, (held_prompt.of_agent(agent, at) for agent in agent_entries(agents, wanted))), None)
+        if held and wanted not in ended:
+            ended.add(wanted)
+            key = str(int(held[0]))
+            if fresh("held", wanted, key):
+                lines.append(event_line("held", name, wanted, f"{int((at - held[0]) // 60)} min, {held[1] or 'permission prompt'}", key))
     for name, wanted, key, waited in stale_sessions(watched, agents, args.stale_minutes, at):
         if wanted not in ended and waits.get(wanted) != key:
             lines.append(event_line("stale", name, wanted, waiting_detail(name, wanted, waited, agents, at), key))
@@ -3482,6 +3507,7 @@ def main(argv=None):
     stopped.add_argument("--id", action="append", default=[], help="a full session id (repeatable)")
     stopped.add_argument("--started", action="append", default=[], help="<id>=<epoch seconds its process began> (repeatable)")
     stopped.add_argument("--asked", action="append", default=[], help="<id>=<epoch it was asked to stop for a PC restart>")
+    sub.add_parser("held", help="which background sessions stand on a permission prompt, with the push to the owner")
     turn = sub.add_parser("turn", help="whether a session got an event message and pushed after it (transcript only)")
     turn.add_argument("--id", required=True, help="a full session id")
     turn.add_argument("--evt", required=True, help="the event id, without `[EVT-` and `]`")
@@ -3602,7 +3628,7 @@ def main(argv=None):
             return cmd_estimate_basis(args)
         if args.action == "owner-wrote":
             return cmd_owner_wrote(args)
-        stateless = args.action in ("limited", "stopped", "turn", "size", "release", "quiet", "ended", "unchanged", "now", "schedule")  # no project state: transcripts or a file
+        stateless = args.action in ("limited", "stopped", "turn", "size", "release", "quiet", "ended", "unchanged", "now", "schedule", "held")  # no project state: transcripts or a file
         project = (args.project or ".") if stateless else project_of(args)
         if project is None and needs_project(args):
             print(f"dev-kit-sessions: {args.project or os.getcwd()!r} is in the Claude folder or in no repository, not in a "
@@ -3618,7 +3644,7 @@ def main(argv=None):
         records = [] if no_rows or stateless else load(path)  # the handshakes and `fill --self` work with a broken registry too
         return {"add": cmd_add, "end": cmd_end, "archive": cmd_archive, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
                 "others": cmd_others, "state": cmd_state, "answers": cmd_answers, "watch": cmd_watch, "check": cmd_check, "mark": cmd_mark,
-                "size": cmd_size, "limited": cmd_limited, "stopped": cmd_stopped, "turn": cmd_turn, "release": cmd_release,
+                "size": cmd_size, "limited": cmd_limited, "stopped": cmd_stopped, "held": cmd_held, "turn": cmd_turn, "release": cmd_release,
                 "quiet": cmd_quiet, "ended": cmd_ended, "unchanged": cmd_unchanged, "now": cmd_now, "mail": cmd_mail, "schedule": cmd_schedule}[args.action](args, path, records)
     except Unreadable as exc:
         print(f"dev-kit-sessions: {exc}", file=sys.stderr)

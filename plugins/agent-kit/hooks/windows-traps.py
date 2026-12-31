@@ -13,7 +13,8 @@ refusing (docs/features/stop-the-known-windows-shell-traps.md in the plugins' re
     command and, when an rm stands beside it, holds it for permission in any mode (plugins/dev-kit/claude-facts.md, "A
     heredoc body with `$$(` beside an rm is held for permission"). The rest of the command, its rm included, is still
     checked. Only a plain shape is moved for this sign (movable): the body goes into a file by cat or tee, or into python
-    or node; it does not name rm; every rm beside it has literal targets. Anything else stays, so it is held as before.
+    or node, and does not name rm; or it is the message of a git commit (-F - or -m "$(cat <<'EOF'), which git only stores,
+    so it may name rm. Every rm beside it has literal targets. Anything else stays, so it is held as before.
 (c) /tmp inside Python code (plugins/dev-kit/claude-facts.md, "Git Bash's `/tmp` and Python's `/tmp` are different
     folders").
 (d) PowerShell tool only: a plugin bin command (dev-kit-app, rules-kit, ...). The bin files have no extension, so
@@ -79,6 +80,10 @@ NAMES_RM = re.compile(r'\b(?:rm|rmdir)\b', re.IGNORECASE)
 PLAIN_READER = re.compile(
     r'\s*(?:cat\s*(?:>>?\s*[^\s<>]+\s*<>|<>\s*>>?\s*[^\s<>]+)|tee\s+(?:-a\s+)?[^\s<>-][^\s<>]*\s*<>(?:\s*>\s*/dev/null)?'
     r'|(?:python3?|node)(?:\.exe)?(?:\s+-(?:[A-Za-z]+(?:\s+utf8)?)?)*\s*<>(?:\s*2?>\s*[^\s<>]+)*)\s*')
+# git reading a commit message, nothing else on the line's command: git commit -F - <>, and git commit -m "$(cat <>.
+GIT_COMMIT = r'\s*git(?:\s+-C\s+[^\s<>"\'$`]+)?\s+commit(?:\s+[^\s<>"\'$`]+)*'
+COMMIT_READER = re.compile(GIT_COMMIT + r'\s+(?:-F\s*|--file[=\s])-(?:\s+[^\s<>"\'$`]+)*\s*<>(?:\s+[^\s<>"\'$`]+)*\s*')
+COMMIT_TEXT = re.compile(r'(?:^|[;&|])' + GIT_COMMIT + r'\s+-[A-Za-z]*m\s*(?P<open>"\$\(cat\s*)$')
 # Targets the command's text does not show: a variable, $(...), a glob, a file or a list read by xargs.
 UNSEEN_TARGET = re.compile(r'[$`*?\[<]')
 # A shell on the opener's line (bash <<'EOF', cat <<'EOF' | sh, . /dev/stdin <<'EOF'), or one that any line pipes into
@@ -180,19 +185,21 @@ def body_folder():
 
 
 def misread(body):
-    """Whether Claude Code would misread this small body; one that names rm stays in sight of its check."""
-    return bool(MISREAD.search(body)) and not NAMES_RM.search(body)
+    """Whether Claude Code would misread this small body."""
+    return bool(MISREAD.search(body))
 
 
-def movable(lines, opener, match, shell):
+def movable(lines, opener, match, shell, body):
     """Whether a misread body may leave the command (the module text, (b)). shell = the command without heredoc bodies."""
-    before = strip_heredocs('\n'.join(lines[:opener] + [lines[opener][:match.start()]]))[0]
+    head, after = lines[opener][:match.start()], lines[opener][match.end():].rstrip('\r').replace('2>&1', '')
+    message = COMMIT_TEXT.search(head)
+    before = strip_heredocs('\n'.join(lines[:opener] + [head[:message.start('open')] if message else head]))[0]
     if re.search(r'\\[\'"]', before) or before.count("'") % 2 or before.count('"') % 2:
         return False  # the opener may stand inside quoted text
-    after = lines[opener][match.end():].rstrip('\r').replace('2>&1', '')
-    reader = re.split(SEPARATOR, lines[opener][:match.start()])[-1] + '<>' + re.split(SEPARATOR, after)[0]
+    reader = re.split(SEPARATOR, head)[-1] + '<>' + re.split(SEPARATOR, after)[0]
     piped = re.match(r'[^;&|]*\|(?!\|)', after)
-    if piped or not PLAIN_READER.fullmatch(reader) or re.search(r'\b(?:xargs|eval)\b', shell):
+    commit = not after.strip() if message else COMMIT_READER.fullmatch(reader)
+    if piped or not (commit or PLAIN_READER.fullmatch(reader) and not NAMES_RM.search(body)) or re.search(r'\b(?:xargs|eval)\b', shell):
         return False
     return not any(UNSEEN_TARGET.search(re.split(r'[;&|\n]', shell[m.end():], maxsplit=1)[0]) for m in NAMES_RM.finditer(shell))
 
@@ -224,7 +231,7 @@ def move_heredocs(command):
             if large:
                 return None
             continue
-        if not large and not movable(lines, opener, found[0], shell):
+        if not large and not movable(lines, opener, found[0], shell, '\n'.join(body)):
             continue
         body = [line.rstrip('\r') for line in body]  # bash drops them too
         if found[0].group(0).startswith('<<-'):

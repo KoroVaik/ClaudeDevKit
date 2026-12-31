@@ -251,7 +251,9 @@ class MoveHeredocTests(unittest.TestCase):
     def test_a_small_body_moves_only_where_the_command_keeps_its_meaning(self):
         for command in ("cat > run.sh <<\\OUT\ncat > e <<'EOF'\n$$(x)\nEOF\nOUT", "cat > run.sh <<'---'\ncat > e <<'EOF'\n$$(x)\nEOF\n---",
                         "echo it\\'s; echo 'cat <<\"EOF\"\n$$(x)\nEOF\n'", "echo 'cat > e <<\"EOF\"\n$$(x)\nEOF\n'",
-                        "# it's\ncat > e <<'EOF'\n$$(x)\nEOF", "cat <<'EOF' | grep x\n$$(x)\nEOF", "git commit -F - <<'EOF'\n$$(x)\nEOF"):
+                        "# it's\ncat > e <<'EOF'\n$$(x)\nEOF", "cat <<'EOF' | grep x\n$$(x)\nEOF", "git commit -F - <<'EOF' | sh\n$$(x)\nEOF",
+                        "git commit -F - <<'EOF'\n$$(x)\nEOF\nrm -rf $J/$b", "git -c core.editor=\"$E\" commit -F - <<'EOF'\n$$(x)\nEOF",
+                        "echo \"$(cat <<'EOF'\n$$(x)\nEOF\n)\"", "sh -c \"$(cat <<'EOF'\nrm x $$(x)\nEOF\n)\""):
             self.assertIsNone(wt.move_heredocs(command), command)
         self.assertEqual([], self.bodies())
         for opener in ("cd a && cat > e.mjs <<'EOF'", "mkdir -p x; cat <<'EOF' >> 'e'", "tee e <<'EOF' > /dev/null", "node --version && node - <<'EOF'",
@@ -263,6 +265,17 @@ class MoveHeredocTests(unittest.TestCase):
             path.unlink()
         self.assertIsNotNone(wt.move_heredocs("cat > e <<'EOF'\r\n$$(x)\r\nEOF\r\n"))
         self.assertEqual(b"$$(x)\n", self.bodies()[0].read_bytes())
+
+    # protects: Bug - a commit message that told of the sign and of rm stood on a permission prompt
+    def test_a_commit_message_goes_to_a_file_also_when_it_names_rm(self):
+        text = "A command with $$(x) and an rm beside it"
+        for start, end in (("git add -A && git commit -q -F - <<'EOF'\n", "\nEOF\ngit log -1"), ("git commit --file=- <<'EOF'\n", "\nEOF"),
+                           ("git commit -am \"$(cat <<'EOF'\n", "\nEOF\n)\" && git log -1"), ("git -C a/b commit -m \"$(cat <<'EOF'\n", "\nEOF\n)\"")):
+            moved = wt.move_heredocs(start + text + end)
+            self.assertIsNotNone(moved, start)
+            path = next(p for p in self.bodies() if p.as_posix() in moved)
+            self.assertEqual(text + "\n", path.read_bytes().decode("utf-8"))
+            self.assertEqual(start.split("<<")[0] + "< " + path.as_posix() + end.replace("\nEOF", ""), moved)
 
     # protects: Edge
     def test_a_misread_body_that_cannot_move_does_not_stop_a_large_one(self):

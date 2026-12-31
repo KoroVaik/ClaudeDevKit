@@ -38,9 +38,9 @@ strings with Cyrillic worked.
 
 ### A heredoc Claude Code misreads
 A smaller body with a quoted delimiter that holds `$$(`, `$${` or `$$[` (JavaScript: `$$('.seg')`) goes to a file the same way, with the same
-limits, in a plain command only: `cat` or `tee` writes the body to a file, or `python` or `node` reads it. Claude Code misreads the command and, beside an `rm`, asks for permission in any mode ([Claude facts](../../plugins/dev-kit/claude-facts.md),
+limits, in a plain command only: `cat` or `tee` writes the body to a file, or `python` or `node` reads it, or it is the message of a `git commit` (`-F -`, or `-m "$(cat <<'EOF'`). Claude Code misreads the command and, beside an `rm`, asks for permission in any mode ([Claude facts](../../plugins/dev-kit/claude-facts.md),
 "A heredoc body with `$$(` beside an rm is held for permission"). Only the body leaves the command; the `rm` and everything else in it is still checked, so
-a dangerous `rm` is held as before. Left as it is, and so still held: a body that names `rm` or `rmdir` itself, and a command whose `rm` takes its
+a dangerous `rm` is held as before. Left as it is, and so still held: a body that names `rm` or `rmdir` itself (save a commit message, which git only stores), and a command whose `rm` takes its
 targets from a variable, `$(...)`, a glob, a file or `xargs`.
 Why: owner, 2026-12-31, on such a prompt on his phone: «Перевір чого вилізло це». A helper's command had stood on it for 8 hours in the night.
 

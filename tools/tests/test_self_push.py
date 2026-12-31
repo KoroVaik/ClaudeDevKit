@@ -66,6 +66,14 @@ class SelfPushTests(unittest.TestCase):
         self.assertEqual(self.call("Stop"), "armed+waiter")  # Edge: its work ended and it said nothing
         self.assertIsNotNone(self_push.load(self.folder, "abc-1")["since"])
 
+    # protects: Bug - a talk that said nothing waits, with its helper at work, pushed «відповідь (5 год)»
+    def test_a_talk_that_counts_nothing_while_its_helper_works_does_not_wait(self):
+        nothing = r"$\color{5F6875}{\small\textsf{Чекаю на тебе (0): нічого}}$"
+        helper = {"type": "subagent", "status": "running", "description": "Draw the page"}
+        self.assertEqual(self.call("Stop", reply=nothing, tasks=[helper]), "armed")
+        self.assertIsNone(self_push.load(self.folder, "abc-1")["since"])
+        self.assertEqual(self.call("Stop", reply=nothing), "armed+waiter")  # a postponed question keeps its pushes
+
     # protects: Rule - the same in the dot and grey lines; the push names the question without the marks
     def test_a_talk_with_a_grey_work_line_does_not_wait(self):
         ask = r"$\color{D9A05B}{\bullet}$ **1. Виріши:** лишити **синій**? (для меню)" + "\n(раджу так, бо видно)"

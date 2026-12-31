@@ -19,6 +19,7 @@ LIMIT = 1024 * 1024
 WORDS = 60  # signs of a quoted message or description
 SUMMARY_RE = re.compile(r"<summary>(.*?)</summary>", re.S)
 PEER_RE = re.compile(r"""<cross-session-message\b[^>]*\bfrom-name=["']([^"']+)["']""")
+FREED_SEC = 120  # a mark that changed this soon after a permission prompt ended changed for that
 UNKNOWN = "невідомо"
 
 
@@ -93,7 +94,11 @@ def reason(old, new, record):
     before, after = re.sub(r"[>Z?]|!\?", "", old or ""), re.sub(r"[>Z]", "", new)
     his = f"твоє повідомлення «{short(last.get('text'))}»" if last.get("text") else "твоє повідомлення"
     if before != after:
-        if after:
+        if record.get("held"):
+            said.append("команда чекає твого дозволу")
+        elif time.time() - (record.get("freed") or 0) < FREED_SEC:
+            said.append("команда більше не чекає дозволу")
+        elif after:
             if record.get("buttons"):
                 said.append(f"питання з кнопками: {after}")
             elif last.get("k") == "owner":
@@ -120,7 +125,7 @@ def reason(old, new, record):
         else:
             said.append("сесія працює")
     elif (old or "").endswith(">") and not new.endswith(">") and not record.get("buttons"):
-        said.append("процес сесії зупинився" if record.get("down") else {"limit": "сесію зупинив ліміт Claude", None: "робота закінчилась"}.get(error, "сесію зупинила помилка Claude"))
+        said.append("процес сесії зупинився" if record.get("down") else "вона стоїть" if record.get("held") else {"limit": "сесію зупинив ліміт Claude", None: "робота закінчилась"}.get(error, "сесію зупинила помилка Claude"))
     return "; ".join(dict.fromkeys(said)) or "змінився стан сесії"
 
 

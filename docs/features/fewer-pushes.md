@@ -30,7 +30,7 @@ A critical talk pushes after 40 minutes of your silence, then 5 hours after, the
 
 ### A talk that works on
 A talk with a grey line and its time left, «Прогін тестів (5 хв)», under its question does not wait on you, so no push comes; the wait starts with its next
-reply without that line.
+reply without that line. The same when the reply says that nothing waits on you («Чекаю на тебе (0): нічого») while its helper works.
 Why: owner, 2026-12-25: «Але ж ти не чекаєш на мене, а робиш роботу.».
 
 ### A waiting Manager
@@ -39,6 +39,14 @@ Manager waits on you when its question stands in the Lead's queue; a taken-over 
 «чекає на тебе». Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». Each push goes
 once, also across restarts. A Manager that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not
 covered.
+
+### A command that waits for your permission
+Claude itself sometimes asks you to allow a command, in any mode. When a background session, or its helper, has stood on such a prompt for
+3 minutes, the watcher sends one push that names the session: «Чекає на тебе: «Discuss: Меню» - дозволь або відхили команду (5 хв)». At night it
+waits for the morning, and does not come if the prompt is over by then. The next prompt gets its own push. Meanwhile the talk sends no push of its own, its title shows `(1!)`
+([Session titles show open questions](session-titles-show-state.md)), and its Lead is told. A session you started yourself on the PC is left out: you see its prompt there.
+Why: owner, 2026-12-31, on a prompt that had stood for 8 hours of the night: «Перевір чого вилізло це». The title had shown that the session worked, and
+a push had asked for an answer nobody waited for.
 
 ### Night
 Night 23:00-08:00: a 40-minute or 5-hour push moves to the morning; a daily one comes earlier, about 22:00.
@@ -80,11 +88,15 @@ kinds in its profile.
 - A talk the Lead marked critical pushes at 40 minutes of silence ("When a critical talk pushes").
 - A 40-minute push due at 01:00 comes in the morning ("Night").
 - Two critical items in a row give two pushes ("Every critical item gets its own push").
+- A helper of a «Discuss:» talk stands on a permission prompt from 14:00: at about 14:03 one push asks to allow or refuse the command; none
+  comes for an answer ("A command that waits for your permission").
+- The same from 03:00, allowed at 07:30: no push ("A command that waits for your permission").
 - After a push the chat shows «**Пуш:** надіслано (<time>)» ("What the chat says").
 
 ## Built in
 - `plugins/dev-kit/scripts/push_schedule.py`
 - `plugins/dev-kit/scripts/self_push.py`
+- `plugins/dev-kit/scripts/held_prompt.py`, `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-HeldPush`)
 - `plugins/dev-kit/scripts/sessions.py`
 - `plugins/dev-kit/skills/project-lead/pushes.md` (section "Reminder push")
 - `plugins/dev-kit/skills/project-lead/discuss.md` (section "The talk")
