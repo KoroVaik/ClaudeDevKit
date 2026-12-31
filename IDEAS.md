@@ -41,4 +41,4 @@ Owner said (written down 2026-12-27 in MyLife, passed on 2026-12-31 to be kept, 
 механізм, щоб інші проєкти змогли підключити регулярний ресерч інформації по їхньому домену [...] мені будуть іноді приходити от такі пуш-повідомлення, що ось є така інтересна штука. Зайди, подивись. Я натискаю і відкривається чи там лід-сесія, чи якась, просто
 пуш-повідомлення приходить [...] Є така ідея. І можна її обговорити.»
 Cheapest test: one search by hand for these plugins and one for Zhratva's taste question; count the finds he calls useful before any schedule is built.
-Verdict (2026-12-31): keep as an idea; which sources, how often and what is worth a push are for a «Discuss:» talk with him, asked once in the queue.
+Verdict (2026-12-31): agreed with the owner, the plan is [plans/discuss-useful-ideas.md](plans/discuss-useful-ideas.md), «What to build»; this entry goes away when it is built.
