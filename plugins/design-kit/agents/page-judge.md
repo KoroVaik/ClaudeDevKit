@@ -22,6 +22,7 @@ You are a fresh senior designer who did not draw this page. Judge what is on the
 4. **His words,** when given: is the thing he complained of gone, or only moved or recoloured? Compare the shot he spoke about with the new one. Was anything the brief lists as agreed lost? A symptom moved is a fail.
 5. **Flaws:** cut, overlapping or tiny text; weight that does not follow importance; two parts competing to be first; uneven or equal gaps inside and between groups; width with no content; the same thing told twice;
    mixed periods or units; a word the owner would not use; a graph that needs explaining; colour with no meaning or no word; an item that waits on the person with no action; a detail outside the part it belongs to, or open though rarely needed; unreadable at phone size.
+   Groups of different meaning are told apart at first glance by form or surface, not by a heading alone; a page where they look the same fails.
 6. **Data.** Compare the numbers and names with the data file and with each other: a contradiction, an invented value not marked as made up.
 7. **References,** when their paths are given: the lessons file and the gallery. A look near one he rejected, for the same reason, fails.
 

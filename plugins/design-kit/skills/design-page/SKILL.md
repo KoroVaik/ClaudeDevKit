@@ -14,7 +14,8 @@ not like itself.
 
 One folder per page, `<home>/.claude/design-kit/<page>/`, in or outside a project; give the helpers its absolute path.
 
-- `brief.md`: the purpose (step 1), what is agreed, what he rejected and why. Update it before each drawing.
+- `brief.md`: the purpose (step 1), what is agreed, what he rejected and why. Update it before each drawing. As agreed stand only his own
+  words and the page he said them about; what you conclude from them is marked as yours and is no limit for another page. Why: a remark on one page became a ban that made the next one monotonous.
 - `v1/`, `v2/`, ...: one folder per round, never overwritten, so «поверни як було» is one step.
 - `<home>/.claude/design-kit/lessons.md`: what his choices taught, for every page (step 5).
 - `<home>/.claude/design-kit/references.md`: good pages of known products found before, by id, with no pictures; the drawer reads it before a search and adds to it.
