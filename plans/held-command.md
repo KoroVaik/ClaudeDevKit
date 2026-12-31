@@ -1,6 +1,6 @@
 # A command held for permission stops a session unseen
 
-Status: agreed as a defect 2026-12-31 (found by the Lead from the owner's phone shot), not started.
+Status: agreed as a defect 2026-12-31 (found by the Lead from the owner's phone shot), part 1 (the hook) done, part 2 (the watcher) in work.
 
 ## Owner's words
 
@@ -29,6 +29,15 @@ Status: agreed as a defect 2026-12-31 (found by the Lead from the owner's phone 
 3. Bring the facts file up to date through `dev-kit:facts-keeper`: this hold, and that the prompt no longer times out by itself.
 
 No live session of the owner is touched, and no test push reaches him.
+
+## Done and found since
+
+- The sign: two dollar signs followed by `(`, `{` or `[` in a quoted heredoc body, with an `rm` outside it. Without it, 20 groups of real past bodies ran beside an `rm`.
+- Part 1: `windows-traps.py` moves such a body into a file, in plain shapes only (`movable`). Headless runs through the real hooks: the samples of 02:05:39Z and 10:31:31Z ran (folders swapped for absent ones); held or
+  refused as before: a root child, two variables, a body that names `rm`, `xargs rm` with the list in the body.
+- The prompt of a session's own turn still times out after 2 minutes; a helper's does not (8 h 11 min).
+- For part 2, live probe (a background session, its helper's prompt): `claude agents --json` and `~/.claude/sessions/<pid>.json` give `status: waiting`, `waitingFor: permission prompt`; the job's `state.json` gives `tempo: blocked`,
+  `needs: approve Bash: <command>`. The process entry's `statusUpdatedAt` is the start of the wait.
 
 ## Success criterion
 

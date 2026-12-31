@@ -187,8 +187,8 @@ class MoveHeredocTests(unittest.TestCase):
     def setUp(self):
         job = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, job, True)
-        self.folder = job / "tmp"
-        self.folder.mkdir()
+        self.folder = job / "tmp" / "heredocs"
+        self.folder.mkdir(parents=True)
         env = mock.patch.dict(os.environ, {"CLAUDE_JOB_DIR": str(job)})
         env.start()
         self.addCleanup(env.stop)
@@ -224,6 +224,61 @@ class MoveHeredocTests(unittest.TestCase):
         self.assertIsNone(wt.move_heredocs("{ cat <<'EOF'\n" + BIG_BODY + "EOF\n} | bash"))
         self.assertEqual([], self.bodies())
         self.assertIsNotNone(wt.move_heredocs("cat > run.sh <<'EOF'\n" + BIG_BODY + "EOF"))
+
+    # protects: Bug - a body of 6900 characters with $$( beside an rm stood on a permission prompt for 8 hours
+    def test_a_small_body_claude_code_misreads_goes_to_a_file(self):
+        for sign in ("$$('.seg')", "$${x}", "$$[1]", "\\$$('.seg')"):
+            moved = wt.move_heredocs(f"cat > e.mjs <<'EOF'\n{sign}\nEOF\nnode e.mjs && rm C:/x/e.mjs")
+            path = next(p for p in self.bodies() if p.as_posix() in moved)
+            self.assertEqual(sign + "\n", path.read_bytes().decode("utf-8"))
+            self.assertEqual(f"cat > e.mjs < {path.as_posix()}\nnode e.mjs && rm C:/x/e.mjs", moved)
+
+    # protects: Rule
+    def test_the_rm_check_still_sees_what_it_must(self):
+        for command in ("cat > e.sh <<'EOF'\n$$(x)\nrm -rf $J/$b\nEOF\nbash e.sh",  # the body names rm
+                        "bash <<'EOF'\n$$(x)\nEOF\nrm x", "cat <<'EOF' | sh\n$$(x)\nEOF\nrm x",
+                        "xargs rm -rf <<'EOF'\nC:/x\n$$(x)\nEOF", "read T <<'EOF'\nC:/x $$(x)\nEOF\nrm -f \"$T\"",
+                        "cat > l <<'EOF'\nC:/x\n$$(x)\nEOF\nxargs rm < l", "cat > l <<'EOF'\n$$(x)\nEOF\nrm $(cat l)",
+                        "while read f; do rm \"$f\"; done <<'EOF'\nC:/x $$(x)\nEOF", "x=$(cat <<'EOF'\n$$(x)\nEOF\n)\neval \"$x\"",
+                        "cat > e <<EOF\n$$(x)\nEOF\nrm x", "cat > e <<'EOF'\n$$ $(x) ${y}\nEOF\nrm x"):
+            self.assertIsNone(wt.move_heredocs(command), command)
+        self.assertEqual([], self.bodies())
+        self.assertIsNone(wt.move_heredocs("cat > e <<'EOF'\n$$(x)\nEOF\nfor b in a; do rm -rf $J/$b; done"))
+        moved = wt.move_heredocs("cat > e <<'EOF'\n$$(x)\nEOF\nrm -rf /x")
+        self.assertTrue(moved.endswith("\nrm -rf /x"), moved)
+
+    # protects: Edge
+    def test_a_small_body_moves_only_where_the_command_keeps_its_meaning(self):
+        for command in ("cat > run.sh <<\\OUT\ncat > e <<'EOF'\n$$(x)\nEOF\nOUT", "cat > run.sh <<'---'\ncat > e <<'EOF'\n$$(x)\nEOF\n---",
+                        "echo it\\'s; echo 'cat <<\"EOF\"\n$$(x)\nEOF\n'", "echo 'cat > e <<\"EOF\"\n$$(x)\nEOF\n'",
+                        "# it's\ncat > e <<'EOF'\n$$(x)\nEOF", "cat <<'EOF' | grep x\n$$(x)\nEOF", "git commit -F - <<'EOF'\n$$(x)\nEOF"):
+            self.assertIsNone(wt.move_heredocs(command), command)
+        self.assertEqual([], self.bodies())
+        for opener in ("cd a && cat > e.mjs <<'EOF'", "mkdir -p x; cat <<'EOF' >> 'e'", "tee e <<'EOF' > /dev/null", "node --version && node - <<'EOF'",
+                       "python -X utf8 - <<'EOF' 2>&1", "node <<'EOF' || echo no"):
+            moved = wt.move_heredocs(opener + "\n$$(x)\nEOF\nrm C:/x/e")
+            self.assertIsNotNone(moved, opener)
+            self.assertNotIn("$$(", moved)
+        for path in self.bodies():
+            path.unlink()
+        self.assertIsNotNone(wt.move_heredocs("cat > e <<'EOF'\r\n$$(x)\r\nEOF\r\n"))
+        self.assertEqual(b"$$(x)\n", self.bodies()[0].read_bytes())
+
+    # protects: Edge
+    def test_a_misread_body_that_cannot_move_does_not_stop_a_large_one(self):
+        moved = wt.move_heredocs("cat > a <<'EOF'\n" + BIG_BODY + "EOF\ncat > b <<X\n$$(x)\nX")
+        self.assertEqual(1, len(self.bodies()))
+        self.assertTrue(moved.endswith("\ncat > b <<X\n$$(x)\nX"), moved)
+
+    # protects: Flow
+    @unittest.skipUnless(sys.platform == "win32", "the hook acts only on Windows")
+    def test_the_hook_moves_a_misread_body_only_where_nobody_is_asked(self):
+        call = {"tool_name": "Bash", "tool_input": {"command": "cat > e <<'EOF'\n$$(x)\nEOF\nrm C:/x/e"}}
+        for mode, changed in (("bypassPermissions", True), ("default", False), ("auto", False)):
+            run = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(dict(call, permission_mode=mode)).encode("utf-8"),
+                                 capture_output=True)
+            self.assertEqual(changed, b"updatedInput" in run.stdout, mode)
+            self.assertNotIn(b"permissionDecision", run.stdout)
 
     # protects: Edge
     def test_a_moved_body_older_than_a_day_is_deleted(self):

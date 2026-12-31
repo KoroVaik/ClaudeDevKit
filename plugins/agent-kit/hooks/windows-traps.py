@@ -9,6 +9,11 @@ refusing (docs/features/stop-the-known-windows-shell-traps.md in the plugins' re
 (b) A large heredoc: with a quoted delimiter (<<'EOF') the hook writes its body to a temporary file and feeds that file
     in instead, as in (a), in a bypassPermissions session only; refused in other modes, with an unquoted one, whose body
     the shell would expand, and when a shell runs the body, whose commands the permission rules must see (plugins/dev-kit/claude-facts.md, "A large heredoc in the shell fails with "unexpected EOF while looking for matching quote"").
+    A smaller body with $$( or $${ or $$[ in it (JavaScript: $$('.x')) is moved the same way: Claude Code misreads such a
+    command and, when an rm stands beside it, holds it for permission in any mode (plugins/dev-kit/claude-facts.md, "A
+    heredoc body with `$$(` beside an rm is held for permission"). The rest of the command, its rm included, is still
+    checked. Only a plain shape is moved for this sign (movable): the body goes into a file by cat or tee, or into python
+    or node; it does not name rm; every rm beside it has literal targets. Anything else stays, so it is held as before.
 (c) /tmp inside Python code (plugins/dev-kit/claude-facts.md, "Git Bash's `/tmp` and Python's `/tmp` are different
     folders").
 (d) PowerShell tool only: a plugin bin command (dev-kit-app, rules-kit, ...). The bin files have no extension, so
@@ -66,6 +71,16 @@ PY_OWN_OPTION = re.compile(r'[ \t]+-(?:-list\S*|0\S*)(?=\s|$)')
 ANY_QUOTED = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", re.DOTALL)
 SUBSTITUTION = re.compile(r'\$\([^()]*\)|`[^`]*`')
 HEREDOC_LIMIT = 7000
+# What makes Claude Code misread a quoted heredoc body (headless runs with claude 2.1.358: $$( $${ $$[ are held beside an
+# rm; $$ before anything else, $( ${ and backticks are not).
+MISREAD = re.compile(r'\$\$[({\[]')
+NAMES_RM = re.compile(r'\b(?:rm|rmdir)\b', re.IGNORECASE)
+# The simple command a misread body may leave: cat or tee into a file, or python or node reading the code. <> is the opener.
+PLAIN_READER = re.compile(
+    r'\s*(?:cat\s*(?:>>?\s*[^\s<>]+\s*<>|<>\s*>>?\s*[^\s<>]+)|tee\s+(?:-a\s+)?[^\s<>-][^\s<>]*\s*<>(?:\s*>\s*/dev/null)?'
+    r'|(?:python3?|node)(?:\.exe)?(?:\s+-(?:[A-Za-z]+(?:\s+utf8)?)?)*\s*<>(?:\s*2?>\s*[^\s<>]+)*)\s*')
+# Targets the command's text does not show: a variable, $(...), a glob, a file or a list read by xargs.
+UNSEEN_TARGET = re.compile(r'[$`*?\[<]')
 # A shell on the opener's line (bash <<'EOF', cat <<'EOF' | sh, . /dev/stdin <<'EOF'), or one that any line pipes into
 # ({ cat <<'EOF' ... } | bash): the body is commands.
 SHELL_NAME = r'(?:(?:ba|da|z|k)?sh|ssh|eval|source|pwsh|powershell|cmd|wsl)(?:\.exe)?(?=[\s;&|)<`"\']|$)'
@@ -155,32 +170,63 @@ def strip_heredocs(command):
 
 
 def body_folder():
-    """The folder for moved heredoc bodies: the job's tmp folder, else one in the system's temp folder."""
+    """The folder for moved heredoc bodies: one in the job's tmp folder, else in the system's temp folder. Its own folder,
+    so a command that clears the tmp folder's files does not delete its own body."""
     job = os.environ.get('CLAUDE_JOB_DIR')
-    if job and (Path(job) / 'tmp').is_dir():
-        return Path(job) / 'tmp'
-    folder = Path(tempfile.gettempdir()) / 'claude-heredocs'
+    tmp = Path(job) / 'tmp' if job else None
+    folder = tmp / 'heredocs' if tmp and tmp.is_dir() else Path(tempfile.gettempdir()) / 'claude-heredocs'
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
 
+def misread(body):
+    """Whether Claude Code would misread this small body; one that names rm stays in sight of its check."""
+    return bool(MISREAD.search(body)) and not NAMES_RM.search(body)
+
+
+def movable(lines, opener, match, shell):
+    """Whether a misread body may leave the command (the module text, (b)). shell = the command without heredoc bodies."""
+    before = strip_heredocs('\n'.join(lines[:opener] + [lines[opener][:match.start()]]))[0]
+    if re.search(r'\\[\'"]', before) or before.count("'") % 2 or before.count('"') % 2:
+        return False  # the opener may stand inside quoted text
+    after = lines[opener][match.end():].rstrip('\r').replace('2>&1', '')
+    reader = re.split(SEPARATOR, lines[opener][:match.start()])[-1] + '<>' + re.split(SEPARATOR, after)[0]
+    piped = re.match(r'[^;&|]*\|(?!\|)', after)
+    if piped or not PLAIN_READER.fullmatch(reader) or re.search(r'\b(?:xargs|eval)\b', shell):
+        return False
+    return not any(UNSEEN_TARGET.search(re.split(r'[;&|\n]', shell[m.end():], maxsplit=1)[0]) for m in NAMES_RM.finditer(shell))
+
+
 def move_heredocs(command):
-    """The command with each heredoc over HEREDOC_LIMIT read from a file that now holds its body, or None when one of
-    them cannot be moved: an unquoted delimiter, a body a shell runs, an opener inside quoted text or on a line that goes
+    """The command with each heredoc that is over HEREDOC_LIMIT or misread read from a file that now holds its body, or
+    None when there is none or one over the limit cannot be moved (a misread one then stays as it is): an unquoted delimiter, a body a shell runs, an opener inside quoted text or on a line that goes
     on after a backslash (the body starts only after the joined line), two heredocs on one line, a folder that cannot be written or whose path needs quotes."""
     lines, masked = command.split('\n'), mask(command)
     spans = list(heredocs(lines))
     moves = []
-    to_shell = PIPES_TO_SHELL.search(strip_heredocs(command)[0])
+    shell = strip_heredocs(command)[0]
+    to_shell = PIPES_TO_SHELL.search(shell)
+    # A heredoc text inside the body of another one, whose delimiter only the wide form knows, is not a heredoc.
+    inner = {n for _, start, end in heredocs(lines, ANY_HEREDOC) for n in range(start, end)}
     for opener, start, end in spans:
         body = lines[start:end]
-        if len('\n'.join(body)) <= HEREDOC_LIMIT:
+        large = len('\n'.join(body)) > HEREDOC_LIMIT
+        if not large and not misread('\n'.join(body)):
+            continue
+        if opener in inner:
+            if large:
+                return None
             continue
         at = sum(len(line) + 1 for line in lines[:opener])  # the mask keeps offsets, not line breaks
         found = [m for m in HEREDOC.finditer(lines[opener]) if masked[at + m.start():at + m.start() + 2] == '<<']
         if len(found) != 1 or sum(1 for span in spans if span[0] == opener) != 1 or not found[0].group(1) \
                 or to_shell or RUNS_SHELL.search(lines[opener]) or lines[opener].rstrip('\r').endswith('\\'):
-            return None
+            if large:
+                return None
+            continue
+        if not large and not movable(lines, opener, found[0], shell):
+            continue
+        body = [line.rstrip('\r') for line in body]  # bash drops them too
         if found[0].group(0).startswith('<<-'):
             body = [line.lstrip('\t') for line in body]
         moves.append((opener, start, end, found[0], '\n'.join(body) + '\n'))
@@ -347,7 +393,8 @@ def main():
         fix = trap(command)
         # HEREDOC_FIX is the last check of trap(): no other trap stands in this command. Only where nobody judges the
         # command's text: a permission prompt or the auto mode would see the file's name, not the code.
-        if fix == HEREDOC_FIX and call.get('permission_mode') == 'bypassPermissions':
+        if call.get('permission_mode') == 'bypassPermissions' and (
+                fix == HEREDOC_FIX or not fix and any(misread(body) for _, body in strip_heredocs(command)[1])):
             moved = move_heredocs(command)
             if moved is not None:
                 command, fix, changed = moved, None, dict(changed or tool_input, command=moved)
