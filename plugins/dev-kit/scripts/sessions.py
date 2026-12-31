@@ -234,7 +234,7 @@ text the session ends with: the pause line, above it the count line while a ques
 with no `--pause` ends the pause.
 
 `handoff ready|stopping --id <session id>` is the Watcher's look right before it stops a session to move it
-(compact_talk.py): `wait <seconds> unanswered` (his last message has no answer yet), `wait 0 ended` (the talk is at its end, compact_talk.ended: the marker and the `fill` mark are removed, no move comes), `wait <seconds> reading` (he reads the
+(compact_talk.py): `wait <seconds> unanswered` (his last message has no answer yet), `wait 0 ended` (only with `--by-watcher`, the go answers an ask of the Watcher and is not the owner's own compact: the talk is at its end, compact_talk.ended: the marker and the `fill` mark are removed, no move comes), `wait <seconds> reading` (he reads the
 reply), else `ready`; `stopping --name N` then also turns the marker into a woken one, so a message that comes during the move
 is held and answered in the new chat; `--force` skips the look. `unstop` takes that back (`unstopped`; `held` when a message
 is held already: the marker stays and the move goes on). `carry --id I --since <epoch> [--cut]` prints what was said
@@ -2263,7 +2263,7 @@ def cmd_move_step(args, target, saved):
             print("unstopped")
         return 0
     woken = compact_pause.state_of(saved) == "woken" and not compact_talk.began(saved)  # a message waits for this move
-    if not (woken or getattr(args, "force", False)) and target.stem != "handoff" and talk_end(transcript):
+    if getattr(args, "by_watcher", False) and not (woken or getattr(args, "force", False)) and target.stem != "handoff" and talk_end(transcript):
         # The go came before the talk's end: nothing is left to move for. New work of his is told of the limit again.
         target.unlink(missing_ok=True)
         marks = read_map(target.with_name(DELIVERED))
@@ -3512,6 +3512,7 @@ def main(argv=None):
         if action == "stopping":
             step.add_argument("--name", required=True, help="the session's name")
             step.add_argument("--force", action="store_true", help="do not wait for an answer or its reading")
+            step.add_argument("--by-watcher", action="store_true", help="the go answers an ask of the Watcher: drop it when the talk is at its end")
         if action == "carry":
             step.add_argument("--since", type=float, required=True, help="epoch of the go")
             step.add_argument("--cut", action="store_true", help="the stop broke a running turn")

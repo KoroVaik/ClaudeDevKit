@@ -251,6 +251,9 @@ class StateTests(unittest.TestCase):
                 ("closed", [ask, end, owner(NOW - 50, "Так."), reply(NOW - 40, "**Обговорення закрито:** решту вливає Lead")]),
                 ("closed", [ask, reply(NOW - 90, self.HANDED)]),
                 ("closed", [ask, reply(NOW - 90, self.HANDED), peer(NOW - 80, "ВКАЗІВКА - Не зливаю: брудна копія")]),
+                ("closed", [ask, reply(NOW - 90, self.HANDED), peer(NOW - 80, "ВКАЗІВКА - Не зливаю: брудна копія"),
+                            reply(NOW - 70, "**Не злито:** брудна копія")]),
+                ("", [ask, reply(NOW - 90, "Працюю далі."), reply(NOW - 70, "**Не злито:** брудна копія")]),
                 ("", [ask, reply(NOW - 90, self.HANDED), peer(NOW - 80, "ВКАЗІВКА - частина 3")]),
                 ("", [ask, end, owner(NOW - 50, "Зроби ще одне")]), ("", [ask, end, queued(NOW - 50, "ще одне")]),
                 ("", [ask, end, owner(NOW - 50, "Зроби ще одне"), reply(NOW - 40, self.COUNT % 1)]),
@@ -268,12 +271,14 @@ class StateTests(unittest.TestCase):
         at = time.time()
         self.rows(owner(at - 900, "так"), reply(at - 800, self.END))
         self.assertIsNone(self.stop(self.END), "the question of the end needs no notice")
-        self.assertEqual("wait 0 ended", self.step("stopping"))
+        self.rows(owner(at - 900, "скомпактся"), reply(at - 800, self.END))
+        self.assertEqual("ready", self.step("ready"), "the owner's own compact is not dropped")
+        self.assertEqual("wait 0 ended", self.step("stopping", by_watcher=True))
         self.assertFalse(path.exists())
         self.assertEqual({SID: {"gone": "x"}}, json.loads(marks.read_text(encoding="utf-8")))
         self.go()
         self.rows(owner(at - 900, "так"), reply(at - 800, self.END), owner(at - 700, "ще"), reply(at - 600, "Зроблено."))
-        self.assertEqual("ready", self.step("stopping"), "new work: the move goes on")
+        self.assertEqual("ready", self.step("stopping", by_watcher=True), "new work: the move goes on")
 
     # protects: Rule
     def test_a_leads_warning_names_the_size_and_is_no_running_work(self):
@@ -307,9 +312,9 @@ class StateTests(unittest.TestCase):
         (self.claude / "pc-kit" / "hold").write_text("", encoding="utf-8")
         self.assertIsNone(self.stop("Відповідь."), "the Watcher moves nothing now")
 
-    def step(self, action):
+    def step(self, action, by_watcher=False):
         """One Watcher step through sessions.py; its output."""
-        args = argparse.Namespace(handoff_action=action, id=SID, name=NAME, force=False)
+        args = argparse.Namespace(handoff_action=action, id=SID, name=NAME, force=False, by_watcher=by_watcher)
         out = io.StringIO()
         target = self.project / f"handoff-{SID}.json"
         with mock.patch.object(sessions, "find_transcript", return_value=self.transcript), contextlib.redirect_stdout(out):

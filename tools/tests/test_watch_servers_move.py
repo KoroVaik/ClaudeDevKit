@@ -6,6 +6,7 @@ list, writes the new transcript a /clear writes and records every call), so no r
 this test process (its pid is alive)."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -267,6 +268,24 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         self.assertIn("Чому так довго? // --- reply he got --- // Ось відповідь.", load)
         self.assertNotIn("OWNER MESSAGES SENT AFTER", load)
         self.assertEqual([], list(self.state.rglob("handoff-*.json")), "the marker is cleared after the move")
+
+    # protects: Rule
+    def test_go_of_a_full_talk_at_its_end_is_dropped_but_the_owners_own_compact_is_not(self):
+        # Owner, 2026-12-31: «Компактить немає сенсу вже дефакто завершену розмову»; «скомпактся» of his still comes.
+        shutil.copytree(PLUGINS / "agent-kit" / "scripts", self.plugins / "agent-kit" / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        end = "$\\color{D9A05B}{\\bullet}$ **Кінець розмови:** готово. Це все, що хотів обговорити?"
+        self.asked_go()
+        self.set_task("idle")
+        self.fake_plan()
+        self.talk((-300, "user", "Так"), (-200, "assistant", end))
+        log = self.run_watch(1, "-HandoffClearWaitSec", "10")
+        self.assertEqual([], self.fake_calls(), log)
+        self.assertEqual([], list(self.state.rglob("handoff-*.json")), "the go is dropped")
+        (self.tmp / "pult" / "wake-state.json").write_text("{}", encoding="utf-8")
+        self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE, "--go")
+        self.talk((-300, "user", "скомпактся"), (-200, "assistant", end))
+        log = self.run_watch(1, "-HandoffClearWaitSec", "10")
+        self.assertEqual(4, len(self.fake_calls()), log)
 
     def asked_go(self, ask="FillAsked"):
         """A go marker that answers a watcher ask, of a session the list shows busy."""

@@ -29,6 +29,7 @@ LEAD_LINES = ("Компакт: {} тис. токенів (30 с)", "Compact: {}k
 LEAD_NO_SIZE = ("Компакт: за 30 с", "Compact: in 30 s")
 CLOSE_ASK_RE = re.compile(r"Це все, що хотів обговорити\?|Закриваємо\?")  # project-lead's discuss.md and interaction.md
 CLOSED_RE = re.compile(r"^\*\*(?:Обговорення закрито|Сесію закрито|Session closed):\*\* ", re.M)
+NOT_MERGED_RE = re.compile(r"^\*\*(?:Не злито|Not merged):\*\* [^\n]*$")  # a handed in Manager's whole answer to «Не зливаю»: it still only waits
 HANDED_RE = re.compile(r"(?:Готово: Lead зіллє роботу|Done: Lead merges, closes)")  # a Manager's line after its whole ГОТОВО, never after a part
 READ_MIN, READ_MAX = mailbox.TALK_AFTER_REPLY, 60  # seconds a reply stays on the screen before the chat is cleared
 WORDS_PER_S = 3
@@ -88,7 +89,7 @@ def lead_lines(thousands):
 
 def text_end(text):
     """What a reply says of the end of its talk: 'asked' (its one question is whether the talk ends), 'closed' (the talk or a
-    Manager's task is over and only the Lead's merge is ahead), 'same' (it says nothing new: a service line, or the count line
+    Manager's task is over and only the Lead's merge is ahead), 'same' (it says nothing new: a service line, why the merge waits, or the count line
     of the one question above), '' (the talk goes on)."""
     from unchanged_line import question_count
     if not hasattr(question_count, "shown"):  # no agent-kit
@@ -102,7 +103,7 @@ def text_end(text):
         return "asked" if len(questions) == 1 and (count is None or count.n == 1) else ""
     if count is not None:
         return "same" if count.n == 1 and not questions else ""
-    return "same" if not text or text == "No response requested." or question_count.is_service(text) else ""
+    return "same" if not text or text == "No response requested." or question_count.is_service(text) or NOT_MERGED_RE.match(text) else ""
 
 
 def ended(rows):

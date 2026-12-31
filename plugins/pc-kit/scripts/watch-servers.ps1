@@ -4264,10 +4264,12 @@ function Get-GoCarryOver([string]$Project, [string[]]$Marker, [string]$SessionId
 
 # The last look before the stop of a move (`handoff stopping`): '' when it may go on, and from then on a message to the session
 # is held for the new chat; else why it waits: 'unanswered' (the owner's last message has no answer yet) or 'reading' (he
-# reads the reply). -Force (a compact he asked for himself, 30 s old): no wait. A failing call holds up no move.
-function Start-MoveHold([string]$Project, [string[]]$Marker, [string]$SessionId, [string]$Name, [switch]$Force) {
+# reads the reply). -Force (a compact he asked for himself, 30 s old): no wait. -ByWatcher (the go
+# answers an ask of the watcher): a talk at its end drops it ('ended'); the owner's own compact is never dropped. A failing call holds up no move.
+function Start-MoveHold([string]$Project, [string[]]$Marker, [string]$SessionId, [string]$Name, [switch]$Force, [switch]$ByWatcher) {
     $words = @('--project', $Project, 'handoff', 'stopping') + $Marker + @('--id', $SessionId, '--name', $Name)
     if ($Force) { $words += '--force' }
+    if ($ByWatcher) { $words += '--by-watcher' }
     $r = Invoke-Sessions $words
     if ($r.Code -ne 0) { Write-Log "WARN the hold before the move of $Name failed: $($r.Out -replace '\s+', ' ')"; return '' }
     if ($r.Out -cmatch '^wait \d+ (\w+)$') { return $Matches[1] }
@@ -4393,9 +4395,10 @@ function Invoke-TaskMove($X, $Mk) {
     }
     $forced = ($Mk.Kind -eq 'go' -and -not (Test-SessionAtRest $cur))
     # The owner's own compact, 30 s old, waits for nothing; any other waits until he has read the answer to his last message.
-    $askedByHim = $Mk.Kind -eq 'go' -and (Get-Age $Mk.GoAt) -ge $ReadyWarnSec -and -not (Test-WatcherAskedGo $Mk.AskKeys $Mk.GoAt)
+    $byWatcher = $Mk.Kind -eq 'go' -and (Test-WatcherAskedGo $Mk.AskKeys $Mk.GoAt)
+    $askedByHim = $Mk.Kind -eq 'go' -and (Get-Age $Mk.GoAt) -ge $ReadyWarnSec -and -not $byWatcher
     $marker = @('--session', $Mk.Id)
-    $why = Start-MoveHold $Mk.Project $marker $oldSid $name -Force:$askedByHim
+    $why = Start-MoveHold $Mk.Project $marker $oldSid $name -Force:$askedByHim -ByWatcher:$byWatcher
     if (-not $why -and -not $askedByHim) {
         $cur = Get-AgentsQuiet | Where-Object { $_.kind -eq 'background' -and [string]$_.id -ceq [string]$X.Entry.id -and $_.pid } | Select-Object -First 1
         if (-not (Test-MoveHoldGood $Mk.Project $marker $oldSid $(if ($cur) { Get-TaskMoveWhy $cur $Mk.Kind $name $Mk.GoAt $Mk.AskKeys } else { 'gone' }))) { $why = 'new message' }
