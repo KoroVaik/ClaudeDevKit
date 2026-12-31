@@ -269,6 +269,23 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         self.run_watch(1)
         self.assertEqual(1, len(self.wakes()), "not asked again in the same idle period")
 
+    # protects: Rule
+    def test_closed_talk_gets_no_move_ask_and_one_that_waits_for_his_yes_does(self):
+        # Owner, 2026-12-31: no compact of a talk that is over. A late yes on a cold cache costs more than the pause.
+        for case, text, asked in (("closed", "**Обговорення закрито:** рішення записано.", 0),
+                                  ("asked", "$\\color{D9A05B}{\\bullet}$ **Кінець розмови:** готово. Це все, що хотів обговорити?", 1)):
+            with self.subTest(case):
+                self.reset_wakes()
+                self.agents(lead="busy", task="idle")
+                self.registry_task()
+                self.task_chat(51)
+                self.task_transcript.write_text(json.dumps({"type": "assistant", "message": {"role": "assistant", "content": [
+                    {"type": "text", "text": text}]}}, ensure_ascii=False) + "\n", encoding="utf-8")
+                when = time.time() - 51 * 60
+                os.utime(self.task_transcript, (when, when))
+                log = self.run_watch(1)
+                self.assertEqual(asked, len(self.move_asked(log)), log)
+
     # protects: Bug
     def test_unsent_move_ask_lapses_when_the_session_works_after_it(self):
         # Bug: Zhratva «Discuss: Картка нового типу страви», 2026-12-15: an ask queued 13:38 UTC waited unsent while
