@@ -44,6 +44,7 @@ approved by the owner on 2026-11-19.
 | Schedule wakes for project sessions | Feature: a project's duty in its profile wakes the named session at a fixed time through the watcher, which checks the work was done. | Scheduled wakes for project sessions |
 | Push to main after the owner's yes | Feature: where main deploys, the Lead pushes to main only after the owner's «так», and a hook stops a push made by mistake. | - |
 | Claude updates news | Feature: the official Claude news is read every day, so agents work from current facts and the owner hears about the big updates. | - |
+| Find useful practice | A script looks through outside sources for each project that turned it on and brings the owner a rare checked idea as one push. | - |
 | One look for service lines | Feature: every fixed line an agent writes into the chat follows one template, «**<Мітка>:** <хто> - <що> (<час>)». | - |
 | The retro finds repeated work across sessions | Feature: the retro tells whether each change it made helped; the search for steps agents repeat is agreed and not built. | The retro finds patterns |
 | Session titles show open questions | Feature: a mark at the start of a session's title in the Claude app shows how many questions wait on the owner and whether the session works, sleeps or broke. | Session titles show state |

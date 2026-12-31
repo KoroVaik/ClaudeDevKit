@@ -2121,6 +2121,10 @@ def main(argv=None):
     for stream in (sys.stdout, sys.stderr):  # transcripts hold any language; a Windows console code page cannot
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    given = sys.argv[1:] if argv is None else argv
+    if given[:1] == ["practice"]:  # the regular search for useful practice, a tool of its own
+        import practice
+        return practice.main(given[1:])
     parser = argparse.ArgumentParser(prog="rules-kit")
     sub = parser.add_subparsers(dest="command", required=True)
     command = sub.add_parser("scan")

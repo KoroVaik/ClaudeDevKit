@@ -14,11 +14,16 @@ import check_docs  # noqa: E402  the documentation settings are validated by the
 import migrations  # noqa: E402  the migrations list is validated by the code that reads it
 import scheduled_wakes  # noqa: E402  the schedule lines are validated by the code that reads them
 import run_app  # noqa: E402  the run-app and stop-app lists are validated by the code that runs them
+sys.path.append(str(Path(__file__).resolve().parent.parent / "plugins" / RULES_PLUGIN / "scripts"))
+try:
+    import practice_sources  # the useful-practice section is validated by the code that reads it
+except ModuleNotFoundError:  # a marketplace without the rules plugin
+    practice_sources = None
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REFERENCE = re.compile(r"^([\w-]+):([\w.-]+)$")
 SEPARATOR = re.compile(r"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")
 BLOCK_SCALARS = {">", "|", ">-", "|-"}
-PROFILE_SECTIONS_SKIPPED = {"All agents", "Slots", "long commands", "memory", "schedule"}
+PROFILE_SECTIONS_SKIPPED = {"All agents", "Slots", "long commands", "memory", "schedule", "useful-practice"}
 CORE_HEADER = ["Slot", "What it must do"]
 EXTENSION_HEADER = ["Slot", "Skill"]
 # The long form: also the plugin-relative script of the slot's command and the data folder under ~/.claude/ (or `-`),
@@ -538,6 +543,8 @@ def check_profile(root, plugins, core_slots, profile, findings):
         findings.error(where, f"documentation section: {message}")
     for line in scheduled_wakes.parse(text)[1]:
         findings.error(where, f"schedule section: bad line: {line}")
+    for message in practice_sources.profile_errors(text) if practice_sources else []:
+        findings.error(where, f"useful-practice section: {message}")
     for heading in headings(text):
         if heading not in PROFILE_SECTIONS_SKIPPED and not role_exists(root, plugins, heading):
             findings.error(where, f"section '{heading}' names no agent or skill of a marketplace plugin")

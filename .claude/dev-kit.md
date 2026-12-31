@@ -39,6 +39,32 @@
   it again before the merge (`plugins/dev-kit/skills/project-lead/merge-checks.md`, "Deleted or renamed files"). Why: the merge that moved `plugins/pult` to `plugins/pc-kit` blocked every Bash, PowerShell and Write
   call in every session.
 
+## useful-practice
+
+| Setting | Value |
+|---|---|
+| every days | 7 |
+| topics | agents, algorithms |
+| question search | off |
+
+A personal set of Claude Code plugins for one developer with several projects on one Windows PC. It gives agents a process (plan, code, review, test,
+docs), many background sessions run by a "Lead" session, helper agents on cheaper models, sessions that message each other, a phone as the owner's main
+screen, a watcher that wakes sessions on events, hooks that enforce rules, a "retro" that finds rule problems in past transcripts and tests fixes by replay,
+a store of records of spend.
+
+GOAL NOW: the same quality of work for less of the weekly subscription limit. Pains: agents ignore or misread long rule texts; the cost of upkeep and of
+sessions with long contexts; proving that a rule change helped; choosing the model and effort per step; autonomous work with fewer questions; short messages
+the owner can read; UI design by agents.
+
+A gain: less of the weekly limit for the same work, fewer agent mistakes or fewer questions to the owner, shown by a measurement; or a ready tool for one of the pains.
+
+Has already: subagents on cheap models, handoffs between sessions, custom compaction, worktrees, reviewers, session dashboards, transcript analysis, spend
+tracking, a daily watch of the official Claude news.
+
+## schedule
+
+- L: ClaudeDevKit | every 60 min | run python C:/Users/korov/MyRepositories/ClaudeDevKit/plugins/rules-kit/scripts/practice.py due | Корисна знахідка, скіл rules-kit:useful-practice, "The Lead's part":
+
 ## long commands
 
 | Pattern | Why |

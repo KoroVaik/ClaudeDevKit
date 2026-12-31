@@ -32,13 +32,3 @@ Why: the measurement of 2026-12-30 ([findings](docs/findings/custom-compact-payb
 Cheapest test: the limit at 0.25 for one kind of session for a week, then the same query. Not measured so far: what was lost or read again after a compact.
 Verdict (2026-12-30): keep as an idea until the 150k floor has run for a week; then ask the owner.
 
-## Regular search for useful practice, for the plugins and for each project's domain
-
-What: a regular look at sites where people share how they work with Claude and AI, for what can be built into these plugins; and a mechanism any project can turn on to look the same way in its own domain
-(Zhratva: algorithms that learn a user's taste). A find worth his time comes as a phone push that opens a session, or a push alone.
-Why: the news watch reads almost only official Claude sources ([Claude updates news](docs/features/claude-updates-news.md)); other people's practice was looked at once, by hand ([similar plugins](docs/findings/similar-plugins.md)).
-Owner said (written down 2026-12-27 in MyLife, passed on 2026-12-31 to be kept, not built): «хотілося б, щоб проводився якийсь аналіз якихось сайтів чи ресурсів, де люди діляться своїми напрацюваннями по роботі з Клодом, АІшками в цілому [...] розробити такий
-механізм, щоб інші проєкти змогли підключити регулярний ресерч інформації по їхньому домену [...] мені будуть іноді приходити от такі пуш-повідомлення, що ось є така інтересна штука. Зайди, подивись. Я натискаю і відкривається чи там лід-сесія, чи якась, просто
-пуш-повідомлення приходить [...] Є така ідея. І можна її обговорити.»
-Cheapest test: one search by hand for these plugins and one for Zhratva's taste question; count the finds he calls useful before any schedule is built.
-Verdict (2026-12-31): agreed with the owner, the plan is [plans/discuss-useful-ideas.md](plans/discuss-useful-ideas.md), «What to build»; this entry goes away when it is built.

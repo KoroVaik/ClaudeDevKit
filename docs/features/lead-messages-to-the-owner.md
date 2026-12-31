@@ -160,7 +160,7 @@ A critical item (a session cannot go on without you, a session crashed, a risk t
 pushes once, when it appears, even before you answered the earlier ones ([Push fewer times](fewer-pushes.md)). A status
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
 event lines that need nothing. The exceptions: the reminder below, a big Claude update ([Claude updates news](claude-updates-news.md)),
-a push the watcher asks the Lead to send for it, and a project's own pushes: a project may name its own push kinds and its own status
+a find worth building ([Find useful practice](find-useful-practice.md); its question is shown at once, before older ones that are not urgent, also when it is about how the agents work: a named exception to the question rules of this file), a push the watcher asks the Lead to send for it, and a project's own pushes: a project may name its own push kinds and its own status
 sections in its profile; a section's lines come inside «Статуси сесій», after the session lines, each
 opening with the section's name. A push is one line under 200 characters in agent-kit's line template without bold, `Впала: «M: Кошик» (2 хв тому)` or
 `Чекає на тебе: «M: Каталог» - питання про видалення старих записів (10 хв)`; it is skipped while you look at the screen.

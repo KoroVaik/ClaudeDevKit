@@ -1,6 +1,6 @@
-"""One headless Claude call on the owner's subscription with no tools and no rules loaded: the text goes in through stdin, the
-answer comes back as text. Used by the scripts that need a small judgement with no session around it
-(`claude_benefits.py`, `retro_daily.py`)."""
+"""One headless Claude call on the owner's subscription with no rules loaded, and no tools unless asked for: the text goes in through
+stdin, the answer comes back as text. Used by the scripts that need a small judgement with no session around it
+(`claude_benefits.py`, `retro_daily.py`, `practice.py`)."""
 import json
 import os
 import secrets
@@ -10,9 +10,10 @@ from pathlib import Path
 import claude_path
 
 
-def ask(work, system, text, model="haiku", wait=90, effort=None):
+def ask(work, system, text, model="haiku", wait=90, effort=None, tools=(), read=()):
     """`(answer text, the reply's JSON object with its usage)`. `work`: the folder of the call's files, its own so that no
-    project's rules load there. Raises when the call fails, is refused or takes longer than `wait` seconds."""
+    project's rules load there. `tools`: the built-in tools it may use, allowed with no question (it works alone); file tools reach only
+    `work` and the folders of `read`. Raises when the call fails, is refused or takes longer than `wait` seconds."""
     claude = claude_path.find_claude()
     if not claude:
         raise OSError("no claude command found")
@@ -20,9 +21,14 @@ def ask(work, system, text, model="haiku", wait=90, effort=None):
     work.mkdir(parents=True, exist_ok=True)
     (work / "in.txt").write_text(text, encoding="utf-8")
     env = {name: value for name, value in os.environ.items() if name != "ANTHROPIC_API_KEY"}  # never a paid key
-    env["DISABLE_PROMPT_CACHING"] = "1"  # a single call reads no cache back, and writing one costs double
-    command = [claude, "-p", "--no-session-persistence", "--model", model, "--safe-mode", "--tools", "",
+    if not tools:
+        env["DISABLE_PROMPT_CACHING"] = "1"  # a single call reads no cache back, and writing one costs double
+    command = [claude, "-p", "--no-session-persistence", "--model", model, "--safe-mode", "--tools", ",".join(tools),
                "--output-format", "json"]
+    if "WebSearch" in tools:  # the file tools need no such line, and one would let them out of the folders
+        command += ["--allowedTools", "WebSearch"]
+    for folder in read:
+        command += ["--add-dir", str(folder)]
     if effort:
         command += ["--effort", effort]
     if len(system) > 6000 or "\n" in system:  # claude.cmd loses line breaks, and a command line has a limited length

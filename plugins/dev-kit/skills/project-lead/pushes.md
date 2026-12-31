@@ -21,7 +21,7 @@ each push with the sender's name: `Впала: «M: Кошик» (2 хв том�
 видалення старих записів (10 хв)`, `Зупинилась: «M: Оплата» - ризик: міграція зітре замовлення (5 хв тому)`. No «відкрий Lead» tail: tapping
 the push opens the Lead. A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: only urgent events reach the
 phone, so he need not open chats to check. The exceptions to both limits are the reminder push below and
-a push request of the Watcher ("Wake-up"), and the project's own push kinds below.
+a push request of the Watcher ("Wake-up"), a find of the find-practice slot (its skill, section «The Lead's part») and the project's own push kinds below.
 
 ## Reminder push
 
