@@ -1,4 +1,5 @@
 {
+  "0.1.2": {"kind": "routine", "date": "2026-12-31", "reason": "the page judge goes over every part of a shot: unclear, needless or cut at the edge must be fixed; a version with a new part is judged again"},
   "0.1.1": {"kind": "routine", "date": "2026-12-30", "reason": "one short fix of trifles after the last redraw, with no new judge"},
   "0.1.0": {"kind": "routine", "date": "2026-12-30", "reason": "first release: a designer that draws a page from its purpose in any session"}
 }
