@@ -14,7 +14,7 @@ TAIL_BYTES = 60_000
 MARK = "Compact notice hook:"
 BACK = (MARK + " this chat is about to be cleared by the custom compact, and your reply does not end with the notice as it must be now. The owner "
         "already saw the reply: do not repeat it. Send only this line (and what another hook asks for now, above it): {line}")
-END_NOTE = ("A reply that asks only whether the talk ends, or says it is closed or handed in, goes without the line: no compact comes then, "
+END_NOTE = ("A reply that asks only whether the talk ends, or says it is closed or handed in, goes without the line: no compact comes then (but one the owner asked for), "
             "and no handoff is saved for it.")
 SOON_NOTE = ("The custom compact of this chat comes by itself once this message is answered and read. Answer it here as usual{keep}. Work of more than about "
              "a minute is not started here: say in one line that you do it right after the compact. The very last line of the reply, "
