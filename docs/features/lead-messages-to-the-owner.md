@@ -115,12 +115,12 @@ question just leaves the window, with no confirmation line.
 
 Each line of «Статуси сесій» is the state first as a bold label in a list item («- **Працює:** «M: Тести» - прогін тестів (~15 хв)»,
 «- **Чекає на тебе:** «M: Імпорт» - питання про видалення»), then the session name exactly as the app shows it, in «», written as its link (`[«M: Назва»](<link>)`, never the bare address beside it; the link comes only from a command's output, and a made-up one is sent back once):
-`працює` (with the time left), `чекає на тебе` (with the reason after the name; only when its question is in the Lead's queue), `чекає` (a session waits more than a minute on
+`працює` (with the time left), `чекає на тебе` (with the reason after the name; only when its question is in the Lead's queue, or when a task session stands on Claude's own request to allow a command: «- **Чекає на тебе:** «M: Імпорт» - дозволити або відхилити команду», with no question added), `чекає` (a session waits more than a minute on
 something other than you, such as low memory or a retry timer; with the reason and the resume time: «- **Чекає:** «M: Імпорт меню» - не вистачило
 пам'яті для запуску (повтор о 14:30)»), `стоїть` («- **Стоїть:** «M: Кошик» - скінчився ліміт (до 14:00)» or «- **Стоїть:** «M: Кошик» -
 сесія впала»), `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
 message lists the sessions whose state changed, plus each `готово` one until you next write to the Lead.
-Sessions that wait on you in their own chat share one line with no reason, after «Ще працюють», «- **Відкриті розмови:** «Discuss: Меню»»; a talk's own title shows that it waits. With no question to you, no words of the message say that something waits on you.
+Sessions that wait on you in their own chat share one line with no reason, after «Ще працюють», «- **Відкриті розмови:** «Discuss: Меню»»; a talk's own title shows that it waits. With no question to you, no words of the message say that something waits on you, save that line on a command to allow.
 Why: owner, 2026-12-24, the app's yellow dot on «L: Job» with no question there: «давай тоді максимально мінімізуємо оцей
 хибне спрацювання». Claude puts that dot by the words of the last message, so it can still be wrong at times.
 Measured 2026-12-24 to 30 (five leads on this rule): 5 of 133 status messages with no question got the dot (4%), against 44 of 240
@@ -155,7 +155,7 @@ starts with a fixed kind word: every message between sessions starts with one wo
 list (`plugins/dev-kit/messages.md`), such as «ГОТОВО», «ПИТАННЯ» or «ВЛАСНИК ВІДПОВІВ».
 
 ### Critical items reach your phone
-A critical item (a session cannot go on without you, a session crashed, a risk to data or money; except a question for a blocked merge) also comes as a push to your phone (the phone side:
+A critical item (a session cannot go on without you, a session crashed, a risk to data or money; except a question for a blocked merge, and a command to allow, whose push [the watcher asks for](fewer-pushes.md)) also comes as a push to your phone (the phone side:
 [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md), step 7). Every critical item
 pushes once, when it appears, even before you answered the earlier ones ([Push fewer times](fewer-pushes.md)). A status
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
@@ -208,6 +208,7 @@ message of only such lines has no last line that counts questions.
 - New cards wait for you in «Перевірка» and no session stands on them: you see «**Можна зробити:** ...» in the status list, no question and no number for it in the
   title; once you answered the cards, the line is gone.
 - A task session crashes: you get it at once, also as a push to your phone.
+- A task session stands on Claude's request to allow a command: the Lead shows it as «чекає на тебе» with no question and sends no push of its own; once you allowed or refused it, the next message shows its real state.
 - A task session waits on your answer for 40 minutes: you get a reminder push from the Lead, another 5 hours later, then daily; a session waiting on the Lead pushes nothing. A «Discuss:», «Design:» or «Do:» session pushes itself, a quiet one first after 5 hours; the Lead pushes for it only if that push failed.
 - A second urgent question arrives while one already waits on you: it gets its own push.
 - A check needs a push on your phone: you get one ready line, one push starting «Тест» and one «**Тест пушу:** «Тест N» надіслано - прийшов? + або -»; with no answer in 10 minutes nobody asks about it again.

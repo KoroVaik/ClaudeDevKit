@@ -44,7 +44,8 @@ covered.
 Claude itself sometimes asks you to allow a command, in any mode. When a background session, or its helper, has stood on such a prompt for
 3 minutes, the watcher sends one push that names the session: «Чекає на тебе: «Discuss: Меню» - дозволь або відхили команду (5 хв)». At night it
 waits for the morning, and does not come if the prompt is over by then. The next prompt gets its own push. Meanwhile the talk sends no push of its own, its title shows `(1!)`
-([Session titles show open questions](session-titles-show-state.md)), and its Lead is told. A session you started yourself on the PC is left out: you see its prompt there.
+([Session titles show open questions](session-titles-show-state.md)), and its Lead is told: it shows a task session as «чекає на тебе» until the prompt is over
+([Lead messages](lead-messages-to-the-owner.md)) and sends no push of its own. A session you started yourself on the PC is left out: you see its prompt there.
 Why: owner, 2026-12-31, on a prompt that had stood for 8 hours of the night: «Перевір чого вилізло це». The title had shown that the session worked, and
 a push had asked for an answer nobody waited for.
 
@@ -55,7 +56,7 @@ on him after the night (owner, 2026-12-14: «зранку непогано не�
 
 ### Every critical item gets its own push
 Every critical item (a crash, an urgent question, a risk to data or money) gets its own Lead push, even before you
-answered the earlier one. The one exception: a question for a blocked merge brings no such push
+answered the earlier one. The exceptions: a command to allow has the watcher's push instead (above), and a question for a blocked merge brings no such push
 ([Lead messages](lead-messages-to-the-owner.md), «Critical items reach your phone»).
 Why: owner: «на кожну проблему свій пуш від ліда».
 

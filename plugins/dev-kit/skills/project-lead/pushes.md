@@ -7,9 +7,10 @@ skill's `SKILL.md`.
 ## Phone push
 
 Phone push: a critical item of the kinds in "Owner queue and critical items" also goes to the owner's phone with the
-PushNotification tool; the one exception is the Lead's urgent question for a blocked merge, whose critical-item
+PushNotification tool, with two exceptions: a session on a `held:` line, for which the Watcher asks for the push itself
+("Push request" below), and the Lead's urgent question for a blocked merge, whose critical-item
 push (its session's `чекає на тебе` included) is not sent (the owner approved only its display); the
-reminder push below stays as it is (a «Discuss:» session with a blocked merge pushes itself, the Lead only on its `ПУШ`). Every critical item pushes once, when it appears,
+reminder push below stays as it is (a «Discuss:» session with a blocked merge pushes itself, the Lead only on its `ПУШ`). Every other critical item pushes once, when it appears,
 even while the owner has not answered earlier ones (`docs/features/fewer-pushes.md` of the plugin repo; pushes stack per
 sending session on the phone), and a status line alone (`готово`, a
 usage-limit stop) never pushes, nor does anything else, save the exceptions below, project push kinds included (progress, merges, event lines that need
