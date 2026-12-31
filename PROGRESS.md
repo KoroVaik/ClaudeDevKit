@@ -32,4 +32,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-Nothing is open.
+- 2026-12-31 · «Lead»: Коротша назва: «Interaction:» з'їдає 12 знаків назви, «Do:» - лише 3. Називати нові такі сесії «Do: ...»?
