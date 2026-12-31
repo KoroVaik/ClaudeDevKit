@@ -21,7 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-31, 02:58 · «M: Пошук корисних ідей» (branch `c/useful-practice`): builds the regular search for useful practice, agreed with the owner in «Discuss: Пошук корисних ідей», still open ([plans/discuss-useful-ideas.md](plans/discuss-useful-ideas.md), «What to build»).
+- 2026-12-31, 02:58 · «M: Пошук корисних ідей» (branch `c/useful-practice`): builds the regular search for useful practice, agreed with the owner ([plans/discuss-useful-ideas.md](plans/discuss-useful-ideas.md), «What to build»).
 - 2026-12-31, 02:45 · «M: Розмір і частота компакту» (branch `c/compact-size`): the notice of a compact names the tokens in use (owner's request), and why a session fills up again within minutes after it.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
