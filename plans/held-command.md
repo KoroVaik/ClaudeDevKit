@@ -1,6 +1,6 @@
 # A command held for permission stops a session unseen
 
-Status: agreed as a defect 2026-12-31 (found by the Lead from the owner's phone shot), part 1 (the hook) in main; part 2 (the watcher) built, in checks; the Lead's rule on a `held:` line is open (below).
+Status: agreed as a defect 2026-12-31 (found by the Lead from the owner's phone shot), part 1 (the hook) in main; part 2 (the watcher) built and checked; the Lead's rule on a `held:` line is open (below).
 
 ## Owner's words
 
@@ -36,12 +36,15 @@ No live session of the owner is touched, and no test push reaches him.
 - Part 1: `windows-traps.py` moves such a body into a file, in plain shapes only (`movable`). Headless runs through the real hooks: the samples of 02:05:39Z and 10:31:31Z ran (folders swapped for absent ones); held or
   refused as before: a root child, two variables, a body that names `rm`, `xargs rm` with the list in the body.
 - The prompt of a session's own turn still times out after 2 minutes; a helper's does not (8 h 11 min).
-- For part 2, live probe (a background session, its helper's prompt): `claude agents --json` and `~/.claude/sessions/<pid>.json` give `status: waiting`, `waitingFor: permission prompt`; the job's `state.json` gives `tempo: blocked`,
+- For part 2, live probes (a session's own prompt, then a helper's): `claude agents --json` and `~/.claude/sessions/<pid>.json` give `status: waiting`, `waitingFor: permission prompt`; the job's `state.json` gives `tempo: blocked`,
   `needs: approve Bash: <command>`. The process entry's `statusUpdatedAt` is the start of the wait.
 
 - Part 2 built: `held_prompt.py` reads the state; `sessions.py check` gives the Lead `held: <name> | <id> | <N> min, approve Bash: <command>`; `Invoke-HeldPush` of the watcher pushes the owner once per prompt after 3 minutes (not at night);
   the title shows `(1!)` after a minute; a talk sends no push of its own meanwhile, nor when it said «Чекаю на тебе (0): нічого» while its helper works (that was the false push of 08:05).
 - A commit message in a heredoc (`git commit -F -`, `-m "$(cat <<'EOF'`) is moved too, also when it names `rm`: git only stores it.
+
+- Live check of part 2: a throwaway background session whose helper stood on a prompt was listed by `sessions.py held` (the push text) and by `check` (the Lead's line) at 3 minutes. The push itself went only in the tests (fake sender): no test push
+  reached the owner. Not checked: two helpers of one session on prompts at once (the second may get no push of its own, if Claude keeps one start time).
 
 ## Open: what the Lead does on a `held:` line
 
@@ -57,4 +60,4 @@ the push). Tests for both.
 
 ## Spend
 
-Spend: see the last line of the Manager's report.
+Spend: ~0.6% of the weekly limit, estimate; API: 0 USD.
