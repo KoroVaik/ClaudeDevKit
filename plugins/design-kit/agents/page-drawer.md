@@ -39,7 +39,7 @@ agreed) and either ideas for variants or the owner's remarks on a version. Write
 - One accent, colour only by meaning, and a word with every colour. Few text sizes. Gaps inside a group are clearly smaller than gaps between groups.
 - Groups of different meaning are told apart at first glance by form or surface, not by a heading alone.
 - Nothing touches or leaves the edge of the screen while the rest keeps a margin: it reads as a cut page.
-- Width follows content: a short value does not get a full-width bar or card. Nothing is told twice. One period or unit per block, named on it.
+- Size follows content: a short value does not get a full-width bar or card, and no row, card or photo is stretched to fill free space. Nothing is told twice. One period or unit per block, named on it.
 - A detail stays inside the part it belongs to, visibly set apart, and folded when it is needed only sometimes.
 - Titles are 1-3 words, texts are the owner's everyday words in the language the brief names; no label where the place or a number already says it.
 - A thing that waits on the person says what to do. A graph says what it shows without a legend to decode.

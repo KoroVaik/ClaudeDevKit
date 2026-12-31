@@ -31,10 +31,3 @@ What: an experiment with the fill limit at 0.25 of the window in place of 0.33, 
 Why: the measurement of 2026-12-30 ([findings](docs/findings/custom-compact-payback.md)), asked for by the owner. Its other result, no automatic compact under 150k, he agreed on 2026-12-30.
 Cheapest test: the limit at 0.25 for one kind of session for a week, then the same query. Not measured so far: what was lost or read again after a compact.
 Verdict (2026-12-30): keep as an idea until the 150k floor has run for a week; then ask the owner.
-
-
-## design-page: a request to improve keeps what he called good, and no block grows to fill free space
-
-What: in `design-page`, step 3, when the owner asks to improve a page without naming remarks («пробуй ще покращить»), the session first writes down what makes the page work (what he praised, what the idea rests on), and a judge's flaw is fixed without taking such a part away: it is made quieter or better, and a part that is dropped anyway is named to him. In `page-drawer`, "Drawing", next to «Width follows content»: height too - free space is never filled by stretching rows or cards.
-Why: Zhratva, 2026-12-31, the menu page. He called a version «Непогано» and asked to improve it; the session made a list of flaws and patched them one by one. The signs of empty places were taken out as clutter and the folded rows were stretched up to 150 px. His words: «Було якось очевидніше, коли були оці іконки», «якісь оці товстющі такі штуки», «втупу ліпиш все підряд».
-Cheapest test: give a judge the pair v15/2 and v19 of `~/.claude/design-kit/zhratva-menu` with the new text and see whether it fails v19 for the lost signs and the stretched rows.
