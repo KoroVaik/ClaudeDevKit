@@ -30,7 +30,7 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   last (the window itself in full, time now, once 4 or more messages stand after it), else the no-change line with the local time of its last real message (`unchanged_line.py`, shared with the Stop
   hook `lead-reply-form.py`, which checks the line the lead wrote).
 - `fill --over-only` prints only the sessions past the fill limit; `size --id ...` prints a session's
-  conversation size and window (the watcher's 0.7 push and its size log).
+  conversation size and window (the watcher's 0.7 push and its size log), and `limit=0.4` for a chat past the plain fill limit whose reload was heavy (`fill_limit`).
 - `state` prints each registered session as working, waiting, limited, finished, closed (no process yet, the watcher may respawn it) or gone with the gist of its last reply.
 - A record keeps its background job's short id (`job`); `check`, `state` and `watch` move a record whose session id no
   longer finds its job to the id the session list shows for that job, so a moved or refreshed Manager is neither reported

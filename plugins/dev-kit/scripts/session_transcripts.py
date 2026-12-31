@@ -5,7 +5,43 @@ import re
 from datetime import datetime
 
 USAGE_FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+MOVED_RE = re.compile(r"continue-work-in-another-context\b.*?\bload\b|/dev-kit:project-lead</command-name>.*?handoff:|/dev-kit:project-lead handoff:", re.S)
 CHUNK = 256 * 1024  # bytes read at once from the end of a transcript
+
+
+def reload_size(path, calls):
+    """The context at answer number `calls` of a chat that a move began (its first message loads a handoff), else None: no
+    move, fewer answers yet, or the start cannot be read. Side chains are skipped, a message of several rows counts once."""
+    seen, moved = set(), False
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            for raw in handle:
+                if '"user"' not in raw and '"usage"' not in raw:
+                    continue
+                try:
+                    entry = json.loads(raw)
+                except ValueError:
+                    continue
+                if not isinstance(entry, dict) or entry.get("isSidechain"):
+                    continue
+                message = entry.get("message")
+                if not isinstance(message, dict):
+                    continue
+                if entry.get("type") == "user" and not seen:
+                    moved = moved or bool(MOVED_RE.search(json.dumps(message.get("content"), ensure_ascii=False)))
+                usage = message.get("usage")
+                if entry.get("type") != "assistant" or not isinstance(usage, dict):
+                    continue
+                if not moved:
+                    return None
+                tokens = sum(int(usage.get(field) or 0) for field in USAGE_FIELDS)
+                if tokens > 0:
+                    seen.add(message.get("id") or entry.get("uuid") or len(seen))
+                    if len(seen) == calls:
+                        return tokens
+    except (OSError, TypeError, ValueError):
+        return None
+    return None
 
 
 def last_usage(path):

@@ -68,7 +68,7 @@ writes its handoff and is paused ("A paused session"), but only when its convers
 growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. A session that holds
 under 150 thousand tokens is not asked either: it goes cold with no notes and no pause. Why: of 27 such compacts 5 paid back, over 200
 thousand nearly all did ([measured](../findings/custom-compact-payback.md)); owner, 2026-12-30: «1 так». The floor does not touch a compact the owner or a
-lead asks for, the limit of a third of the context, or the notes before the super saving mode closes a session. An ask
+lead asks for, the limit of the context below, or the notes before the super saving mode closes a session. An ask
 not yet delivered is dropped once the session works again (the owner talks with it), so it is never moved mid-talk. A session of a
 `## schedule` slot is paused the same way, outside its slot's work ([schedule wakes](scheduled-wakes.md)). PC Service
 is never moved: Claude Code's built-in auto compact keeps it short instead, since its server starts with
@@ -81,7 +81,11 @@ session"). Owner, 2026-12-15: «я не хочу
 щоб мені треба було думати про те, як воно там чиститься, все має бути автоматично».
 The idle clock counts from the last transcript row's time, not the file's write time, which may move later with no new
 turn.
-A «Discuss:», «Design:» or «Interaction:» session whose context passes a third of its window is told so itself, not
+The limit is a third of the window. A chat that already holds over 200 thousand tokens after its first 20 answers since a move, because its work needs much code
+in view, has 40% instead; a script counts it, and when it cannot, a third stands. It is a trial. Why: owner, 2026-12-31: «цій сесії здається надто
+часто компакт робиться»; at a third such a chat was moved again after about 40 answers, at 40% after about 69 for no more of the weekly limit
+([measured](../findings/custom-compact-payback.md)).
+A «Discuss:», «Design:» or «Interaction:» session whose context passes its limit is told so itself, not
 while the owner talks in it, and again after 10% of the window more if it did not move; it starts no new helper and moves at once when its turn is over, with no pause; its Lead gets no message about it. A Manager past
 the same limit is told itself to save its notes at the next step's end and to send its Lead the file's name; the Lead is
 woken only by that answer and starts a fresh one. Why: retro findings of 2026-12-10 and 2026-12-24: the Lead only passed
@@ -131,7 +135,7 @@ is there; the same after a forced move, for the messages it carried:
 
 Why: owner, 2026-12-24: «Сесія проігнорувала питання після автокомпакта»: its first text was only a status line. With no message and no new data there is
 no new start. A due reminder push still comes, and does not wake the paused session. A compact you ask for, and one of a session
-past a third of its context, goes on at once. If the clear fails, the message is answered in the old chat; a move that did not come in 5 minutes frees the kept message there by itself. While the Watcher does not run (no sign of life for 10 minutes; it gives one every round, also a quiet one), or while everything
+past the limit of its context, goes on at once. If the clear fails, the message is answered in the old chat; a move that did not come in 5 minutes frees the kept message there by itself. While the Watcher does not run (no sign of life for 10 minutes; it gives one every round, also a quiet one), or while everything
 automatic is stopped and the session is not one you keep reachable, your message is simply answered in the old chat.
 Why: owner, 2026-12-20 and 2026-12-24: the new session cost tokens to start and went cold again before he wrote («після clear
 нічого не відбувалося. І чекалось, поки я щось напишу»; «Мені треба щоб в сесії була інфа про останню розмову»; the capitals:
@@ -158,8 +162,9 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A session whose turn is over and that only keeps a server running gets no 50-minute ask, but its go moves it like an idle one; its fresh context names that server.
 - A session with a running helper is not moved on a watcher's ask; after 15 minutes its Lead gets one line about it.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
-- A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice.
-- A Manager passes a third of its context: it saves its notes and its Lead gets one letter with the file's name, then starts the fresh one.
+- A «Discuss:», «Design:» or «Interaction:» session passes the limit of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice.
+- A chat that holds 230 thousand tokens after its first 20 answers since a move is asked to move at 40% of its window; one that holds 150 thousand, or a new session, at a third.
+- A Manager passes the limit of its context: it saves its notes and its Lead gets one letter with the file's name, then starts the fresh one.
 - Every reply between the decision to compact and the compact ends with the notice, a reply without it is sent back by a hook.
 - You write after the notice: you get one answer, it stays at least 20 seconds, and the new chat knows both.
 - You write while the chat is being cleared: the new chat quotes and answers your message.

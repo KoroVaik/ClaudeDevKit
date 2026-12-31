@@ -172,7 +172,8 @@ finished, fill and missed write `delivered.json` next to the registry (`{id: {ki
 it prints `marked <kind> <id>` (`marked restart -`, `marked handoff -`). `check` leaves out what is marked.
 
 `size --id <full session id> ...` prints `<id> | <tokens> | <window> | <model>` for each id that has a transcript (the
-tokens as `fill`; 0 and the default window when it has no usage), no registry and no session list. With `--wakes
+tokens as `fill`; 0 and the default window when it has no usage; at the end ` | limit=0.4` when the chat past the plain limit has the
+higher one, see fill_limit), no registry and no session list. With `--wakes
 <state file>` (json id -> byte offset in the transcript) it reads each transcript from the stored offset and appends
 ` | owner=N peer=N notify=N | units=U`: the turn starts since (owner: a user entry with text and no `origin`, or a
 human one; peer: `origin.kind` peer; notify: any other user entry with text, a task notification or a meta note) and the
@@ -407,7 +408,7 @@ import report_clock  # noqa: E402  the due time of a Manager's next progress rep
 from release_marks import RELEASES, local_day, read_releases, version_key  # noqa: E402
 from session_transcripts import (CHUNK, assistant_text, complete_end, counts_as_end, cut_by_exit, delivers,  # noqa: E402,F401
                                  is_error_notice, is_limit_notice, is_task_notification, last_counted, last_reply,
-                                 last_reply_timestamp, last_timestamp, last_usage, message_text, notice_key,
+                                 last_reply_timestamp, last_timestamp, last_usage, message_text, notice_key, reload_size,
                                  read_new_lines, tail_entries, turn_kind)
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import unchanged_line  # noqa: E402  the forced line «**Без змін:** з HH:MM» or «**Чекаю на тебе:** ...»
@@ -444,6 +445,9 @@ STALE_KEEP_DAYS = 7
 CLOSED = "check-closed.json"  # id -> epoch when `check` first saw the session closed (the grace spans calls)
 DELIVERED = "delivered.json"  # id -> {kind: key} of the gone, finished and fill events already delivered
 FILL_LIMIT = 0.33  # a third of the window: past it a long session costs more than a fresh one (owner, 2026-11-23)
+# A chat whose reload after a move is heavy gets more room: at a third it was moved again after some 40 calls, at no smaller cost
+# (docs/findings/custom-compact-payback.md, a trial since 2026-12-31).
+HEAVY_LIMIT, HEAVY_CALLS, HEAVY_TOKENS = 0.40, 20, 200_000
 FILL_GROW = 0.10  # a session told of its fill is told again after this much more of the window ($FillGrow of the watcher)
 MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed")
 NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ", "ГОТОВО")  # the last message sent was one of these: an idle wait is
@@ -1137,6 +1141,15 @@ def window_for(model):
     return DEFAULT_WINDOW
 
 
+def fill_limit(transcript, tokens, window, limit=FILL_LIMIT):
+    """The share of the window at which this chat is to move: HEAVY_LIMIT when it held over HEAVY_TOKENS at its answer number
+    HEAVY_CALLS after a move, else `limit`; a limit other than the default stands. The chat's start is read only past `limit`."""
+    if limit != FILL_LIMIT or tokens < limit * window:
+        return limit
+    loaded = reload_size(transcript, HEAVY_CALLS)
+    return HEAVY_LIMIT if loaded is not None and loaded > HEAVY_TOKENS else limit
+
+
 def cmd_fill_self(args):
     own = args.self or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
     if not own:
@@ -1151,7 +1164,7 @@ def cmd_fill_self(args):
     tokens, model = usage
     window = args.window or window_for(model)
     percent = tokens / window
-    flag = " OVER" if percent >= args.limit else ""
+    flag = " OVER" if percent >= fill_limit(transcript, tokens, window, args.limit) else ""
     if flag or not args.over_only:
         print(f"self | {own} | {tokens} tokens | window {window} | {percent:.0%}{flag}")
     return 0
@@ -1196,7 +1209,7 @@ def cmd_fill(args, path, records):
         tokens, model = usage
         window = args.window or window_for(model)
         percent = tokens / window
-        flag = " OVER" if percent >= args.limit else ""
+        flag = " OVER" if percent >= fill_limit(transcript, tokens, window, args.limit) else ""
         if args.over_only and not flag:
             continue
         print(f"{record['name']} | {record['id']} | {tokens} tokens | window {window} | {percent:.0%}{flag}")
@@ -2585,7 +2598,8 @@ def cmd_check(args, path, records):
             continue
         window = window_for(usage[1])
         marks = delivered.get(wanted)
-        due, low = fill_due(marks.get("fill") if isinstance(marks, dict) else None, usage[0], window, args.fill_limit)
+        due, low = fill_due(marks.get("fill") if isinstance(marks, dict) else None, usage[0], window,
+                            fill_limit(transcript, usage[0], window, args.fill_limit))
         if low is not None:
             lowered[wanted] = f"fill:{low}"
         if due:
@@ -2702,6 +2716,9 @@ def cmd_size(args, path, records):
                 live("size_state", session=wanted, offset_from=offsets.get(wanted), offset_to=end, tokens=tokens,
                      window=window_for(model), model=model or None, owner=counts["owner"], peer=counts["peer"],
                      notify=counts["notify"], units=round(units), first=True if offsets.get(wanted) is None else None)
+        limit = fill_limit(transcript, tokens, window_for(model))
+        if limit != FILL_LIMIT:
+            line += f" | limit={limit}"
         print(line)
     if args.wakes and saved != offsets:
         write_map(Path(args.wakes), saved)

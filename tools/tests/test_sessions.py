@@ -125,6 +125,32 @@ class SessionsTestCase(unittest.TestCase):
         self.transcript("a1", [self.assistant(0, 0, 68000)])
         self.assertIn("OVER", self.run_main("fill")[1])
 
+    # protects: Rule
+    def test_a_chat_with_a_heavy_reload_has_more_room(self):
+        # Owner, 2026-12-31: a session whose work needs much code in view was compacted again and again.
+        def chat(first, at_20, now, answers=25):
+            rows = [{"type": "user", "message": {"content": first}}]
+            for number in range(1, answers + 1):
+                row = self.assistant(0, 0, at_20 if number <= 20 else now, model="claude-opus-5-6")
+                row["message"]["id"] = f"m{number}"
+                rows += [row, row]  # one answer stands in several rows
+            rows.append({**self.assistant(0, 0, 999000, model="claude-opus-5-6"), "isSidechain": True})
+            self.transcript("a1", rows)
+        load = "<command-message>x</command-message>\n<command-name>/continue-work-in-another-context</command-name>\n<command-args>load h.md</command-args>"
+        lead = "<command-name>/dev-kit:project-lead</command-name>\n<command-args>handoff: h.md</command-args>"
+        self.add("a1")
+        for first, at_20, now, answers, over in (
+                (load, 214000, 390000, 25, False), (load, 214000, 400000, 25, True), (lead, 214000, 390000, 25, False),
+                ("/continue-work-in-another-context load h.md", 214000, 390000, 25, False),
+                (load, 200000, 340000, 25, True), ("нова робота", 214000, 340000, 25, True), (load, 340000, 340000, 19, True)):
+            with self.subTest(first=first[-20:], at_20=at_20, now=now, answers=answers):
+                chat(first, at_20, now, answers)
+                self.assertEqual(over, "OVER" in self.run_main("fill")[1])
+                self.assertEqual(over, "OVER" in self.run_main("fill", "--self", "a1")[1])
+                self.assertEqual(not over or now == 400000, " | limit=0.4" in self.run_main("size", "--id", "a1")[1])
+        chat(load, 214000, 340000)
+        self.assertIn("OVER", self.run_main("fill", "--limit", "0.3")[1], "a limit given by hand stands")
+
     def test_fill_one_million_model(self):
         self.add("a1")
         self.transcript("a1", [self.assistant(0, 0, 300000, model="claude-opus-4-6[1m]")])

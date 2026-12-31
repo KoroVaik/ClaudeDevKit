@@ -94,7 +94,7 @@ agent-kit restarts no lead. Why: owner, 2026-11-23: updates restarted the leads 
 in the middle of talks; he asked to tell critical updates apart and hold the rest for the next day, not in the middle
 of a talk.
 
-### A lead past a third of its context moves by a custom compact
+### A lead past the limit of its context moves by a custom compact
 When and how a lead moves, and what happens when a move breaks off: [The Lead keeps running](lead-keeps-running.md), «The
 Lead moves itself by a custom compact».
 

@@ -57,6 +57,13 @@ class WatchServersFillTest(WatchServersWakeHarness):
         self.assertEqual([], self.fill_asked(log))
 
     # protects: Rule
+    def test_lead_with_a_heavy_reload_is_told_at_the_limit_that_size_names(self):
+        for tokens, told in ((390000, 0), (405000, 1)):
+            (self.bin / "size.txt").write_text(f"{LEAD_SID} | {tokens} | 1000000 | claude-opus-5-6 | limit=0.4\n", encoding="utf-8")
+            log = self.run_watch(1)
+            self.assertEqual(told, len(self.fill_wakes()), log)
+
+    # protects: Rule
     def test_task_session_past_a_third_gets_no_fill_line(self):
         self.registry_task()
         self.sizes(TASK, 600000)

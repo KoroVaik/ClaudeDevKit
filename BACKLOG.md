@@ -93,3 +93,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live (pc-kit 0.1.132 or later), at the next real growth of Unity with sessions open: `memory.log` has a TRIMMED line with the memory free before and after, and `daemon.log`
   has no `bg retire ... [low memory` line in that minute. Tried so far only on a throwaway process and in a replay; how much real sessions give back was assumed (0.5-0.9 GB).
   [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)
+- [ ] Check the trial limit of 40% for chats with a heavy reload after 10 compacts of such chats (dev-kit 0.1.389 or later): the cost per call and the calls between compacts against those at 33%
+  ([the finding](docs/findings/custom-compact-payback.md)), the owner's remarks on them and their mistakes. Worse: back to 33% (`HEAVY_LIMIT` in `sessions.py`). [Catch wasted work](docs/features/catch-wasted-work.md)

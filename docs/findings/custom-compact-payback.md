@@ -49,5 +49,6 @@ file's name). Asked by the owner's remark that «Interaction: Розробка �
 
 - Claim: 33% is right for most sessions; for one that holds over 200k after its first 20 calls, 45% costs no more and gives about twice the calls between compacts.
   With the reload taken as 10 or 30 calls the first row at 45% reads 0.96 and 0.82, the last 1.15 and 1.10: the order holds.
+- Decided 2026-12-31: 40% for such chats, as a trial: the same cost, and less of what is not measured. The check stands in [the backlog](../../BACKLOG.md).
 - Weak spots: a model, not a trial; growth beyond 33% is taken as before it; the units are the weights above; whether a session works worse with
   450 thousand tokens in view is not measured; a wake after the cache expired costs more in a larger context.

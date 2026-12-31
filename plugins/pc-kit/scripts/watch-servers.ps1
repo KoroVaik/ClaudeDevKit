@@ -336,7 +336,7 @@
 #   no PushNotification call, which the error message above did not cure, is lost, so its lines go to the phone
 #   (WAKE-FALLBACK); a plain end drops it.
 # - FILL ask: the size check (Invoke-SizeCheck, Invoke-FillAsk) queues a lead event line (Add-WakeLine, kind fillself:
-#   held while the owner talks, retried like events, dropped from the queue when the lead moves) with `$FillLine` to a live lead (not a task session, not PC Service) whose context reached $FillLimit (0.33) of its window
+#   held while the owner talks, retried like events, dropped from the queue when the lead moves) with `$FillLine` to a live lead (not a task session, not PC Service) whose context reached $FillLimit (0.33; 0.40 for a heavy chat, which `sessions.py size` names by `limit=`) of its window
 #   and that has no handoff marker (`handoff status` none): once, and again after $FillGrow (0.10) of the window more, or past
 #   the limit anew after a compaction (Test-FillDue; wake-state.json FillAsked: session id -> epoch, FillTokens: -> its lowest
 #   size since; ids no longer live are dropped, a move gives a new id). For the sessions below `check` keeps the same rule. Logged FILL-ASKED <name> <id> <tokens>. The lead then
@@ -360,7 +360,7 @@
 #   anew for the new session id. Not woken for a move, fill, handoff or restart ask. A woken marker that still stands after
 #   $PauseHoldSec s is a move that failed or never began: a live session with no other message on its way gets one
 #   message ($UnmovedLine, cause unmoved), so dev-kit's hook gives it the kept messages in its old chat (Invoke-Unmoved).
-# - A lead whose context is a third full saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
+# - A lead whose context reached that limit saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
 #   [--go]`, handoff.json next to its registry; the project-lead skill's "Restart the Lead"). A pass after its version check
 #   each round (Invoke-HandoffCheck; not with -Once, not while the hold file or a full start runs, not while NO-BANS
 #   blocks that lead) reads `handoff status` for each live lead: none (the in-memory marks of that lead are dropped) or
@@ -611,16 +611,16 @@ $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. 
 # A lead whose context reaches this share of its window is told to save a handoff, again after $FillGrow more ($FillLine,
 # Invoke-SizeCheck), so its move no longer waits for the lead's own `dev-kit-sessions fill --self` (owner, 2026-11-23:
 # past a third a long session costs more than a fresh one). {0}: percent, {1}: window, {P}: as in $MoveLine.
-$FillLimit = 0.33
+$FillLimit = 0.33  # a chat with a heavy reload has a higher one: fill_limit of sessions.py, given by `size` as `limit=`
 $FillGrow = 0.10  # as FILL_GROW of sessions.py
-$FillLine = 'FILL self: your context passed a third of its window ({0}% of {1}). Do "Restart the Lead" step 1 now with no OVER needed: continue-work-in-another-context save, then dev-kit-sessions{P} handoff save --file <its file name> (no --go); the watcher moves you when quiet or sends handoff requested.'
+$FillLine = 'FILL self: your context passed the fill limit of its window ({0}% of {1}). Do "Restart the Lead" step 1 now with no OVER needed: continue-work-in-another-context save, then dev-kit-sessions{P} handoff save --file <its file name> (no --go); the watcher moves you when quiet or sends handoff requested.'
 # The same for a session the owner talks in ($TalkNamePattern, autostart-lib.ps1), which moves by its own marker. {0}: `<percent> of <window>`; {P}, {S}: as in $MoveLine.
-$TalkFillLine = 'FILL self: your context passed a third of its window ({0}). Start no new helper or run; once none runs (leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Your Lead is not told of this line.'
+$TalkFillLine = 'FILL self: your context passed the fill limit of its window ({0}). Start no new helper or run; once none runs (leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Your Lead is not told of this line.'
 # The same for a Manager (its prefixes: MANAGER_PREFIXES there), which its lead replaces by a fresh one: the save order the
 # lead wrote by hand before (dev-kit:project-lead, restarts.md, "Refresh an overfull Manager"). No `handoff save`: that
 # marker would make the watcher move the session itself. {0}: `<percent> of <window>`.
 $ManagerNamePattern = '^(M|C):'
-$ManagerFillLine = 'FILL save: your context passed a third of its window ({0}). If you sent ГОТОВО and nothing is left for you (no review of your screen going on, no branch sent back), do nothing. This stands for your Lead''s order: at the nearest checkpoint between steps (never mid-step) commit your work, run continue-work-in-another-context save, send your Lead by SendMessage "ВІДПОВІДЬ - контекст заповнений, handoff: <its file name>" and end the turn. Do not run dev-kit-sessions handoff save. Your Lead then starts a fresh Manager from that file in this worktree.'
+$ManagerFillLine = 'FILL save: your context passed the fill limit of its window ({0}). If you sent ГОТОВО and nothing is left for you (no review of your screen going on, no branch sent back), do nothing. This stands for your Lead''s order: at the nearest checkpoint between steps (never mid-step) commit your work, run continue-work-in-another-context save, send your Lead by SendMessage "ВІДПОВІДЬ - контекст заповнений, handoff: <its file name>" and end the turn. Do not run dev-kit-sessions handoff save. Your Lead then starts a fresh Manager from that file in this worktree.'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
@@ -2705,9 +2705,9 @@ function Invoke-FillAsk($Targets, [string]$Name, [string]$SessionId, [int64]$Tok
 
 # Whether the fill ask of a session of this size is due: never asked, grown by $FillGrow of the window since the last ask, or
 # past the limit anew after a compaction. The size kept is the lowest since the ask (the rule of fill_due in sessions.py).
-function Test-FillDue([string]$SessionId, [int64]$Tokens, [int64]$Window) {
+function Test-FillDue([string]$SessionId, [int64]$Tokens, [int64]$Window, [double]$Share = $FillLimit) {
     if ($Window -le 0) { return $false }
-    $limit = $FillLimit * $Window
+    $limit = $Share * $Window
     if (-not $wakeState.FillAsked.ContainsKey($SessionId)) { return $Tokens -ge $limit }
     $low = if ($wakeState.FillTokens.ContainsKey($SessionId)) { [double]$wakeState.FillTokens[$SessionId] } else { $limit }
     if ($Tokens -lt $low) { $wakeState.FillTokens[$SessionId] = [double]$Tokens; Save-WakeState; return $false }
@@ -2757,7 +2757,9 @@ function Invoke-SizeCheck($Targets) {
             Write-Log "PUSH-SIZE $name $sid $tokens"
             $due += , @($name, [Math]::Round($tokens / 1000))
         }
-        if (Test-FillDue $sid $tokens $window) { Invoke-FillAsk $Targets $name $sid $tokens $window }
+        $share = $FillLimit
+        if ($line -match ' \| limit=(0\.\d+)\s*$') { $share = [double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture) }
+        if (Test-FillDue $sid $tokens $window $share) { Invoke-FillAsk $Targets $name $sid $tokens $window }
     }
     if (-not $due.Count) { return }
     $item = New-WakeItem 'phone' 'phone' 'size'

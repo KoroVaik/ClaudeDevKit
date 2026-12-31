@@ -24,7 +24,7 @@ Why: owner, 2026-11-20: the Lead and PC Service were woken every 2 hours only to
 ([measured](../findings/idle-wake-cost.md); [Claude facts](../../plugins/dev-kit/claude-facts.md), "The host kills a
 background Bash run after 2 hours"). An hourly keep-warm ping held the Lead's cache warm until 2026-12-04; owner, that day
 ([Messages between sessions through a mailbox](session-mailbox.md)): it filled the chat with no-change lines overnight, and since
-the Lead moves itself at a third of its window, one move costs less than a ping every hour
+the Lead moves itself at the limit of its context, one move costs less than a ping every hour
 ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
 What "grew" means: [Catch wasted work](catch-wasted-work.md), «Moving by a custom compact». Why: owner, 2026-11-30, «Ну окей» to that rule (a flat 100k floor would never skip, since a fresh Lead is
 about 120k); the purpose kept: a move while the cache is warm makes a later cold wake cheap.
@@ -39,7 +39,7 @@ and costs the Lead and every task session a turn. Your own message typed during 
 2026-11-23: «не губиться, я перевіряв»).
 
 ### The Lead moves itself by a custom compact
-When the Lead's own context is a third full, the watcher tells it so (again after 10% of the window more) and the Lead saves its notes and the watcher moves it by a custom compact, the
+When the Lead's own context is a third full (40% after a heavy reload: [Catch wasted work](catch-wasted-work.md), «Moving by a custom compact»), the watcher tells it so (again after 10% of the window more) and the Lead saves its notes and the watcher moves it by a custom compact, the
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
 silently; when the Lead is in a talk with you, it writes «Компакт: 345 тис. токенів (30 с)», the size of its context now, at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
@@ -61,12 +61,12 @@ plugin itself tells which update needs it: the agent that releases it marks it. 
 is restarted the old way.
 Why: owner, 2026-11-26: after an update renamed the session
 prefixes, a resumed Lead still used the old ones; small fixes come all the time and must not start a Lead from scratch.
-Weak spot accepted: a forgotten mark gives the plain restart. The move limit stays a third (owner «Так», 2026-11-26):
+Weak spot accepted: a forgotten mark gives the plain restart. The move limit is not lowered (owner «Так», 2026-11-26):
 the Lead mixed up names at about a fifth of its context, so a lower limit would not have helped.
 
 ## Acceptance criteria
 - A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself; a repeat that does reach the Lead twice is handled once.
-- The Lead's context is a third full: it moves by a custom compact with no question to you and no push; in a talk with you it warns 30 seconds ahead, with the size of its context.
+- The Lead's context reaches its limit: it moves by a custom compact with no question to you and no push; in a talk with you it warns 30 seconds ahead, with the size of its context.
 - Nothing needs the Lead for a long time: 50 minutes after its own last work (a message held back meanwhile does not restart the count) it gets at most one кастомний компакт per stretch of growth (none under 150 thousand tokens), which starts only with the next message, letter or event; never an hourly ping, also while a task session works.
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
 
