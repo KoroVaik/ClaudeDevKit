@@ -37,4 +37,5 @@ Part 1: tests pass and a real or replayed notice of each kind shows the right fi
 - Part 1 built: `compact_talk.sized` and `is_notice` (the hook gives the figure; up to 50 thousand off is let through), `dev-kit-sessions handoff line` for a Lead's own line. The rule edit is approved.
 - Part 2 measured: [the finding](../docs/findings/custom-compact-payback.md), "Why some sessions compact too often". The cause is new reading of code by the session itself; repeats are 29% of it, and a better handoff could spare about 15
   thousand tokens a chat at most (not proved, so not built). Sending the reading to a helper cannot be replayed: agent-kit's rule already asks it over 100 lines, and the session did not follow it.
-- Proposed: a session that holds over 200 thousand tokens after its first 20 calls since a move gets the limit 45% in place of 33%. Waits for the Lead's yes (a raised limit).
+- Proposed: a session that holds over 200 thousand tokens after its first 20 calls since a move gets the limit 45% in place of 33%. The Lead said yes to 40%, as a trial (2026-12-31); it comes on the branch `c/compact-size-2`.
+- Spend: ~0.2% of the weekly limit, estimate; API: 0 USD.
