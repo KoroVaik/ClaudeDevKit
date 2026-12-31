@@ -88,7 +88,7 @@ in view, has 40% instead; a script counts it, and when it cannot, a third stands
 A «Discuss:», «Design:» or «Interaction:» session whose context passes its limit is told so itself, not
 while the owner talks in it, and again after 10% of the window more if it did not move; it starts no new helper and moves at once when its turn is over, with no pause; its Lead gets no message about it. A Manager past
 the same limit is told itself to save its notes at the next step's end and to send its Lead the file's name; the Lead is
-woken only by that answer and starts a fresh one. Why: retro findings of 2026-12-10 and 2026-12-24: the Lead only passed
+woken only by that answer and starts a fresh one. A talk at its end gets no such notice ("A compact in a talk"). Why: retro findings of 2026-12-10 and 2026-12-24: the Lead only passed
 the notice on, or wrote the same order by hand; of 2026-12-30: a session told only once was compacted again and again for a day.
 A move the owner asked for does not wait for an idle session: about 30 seconds after the go a busy session is stopped and
 moved, and the new one gets his later messages word for word.
@@ -116,6 +116,11 @@ the notice is answered at once in the old chat (a Lead keeps its own line: [The 
 length), and the new chat gets your message and the answer word for word. A message that comes while the chat is being cleared is
 answered in the new chat, quoted, as after a pause. A question that was open is asked again there in full. A compact you asked for
 yourself does not wait for the reading.
+A talk at its end is not compacted: when its only open question is whether it ends («Це все, що хотів обговорити?», «Закриваємо?»), when it is
+closed, or when a Manager handed in its whole work, the limit of the context is not told, and a notice or an own go given before that is dropped. A script reads
+this from the last reply. Your next message, or an order of the Lead, puts the usual limit back. A compact you asked for still comes. A
+talk that waits for your yes 50 minutes is still paused, since a late yes on an expired cache costs more than the pause; a closed one is
+not ([measured](../findings/custom-compact-payback.md)). Why: owner, 2026-12-31: «Компактить немає сенсу вже дефакто завершену розмову».
 Why: owner, 2026-12-30: «ми можемо просто писати в кінці кожного повідомлення, що зараз буде компакт, типу, бо в тому моменті він тупо
 зверху був цей надпис, я не побачив і почав писати свій промпт»; «Як на мене, автоматичний компакт непогана штука, на що чекати
 40 секунд»: an answer in the old chat comes sooner than one after the compact.
@@ -167,6 +172,8 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A Manager passes the limit of its context: it saves its notes and its Lead gets one letter with the file's name, then starts the fresh one.
 - Every reply between the decision to compact and the compact ends with the notice, a reply without it is sent back by a hook.
 - You write after the notice: you get one answer, it stays at least 20 seconds, and the new chat knows both.
+- A talk past its limit whose one open question is «Це все, що хотів обговорити?» is not compacted; you write new work instead of a yes: it gets the notice again.
+- A closed talk, or a Manager that waits only for its merge, gets neither the notice at the limit nor the 50-minute ask.
 - You write while the chat is being cleared: the new chat quotes and answers your message.
 - PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`, and no other server or lead does.
 
