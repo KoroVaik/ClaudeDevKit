@@ -104,3 +104,4 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
 - A side find for Zhratva: the last pick of a tournament deletes the saved picks (`LunchTournament.cs:125-137`), so the test in its new idea must rebuild the pairs from the ranking (28 of 36). To pass on.
 - What it says of the design: feeds pay for ClaudeDevKit. For a narrow project a month of feeds gave nothing, the search by its own question gave one find: there the question search goes first, the feeds are read rarely. The project check is what keeps pushes rare: of 45
   good-looking titles 3 were left.
+- 2026-12-31, «Так» to switching the grey hints off: `"promptSuggestionEnabled": false` is in his `C:/Users/korov/.claude/settings.json`. The effect on the limit is not measured.
