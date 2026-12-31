@@ -53,3 +53,5 @@ Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News searc
   A channel's owner can switch the page off (said by scraper vendors, not checked).
 - The session's view: no token. A user's Telegram session gives the whole account, private chats included (general knowledge, not checked in Telegram's docs). A bot reads a channel only where it is an admin (secondhand).
 - Waiting: which channels he reads.
+- He showed «KAGANOVSKY: все про AI» and its group «KAGANOVSKY AI: Chat», and asked to read the channel without joining. The address is `kgnvsk_ai` (found by search, his screenshot's post of 30 December is there):
+  its posts were read by script from the public page, no sign-in. The group's address is not found; groups are not read this way (general knowledge).
