@@ -21,7 +21,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-31, 00:55 · «M: Рядок над картинками» (branch `c/picture-line`): is the line of text over a set of pictures still needed; the backlog defect on it.
+- 2026-12-31, 01:05 · «M: Текст над однією картинкою» (branch `c/one-picture-text`): why a single picture often goes with no text over it; the backlog defect on it.
 - 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
