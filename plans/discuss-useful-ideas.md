@@ -34,4 +34,14 @@ the name may change).
 - Open, in his words the hardest: «я не знаю просто, де брати джерела».
 
 Checked 2026-12-31 (one plain fetch each): readable by script: Hacker News search, simonwillison.net, latent.space, dev.to, GitHub search, arXiv, eugeneyan.com. Reddit refused all three (404, 429).
-A trial by hand runs: one search for the plugins, one for Zhratva's taste question.
+
+### Trial by hand, 2026-12-31
+
+- Plugins: titles of about a month from Hacker News, two blogs, dev.to and popular GitHub plugins; 7 pages opened; no find worth a push. Closest: context-mode (keeps tool output out of the context), but its figure is
+  its author's own and counts bytes, not the bill or the quality.
+- Zhratva: subscription does not work there: the food recommendation query on arXiv gave 0 new papers in 90 days, 2 in a year. One find came from a web search by the project's own question, in a paper of 2016.
+- The find: the tournament's 36 picks change the weight only of the dishes that played (Zhratva `backend/Zhratva.Core/Mobile/LunchTournament.cs:139-145`); Yum-me (arXiv 1605.07722) spreads each pick to
+  similar dishes (60 people, acceptance of recommendations +42.63%; about 15 picks, that figure from a summary, not verified). It measures likeness by photos with a trained model; likeness by components, which Zhratva already counts for
+  first-round pairs, is our own adaptation, not proven. Not in Zhratva's IDEAS.md or BACKLOG.md; the photo version would meet the reason the vector taste model was set aside.
+- What follows for the design (the session's view, not agreed): two ways to look. New articles from feeds, for a domain where much is written (the plugins); a rare search by the project's own open questions, of any
+  year, for a narrow domain (Zhratva). So nobody has to supply a list of sites. A count threshold alone would hold back one good article in a quiet week: the count needs a longest wait beside it.
