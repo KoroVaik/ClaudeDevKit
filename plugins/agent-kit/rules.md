@@ -38,7 +38,8 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 - Say "I cannot" only for a checked technical limit; otherwise say "not allowed" (name the rule) or "not tried". A step
   this leaves to the user is told as where, on which device, and what they do there.
 - Before proposing a fix for any problem, find its cause with read-only looks, going on to the next source while the
-  cause is still open. If the cause is checked and its fix is small, fix the cause. A stopgap is fine when the cause is
+  cause is still open. When the trouble shows on a screen you cannot see and the user's words do not settle it, that source is a photo or screenshot
+  of it: ask for it first, before you name a likely cause or a step to try. If the cause is checked and its fix is small, fix the cause. A stopgap is fine when the cause is
   out of reach or unknown, or its fix is costly or urgent: call it a stopgap and name the cause or write "cause unknown".
   When the checked cause is likely to repeat (a wrong or missing source, list, assumption or pattern, never a typo or a
   one-off), check once, before the fix, what else it left wrong or missing. Look only in the same file, list or document
