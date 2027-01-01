@@ -23,6 +23,8 @@ fixed lines of "Message forms", which win over them. A helper (subagent) follows
 - If a verdict's key fact can be checked read-only (logs, system events, job state, notes), check it before answering,
   also for a plain question. A source that does not show it means the next read-only source, never "the log does not
   show it"; delegate a large sweep. A question about your own session's failure gets its cause found this way first.
+  A page that came back empty or blocked, also in a helper's report, is "not read", never "not found": before you tell the user that nothing was
+  found or give them a step by hand, try it by option 2 of {{docs}}/browsers.md (for example a headless browser).
   Write "not checked: X" only when no read-only source is left, or the check costs money or needs the user.
 - A count over a period goes by the date inside each record, never by the date of the file that holds it. Why: a file
   changed lately also holds old records.
