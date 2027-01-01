@@ -1,6 +1,8 @@
 ## Some purchases in the Claude iOS app failed or were delayed
-Thu, 31 Dec 2026 19:32:16 +0000
+Fri, 01 Jan 2027 03:19:08 +0000
 https://status.claude.com/incidents/69zc2j27fhhf
+Jan 1, 03:19 UTC
+Resolved - The issue affecting purchases in the Claude iOS app has been resolved. Impact occurred from 07:10 PT / 15:10 UTC on December 31 to 13:20 PT / 21:20 UTC on December 31. If you were charged and still don't see your plan, go to Settings > Billing > Restore purchases.
 Dec 31, 19:32 UTC
 Update - A small share of purchases in the Claude iOS app are still delayed, and we are continuing to work on this. If you were charged and don't see your plan, please don't buy again: go to Settings > Billing > Restore purchases, and try again in a few minutes if the first attempt doesn't work.
 Dec 31, 18:21 UTC
